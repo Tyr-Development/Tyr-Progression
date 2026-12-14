@@ -15,12 +15,13 @@ class SkillPresentationTest {
         assertEquals("core",SkillPresentation.activePath(active,""));
         assertEquals("",SkillPresentation.activePath(List.of(),"monk"));
     }
-    @Test void distinguishesAllFourStates(){
+    @Test void nextRankAvailabilityDistinguishesPartialOwnershipWithoutOverridingMastery(){
         assertEquals(SkillPresentation.State.LOCKED,SkillPresentation.state(0,5,false));
         assertEquals(SkillPresentation.State.AVAILABLE,SkillPresentation.state(0,5,true));
         assertEquals(SkillPresentation.State.IN_PROGRESS,SkillPresentation.state(1,5,true));
-        assertEquals(SkillPresentation.State.IN_PROGRESS,SkillPresentation.state(1,5,false));
+        assertEquals(SkillPresentation.State.OWNED_BLOCKED,SkillPresentation.state(1,5,false));
         assertEquals(SkillPresentation.State.MASTERED,SkillPresentation.state(5,5,false));
+        assertEquals(SkillPresentation.State.MASTERED,SkillPresentation.state(5,5,true));
     }
     private static SkillPresentation.Choice node(String id,String group,int owned,List<String> all,List<String> any){
         return new SkillPresentation.Choice(id,group,owned,all,any);

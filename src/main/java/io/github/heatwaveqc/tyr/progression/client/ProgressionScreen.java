@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.client;
 
 import com.google.gson.*;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillGraph;
+import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
 import io.github.heatwaveqc.tyr.progression.network.ProgressionMenuNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -170,7 +171,7 @@ public final class ProgressionScreen extends Screen {
                 next.put(id,row);
             }
             // Filter only alternatives made impossible by an already committed choice.
-            var hidden=io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.hiddenChoices(next.values().stream().map(n->new io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.Choice(n.get("id").getAsString(),n.has("choice_group")?n.get("choice_group").getAsString():"",n.get("owned").getAsInt(),strings(n,"requires"),strings(n,"requires_any"))).toList());
+            var hidden=SkillPresentation.hiddenChoices(next.values().stream().map(n->new SkillPresentation.Choice(n.get("id").getAsString(),n.has("choice_group")?n.get("choice_group").getAsString():"",n.get("owned").getAsInt(),strings(n,"requires"),strings(n,"requires_any"))).toList());
             hidden.forEach(next::remove);
             screen.nodes.clear();screen.nodes.putAll(next);screen.data=parsed;
             if(!screen.phaseUnlocked())screen.unlimitedView=false;
@@ -257,22 +258,6 @@ public final class ProgressionScreen extends Screen {
     private int originY(){return viewportTop()+14-panY;}
     private void line(GuiGraphics g,String text,int x,int y,int available,int color){
         if(available>0)g.drawString(font,font.plainSubstrByWidth(text,available),x,y,color,false);
-    }
-    private static int color(JsonObject n){
-        return switch(io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.state(n.get("owned").getAsInt(),n.get("maximum").getAsInt(),n.get("buyable").getAsBoolean())){
-            case MASTERED -> 0xFF51401F;
-            case IN_PROGRESS -> 0xFF203C57;
-            case AVAILABLE -> 0xFF234937;
-            case LOCKED -> 0xFF292632;
-        };
-    }
-    private static int accent(JsonObject n){
-        return switch(io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.state(n.get("owned").getAsInt(),n.get("maximum").getAsInt(),n.get("buyable").getAsBoolean())){
-            case MASTERED -> 0xFFF1CF71;
-            case IN_PROGRESS -> 0xFF81B9EF;
-            case AVAILABLE -> 0xFF78CA93;
-            case LOCKED -> 0xFF827D90;
-        };
     }
     /**
      * Our progression canvas supplies its own opaque backdrop in render().
@@ -367,15 +352,16 @@ public final class ProgressionScreen extends Screen {
                     if(first.length()<name.length())line(g,name.substring(first.length()).stripLeading(),x+4,y+12,NODE_W-8,0xFFF2EDEA);
                     line(g,"Choose ("+choices.size()+")",x+4,y+23,NODE_W-8,a);continue;
                 }
-                int a=accent(n),border=row.getKey().equals(selection)?0xFFF4F0E7:a;
-                g.fill(x,y,x+NODE_W,y+NODE_H,border);g.fill(x+1,y+1,x+NODE_W-1,y+NODE_H-1,color(n));
+                int rank=n.get("owned").getAsInt(),max=n.get("maximum").getAsInt();
+                var state=SkillPresentation.state(rank,max,n.get("buyable").getAsBoolean());
+                int a=state.accent,border=row.getKey().equals(selection)?0xFFF4F0E7:a;
+                g.fill(x,y,x+NODE_W,y+NODE_H,border);g.fill(x+1,y+1,x+NODE_W-1,y+NODE_H-1,state.fill);
                 String name=title(n,row.getKey());
                 if(capstone(n)){g.fill(x+2,y+1,x+NODE_W-2,y+3,0xFFD4A64F);name="★ "+name;}
                 else if(reward(n))name="◆ "+name;
                 String first=font.plainSubstrByWidth(name,NODE_W-8);
                 line(g,first,x+4,y+3,NODE_W-8,0xFFF2EDEA);
                 if(first.length()<name.length())line(g,name.substring(first.length()).stripLeading(),x+4,y+12,NODE_W-8,0xFFF2EDEA);
-                int rank=n.get("owned").getAsInt(),max=n.get("maximum").getAsInt();
                 String status=reward(n)?(mastered(n)?"Earned":"Challenge"):rank+"/"+max;
                 if(mastered(n)&&!reward(n))status+=" ✓";
                 line(g,status,x+4,y+21,NODE_W-(toggle(n)?32:8),a);
