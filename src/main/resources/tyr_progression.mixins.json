@@ -24,6 +24,7 @@
     "VirtualToolLootMixin",
     "ClientHarvestPredictionMixin",
     "HeightFallTrialMixin",
+    "FallResetMixin",
     "MutationEffectQueryMixin",
     "AttackIdleResistanceMixin",
     "StunnedMobAiMixin",
