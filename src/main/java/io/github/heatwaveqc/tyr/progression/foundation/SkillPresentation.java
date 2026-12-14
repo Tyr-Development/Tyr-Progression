@@ -5,10 +5,22 @@ import java.util.*;
 /** Presentation-only decisions. Never grants ownership or purchase eligibility. */
 public final class SkillPresentation {
     private SkillPresentation() {}
-    public enum State { LOCKED, AVAILABLE, IN_PROGRESS, MASTERED }
+    public enum State {
+        LOCKED(0xFF292632, 0xFF827D90),
+        AVAILABLE(0xFF234937, 0xFF78CA93),
+        IN_PROGRESS(0xFF203C57, 0xFF81B9EF),
+        MASTERED(0xFF51401F, 0xFFF1CF71),
+        OWNED_BLOCKED(0xFF414B5D, 0xFFCBD5E1);
+
+        public final int fill, accent;
+        State(int fill, int accent) {
+            this.fill = fill;
+            this.accent = accent;
+        }
+    }
     public static State state(int owned,int maximum,boolean buyable){
         if(maximum>0&&owned>=maximum)return State.MASTERED;
-        if(owned>0)return State.IN_PROGRESS;
+        if(owned>0)return buyable?State.IN_PROGRESS:State.OWNED_BLOCKED;
         return buyable?State.AVAILABLE:State.LOCKED;
     }
     /** Only server-projected active paths may be selected; empty is an explicit empty view. */
