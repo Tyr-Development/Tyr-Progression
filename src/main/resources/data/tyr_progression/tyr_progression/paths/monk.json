@@ -3215,7 +3215,7 @@
       "title": "Resonant Palm",
       "lane": "Earthly Arts",
       "phase": "unlimited",
-      "description": "Toggle connected ore vein mining. Each rank allows up to three additional eligible native breaks, maximum fifteen extra plus the original; sneak to activate. Respects native harvest, loaded blocks, claim checks and bounded radius.",
+      "description": "Toggle barehanded vein mining. Each rank breaks up to three more connected ore blocks, up to 16 blocks total. Crouch to mine just one block.",
       "max_rank": 5,
       "base_cost": 1,
       "step_cost": 0,
@@ -3231,7 +3231,8 @@
             "radius": 6,
             "max_blocks": 15,
             "cooldown_ticks": 20,
-            "sneak_only": true
+            "sneak_only": false,
+            "requires_not_sneaking": true
           }
         }
       ],
@@ -3253,7 +3254,7 @@
       "title": "Shattering Palm",
       "lane": "Earthly Arts",
       "phase": "unlimited",
-      "description": "Toggle planar barehand mining on scoped pickaxe/shovel blocks. Sneak to mine 3x3, 5x5 or 7x7 including the struck block. On a grounded wall strike, place the struck block one row above the lowest row; airborne wall strikes and floor/ceiling strikes remain centered. Native hardness, harvest, claims, loaded chunks and distance still apply.",
+      "description": "Toggle barehanded area mining. Break a 3×3, 5×5 or 7×7 square of eligible blocks on the face you hit. Crouch to mine just one block. When standing on the ground and mining a wall, aim one row above the bottom. Otherwise, aim at the center.",
       "max_rank": 3,
       "base_cost": 1,
       "step_cost": 0,
@@ -3269,7 +3270,8 @@
             "max_radius": 3,
             "hardness_multiplier": 3,
             "cooldown_ticks": 20,
-            "sneak_only": true,
+            "sneak_only": false,
+            "requires_not_sneaking": true,
             "grounded_wall_anchor": true
           }
         }

@@ -59,6 +59,7 @@ public final class SkillEffectPreview {
             if(e.unarmored())conditions.add("Unarmored");
             if("true".equals(e.params().get("requires_sprinting")))conditions.add("Sprinting");
             if("true".equals(e.params().get("sneak_only")))conditions.add("Sneaking");
+            if("true".equals(e.params().get("requires_not_sneaking")))conditions.add("While not sneaking");
             if(!e.selector().isBlank()&&!e.selector().equals("*"))conditions.add("Target: "+e.selector());
             if(!conditions.isEmpty())row.addProperty("conditions",String.join(" · ",conditions));
             rows.add(row);
