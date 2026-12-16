@@ -51,3 +51,7 @@ Owner-approved feature, independent of the deferred Bare Zerker combat tree (#45
 
 ## Tenth checkpoint — combat weight provenance closeout
 - Final audit closes physical-finisher loophole: unchanged ordinary kill/strict-fist/achievement eligibility and settlement, but clothing bonus only for same-owner direct physical damage observed from full health through actual death, with minimum multiplier across committed damage events. Mixed magical, summoned, environmental, other-player or unobserved damage pays the original base kill award, not a weighted entire kill. Conservative solo-training interpretation avoids converting a spell kill with a finishing tap into 3x physical XP. Transient evidence bounded at 20,000 entries, removed on death/entity leave; missing evidence fails closed. No persisted victim data or new XP path. Tests authored for pure min/invalid cases. Existing strict fist logic untouched. Exact current quick checks pending; runtime confirmation of event ordering and transformations still required.
+
+## Sequential training upgrades (#108)
+
+Surround a training garment with eight lead units in a 3×3 crafting grid. Use nuggets for Normal → Light, ingots for Light → Heavy and storage blocks for Heavy → Extreme. Each step accepts equivalent items from the same lead tag. A full four-piece set costs 32 of each unit from Normal to Extreme. This supersedes the single-unit recipe and direct tier jumps. Existing weights, names, palettes, mixed sets and equipment bonuses remain valid. EMI shows the required previous tier and the matching result.

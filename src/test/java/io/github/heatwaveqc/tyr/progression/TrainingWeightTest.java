@@ -38,8 +38,13 @@ class TrainingWeightTest {
             }
         assertEquals(256,count);
     }
-    @Test void upgradesOnly(){
+    @Test void onlyTheNextWeightIsCraftable(){
         for(var a:TrainingWeight.values())for(var b:TrainingWeight.values())
-            assertEquals(b.id()>a.id(),a.canUpgradeTo(b));
+            assertEquals(switch(a){
+                case NORMAL -> b==TrainingWeight.LIGHT;
+                case LIGHT -> b==TrainingWeight.HEAVY;
+                case HEAVY -> b==TrainingWeight.EXTREME;
+                case EXTREME -> false;
+            },a.canUpgradeTo(b));
     }
 }
