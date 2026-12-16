@@ -9,6 +9,7 @@ import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -128,6 +129,16 @@ public final class ProgressionMenuNetwork {
         JsonArray array = new JsonArray();
         for (String value : values) array.add(value);
         return array;
+    }
+
+    private static void projectOrdeal(ServerPlayer player,Track state,Definition.Effect effect,JsonObject menu){
+        String trial=effect.params().get("trial_milestone");
+        if(trial==null||state.completed(trial)||player.isSpectator()||player.isCreative()
+                ||!ModeRuntime.unlocked(player,"ordeal"))return;
+        String mode=ModeRuntime.value(player,"ordeal");
+        if(ModeRuntime.spec("ordeal").terminal(mode))return;
+        menu.addProperty("ordeal_trial",trial);
+        menu.addProperty("ordeal_active",mode.equals("active"));
     }
 
     private static void send(ServerPlayer player, String pathId) {
@@ -305,7 +316,10 @@ public final class ProgressionMenuNetwork {
             item.add("requires_any", strings(skill.requiresAnySkills()));
             item.add("milestones", strings(skill.requiresMilestones()));
             JsonArray effects = new JsonArray();
-            for (Definition.Effect fx : skill.effects()) effects.add(fx.type());
+            for (Definition.Effect fx : skill.effects()) {
+                effects.add(fx.type());
+                if(fx.type().equals("blindness_ordeal"))projectOrdeal(player,state,fx,json);
+            }
             item.add("effects", effects);
             item.add("effect_preview",io.github.heatwaveqc.tyr.progression.data.SkillEffectPreview.project(skill,owned));
             skills.add(item);

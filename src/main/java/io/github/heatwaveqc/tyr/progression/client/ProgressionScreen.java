@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.client;
 import com.google.gson.*;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillGraph;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
+import io.github.heatwaveqc.tyr.progression.network.AbilityNetwork;
 import io.github.heatwaveqc.tyr.progression.network.ProgressionMenuNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -82,7 +83,15 @@ public final class ProgressionScreen extends Screen {
     private boolean onCanvas(JsonObject node){return visiblePhase(node)&&!railReward(node)&&(!hideMastered||!mastered(node)||node.has("activation_mode")||capstone(node));}
     private void resetView(){challengeSelection="";selection="";currencyChoice="";closeChoice();panX=0;panY=0;relayout();clampPan();}
     private void resetRails(){challengeLanes.clear();nextChallenge=null;leftScroll=0;rightScroll=0;challengeSelection="";challengeOnly=false;unlimitedView=false;}
-    private JsonObject selectedChallenge(){return visibleChallenge(challengeSelection);}
+    private JsonObject selectedChallenge(){return challengeSelection.isEmpty()?null:visibleChallenge(challengeSelection);}
+    private boolean ordeal(JsonObject row){
+        return row!=null&&data.has("ordeal_trial")&&row.get("id").equals(data.get("ordeal_trial"))
+            &&row.get("status").getAsString().equals("active");
+    }
+    private String challengeStatus(JsonObject row){
+        if(ordeal(row))return data.get("ordeal_active").getAsBoolean()?"Ordeal active":"Ordeal ready";
+        return row.get("status").getAsString();
+    }
     private JsonObject visibleChallenge(String id){
         for(var g:challengeLanes)for(var e:g.getAsJsonArray("entries")){
             var n=e.getAsJsonObject();
@@ -237,6 +246,11 @@ public final class ProgressionScreen extends Screen {
         nextPath=addRenderableWidget(Button.builder(Component.literal(">"),b->cycle(1)).bounds(x+29,y,24,20).build());
         addRenderableWidget(Button.builder(Component.literal("Done"),b->onClose()).bounds(Math.max(10,width-66),height-25,56,20).build());
         purchase=addRenderableWidget(Button.builder(Component.literal("Learn rank"),b->{
+            if(ordeal(selectedChallenge())){
+                PacketDistributor.sendToServer(new AbilityNetwork.Action("ordeal"));
+                request();
+                return;
+            }
             JsonObject n=nodes.get(selection);
             if(n!=null&&selectedBuyable(n)){
                 if(n.has("external_reward") && n.get("external_reward").getAsBoolean())
@@ -331,14 +345,19 @@ public final class ProgressionScreen extends Screen {
         if(phaseToggle!=null){phaseToggle.visible=phased();phaseToggle.active=phaseUnlocked();phaseToggle.setMessage(Component.literal(unlimitedView?"Unlimited → Classic":phaseUnlocked()?"Classic → Unlimited":"Unlimited locked"));}
         if(railToggle!=null){railToggle.visible=!wideRails()&&!challengeLanes.isEmpty();railToggle.active=railToggle.visible;railToggle.setMessage(Component.literal(challengeOnly?"Skills":"Challenges"));}
         JsonObject chosen=nodes.get(selection);
+        var challenge=selectedChallenge();
         boolean controls=data!=null&&graph!=null;
         if(zoomOut!=null){zoomOut.visible=controls&&!railsOnly();zoomOut.active=zoomStep>0;zoomOut.setMessage(Component.literal("-"));}
         if(zoomIn!=null){zoomIn.visible=controls&&!railsOnly();zoomIn.active=zoomStep<ZOOM.length-1;}
         if(masteredFilter!=null){masteredFilter.visible=controls&&!railsOnly();masteredFilter.setMessage(Component.literal(hideMastered?"Show max":"Hide max"));}
-        if(details!=null){details.visible=controls;details.active=chosen!=null||selectedChallenge()!=null;}
+        if(details!=null){details.visible=controls;details.active=chosen!=null||challenge!=null;}
         if(previousPath!=null)previousPath.visible=paths.size()>1;
         if(nextPath!=null)nextPath.visible=paths.size()>1;
-        if(purchase!=null)purchase.active=selectedBuyable(chosen)&&!choiceNodes.containsKey(selection);
+        if(purchase!=null){
+            boolean trial=ordeal(challenge);
+            purchase.active=trial||selectedBuyable(chosen)&&!choiceNodes.containsKey(selection);
+            purchase.setMessage(Component.literal(trial?(data.get("ordeal_active").getAsBoolean()?"Abort ordeal":"Start ordeal"):"Learn rank"));
+        }
         if(currencyButton!=null){
             currencyButton.visible=chosen!=null&&purchaseSources(chosen).size()>1&&width>=450;
             if(currencyButton.visible)currencyButton.setMessage(
@@ -361,9 +380,8 @@ public final class ProgressionScreen extends Screen {
             line(g,(data.get("joined").getAsBoolean()?"Enrolled":"Not enrolled")+"   |   "+label(data.get("xp_channel").getAsString())+
                 " level "+data.get("rank").getAsInt()+"   |   "+data.get("points").getAsInt()+" points"+(data.has("debt")&&data.get("debt").getAsLong()>0?" | debt "+data.get("debt").getAsLong():""),12,53,Math.max(0,width-184),0xFFDBC895);
             if(nextChallenge!=null){
-                JsonObject challenge=nextChallenge;
-                line(g,"Next challenge: "+challenge.get("title").getAsString()+
-                    " ("+challenge.get("progress").getAsInt()+"/"+challenge.get("goal").getAsInt()+")",
+                line(g,"Next challenge: "+nextChallenge.get("title").getAsString()+
+                    " ("+nextChallenge.get("progress").getAsInt()+"/"+nextChallenge.get("goal").getAsInt()+")",
                     12,65,width-24,0xFFB8B3C6);
             } else line(g,"Drag to pan · scroll vertically · select a skill",12,65,width-24,0xFFB8B3C6);
             if(!captureSkill.isEmpty()||!bindingNotice.isEmpty()){
@@ -434,9 +452,8 @@ public final class ProgressionScreen extends Screen {
             g.disableScissor();
             }
             if(wideRails()||railsOnly()){renderRail(g,"left",mx,my);renderRail(g,"right",mx,my);}
-            var challenge=selectedChallenge();
             if(challenge!=null){
-                int y=viewportBottom()+4;line(g,title(challenge,challengeSelection)+" | "+challenge.get("status").getAsString(),12,y,width-24,0xFFF0D997);
+                int y=viewportBottom()+4;line(g,title(challenge,challengeSelection)+" | "+challengeStatus(challenge),12,y,width-24,0xFFF0D997);
                 var criteria=challenge.getAsJsonArray("criteria");if(!criteria.isEmpty()){var objective=criteria.get(0).getAsJsonObject();line(g,localized(objective,"text","key")+" ("+objective.get("current").getAsInt()+"/"+objective.get("goal").getAsInt()+")",12,y+11,width-24,0xFFD0CCDD);}
             }else if(chosen!=null){
                 int y=viewportBottom()+4;
@@ -518,7 +535,7 @@ public final class ProgressionScreen extends Screen {
         var lines=new ArrayList<String>();
         var n=nodes.get(selection);var challenge=selectedChallenge();
         if(challenge!=null){
-            wrapInspector(lines,title(challenge,challengeSelection)+" · "+challenge.get("status").getAsString(),w);
+            wrapInspector(lines,title(challenge,challengeSelection)+" · "+challengeStatus(challenge),w);
             for(var e:challenge.getAsJsonArray("criteria")){var o=e.getAsJsonObject();wrapInspector(lines,localized(o,"text","key")+" ("+o.get("current").getAsInt()+"/"+o.get("goal").getAsInt()+")",w);}
             for(String reward:challengeRewards(challengeSelection))wrapInspector(lines,"Reward: "+reward,w);
             if(challenge.get("xp").getAsLong()>0)lines.add("Reward: "+challenge.get("xp").getAsLong()+" XP");
@@ -579,6 +596,7 @@ public final class ProgressionScreen extends Screen {
                 line(g,"◆ "+title(n,id),x+5,y+3,w-10,0xFFF2EDEA);
                 var criteria=n.getAsJsonArray("criteria");String progress=status.equals("complete")?"Completed":status.equals("locked")?"Locked":"Active";
                 if(status.equals("active"))for(var e:criteria){var o=e.getAsJsonObject();if(o.get("current").getAsInt()<o.get("goal").getAsInt()){progress=o.get("current").getAsInt()+"/"+o.get("goal").getAsInt();break;}}
+                if(ordeal(n))progress+=" · "+challengeStatus(n);
                 line(g,progress,x+5,y+13,w-10,a);
                 if(overRail(side,mx,my)&&my>=y&&my<y+RAIL_ROW-3)hovered=n;y+=RAIL_ROW;
             }
