@@ -32,7 +32,7 @@ final class NativeSkillKeys {
                 String key=row.get("key").getAsString(),category=row.get("category").getAsString();
                 if(!id(path)||!id(skill)||!ids.add(path+"|"+skill)||!keys.add(key)
                     ||!key.equals("key.tyr_progression.activation."+uuid(path+"|"+skill))
-                    ||!category.equals("key.categories.tyr_progression."+uuid(path)))
+                    ||!category.equals(categoryForPath(path)))
                     throw new IllegalStateException("Invalid native skill mapping");
                 if(row.get("feign").getAsBoolean())feigns++;
             }
@@ -52,6 +52,7 @@ final class NativeSkillKeys {
     }
     private static boolean id(String value){return value.length()<=128&&value.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");}
     private static UUID uuid(String value){return UUID.nameUUIDFromBytes(value.getBytes(StandardCharsets.UTF_8));}
+    static String categoryForPath(String path){return "key.categories.tyr_progression."+uuid(path);}
     static boolean has(String path,String skill){return entries.containsKey(path+"|"+skill);}
     static String label(String path,String skill){
         var entry=entries.get(path+"|"+skill);

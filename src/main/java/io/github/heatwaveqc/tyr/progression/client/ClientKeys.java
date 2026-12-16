@@ -18,22 +18,24 @@ import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid = ProgressionMod.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ClientKeys {
     private ClientKeys() {}
-    private static final String CATEGORY = "key.categories.tyr_progression";
-    public static final KeyMapping SKILLS = key("skills",GLFW.GLFW_KEY_K);
-    public static final KeyMapping BLINK = key("blink",GLFW.GLFW_KEY_V);
-    public static final KeyMapping ARMOR = key("armor",GLFW.GLFW_KEY_UNKNOWN);
-    public static final KeyMapping TREASURE = key("treasure",GLFW.GLFW_KEY_UNKNOWN);
-    public static final KeyMapping GLIDE = key("glide",GLFW.GLFW_KEY_UNKNOWN);
-    public static final KeyMapping ORDEAL = key("ordeal",GLFW.GLFW_KEY_UNKNOWN);
-    public static final KeyMapping FEIGN_DEATH = key("feign_death",GLFW.GLFW_KEY_UNKNOWN);
-    public static final KeyMapping NIGHT_VISION=key("enhanced_night_vision",GLFW.GLFW_KEY_UNKNOWN);
-    public static final KeyMapping LAVA_VISION=key("lava_vision",GLFW.GLFW_KEY_UNKNOWN);
-    public static final KeyMapping CHARM=key("charm",GLFW.GLFW_KEY_C);
+    private static final String GENERAL = "key.categories.tyr_progression";
+    private static final String MONK = NativeSkillKeys.categoryForPath("tyr_progression:monk");
+    private static final String DEMON = NativeSkillKeys.categoryForPath("tyr_progression:sexy_demon");
+    public static final KeyMapping SKILLS = key("skills",GLFW.GLFW_KEY_K,GENERAL);
+    public static final KeyMapping BLINK = key("blink",GLFW.GLFW_KEY_V,MONK);
+    public static final KeyMapping ARMOR = key("armor",GLFW.GLFW_KEY_UNKNOWN,MONK);
+    public static final KeyMapping TREASURE = key("treasure",GLFW.GLFW_KEY_UNKNOWN,MONK);
+    public static final KeyMapping GLIDE = key("glide",GLFW.GLFW_KEY_UNKNOWN,MONK);
+    public static final KeyMapping ORDEAL = key("ordeal",GLFW.GLFW_KEY_UNKNOWN,MONK);
+    public static final KeyMapping FEIGN_DEATH = key("feign_death",GLFW.GLFW_KEY_UNKNOWN,MONK);
+    public static final KeyMapping NIGHT_VISION=key("enhanced_night_vision",GLFW.GLFW_KEY_UNKNOWN,GENERAL);
+    public static final KeyMapping LAVA_VISION=key("lava_vision",GLFW.GLFW_KEY_UNKNOWN,DEMON);
+    public static final KeyMapping CHARM=key("charm",GLFW.GLFW_KEY_C,DEMON);
     public static final KeyMapping TAME=new KeyMapping("key.tyr_progression.tame",
-            InputConstants.Type.MOUSE,GLFW.GLFW_MOUSE_BUTTON_RIGHT,CATEGORY);
-    private static KeyMapping key(String name,int code) {
+            InputConstants.Type.MOUSE,GLFW.GLFW_MOUSE_BUTTON_RIGHT,DEMON);
+    private static KeyMapping key(String name,int code,String category) {
         return new KeyMapping("key.tyr_progression."+name,
-            InputConstants.Type.KEYSYM,code,CATEGORY);
+            InputConstants.Type.KEYSYM,code,category);
     }
     @SubscribeEvent public static void register(RegisterKeyMappingsEvent event) {
         event.register(SKILLS);
