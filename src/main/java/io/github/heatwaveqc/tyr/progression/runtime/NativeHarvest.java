@@ -4,6 +4,7 @@ import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.core.Signal;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
+import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,10 +25,14 @@ public final class NativeHarvest {
         final ServerPlayer player;
         final ServerLevel level;
         final BlockPos pos;
+        final boolean barehand;
         ItemStack virtual=ItemStack.EMPTY;
         boolean silk;
         boolean fortuneMaterialized;
-        Scope(ServerPlayer player,ServerLevel level,BlockPos pos){this.player=player;this.level=level;this.pos=pos;}
+        Scope(ServerPlayer player,ServerLevel level,BlockPos pos){
+            this.player=player;this.level=level;this.pos=pos;
+            barehand=player.getMainHandItem().isEmpty();
+        }
     }
     private record Trial(String path,String tool){}
     private static final ThreadLocal<Scope> SCOPE=new ThreadLocal<>();
@@ -124,9 +129,14 @@ public final class NativeHarvest {
         return List.copyOf(trials);
     }
 
-    /** Only a real, verified native player removal can count toward a trial. */
+    static boolean canMine(ServerPlayer p){
+        return MxpPlayerPolicy.eligible(p)&&p.isAlive()&&p.getAbilities().mayBuild&&!NewbieMode.isNewbie(p);
+    }
+
+    /** Held tools and native claws need the same loot scope as fists. Only the
+     * original empty-hand break can earn material or submerged trial credit. */
     public static boolean nativeBreak(ServerPlayer p,BlockPos pos,BooleanSupplier original){
-        if(!ToolForms.usable(p))return original.getAsBoolean();
+        if(!canMine(p))return original.getAsBoolean();
         Scope parent=SCOPE.get();
         if(parent!=null&&(parent.player!=p||parent.pos.equals(pos)))return original.getAsBoolean();
         var level=p.serverLevel();
@@ -134,19 +144,20 @@ public final class NativeHarvest {
         var state=level.getBlockState(pos);
         if(state.isAir()||state.getDestroySpeed(level,pos)<0||level.getBlockEntity(pos)!=null
             ||!level.mayInteract(p,pos))return original.getAsBoolean();
-        // Secondary native breaks may use loot context but do not add trial credit.
-        var trials=parent==null?eligibleTrials(p,state):List.<Trial>of();
+        var scope=new Scope(p,level,pos.immutable());
+        boolean train=parent==null&&scope.barehand;
+        var trials=train?eligibleTrials(p,state):List.<Trial>of();
         // Snapshot the real actor and pre-break harvest permission; a new tier
         // unlocked by this break must not retroactively qualify the same block.
-        boolean submergedHarvest=parent==null&&p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)
+        boolean submergedHarvest=train&&p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)
             &&ClothingApi.isUnarmored(p)
             &&HarvestAbilities.canHarvestBarehand(p,state);
         var submergedSignal=submergedHarvest?Selectors.blockBreak(state):null;
-        SCOPE.set(new Scope(p,level,pos.immutable()));
+        SCOPE.set(scope);
         boolean result;
         try{result=original.getAsBoolean();}
         finally{if(parent==null)SCOPE.remove();else SCOPE.set(parent);}
-        if(result&&p.serverLevel()==level&&level.hasChunkAt(pos)
+        if(result&&(!trials.isEmpty()||submergedSignal!=null)&&p.serverLevel()==level&&level.hasChunkAt(pos)
             &&VerifiedMiningXp.removed(state,level.getBlockState(pos))){
             for(var trial:trials)ProgressionApi.recordFiltered(p,
                 new Signal("material_harvest_trial",trial.tool(),Set.of()),
@@ -204,7 +215,7 @@ public final class NativeHarvest {
             net.minecraft.world.entity.Entity entity,ItemStack real){
         var scope=SCOPE.get();
         if(!(entity instanceof ServerPlayer player)||!exactScope(scope,player,level,pos)
-                ||!real.isEmpty()||!ToolForms.usable(player)||level.getBlockEntity(pos)!=null)return real;
+                ||!scope.barehand||!real.isEmpty()||!ToolForms.usable(player)||level.getBlockEntity(pos)!=null)return real;
         boolean silk=silkSelected(player,state)&&HarvestAbilities.canHarvestBarehand(player,state);
         // Keep old paths' legacy Silk reroll behavior unchanged unless they explicitly adopt the new mode.
         if(!silk&&TreasureRuntime.unlocked(player)
