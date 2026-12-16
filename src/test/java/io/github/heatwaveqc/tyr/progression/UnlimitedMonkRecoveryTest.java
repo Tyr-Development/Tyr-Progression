@@ -3,7 +3,10 @@ package io.github.heatwaveqc.tyr.progression;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
+import io.github.heatwaveqc.tyr.progression.core.Signal;
 import io.github.heatwaveqc.tyr.progression.data.*;
+import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,6 +23,24 @@ class UnlimitedMonkRecoveryTest {
     private static final String GRADUATION="tyr_progression:classic/unlimited_unlocked";
     private static JsonObject read(String path) throws Exception {
         return JsonParser.parseString(Files.readString(TestFiles.source(path))).getAsJsonObject();
+    }
+    @Test void elementalTrialsRequireGraduationAndCanBeEarnedInEitherOrder() throws Exception {
+        var raw=read("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
+        var path=TestPaths.read(MONK,raw);
+        var classic=Track.empty().joinedAtRankOne(0);
+        String thunder="tyr_progression:unlimited/thunder_trial",winter="tyr_progression:unlimited/winter_trial";
+        for(var order:List.of(List.of(winter,thunder),List.of(thunder,winter))){
+            var state=classic.complete(GRADUATION);
+            for(String id:order){
+                var trial=path.milestones().stream().filter(m->m.id().equals(id)).findFirst().orElseThrow();
+                var signal=new Signal("observed_trial",id,Set.of());
+                assertEquals(classic,ProgressionMath.collectMilestoneCriteria(path,classic,signal));
+                state=ProgressionMath.collectMilestoneCriteria(path,state,signal);
+                assertEquals(1,state.criterionCount(ProgressionMath.counterKey(id,0)));
+                state=ProgressionMath.completeMilestone(state,trial);
+            }
+            assertTrue(state.completed(winter)&&state.completed(thunder));
+        }
     }
     @Test void recoveredRuntimeTreeParsesWithoutReplacingClassicOrInventingRanks() throws Exception {
         var live=read("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
