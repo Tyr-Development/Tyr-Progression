@@ -3269,7 +3269,7 @@
           "params": {
             "max_radius": 3,
             "hardness_multiplier": 3,
-            "cooldown_ticks": 20,
+            "cooldown_ticks": 0,
             "sneak_only": false,
             "requires_not_sneaking": true,
             "grounded_wall_anchor": true
