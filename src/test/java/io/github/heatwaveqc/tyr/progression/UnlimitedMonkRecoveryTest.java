@@ -91,7 +91,17 @@ class UnlimitedMonkRecoveryTest {
                     assertEquals("capstone",PresentationSpec.parse(s).role());
                     mechanical.remove("presentation_role");
                 }
-                assertEquals(authored.get(id),mechanical,"Do not silently change donor balance or gates");
+                var expected=authored.get(id);
+                if(id.equals("tyr_progression:unlimited/resonant_palm")||id.equals("tyr_progression:unlimited/shattering_palm")){
+                    // #103 supersedes only the donor crouch controls and their player-facing text.
+                    expected=expected.deepCopy();
+                    expected.remove("description");
+                    mechanical.remove("description");
+                    var params=expected.getAsJsonArray("effects").get(0).getAsJsonObject().getAsJsonObject("params");
+                    params.addProperty("sneak_only",false);
+                    params.addProperty("requires_not_sneaking",true);
+                }
+                assertEquals(expected,mechanical,"Do not silently change donor balance or gates");
                 if(s.get("base_cost").getAsInt()>0){
                     assertTrue(s.getAsJsonArray("requires_milestones").asList().stream()
                         .anyMatch(m->m.getAsString().equals(GRADUATION)));
