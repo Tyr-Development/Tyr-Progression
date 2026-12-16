@@ -85,6 +85,11 @@ class GildedPathTest {
         var economy=ExperienceEconomyConfig.read(load("tyr_progression/economy.json"));
         var ledger=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.join(
             io.github.heatwaveqc.tyr.progression.state.Ledger.empty(),path,mxp,economy);
+        var joined=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.view(ledger,path,cfg,economy);
+        var favor=path.skill("tyr_progression:gilded_fortunes_favor");
+        var bonus=favor.effects().stream().filter(f->f.type().equals("virtual_fortune")).findFirst().orElseThrow();
+        assertEquals(3,joined.skillRank(favor.id())*bonus.amountPerRank());
+        assertEquals("true",bonus.params().get("held_mining"));
         ledger=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.magic(ledger,mxp,
             "test:gilded","test:fund",null,101000,101000,true,true,economy);
         assertSame(ledger,io.github.heatwaveqc.tyr.progression.core.ChannelEngine.buy(ledger,path,cfg,ember,economy));

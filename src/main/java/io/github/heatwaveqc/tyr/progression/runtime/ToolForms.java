@@ -18,10 +18,7 @@ public final class ToolForms {
     private ToolForms(){}
     private static final ThreadLocal<Boolean> USING=ThreadLocal.withInitial(()->false);
     static boolean usable(ServerPlayer p){
-        return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
-            &&p.getAbilities().mayBuild&&p.getMainHandItem().isEmpty()
-            &&p.getServer()!=null&&p.getServer().isSameThread()
-            &&p.getServer().getPlayerList().getPlayer(p.getUUID())==p;
+        return p.getMainHandItem().isEmpty()&&NativeHarvest.canMine(p);
     }
     private static boolean allowed(ServerPlayer p,BlockPos pos){
         var level=p.serverLevel();
