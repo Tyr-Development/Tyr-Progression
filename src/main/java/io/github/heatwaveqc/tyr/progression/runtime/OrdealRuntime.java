@@ -2,9 +2,11 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.foundation.BlindnessOrdealPolicy;
+import io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -22,9 +24,12 @@ public final class OrdealRuntime {
         if(!found[0])mode(p,"off"); // External blindness expires naturally as before.
     }
     static void kill(ServerPlayer p,LivingDeathEvent event){
-        if(!active(p)||!p.hasEffect(MobEffects.BLINDNESS)||!(event.getEntity() instanceof Monster)
+        if(!active(p)||!p.hasEffect(MobEffects.BLINDNESS)
             ||event.getSource().getDirectEntity()!=p||!event.getSource().is(DamageTypes.PLAYER_ATTACK)
             ||!p.getMainHandItem().isEmpty())return;
+        var victim=event.getEntity();
+        if(!(victim instanceof Enemy)||victim.isAlliedTo(p)||p.isAlliedTo(victim)
+            ||victim instanceof Mob mob&&TamingRuntime.hasCompanionReceipt(mob))return;
         EffectHandlers.dispatch(p,EffectHandlers.ORDEAL,(h,e,r)->h.kill(p,event,e,r));
     }
     private static boolean complete(ServerPlayer p,BlindnessOrdealPolicy policy){
