@@ -37,6 +37,19 @@ class ChallengeTrialAndToggleTest {
         assertEquals(1,ProgressionMath.effectRank(path,projected,skill,skill.effects().get(0)));
         assertEquals(1,ProgressionMath.effectRank(path,projected,skill,skill.effects().get(1)));
     }
+    @Test void beyondSightOffersTheOrdealBeforeEarningItsReward() throws Exception {
+        var raw=JsonParser.parseString(java.nio.file.Files.readString(TestFiles.source(
+            "src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json"))).getAsJsonObject();
+        var monk=TestPaths.read("tyr_progression:monk",raw);
+        var ordeal=monk.skill("tyr_progression:classic/blindness_ordeal");
+        var effect=ordeal.effects().stream().filter(e->e.type().equals("blindness_ordeal")).findFirst().orElseThrow();
+        var locked=Track.empty().joinedAtRankOne(0);
+        assertEquals(0,ProgressionMath.effectRank(monk,locked,ordeal,effect));
+        var ready=locked.complete("tyr_progression:classic/bedrock_trial");
+        assertEquals(1,ProgressionMath.effectRank(monk,ready,ordeal,effect));
+        assertEquals(0,ready.skillRank(ordeal.id()));
+        assertEquals(0,ProgressionMath.effectRank(monk,ready.complete("tyr_progression:classic/blind_trial"),ordeal,effect));
+    }
     @Test void rejectsUnbackedOrNonStrictTrial(){
         assertThrows(IllegalArgumentException.class,()->path(JSON.replace("\"auto_achievements\":[\"test:trial\"],","")));
         assertThrows(IllegalArgumentException.class,()->path(JSON.replace("\"id\":\"test:trial\",\"strict_order\":true","\"id\":\"test:trial\",\"strict_order\":false")));
