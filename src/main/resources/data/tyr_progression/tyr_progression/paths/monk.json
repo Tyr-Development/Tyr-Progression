@@ -619,7 +619,7 @@
           "count": 1
         }
       ],
-      "after": ["tyr_progression:unlimited/thunder_trial"],
+      "after": ["tyr_progression:classic/unlimited_unlocked"],
       "hud": {
         "group": "journey",
         "objectives": [

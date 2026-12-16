@@ -39,31 +39,52 @@ public final class ProgressionScreen extends Screen {
     private int leftScroll,rightScroll;
     private Button phaseToggle,railToggle;
     private static final int RAIL_W=110,RAIL_ROW=28;
-    private List<JsonObject> challengeLanes(){
-        if(data==null||!data.has("challenge_lanes")||unlimitedView)return List.of();
-        var result=new ArrayList<JsonObject>();for(var e:data.getAsJsonArray("challenge_lanes"))result.add(e.getAsJsonObject());return result;
+    private final List<JsonObject> challengeLanes=new ArrayList<>();
+    private JsonObject nextChallenge;
+
+    /** Reuse the phase of each automatic reward, including mixed lanes such as Journey. */
+    private void refreshChallenges(){
+        challengeLanes.clear();
+        nextChallenge=data.getAsJsonObject("next_challenge");
+        if(!data.has("challenge_lanes"))return;
+        var advanced=new HashSet<String>();
+        if(phased()){
+            for(var node:nodes.values())if(unlimited(node))advanced.addAll(strings(node,"auto_achievements"));
+        }
+        if(nextChallenge!=null&&advanced.contains(nextChallenge.get("id").getAsString())!=unlimitedView)
+            nextChallenge=null;
+        for(var entry:data.getAsJsonArray("challenge_lanes")){
+            var lane=entry.getAsJsonObject();
+            if(phased()){
+                lane=lane.deepCopy();
+                lane.getAsJsonArray("entries").asList().removeIf(row->
+                    advanced.contains(row.getAsJsonObject().get("id").getAsString())!=unlimitedView);
+            }
+            if(!lane.getAsJsonArray("entries").isEmpty())challengeLanes.add(lane);
+        }
     }
-    private List<JsonObject> railLanes(String side){return challengeLanes().stream().filter(g->g.get("side").getAsString().equals(side)).toList();}
-    private boolean wideRails(){return width>=480&&!challengeLanes().isEmpty();}
-    private boolean railsOnly(){return !wideRails()&&challengeOnly&&!challengeLanes().isEmpty();}
+    private List<JsonObject> railLanes(String side){return challengeLanes.stream().filter(g->g.get("side").getAsString().equals(side)).toList();}
+    private boolean wideRails(){return width>=480&&!challengeLanes.isEmpty();}
+    private boolean railsOnly(){return !wideRails()&&challengeOnly&&!challengeLanes.isEmpty();}
     private boolean graduationVisible(){return phased()&&!unlimitedView;}
     private boolean capstone(JsonObject n){return n.has("presentation_role")&&n.get("presentation_role").getAsString().equals("capstone");}
     private String localized(JsonObject n,String text,String key){String fallback=n.get(text).getAsString();return n.has(key)&&!n.get(key).getAsString().isEmpty()?Component.translatableWithFallback(n.get(key).getAsString(),fallback).getString():fallback;}
     private boolean phased(){return data!=null&&data.has("phase_gate");}
     private boolean phaseUnlocked(){return phased()&&data.get("phase_unlocked").getAsBoolean();}
-    private boolean visiblePhase(JsonObject node){return !phased()||(node.has("phase")&&node.get("phase").getAsString().equals("unlimited"))==unlimitedView;}
+    private static boolean unlimited(JsonObject node){return node.has("phase")&&node.get("phase").getAsString().equals("unlimited");}
+    private boolean visiblePhase(JsonObject node){return !phased()||unlimited(node)==unlimitedView;}
     private boolean railReward(JsonObject node){
-        if(challengeLanes().isEmpty()||!reward(node)||node.has("activation_mode")||node.get("maximum").getAsInt()!=1)return false;
+        if(challengeLanes.isEmpty()||!reward(node)||node.has("activation_mode")||node.get("maximum").getAsInt()!=1)return false;
         var achievements=strings(node,"auto_achievements");
         if(achievements.size()!=1)return false;
-        return challengeLanes().stream().anyMatch(g->{for(var e:g.getAsJsonArray("entries"))if(e.getAsJsonObject().get("id").getAsString().equals(achievements.getFirst()))return true;return false;});
+        return visibleChallenge(achievements.getFirst())!=null;
     }
     private boolean onCanvas(JsonObject node){return visiblePhase(node)&&!railReward(node)&&(!hideMastered||!mastered(node)||node.has("activation_mode")||capstone(node));}
     private void resetView(){challengeSelection="";selection="";currencyChoice="";closeChoice();panX=0;panY=0;relayout();clampPan();}
-    private void resetRails(){leftScroll=0;rightScroll=0;challengeSelection="";challengeOnly=false;unlimitedView=false;}
+    private void resetRails(){challengeLanes.clear();nextChallenge=null;leftScroll=0;rightScroll=0;challengeSelection="";challengeOnly=false;unlimitedView=false;}
     private JsonObject selectedChallenge(){return visibleChallenge(challengeSelection);}
     private JsonObject visibleChallenge(String id){
-        for(var g:challengeLanes())for(var e:g.getAsJsonArray("entries")){
+        for(var g:challengeLanes)for(var e:g.getAsJsonArray("entries")){
             var n=e.getAsJsonObject();
             if(n.get("id").getAsString().equals(id))return n;
         }
@@ -197,7 +218,8 @@ public final class ProgressionScreen extends Screen {
             hidden.forEach(next::remove);
             screen.nodes.clear();screen.nodes.putAll(next);screen.data=parsed;
             if(!screen.phaseUnlocked())screen.unlimitedView=false;
-            if(screen.challengeLanes().isEmpty())screen.challengeOnly=false;
+            screen.refreshChallenges();
+            if(screen.challengeLanes.isEmpty())screen.challengeOnly=false;
             screen.relayout();
             if(!next.containsKey(screen.selection)||!screen.graph.layout().positions().containsKey(screen.selection)){screen.selection="";screen.currencyChoice="";if(screen.selectedChallenge()==null)screen.closeInspector();}
             var current=screen.nodes.get(screen.selection);
@@ -245,7 +267,14 @@ public final class ProgressionScreen extends Screen {
                 capturePath=pathId;captureSkill=selection;bindingNotice="";
             }
         }).bounds(Math.max(12,width-150),6,138,20).build());
-        phaseToggle=addRenderableWidget(Button.builder(Component.literal("Classic"),b->{if(phaseUnlocked()){unlimitedView=!unlimitedView;challengeOnly=false;resetView();}}).bounds(Math.max(4,width-124),28,114,20).build());
+        phaseToggle=addRenderableWidget(Button.builder(Component.literal("Classic"),b->{
+            if(!phaseUnlocked())return;
+            unlimitedView=!unlimitedView;
+            challengeOnly=false;
+            leftScroll=rightScroll=0;
+            refreshChallenges();
+            resetView();
+        }).bounds(Math.max(4,width-124),28,114,20).build());
         railToggle=addRenderableWidget(Button.builder(Component.literal("Challenges"),b->{challengeOnly=!challengeOnly;resetView();}).bounds(Math.max(4,width-228),28,100,20).build());
         zoomOut=addRenderableWidget(Button.builder(Component.literal("-"),b->changeZoom(-1)).bounds(Math.max(4,width-168),50,24,14).build());
         zoomIn=addRenderableWidget(Button.builder(Component.literal("+"),b->changeZoom(1)).bounds(Math.max(4,width-141),50,24,14).build());
@@ -297,10 +326,10 @@ public final class ProgressionScreen extends Screen {
         g.fill(0,0,width,height,0xFF13101D);
         g.fill(4,4,width-4,height-4,0xFF1A1725);
         line(g,"PROGRESSION · "+title(data,pathId),12,12,Math.max(20,width-160),0xFFE8DFC9);
-        int titleSpace=width-80-(phased()?118:0)-(!wideRails()&&!challengeLanes().isEmpty()?104:0);
+        int titleSpace=width-80-(phased()?118:0)-(!wideRails()&&!challengeLanes.isEmpty()?104:0);
         line(g,title(data,pathId)+(data==null?"":data.get("eligible").getAsBoolean()?"":"  [locked]"),69,34,titleSpace,0xFFD4C4F0);
         if(phaseToggle!=null){phaseToggle.visible=phased();phaseToggle.active=phaseUnlocked();phaseToggle.setMessage(Component.literal(unlimitedView?"Unlimited → Classic":phaseUnlocked()?"Classic → Unlimited":"Unlimited locked"));}
-        if(railToggle!=null){railToggle.visible=!wideRails()&&!challengeLanes().isEmpty();railToggle.active=railToggle.visible;railToggle.setMessage(Component.literal(challengeOnly?"Skills":"Challenges"));}
+        if(railToggle!=null){railToggle.visible=!wideRails()&&!challengeLanes.isEmpty();railToggle.active=railToggle.visible;railToggle.setMessage(Component.literal(challengeOnly?"Skills":"Challenges"));}
         JsonObject chosen=nodes.get(selection);
         boolean controls=data!=null&&graph!=null;
         if(zoomOut!=null){zoomOut.visible=controls&&!railsOnly();zoomOut.active=zoomStep>0;zoomOut.setMessage(Component.literal("-"));}
@@ -331,8 +360,8 @@ public final class ProgressionScreen extends Screen {
         if(data!=null&&graph!=null&&viewportBottom()>viewportTop()){
             line(g,(data.get("joined").getAsBoolean()?"Enrolled":"Not enrolled")+"   |   "+label(data.get("xp_channel").getAsString())+
                 " level "+data.get("rank").getAsInt()+"   |   "+data.get("points").getAsInt()+" points"+(data.has("debt")&&data.get("debt").getAsLong()>0?" | debt "+data.get("debt").getAsLong():""),12,53,Math.max(0,width-184),0xFFDBC895);
-            if(data.has("next_challenge")){
-                JsonObject challenge=data.getAsJsonObject("next_challenge");
+            if(nextChallenge!=null){
+                JsonObject challenge=nextChallenge;
                 line(g,"Next challenge: "+challenge.get("title").getAsString()+
                     " ("+challenge.get("progress").getAsInt()+"/"+challenge.get("goal").getAsInt()+")",
                     12,65,width-24,0xFFB8B3C6);
