@@ -61,7 +61,7 @@ public final class ClothingEmiPlugin implements EmiPlugin {
             example.set(ClothingComponents.TARTAN_PALETTE.get(),TartanPalette.of(6,8,15,12));
             registry.addRecipe(new Preview(id("/clothing/kilt"),
                     List.of(any,any,any,EmiStack.EMPTY,any),EmiStack.of(example),
-                    KILT_SLOTS,false,(r,i)->{
+                    KILT_SLOTS,(r,i)->{
                         var palette=new TartanPalette(r.nextInt(65536));
                         if(i<4)return stack(wool.get(palette.dye(i)));
                         var result=new ItemStack(ClothingItems.TARTAN_KILT.get());
@@ -81,7 +81,7 @@ public final class ClothingEmiPlugin implements EmiPlugin {
                 registry.addRecipe(new Preview(id("/clothing/recolor/"+name),
                         List.of(stack(garment),anyDye,EmiStack.EMPTY,anyDye,anyDye),
                         EmiStack.of(colored(garment,GarmentPalette.of(11,4,9).packed(),TrainingWeight.NORMAL)),
-                        RECOLOR_SLOTS,false,(r,i)->{
+                        RECOLOR_SLOTS,(r,i)->{
                             int before=r.nextInt(4096),after=r.nextInt(4096);
                             var tier=TrainingWeight.byId(r.nextInt(4));
                             if(i==0)return EmiStack.of(colored(garment,before,tier));
@@ -96,17 +96,18 @@ public final class ClothingEmiPlugin implements EmiPlugin {
                 var lead=EmiIngredient.of(WeightGarmentRecipe.leadTag(tier)).getEmiStacks().stream()
                         .filter(s->!s.isEmpty()&&WeightGarmentRecipe.leadTier(s.getItemStack())==tier).toList();
                 if(lead.isEmpty())continue;
-                var ingredient=EmiIngredient.of(lead);
+                var prior=TrainingWeight.byId(tier.id()-1);
+                int sample=GarmentPalette.of(11,4,9).packed();
+                var center=EmiStack.of(colored(garment,sample,prior));
+                var unit=EmiIngredient.of(lead);
                 registry.addRecipe(new Preview(id("/clothing/weight/"+name+"/"+tier.id()),
-                        List.of(stack(garment),ingredient),
-                        EmiStack.of(colored(garment,GarmentPalette.of(11,4,9).packed(),tier)),
-                        List.of(0,1),true,(r,i)->{
+                        List.of(unit,unit,unit,unit,center,unit,unit,unit,unit),
+                        EmiStack.of(colored(garment,sample,tier)),
+                        List.of(0,1,2,3,4,5,6,7,8),(r,i)->{
                             int palette=r.nextInt(4096);
-                            var prior=TrainingWeight.byId(r.nextInt(tier.id()));
-                            int leadIndex=r.nextInt(lead.size());
-                            if(i==0)return EmiStack.of(colored(garment,palette,prior));
-                            if(i==1)return lead.get(leadIndex);
-                            return EmiStack.of(colored(garment,palette,tier));
+                            if(i==4)return EmiStack.of(colored(garment,palette,prior));
+                            if(i==9)return EmiStack.of(colored(garment,palette,tier));
+                            return lead.get(r.nextInt(lead.size()));
                         }));
             }
         }
@@ -122,15 +123,14 @@ public final class ClothingEmiPlugin implements EmiPlugin {
         private final Frame frame;
         private final int seed;
         Preview(ResourceLocation id,List<EmiIngredient> inputs,EmiStack output,
-                List<Integer> slots,boolean shapeless,Frame frame){
-            super(inputs,output,id,shapeless);
+                List<Integer> slots,Frame frame){
+            super(inputs,output,id,false);
             this.slots=slots;this.frame=frame;this.seed=id.hashCode();
         }
         @Override public boolean supportsRecipeTree(){return false;}
         @Override public boolean hideCraftable(){return true;}
         @Override public void addWidgets(WidgetHolder widgets){
             widgets.addTexture(EmiTexture.EMPTY_ARROW,60,18);
-            if(shapeless)widgets.addTexture(EmiTexture.SHAPELESS,97,0);
             for(int cell=0;cell<9;cell++){
                 int index=slots.indexOf(cell);
                 int x=cell%3*18,y=cell/3*18;

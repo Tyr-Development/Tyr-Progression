@@ -14,8 +14,7 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
-/** One martial garment and one tagged lead unit, shapeless. Only upward
- * upgrades; no downgrade/refund or rewriting palette/custom-name data. */
+/** Eight matching lead units around a training garment add one weight tier. */
 public final class WeightGarmentRecipe extends CustomRecipe {
     private static final TagKey<Item> NUGGET=lead("nuggets/lead"), INGOT=lead("ingots/lead"), BLOCK=lead("storage_blocks/lead");
     private static TagKey<Item> lead(String id){return TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("c",id));}
@@ -35,25 +34,19 @@ public final class WeightGarmentRecipe extends CustomRecipe {
     public WeightGarmentRecipe(CraftingBookCategory category){super(category);}
     private record Match(ItemStack garment,TrainingWeight tier){}
     private static Match match(CraftingInput input){
-        ItemStack garment=ItemStack.EMPTY;
-        TrainingWeight tier=TrainingWeight.NORMAL;
-        for(int i=0;i<input.size();i++){
-            ItemStack stack=input.getItem(i);
-            if(stack.isEmpty())continue;
-            if(ClothingItems.isTrainingGarment(stack)){
-                if(!garment.isEmpty()||!ClothingApi.isNonProtective(stack))return null;
-                garment=stack;
-            }else{
-                if(tier!=TrainingWeight.NORMAL)return null;
-                tier=leadTier(stack);
-                if(tier==TrainingWeight.NORMAL)return null;
-            }
+        if(input.width()!=3||input.height()!=3)return null;
+        var garment=input.getItem(4);
+        if(!ClothingItems.isTrainingGarment(garment)||!ClothingApi.isNonProtective(garment))return null;
+        var tier=leadTier(input.getItem(0));
+        var current=garment.getOrDefault(ClothingComponents.TRAINING_WEIGHT.get(),TrainingWeight.NORMAL);
+        if(!current.canUpgradeTo(tier))return null;
+        for(int i=1;i<9;i++){
+            if(i!=4&&leadTier(input.getItem(i))!=tier)return null;
         }
-        if(garment.isEmpty()||!WeightedClothing.tier(garment).canUpgradeTo(tier))return null;
         return new Match(garment,tier);
     }
     @Override public boolean matches(CraftingInput input,Level level){return match(input)!=null;}
-    @Override public boolean canCraftInDimensions(int w,int h){return w*h>=2;}
+    @Override public boolean canCraftInDimensions(int w,int h){return w>=3&&h>=3;}
     @Override public ItemStack assemble(CraftingInput input,HolderLookup.Provider provider){
         Match match=match(input); if(match==null)return ItemStack.EMPTY;
         ItemStack result=match.garment().copyWithCount(1);

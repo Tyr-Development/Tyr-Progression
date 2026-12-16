@@ -19,7 +19,7 @@ public enum TrainingWeight {
         if(id<0||id>3)throw new IllegalArgumentException("Invalid training weight");
         return values()[id];
     }
-    public boolean canUpgradeTo(TrainingWeight target){return target.id>id;}
+    public boolean canUpgradeTo(TrainingWeight target){return target.id==id+1;}
 
     public record Loadout(BigDecimal multiplier,BigDecimal speedChange){
         public BigDecimal nominal(BigDecimal base,boolean verifiedPhysical,boolean fixed){
