@@ -210,7 +210,7 @@ public final class HarvestGeneration {
                 if(!hudGroup.isEmpty()){
                     var hud=new JsonObject();hud.addProperty("group",hudGroup);
                     var objective=new JsonObject();
-                    var examples=selected.stream().limit(2).map(HarvestGeneration::readableId).toList();
+                    var examples=examples(selected);
                     String message="Break "+String.join(" or ",examples)+(unarmored?" barehanded and unarmored":" barehanded");
                     if(selected.size()>examples.size())message+=" (or other eligible blocks)";
                     objective.addProperty("text",message.length()<=240?message:message.substring(0,240));
@@ -284,6 +284,13 @@ public final class HarvestGeneration {
         var params=new JsonObject();params.addProperty("tool",tool);params.addProperty("floor",floor);
         if(trial!=null)params.addProperty("trial_milestone",trial);
         effect.add("params",params);return effect;
+    }
+    private static List<String> examples(SortedSet<String> selected){
+        var familiar=java.util.stream.Stream.of("minecraft:stone","minecraft:copper_ore",
+            "minecraft:diamond_ore","minecraft:obsidian").filter(selected::contains);
+        var vanilla=java.util.stream.Stream.concat(familiar,selected.stream().filter(id->id.startsWith("minecraft:")))
+            .distinct().limit(2).toList();
+        return (vanilla.isEmpty()?selected.stream().limit(2):vanilla.stream()).map(HarvestGeneration::readableId).toList();
     }
     private static String readableId(String id){
         String[] parts=id.split(":",2);String name=parts[parts.length-1].replace('_',' ').replace('/',' ');

@@ -64,6 +64,31 @@ class HarvestGenerationTest {
         var next=io.github.heatwaveqc.tyr.progression.data.ChallengeHudSpec.select(path,track,lanes);
         assertFalse(next.getFirst().objective().text().contains("test wood:"));
     }
+    private static String trainingHint(Set<String> blocks){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var generator=raw.getAsJsonArray("harvest_generation").get(0).getAsJsonObject();
+        generator.remove("training_blocks");
+        generator.addProperty("hud_group","harvest");
+        var result=HarvestGeneration.expand(PATH,raw,(i,b)->Map.of("test:wood",blocks));
+        assertEquals(blocks,result.trials().get("test:wood"));
+        for(var entry:result.path().getAsJsonArray("milestones")){
+            var row=entry.getAsJsonObject();
+            if(row.get("id").getAsString().equals(HarvestGeneration.receipt(PATH,FAMILY,"test:wood")))
+                return row.getAsJsonObject("hud").getAsJsonArray("objectives").get(0).getAsJsonObject().get("text").getAsString();
+        }
+        throw new AssertionError("Missing harvest receipt");
+    }
+    @Test void familiarExamplesNeverNarrowTrainingOrImplyModdedTravel(){
+        for(String block:List.of("stone","copper_ore","diamond_ore","obsidian")){
+            var hint=trainingHint(Set.of("aether:ambrosium_ore","minecraft:andesite","minecraft:"+block));
+            int preferred=hint.indexOf(block.replace('_',' '));
+            assertTrue(preferred>=0&&preferred<hint.indexOf("andesite")&&!hint.contains("ambrosium"));
+        }
+        var single=trainingHint(Set.of("aether:ambrosium_ore","minecraft:stone"));
+        assertTrue(single.contains("stone")&&single.contains("other eligible blocks")&&!single.contains("ambrosium"));
+        var modded=trainingHint(Set.of("z:gem","a:ore","b:rock"));
+        assertTrue(modded.contains("a ore")&&modded.contains("b rock")&&!modded.contains("z gem"));
+    }
     @Test void sameReceiptGrantsNativeCompanionToolsWithoutChangingTrainingGraph(){
         var raw=JsonParser.parseString(JSON).getAsJsonObject();
         var row=raw.getAsJsonArray("harvest_generation").get(0).getAsJsonObject();
