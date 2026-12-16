@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
@@ -67,8 +66,7 @@ public final class MiningPrediction {
         Player player=event.getEntity();
         if(event.isCanceled()||!player.getAbilities().mayBuild||player.isCreative()||player.isSpectator()||event.getNewSpeed()<=0)return;
         for(var rule:rules){
-            if(!rule.kind().equals("native_speed")||!rule.eligible(player.getMainHandItem().isEmpty(),unarmored(player))
-                ||!Selectors.block(rule.selector(),event.getState()))continue;
+            if(!rule.kind().equals("native_speed")||!Selectors.block(rule.selector(),event.getState()))continue;
             var tool=NativeHarvest.representative(rule.tool());
             if(!tool.isEmpty()&&tool.isCorrectToolForDrops(event.getState())
                 &&tool.getDestroySpeed(event.getState())>=rule.amount())
@@ -79,15 +77,11 @@ public final class MiningPrediction {
         if(!ToolForms.usable(player))return;
         var rules=ActiveEffects.type(player,"native_speed_floor").stream()
             .map(a->speedRule(a.effect())).toList();
+        // ActiveEffects already enforces the unarmored, empty-hand floor requirements.
         applyFloor(event,rules);
     }
-    private static boolean unarmored(Player player){
-        for(ItemStack stack:player.getArmorSlots())if(!stack.isEmpty())return false;
-        return true;
-    }
     private static boolean heldMatches(Player player,BlockState state,Rule rule){
-        if(!player.getAbilities().mayBuild||player.isCreative()||player.isSpectator()||!player.isAlive()||
-           !rule.eligible(player.getMainHandItem().isEmpty(),unarmored(player))||!Selectors.block(rule.selector(),state))return false;
+        if(!player.getAbilities().mayBuild||player.isCreative()||player.isSpectator()||!player.isAlive())return false;
         String[] tools=rule.tool().split(",",-1);
         if(tools.length!=2||!Selectors.item(tools[0],player.getMainHandItem()))return false;
         var representative=NativeHarvest.representative(tools[1]);
@@ -97,14 +91,15 @@ public final class MiningPrediction {
         Player player=event.getEntity();
         if(!player.level().isClientSide())return;
         List<Rule> rules=ClientPowerSnapshot.mining(player);
-        double scale=MiningPredictionRules.scale(rules,s->Selectors.block(s,event.getState()),
-            player.getMainHandItem().isEmpty(),unarmored(player));
-        if(!event.isCanceled()&&event.getNewSpeed()>0)
-            for(var rule:rules)if(rule.kind().equals("held_speed")&&heldMatches(player,event.getState(),rule))scale+=rule.amount();
+        if(rules.isEmpty())return;
+        boolean empty=player.getMainHandItem().isEmpty(),bare=ClothingApi.isUnarmored(player);
+        double scale=MiningPredictionRules.scale(rules,s->Selectors.block(s,event.getState()),empty,bare);
         double flat=0;
         for(var rule:rules){
-            if(!rule.kind().equals("flat")||!rule.eligible(player.getMainHandItem().isEmpty(),unarmored(player))||
-                !Selectors.block(rule.selector(),event.getState()))continue;
+            if(!rule.eligible(empty,bare))continue;
+            if(rule.kind().equals("held_speed")&&!event.isCanceled()&&event.getNewSpeed()>0
+                &&Selectors.block(rule.selector(),event.getState())&&heldMatches(player,event.getState(),rule))scale+=rule.amount();
+            if(!rule.kind().equals("flat")||!Selectors.block(rule.selector(),event.getState()))continue;
             if(rule.tool().isEmpty()||io.github.heatwaveqc.tyr.progression.runtime.forms.DragonAttackContext.legalClawMining(player,event.getState()))
                 flat+=rule.amount();
         }
@@ -113,12 +108,14 @@ public final class MiningPrediction {
             if(flat>0&&speed>0)speed=io.github.heatwaveqc.tyr.progression.foundation.NativeSpecialtyMath.speed(speed,1,flat);
             event.setNewSpeed((float)speed);
         }
-        applyFloor(event,rules);
+        if(empty&&bare)applyFloor(event,rules);
     }
     public static boolean correctTool(Player player,BlockState state){
         if(!player.level().isClientSide())return false;
-        boolean empty=player.getMainHandItem().isEmpty(),bare=unarmored(player);
-        for(var rule:ClientPowerSnapshot.mining(player)){
+        var rules=ClientPowerSnapshot.mining(player);
+        if(rules.isEmpty())return false;
+        boolean empty=player.getMainHandItem().isEmpty(),bare=ClothingApi.isUnarmored(player);
+        for(var rule:rules){
             if(!rule.eligible(empty,bare)||!Selectors.block(rule.selector(),state))continue;
             if(rule.kind().equals("native")&&player.getAbilities().mayBuild&&NativeHarvest.correct(rule.tool(),state,rule.exclusions()))return true;
             if(rule.kind().equals("tier")&&rule.amount()>=EffectRuntime.requiredTier(state))return true;
