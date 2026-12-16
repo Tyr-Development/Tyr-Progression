@@ -142,7 +142,9 @@ public final class MiningUtilities {
         int budget=radial?0:(int)MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),
                 MechanicalSpec.integer(fx.params(),"max_blocks",16,1,32));
         if((radial?(radius<1||r.face()==null):budget<1)||!RUNNING.add(p.getUUID()))return;
-        NEXT.put(p.getUUID(),now+MechanicalSpec.integer(fx.params(),"cooldown_ticks",20,5,200));
+        // Even without a cooldown, tick drains at most one pending origin per player.
+        int cooldown=MechanicalSpec.integer(fx.params(),"cooldown_ticks",20,radial?0:5,200);
+        if(cooldown>0)NEXT.put(p.getUUID(),now+cooldown);
         try{
             if(radial){
                 var axis=BoundedVein.Axis.valueOf(r.face().getAxis().name());
