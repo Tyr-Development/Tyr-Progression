@@ -1,6 +1,10 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.library.scope.InvocationScope;
+import io.github.heatwaveqc.tyr.progression.foundation.UndeadDominionPolicy;
+import io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects;
+import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -18,6 +22,22 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  */
 public final class NativeLootBonuses {
     private NativeLootBonuses() {}
+
+    private static final InvocationScope<LootContext> LOOT_FORMULA = new InvocationScope<>();
+
+    public static <T> T inLootFormula(LootContext context, Supplier<T> formula) {
+        return LOOT_FORMULA.around(context, formula);
+    }
+
+    /** Only the queried attacker of this count or chance may receive an earned level. */
+    public static int lootingLevel(int nativeLevel, LivingEntity attacker) {
+        LootContext context = LOOT_FORMULA.current();
+        if (context == null || context.getParamOrNull(LootContextParams.ATTACKING_ENTITY) != attacker)
+            return nativeLevel;
+        if (attacker instanceof ServerPlayer player)
+            return nativeLevel + hunterLooting(player, context) + configuredLooting(player, context);
+        return UndeadDominionPolicy.addLooting(nativeLevel, LichServantEffects.looting(attacker, context));
+    }
 
     public static int monkFortune(ServerPlayer player, LootContext context) {
         if (player.isCreative() || player.isSpectator()
