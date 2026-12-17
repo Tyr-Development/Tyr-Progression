@@ -6,7 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import io.github.heatwaveqc.tyr.progression.foundation.PhysicalMasteryMath;
-import io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime;
+import io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects;
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,9 +33,8 @@ public abstract class VirtualEnchantmentMixin {
             ||p instanceof net.neoforged.neoforge.common.util.FakePlayer||NewbieMode.isNewbie(p)
             ||source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
         double earned=0;
-        for(var a:EffectRuntime.active(p))
-            if(a.effect().type().equals("virtual_protection"))
-                earned+=Math.max(0,a.effect().amountPerRank()*a.rank());
+        for(var a:ActiveEffects.type(p,"virtual_protection"))
+            earned+=Math.max(0,a.effect().amountPerRank()*a.rank());
         if(earned>0)cir.setReturnValue(PhysicalMasteryMath.protection(cir.getReturnValue(),PhysicalMasteryMath.earnedProtection(earned,apothicProtectionSupported())));
     }
     /** Pinned 2.11.0 native LivingEntityMixin passes raw EPF to ALCombatRules:

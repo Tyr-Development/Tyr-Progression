@@ -37,8 +37,8 @@ public final class SoulStep {
     private static void tick(PlayerTickEvent.Post event){
         if(!(event.getEntity() instanceof ServerPlayer p))return;
         int rank=0;
-        if(usable(p))for(var a:EffectRuntime.active(p))
-            if(a.effect().type().equals("soul_step"))rank=Math.max(rank,PhysicalMasteryMath.soulLevel(a.effect().amountPerRank()*a.rank()));
+        if(usable(p))for(var a:ActiveEffects.type(p,"soul_step"))
+            rank=Math.max(rank,PhysicalMasteryMath.soulLevel(a.effect().amountPerRank()*a.rank()));
         var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
         boolean prior=speed!=null&&speed.getModifier(ID)!=null;
         boolean terrain=rank>0&&p.level().getBlockState(p.getBlockPosBelowThatAffectsMyMovement()).is(BlockTags.SOUL_SPEED_BLOCKS);
