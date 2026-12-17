@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 import io.github.heatwaveqc.tyr.progression.foundation.MartialGarmentStyle;
 import io.github.heatwaveqc.tyr.progression.foundation.GarmentPalette;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
@@ -56,6 +59,17 @@ public final class ClothingItems {
             ITEMS.register("white_cap", () -> new ClothingItem(CAP_MATERIAL, ArmorItem.Type.HELMET));
     public static final DeferredItem<ClothingItem> LOINCLOTH =
             ITEMS.register("loincloth", () -> new ClothingItem(LOINCLOTH_MATERIAL, ArmorItem.Type.LEGGINGS));
+    // A plain item can fit multiple armor slots without acquiring armor stats or wear.
+    public static final DeferredItem<Item> BARBELL_PIERCING =
+            ITEMS.register("barbell_piercing", () -> new Item(new Item.Properties().stacksTo(1)) {
+                @Override
+                public boolean canEquip(ItemStack stack, EquipmentSlot slot, LivingEntity entity) {
+                    return switch (slot) {
+                        case HEAD, CHEST, LEGS, FEET -> true;
+                        default -> false;
+                    };
+                }
+            });
     // Shared recolorable accessories complete every style without forcing
     // identical style IDs on the four independently contributing slots.
     public static final DeferredHolder<ArmorMaterial,ArmorMaterial> HEADBAND_MATERIAL =
