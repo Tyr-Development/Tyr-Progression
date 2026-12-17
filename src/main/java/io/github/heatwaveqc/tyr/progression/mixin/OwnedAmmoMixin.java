@@ -2,7 +2,7 @@ package io.github.heatwaveqc.tyr.progression.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime;
+import io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects;
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
 import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,10 +25,8 @@ public abstract class OwnedAmmoMixin {
             ||!ItemStack.isSameItemSameComponents(ammo,new ItemStack(Items.ARROW))
             ||(p.getMainHandItem()!=weapon&&p.getOffhandItem()!=weapon))return amount;
         double chance=0;
-        for(var a:EffectRuntime.active(p)){
-            var fx=a.effect();
-            if(fx.type().equals("ammo_conservation"))chance+=MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),.5);
-        }
+        for(var a:ActiveEffects.type(p,"ammo_conservation"))
+            chance+=MechanicalSpec.scaled(a.effect().amountPerRank(),a.rank(),.5);
         // A zero native debit uses vanilla's non-recoverable/intangible ammunition path.
         return chance>0&&p.getRandom().nextDouble()<Math.min(.5,chance)?0:amount;
     }

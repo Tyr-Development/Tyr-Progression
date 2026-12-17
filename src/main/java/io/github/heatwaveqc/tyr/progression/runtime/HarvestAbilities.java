@@ -19,9 +19,9 @@ import java.util.List;
 /** Post-break loot replacement for explicitly unlocked, barehand-only harvesting techniques. */
 public final class HarvestAbilities {
     private HarvestAbilities() {}
-    private static boolean has(ServerPlayer p,String type,BlockState state) {
-        for (var a : EffectRuntime.active(p))
-            if (a.effect().type().equals(type) && Selectors.block(a.effect().selector(),state)) return true;
+    static boolean has(ServerPlayer p,String type,BlockState state) {
+        for (var a : ActiveEffects.type(p,type))
+            if (Selectors.block(a.effect().selector(),state)) return true;
         return false;
     }
 
@@ -30,9 +30,9 @@ public final class HarvestAbilities {
         if(NativeHarvest.canHarvest(player,state))return true;
         int required = EffectRuntime.requiredTier(state);
         if (required < 0) return false;
-        for (var a : EffectRuntime.active(player)) {
+        for (var a : ActiveEffects.type(player,"harvest_tier")) {
             var fx = a.effect();
-            if (fx.type().equals("harvest_tier") && Selectors.block(fx.selector(),state)
+            if (Selectors.block(fx.selector(),state)
                     && Math.min(fx.tier(),a.rank()) >= required) return true;
         }
         // Blocks requiring no special tool can still be hand-harvested.
