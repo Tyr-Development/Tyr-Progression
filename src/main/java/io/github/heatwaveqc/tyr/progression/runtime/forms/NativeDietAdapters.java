@@ -92,8 +92,7 @@ public final class NativeDietAdapters {
         var decision = decide(player, stack);
         boolean eligible = DietPermissions.dragonDrink(player,stack)
             || JawrFormState.present(player,"vampire")
-               && (DietPermissions.permits(player,stack,"alcohol")
-                   ||DietPermissions.permits(player,stack,"recreational_drink"))
+               && DietPermissions.permitsDrink(player,stack)
             || GildedMechanics.permissionOnlyDrink(player,stack);
         return NativeDietPolicy.permissionOnly(true,true,eligible,
             decision.outcome()==FoodDecisionResolver.Outcome.NUTRITION,
@@ -152,20 +151,20 @@ public final class NativeDietAdapters {
         Map<String, FoodPreviewWire.Entry> base =
             FoodPolicyRegistry.clientPreview(player, profiles);
         Map<String, FoodPreviewWire.Entry> projected = new HashMap<>(base);
-        boolean gilded=GildedMechanics.hasFoodRestrictions(player);
-        boolean conditional=GildedMechanics.hasPotentialStackException(player);
+        var restrictions=GildedMechanics.foodRestrictions(player);
+        boolean conditional=GildedMechanics.hasPotentialStackException(restrictions);
         for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
             ItemStack stack=BuiltInRegistries.ITEM.get(id).getDefaultInstance();
             if (stack.get(DataComponents.FOOD)==null) continue;
             String item=id.toString();
             FoodPreviewWire.Entry original=base.get(item);
             boolean strictDenied=original!=null && original.denied();
-            if(gilded && !strictDenied && !GildedMechanics.foodAllowed(player,stack)) {
+            if(!restrictions.isEmpty() && !strictDenied && !GildedMechanics.foodAllowed(player,stack,restrictions)) {
                 if (conditional) {
                     ItemStack marked=stack.copy();
                     CustomData.update(DataComponents.CUSTOM_DATA, marked,
                         data->data.putBoolean("tyr_progression:lava_caught",true));
-                    if(GildedMechanics.foodAllowed(player,marked)) {
+                    if(GildedMechanics.foodAllowed(player,marked,restrictions)) {
                         projected.put(item,FoodPreviewWire.Entry.lavaConditional(original));
                         continue;
                     }
