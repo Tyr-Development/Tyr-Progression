@@ -45,8 +45,10 @@ if not wear_path.is_file():
     issues.append("missing OwnedWearMixin runtime handler")
 else:
     wear = wear_path.read_text(encoding="utf-8")
+    if "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V" not in wear:
+        issues.append("OwnedWearMixin must target the shared NeoForge wear overload")
     if not re.search(
-        r"private\s+int\s+tmm\$ownedUnbreaking\s*\(\s*int\s+\w+\s*,\s*int\s+\w+\s*,\s*ServerLevel\s+\w+\s*,\s*ServerPlayer\s+\w+\s*,\s*Consumer<Item>\s+\w+\s*\)",
+        r"private\s+int\s+tmm\$ownedUnbreaking\s*\(\s*int\s+\w+\s*,\s*int\s+\w+\s*,\s*ServerLevel\s+\w+\s*,\s*LivingEntity\s+\w+\s*,\s*Consumer<Item>\s+\w+\s*\)",
         wear,
     ):
         issues.append("OwnedWearMixin must capture modified damage PLUS complete original ItemStack.hurtAndBreak arguments")

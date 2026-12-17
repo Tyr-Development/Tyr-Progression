@@ -1,10 +1,5 @@
 package io.github.heatwaveqc.tyr.progression.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import io.github.heatwaveqc.tyr.progression.runtime.NativeLootBonuses;
-import net.minecraft.core.Holder;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 import io.github.heatwaveqc.tyr.progression.foundation.PhysicalMasteryMath;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
@@ -19,14 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Supply earned levels at the native calculation without changing equipped items. */
 @Mixin(EnchantmentHelper.class)
-public abstract class VirtualEnchantmentMixin {
-    @ModifyReturnValue(method="getEnchantmentLevel", at=@At("RETURN"))
-    private static int tyr$effectiveLooting(int level, Holder<Enchantment> enchantment, LivingEntity attacker) {
-        return enchantment.is(Enchantments.LOOTING) ? NativeLootBonuses.lootingLevel(level, attacker) : level;
-    }
-
+public abstract class VirtualProtectionMixin {
     @Inject(method="getDamageProtection",at=@At("RETURN"),cancellable=true)
     private static void tmm$protection(ServerLevel level,LivingEntity entity,DamageSource source,CallbackInfoReturnable<Float> cir){
         if(!(entity instanceof ServerPlayer p)||!p.isAlive()||p.isCreative()||p.isSpectator()

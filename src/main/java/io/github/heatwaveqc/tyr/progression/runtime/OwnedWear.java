@@ -19,8 +19,8 @@ public final class OwnedWear {
             ||p.getItemBySlot(EquipmentSlot.LEGS)==stack||p.getItemBySlot(EquipmentSlot.FEET)==stack;
         if(!main&&!off&&!armor)return damage;
         double sum=0;int cap=0;
-        for(var a:EffectRuntime.active(p)){
-            var fx=a.effect();if(!fx.type().equals("virtual_unbreaking")||!Selectors.item(fx.selector(),stack))continue;
+        for(var a:ActiveEffects.type(p,"virtual_unbreaking")){
+            var fx=a.effect();if(!Selectors.item(fx.selector(),stack))continue;
             String slot=fx.params().getOrDefault("slot","equipped");
             if(slot.equals("mainhand")&&!main||slot.equals("offhand")&&!off||slot.equals("armor")&&!armor)continue;
             sum+=MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),64);cap=Math.max(cap,MechanicalSpec.integer(fx.params(),"max_total",32,1,64));
