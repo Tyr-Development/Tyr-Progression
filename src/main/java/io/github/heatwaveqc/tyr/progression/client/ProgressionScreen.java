@@ -123,6 +123,11 @@ public final class ProgressionScreen extends Screen {
     private static boolean reward(JsonObject n){return n.has("auto")&&n.get("auto").getAsBoolean();}
     private static boolean toggle(JsonObject n){return n.has("activation_mode")&&n.get("activation_mode").getAsString().equals("toggle")&&n.get("owned").getAsInt()>0;}
     private static boolean mastered(JsonObject n){return n.get("owned").getAsInt()>=n.get("maximum").getAsInt();}
+    private static String rewardStatus(JsonObject node,boolean detail){
+        if(!mastered(node))return detail?"Challenge reward":"Challenge";
+        if(!node.get("eligible").getAsBoolean())return "Inactive";
+        return detail?"Challenge earned":"Earned";
+    }
     private int columns(){return Math.max(1,Math.min(16,(int)((((viewportRight()-viewportLeft()-16)/zoom())+GAP_X)/(NODE_W+GAP_X))));}
     private static String group(JsonObject n){return n.has("choice_group")?n.get("choice_group").getAsString():"";}
     private List<String> options(String group){return nodes.entrySet().stream().filter(e->group(e.getValue()).equals(group)&&onCanvas(e.getValue())&&e.getValue().get("owned").getAsInt()==0).map(Map.Entry::getKey).toList();}
@@ -431,7 +436,7 @@ public final class ProgressionScreen extends Screen {
                 String first=font.plainSubstrByWidth(name,NODE_W-8);
                 line(g,first,x+4,y+3,NODE_W-8,0xFFF2EDEA);
                 if(first.length()<name.length())line(g,name.substring(first.length()).stripLeading(),x+4,y+12,NODE_W-8,0xFFF2EDEA);
-                String status=reward(n)?(mastered(n)?"Earned":"Challenge"):rank+"/"+max;
+                String status=reward(n)?rewardStatus(n,false):rank+"/"+max;
                 if(mastered(n)&&!reward(n))status+=" ✓";
                 line(g,status,x+4,y+21,NODE_W-(toggle(n)?32:8),a);
                 if(toggle(n)){
@@ -459,7 +464,7 @@ public final class ProgressionScreen extends Screen {
                 int y=viewportBottom()+4;
                 var source=selectedSource(chosen);
                 int price=source==null?chosen.get("price").getAsInt():source.get("price").getAsInt();
-                String detail=reward(chosen)?(mastered(chosen)?"Challenge earned":"Challenge reward"):mastered(chosen)?"Mastered":price+" point"+(price==1?"":"s")+" via "+label(selectedCurrency(chosen));
+                String detail=reward(chosen)?rewardStatus(chosen,true):mastered(chosen)?"Mastered":price+" point"+(price==1?"":"s")+" via "+label(selectedCurrency(chosen));
                 if(!reward(chosen)&&!mastered(chosen)&&data.has("wallets"))for(var walletEntry:data.getAsJsonArray("wallets")){
                     var wallet=walletEntry.getAsJsonObject();
                     if(wallet.get("id").getAsString().equals(selectedCurrency(chosen))){detail+=" · "+wallet.get("points").getAsInt()+" available";break;}
