@@ -41,21 +41,18 @@ public final class HarvestAbilities {
 
     public static void blockDrops(ServerPlayer player,BlockDropsEvent event) {
         if (player.isCreative() || player.isSpectator() || event.isCanceled()
-                || !player.getMainHandItem().isEmpty() || !event.getTool().isEmpty()
-                || event.getBlockEntity() != null) return;
+                || !player.getMainHandItem().isEmpty() || !event.getTool().isEmpty()) return;
+        // NeoForge computed XP from the real fist, not the Silk tool used by the original loot roll.
+        if(NativeHarvest.silkDrops(player,event)){
+            event.setDroppedExperience(0);
+            return;
+        }
+        // Legacy Treasure Hand and Glass Touch must not replace block-entity drops.
+        if(event.getBlockEntity()!=null)return;
         BlockState state = event.getState();
         BlockPos pos = event.getPos();
         if (state.getDestroySpeed(event.getLevel(),pos) < 0
                 || !canHarvestBarehand(player,state)) return;
-        // Fortune is now an effective enchantment level in the original loot
-        // computation (MonkFortuneMixin), not a second drop roll here.
-        // New virtual Silk Touch is applied in the original loot context.
-        // The legacy treasure_hand reroll remains for old configurations.
-        if(NativeHarvest.silkDrops(player,event)){
-            // Vanilla Silk Touch suppresses ore XP; event retains the actual fist.
-            event.setDroppedExperience(0);
-            return;
-        }
         if (TreasureRuntime.matches(player,state)
                 && "silk".equals(ModeRuntime.value(player,"treasure"))) {
             ItemStack contextTool = new ItemStack(Items.NETHERITE_PICKAXE);

@@ -142,10 +142,12 @@ public final class NativeHarvest {
         var level=p.serverLevel();
         if(!level.hasChunkAt(pos)||SpellMiningScope.captures(level,pos))return original.getAsBoolean();
         var state=level.getBlockState(pos);
-        if(state.isAir()||state.getDestroySpeed(level,pos)<0||level.getBlockEntity(pos)!=null
+        if(state.isAir()||state.getDestroySpeed(level,pos)<0
             ||!level.mayInteract(p,pos))return original.getAsBoolean();
+        if(state.hasBlockEntity()&&!silkSelected(p,state))return original.getAsBoolean();
         var scope=new Scope(p,level,pos.immutable());
-        boolean train=parent==null&&scope.barehand;
+        // Block entities participate in native Silk loot, never material or submerged trials.
+        boolean train=parent==null&&scope.barehand&&!state.hasBlockEntity();
         var trials=train?eligibleTrials(p,state):List.<Trial>of();
         // Snapshot the real actor and pre-break harvest permission; a new tier
         // unlocked by this break must not retroactively qualify the same block.
@@ -215,12 +217,13 @@ public final class NativeHarvest {
             net.minecraft.world.entity.Entity entity,ItemStack real){
         var scope=SCOPE.get();
         if(!(entity instanceof ServerPlayer player)||!exactScope(scope,player,level,pos)
-                ||!scope.barehand||!real.isEmpty()||!ToolForms.usable(player)||level.getBlockEntity(pos)!=null)return real;
+                ||!scope.barehand||!real.isEmpty()||!ToolForms.usable(player))return real;
         boolean silk=silkSelected(player,state)&&HarvestAbilities.canHarvestBarehand(player,state);
+        // The live block may already be gone. Use the original state for non-Silk exclusions.
+        if(!silk&&state.hasBlockEntity())return real;
         // Keep old paths' legacy Silk reroll behavior unchanged unless they explicitly adopt the new mode.
         if(!silk&&TreasureRuntime.unlocked(player)
             &&"silk".equals(ModeRuntime.value(player,"treasure")))return real;
-        var shears=ToolForms.shearTool(player,state);
         var material=materialTool(player,state);
         if(silk){
             // Silk has precedence over the shear form; prefer an earned correct tool.
@@ -231,6 +234,7 @@ public final class NativeHarvest {
             scope.virtual=tool;scope.silk=true;scope.fortuneMaterialized=false;
             return tool;
         }
+        var shears=ToolForms.shearTool(player,state);
         var tool=shears.isEmpty()?material:shears;
         // Only the actual barehand break may materialize a virtual enchantment.
         // Shear/Silk modes keep their existing mutually exclusive loot behavior.
