@@ -3,7 +3,7 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 import java.util.*;
 import java.util.function.*;
 
-/** Independently implemented bounded flood traversal. Only a committed break expands the frontier. */
+/** Independently implemented bounded flood traversal. Only an accepted neighbor expands the frontier. */
 public final class BoundedVein {
     private BoundedVein(){}
     public enum Axis { X,Y,Z }

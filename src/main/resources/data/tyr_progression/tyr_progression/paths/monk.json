@@ -3230,7 +3230,7 @@
           "params": {
             "radius": 6,
             "max_blocks": 15,
-            "cooldown_ticks": 20,
+            "cooldown_ticks": 0,
             "sneak_only": false,
             "requires_not_sneaking": true
           }
