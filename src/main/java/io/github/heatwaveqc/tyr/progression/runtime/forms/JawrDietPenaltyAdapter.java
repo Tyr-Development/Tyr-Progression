@@ -33,8 +33,7 @@ public final class JawrDietPenaltyAdapter {
         boolean recreational = stack.getUseAnimation() == UseAnim.DRINK
             && Selectors.item("#c:food/recreational", stack);
         boolean unlocked = recreational
-            && (DietPermissions.permits(player,stack,"recreational_drink")
-                || DietPermissions.permits(player,stack,"alcohol"));
+            && DietPermissions.permitsDrink(player,stack);
         return NativeDietPolicy.suppressVampireFoodPenalty(
             JawrFormState.present(player,"vampire"), edible, denied,
             FoodPolicyRegistry.universallyPermitted(stack),

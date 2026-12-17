@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import java.util.*;
@@ -51,11 +50,11 @@ public final class GildedMechanics {
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);
     }
     private static boolean owns(ServerPlayer p,String name){
-        return usable(p)&&EffectRuntime.active(p).stream().anyMatch(a->a.effect().type().equals(name));
+        return usable(p)&&ActiveEffects.has(p,name);
     }
     public static boolean piglinKin(ServerPlayer p,boolean alarm){
-        return usable(p)&&EffectRuntime.active(p).stream().anyMatch(a->a.effect().type().equals("piglin_kinship")
-            &&(!alarm||MechanicalSpec.bool(a.effect().params(),"alarm_protection",true)));
+        return usable(p)&&ActiveEffects.type(p,"piglin_kinship").stream()
+            .anyMatch(a->!alarm||MechanicalSpec.bool(a.effect().params(),"alarm_protection",true));
     }
     public static void fireDamage(LivingIncomingDamageEvent e){
         if(e.getEntity() instanceof ServerPlayer p&&e.getSource().is(DamageTypeTags.IS_FIRE)&&owns(p,"fire_immunity"))e.setCanceled(true);
@@ -82,9 +81,9 @@ public final class GildedMechanics {
             stack.is(Items.GOLDEN_SHOVEL)?Items.DIAMOND_SHOVEL:
             stack.is(Items.GOLDEN_HOE)?Items.DIAMOND_HOE:null;
         if(representative==null||!new ItemStack(representative).isCorrectToolForDrops(state))return false;
-        for(var a:EffectRuntime.active(p)){
+        for(var a:ActiveEffects.type(p,"held_harvest_tier")){
             var fx=a.effect();
-            if(fx.type().equals("held_harvest_tier")&&fx.tier()>=tier&&Selectors.item(fx.weapon(),stack)
+            if(fx.tier()>=tier&&Selectors.item(fx.weapon(),stack)
                 &&Selectors.block(fx.selector(),state))return true;
         }
         return false;
@@ -122,9 +121,17 @@ public final class GildedMechanics {
     public static boolean foodAllowed(ServerPlayer p,ItemStack stack){
         if (!usable(p) || (!baseFood(stack) && stack.getFoodProperties(p)==null
                 && !FoodPolicyRegistry.customUse(stack))) return true;
-        for (var a:EffectRuntime.active(p)) {
+        return foodAllowed(p,stack,ActiveEffects.type(p,"food_restriction"));
+    }
+
+    /** Resolve once for a synchronous preview of component-backed foods. */
+    public static List<EffectRuntime.Active> foodRestrictions(ServerPlayer p){
+        return usable(p) ? ActiveEffects.type(p,"food_restriction") : List.of();
+    }
+
+    public static boolean foodAllowed(ServerPlayer p,ItemStack stack,List<EffectRuntime.Active> restrictions){
+        for (var a:restrictions) {
             var fx=a.effect();
-            if (!fx.type().equals("food_restriction")) continue;
             boolean lava=MechanicalSpec.bool(fx.params(),"lava_caught",false)
                 && lavaCaught(stack);
             boolean permittedDrink = beverageAllowed(p, stack, fx);
@@ -146,8 +153,7 @@ public final class GildedMechanics {
     private static boolean beverageAllowed(ServerPlayer p,ItemStack stack,Definition.Effect fx){
         if(stack.getUseAnimation()!=UseAnim.DRINK)return false;
         return MechanicalSpec.bool(fx.params(),"drink_permission",false)
-                  &&(DietPermissions.permits(p,stack,"alcohol")
-                     ||DietPermissions.permits(p,stack,"recreational_drink"))
+                  &&DietPermissions.permitsDrink(p,stack)
             ||MechanicalSpec.bool(fx.params(),"baseline_alcohol",false)
                   &&Selectors.item("#c:foods/alcohol",stack);
     }
@@ -157,9 +163,8 @@ public final class GildedMechanics {
         if(!usable(p)||stack.isEmpty()||stack.getUseAnimation()!=UseAnim.DRINK
                 ||FoodPolicyRegistry.universallyPermitted(stack)) return false;
         boolean any=false;
-        for(var a:EffectRuntime.active(p)){
-            if(!a.effect().type().equals("food_restriction")
-                    ||!gildedEffect(a))continue;
+        for(var a:ActiveEffects.type(p,"food_restriction")){
+            if(!gildedEffect(a))continue;
             any=true;
             if(nativeGildedAllowed(stack,
                  MechanicalSpec.bool(a.effect().params(),"lava_caught",false)
@@ -170,39 +175,25 @@ public final class GildedMechanics {
     }
 
     /** Dynamic stack provenance cannot be represented as a per-item client veto. */
-    public static boolean hasPotentialStackException(ServerPlayer p) {
-        if (!usable(p)) return false;
-        return EffectRuntime.active(p).stream().anyMatch(a ->
-            a.effect().type().equals("food_restriction")
-            && MechanicalSpec.bool(a.effect().params(),"lava_caught",false));
+    public static boolean hasPotentialStackException(List<EffectRuntime.Active> restrictions) {
+        return restrictions.stream().anyMatch(a -> MechanicalSpec.bool(a.effect().params(),"lava_caught",false));
     }
 
     /** Exact active effects are part of the client projection invalidation key. */
     public static String foodPolicyFingerprint(ServerPlayer p) {
         if (!usable(p)) return "";
-        return EffectRuntime.active(p).stream()
-            .filter(a -> Set.of("food_restriction","diet_permission").contains(a.effect().type()))
+        return java.util.stream.Stream.concat(ActiveEffects.type(p,"food_restriction").stream(),
+                ActiveEffects.type(p,"diet_permission").stream())
             .map(a -> a.id() + "=" + a.rank() + ":" + a.effect())
             .sorted().collect(java.util.stream.Collectors.joining("\\n"));
     }
 
-    public static boolean hasFoodRestrictions(ServerPlayer p) {
-        return usable(p) && EffectRuntime.active(p).stream()
-            .anyMatch(a -> a.effect().type().equals("food_restriction"));
-    }
-
-    public static void foodStart(LivingEntityUseItemEvent.Start e){
-        if(e.getEntity() instanceof ServerPlayer p&&!foodAllowed(p,e.getItem()))e.setCanceled(true);
-    }
-    public static void foodTick(LivingEntityUseItemEvent.Tick e){
-        if(e.getEntity() instanceof ServerPlayer p&&!foodAllowed(p,e.getItem()))e.setCanceled(true);
-    }
     public static void ore(ServerPlayer p,BlockDropsEvent e){
         if(!usable(p)||e.isCanceled()||e.getDrops().isEmpty()||e.getTool().getEnchantmentLevel(p.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SILK_TOUCH))>0)return;
         var emitted=new HashSet<String>();
-        for(var a:EffectRuntime.active(p)){
+        for(var a:ActiveEffects.type(p,"ore_practice")){
             var fx=a.effect();
-            if(fx.type().equals("ore_practice")&&Selectors.block(fx.selector(),e.getState())&&emitted.add(fx.params().get("event")))
+            if(Selectors.block(fx.selector(),e.getState())&&emitted.add(fx.params().get("event")))
                 ProgressionApi.recordExternal(p,fx.params().get("event"));
         }
     }
@@ -211,7 +202,7 @@ public final class GildedMechanics {
         if(e.isCanceled()||hook.level().isClientSide||!(e.getEntity() instanceof ServerPlayer p)||hook.getPlayerOwner()!=p||!usable(p)
             ||!GildedLavaFishing.genuineCatch(hook,p)
             ||e.getDrops().stream().allMatch(ItemStack::isEmpty))return;
-        var effects=EffectRuntime.active(p).stream().filter(a->a.effect().type().equals("lava_fishing_practice")).toList();
+        var effects=ActiveEffects.type(p,"lava_fishing_practice");
         if(effects.isEmpty())return;
         long now=p.server.overworld().getGameTime();
         var history=CAUGHT.computeIfAbsent(p.server,server->new HashMap<>());
