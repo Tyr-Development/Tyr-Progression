@@ -21,7 +21,7 @@ public final class MiningPredictionRules {
             if(!Double.isFinite(amount)||Math.abs(amount)>(kind.equals("native_speed")?2000000:1000000)||tool==null)
                 throw new IllegalArgumentException("Invalid mining value");
             switch(kind){
-                case "speed" -> {if(!tool.isEmpty())throw new IllegalArgumentException("Unexpected tool");}
+                case "speed","palm" -> {if(!tool.isEmpty())throw new IllegalArgumentException("Unexpected tool");}
                 case "flat" -> {if(!SetHolder.FLAT_TOOLS.contains(tool)||amount<0)throw new IllegalArgumentException("Invalid flat mining rule");}
                 case "native" -> {if(!tool.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||tool.length()>256||amount!=0)
                     throw new IllegalArgumentException("Invalid native harvest tool");}

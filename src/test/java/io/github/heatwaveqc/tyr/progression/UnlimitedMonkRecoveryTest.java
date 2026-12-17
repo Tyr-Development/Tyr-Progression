@@ -114,14 +114,14 @@ class UnlimitedMonkRecoveryTest {
                 }
                 var expected=authored.get(id);
                 if(id.equals("tyr_progression:unlimited/resonant_palm")||id.equals("tyr_progression:unlimited/shattering_palm")){
-                    // #103 changes the crouch controls and text. #124 allows consecutive area breaks.
+                    // #103 changes the crouch controls and text. #124 and #128 allow consecutive areas and veins.
                     expected=expected.deepCopy();
                     expected.remove("description");
                     mechanical.remove("description");
                     var params=expected.getAsJsonArray("effects").get(0).getAsJsonObject().getAsJsonObject("params");
                     params.addProperty("sneak_only",false);
                     params.addProperty("requires_not_sneaking",true);
-                    if(id.equals("tyr_progression:unlimited/shattering_palm"))params.addProperty("cooldown_ticks",0);
+                    params.addProperty("cooldown_ticks",0);
                 }
                 assertEquals(expected,mechanical,"Do not silently change donor balance or gates");
                 if(s.get("base_cost").getAsInt()>0){

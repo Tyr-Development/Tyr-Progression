@@ -16,6 +16,10 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import io.github.heatwaveqc.tyr.progression.network.PassivePowerNetwork.Palm;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
+import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -25,24 +29,27 @@ public final class MiningUtilities {
     @FunctionalInterface public interface Guard { boolean permits(ServerPlayer player,BlockPos pos,boolean reveal); }
     private static final List<Guard> GUARDS=new CopyOnWriteArrayList<>();
     public static void registerGuard(Guard guard){GUARDS.add(Objects.requireNonNull(guard));}
-    private record Receipt(ServerLevel level,BlockPos pos,BlockState state,ItemStack hand,String effect,long tick,BlockDropsEvent event,Direction face,float hardness,boolean grounded){}
-    private static final Map<UUID,Receipt> PENDING=new HashMap<>();
+    // One snapshot per native START. A preview never grants permission to break a block.
+    private record Selection(ServerLevel level,ItemStack hand,EffectRuntime.Active power,
+                             Map<BlockPos,BlockState> blocks,Palm view){}
+    private static final Map<UUID,Selection> MINING=new HashMap<>();
+    private static final Map<UUID,Palm> SENT=new HashMap<>();
     private static final Map<UUID,Long> NEXT=new HashMap<>();
-    private static final Set<UUID> RUNNING=new HashSet<>();
     private static final ThreadLocal<NativeBreak> NATIVE=new ThreadLocal<>();
     private static final class NativeBreak {
-        final ServerPlayer player;final BlockPos pos;final ItemStack hand;
-        final Direction face;final float hardness;final boolean grounded;
-        Receipt receipt;boolean bulk;
-        NativeBreak(ServerPlayer p,BlockPos pos,Direction face,float hardness){
-            player=p;this.pos=pos.immutable();hand=p.getMainHandItem();this.face=face;this.hardness=hardness;
-            grounded=p.onGround()&&!p.isFallFlying()&&!p.getAbilities().flying;
-        }
+        final ServerPlayer player;
+        final BlockPos pos;
+        BlockDropsEvent drops;
+        boolean bulk;
+        NativeBreak(ServerPlayer player,BlockPos pos){this.player=player;this.pos=pos;}
     }
     private static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
         &&p.getServer()!=null&&p.getServer().getPlayerList().getPlayer(p.getUUID())==p;}
     private static boolean allowed(ServerPlayer p,ServerLevel level,BlockPos pos,boolean reveal){
         if(!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos)||!level.mayInteract(p,pos))return false;
+        return guardsPermit(p,pos,reveal);
+    }
+    private static boolean guardsPermit(ServerPlayer p,BlockPos pos,boolean reveal){
         for(var guard:GUARDS)try{if(!guard.permits(p,pos,reveal))return false;}catch(RuntimeException|LinkageError bad){return false;}
         return true;
     }
@@ -53,132 +60,187 @@ public final class MiningUtilities {
             &&(fx.emptyHand()?hand.isEmpty():!hand.isEmpty()&&Selectors.item(fx.weapon(),hand))
             &&(!MechanicalSpec.bool(fx.params(),"sneak_only",true)||p.isCrouching());
     }
-    /** Capture the actual hit face BEFORE the origin disappears; no guessed plane. */
-    private static Direction hitFace(ServerPlayer p,BlockPos pos){
+    private static BlockHitResult aim(ServerPlayer p){
         var eye=p.getEyePosition();
         var end=eye.add(p.getLookAngle().scale(p.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE)));
-        BlockHitResult hit=p.serverLevel().clip(new ClipContext(eye,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p));
-        return hit.getType()==HitResult.Type.BLOCK&&hit.getBlockPos().equals(pos)?hit.getDirection():null;
+        return p.serverLevel().clip(new ClipContext(eye,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p));
     }
-    /** Own only the outer native player break, never a nested modded bulk break or a simulated drop. */
+    private static boolean permitted(ServerPlayer p,BlockPos pos,boolean preview){
+        if(p.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64||!allowed(p,p.serverLevel(),pos,false))return false;
+        // The native break event still performs authorization at completion.
+        return !preview||!p.blockActionRestricted(p.serverLevel(),pos,p.gameMode.getGameModeForPlayer())&&guardsPermit(p,pos,true);
+    }
+    private static boolean harvest(ServerPlayer p,BlockPos pos,BlockState state,EffectRuntime.Active a){
+        ItemStack hand=p.getMainHandItem();
+        return !state.isAir()&&!state.hasBlockEntity()&&eligible(a,p,state,hand)
+            &&(hand.isEmpty()||hand.isCorrectToolForDrops(state))&&state.canHarvestBlock(p.serverLevel(),pos,p);
+    }
+    private static Iterable<BlockPos> neighbors(BlockPos pos){
+        var result=new ArrayList<BlockPos>(6);
+        for(Direction d:Direction.values())result.add(pos.relative(d));
+        return result;
+    }
+    private static Selection select(ServerPlayer p,BlockHitResult hit,List<EffectRuntime.Active> powers){
+        var level=p.serverLevel();
+        var center=hit.getBlockPos();
+        if(hit.getType()!=HitResult.Type.BLOCK||!permitted(p,center,true))return null;
+        var origin=level.getBlockState(center);
+        var a=powers.stream().filter(x->x.effect().amountPerRank()>0&&harvest(p,center,origin,x))
+            .min(Comparator.comparingInt((EffectRuntime.Active x)->x.effect().type().equals("vein_mining")?0:1)
+                .thenComparing(EffectRuntime.Active::id)).orElse(null);
+        if(a==null)return null;
+        float hardness=origin.getDestroySpeed(level,center);
+        if(!Float.isFinite(hardness)||hardness<=0)return null;
+        var fx=a.effect();
+        boolean radial=fx.type().equals("radial_mining");
+        var blocks=new LinkedHashMap<BlockPos,BlockState>();
+        var total=new DoubleSummaryStatistics();
+        total.accept(hardness);
+        blocks.put(center,origin);
+        double ratio=radial?MechanicalSpec.number(fx.params(),"hardness_multiplier",3,1,3):0;
+        java.util.function.Predicate<BlockPos> add=pos->{
+            if(!permitted(p,pos,true))return false;
+            var state=level.getBlockState(pos);
+            if((!radial&&state.getBlock()!=origin.getBlock())||!harvest(p,pos,state,a))return false;
+            float h=state.getDestroySpeed(level,pos);
+            if(!Float.isFinite(h)||h<0||radial&&!BoundedVein.radialHardness(hardness,h,ratio))return false;
+            total.accept(h);
+            blocks.put(pos,state);
+            return true;
+        };
+        if(radial){
+            int radius=(int)MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),MechanicalSpec.integer(fx.params(),"max_radius",3,1,3));
+            if(radius<1)return null;
+            var axis=BoundedVein.Axis.valueOf(hit.getDirection().getAxis().name());
+            boolean raised=p.onGround()&&!p.isFallFlying()&&!p.getAbilities().flying
+                &&MechanicalSpec.bool(fx.params(),"grounded_wall_anchor",false);
+            for(var offset:BoundedVein.plane(axis,radius,raised))
+                add.test(center.offset(offset.x(),offset.y(),offset.z()));
+        }else{
+            int radius=MechanicalSpec.integer(fx.params(),"radius",6,1,8);
+            int budget=(int)MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),MechanicalSpec.integer(fx.params(),"max_blocks",16,1,32));
+            BoundedVein.walk(center,budget,1+6*(budget+1),MiningUtilities::neighbors,
+                pos->pos.distSqr(center)<=radius*radius&&add.test(pos));
+        }
+        var view=new Palm(level.dimension().location().toString(),List.copyOf(blocks.keySet()),(float)(hardness/total.getSum()));
+        return new Selection(level,p.getMainHandItem(),a,blocks,view);
+    }
+    private static boolean active(ServerPlayer p,Selection s){
+        return usable(p)&&p.serverLevel()==s.level()&&p.getMainHandItem()==s.hand()
+            &&ActiveEffects.type(p,s.power().effect().type()).contains(s.power());
+    }
+    private static void show(ServerPlayer p,Palm view){
+        if(view.equals(SENT.getOrDefault(p.getUUID(),Palm.CLEAR)))return;
+        if(view.blocks().isEmpty())SENT.remove(p.getUUID());
+        else SENT.put(p.getUUID(),view);
+        PacketDistributor.sendToPlayer(p,view);
+    }
+    private static void update(ServerPlayer p,BlockPos start){
+        var id=p.getUUID();
+        if(usable(p)&&p.serverLevel().getGameTime()>=NEXT.getOrDefault(id,0L)){
+            var powers=new ArrayList<>(ActiveEffects.type(p,"vein_mining"));
+            powers.addAll(ActiveEffects.type(p,"radial_mining"));
+            if(!powers.isEmpty()){
+                var hit=aim(p);
+                if(start==null||start.equals(hit.getBlockPos())){
+                    var selection=select(p,hit,powers);
+                    if(selection!=null){
+                        if(start!=null&&selection.blocks().size()>1)MINING.put(id,selection);
+                        show(p,selection.view());
+                        return;
+                    }
+                }
+                // A single block is an explicit native-speed answer for an unpredicted START.
+                if(start!=null){
+                    show(p,new Palm(p.serverLevel().dimension().location().toString(),List.of(start),1));
+                    return;
+                }
+            }
+        }
+        show(p,Palm.CLEAR);
+    }
+    public static void click(LeftClickBlock event){
+        if(!(event.getEntity() instanceof ServerPlayer p))return;
+        if(event.getAction()==LeftClickBlock.Action.ABORT){MINING.remove(p.getUUID());return;}
+        if(event.getAction()!=LeftClickBlock.Action.START)return;
+        MINING.remove(p.getUUID());
+        if(!event.isCanceled()&&p.canInteractWithBlock(event.getPos(),1.0))update(p,event.getPos());
+    }
+    public static void speed(PlayerEvent.BreakSpeed event){
+        if(!(event.getEntity() instanceof ServerPlayer p)||event.getNewSpeed()<=0)return;
+        var s=MINING.get(p.getUUID());
+        if(s!=null&&event.getPosition().filter(s.view().blocks().getFirst()::equals).isPresent())
+            event.setNewSpeed(event.getNewSpeed()*s.view().scale());
+    }
+    /** Finish inside the same native call. No delayed origin or independent loot operation. */
     public static boolean nativeBreak(ServerPlayer p,BlockPos pos,java.util.function.BooleanSupplier original){
-        if(RUNNING.contains(p.getUUID())||!usable(p)||SpellMiningScope.captures(p.serverLevel(),pos))return original.getAsBoolean();
-        NativeBreak prior=NATIVE.get();
+        var prior=NATIVE.get();
         if(prior!=null){
             if(prior.player==p)prior.bulk=true;
             return original.getAsBoolean();
         }
-        var level=p.serverLevel();
-        if(!level.hasChunkAt(pos))return original.getAsBoolean();
-        var state=level.getBlockState(pos);
-        if(state.isAir()||level.getBlockEntity(pos)!=null)return original.getAsBoolean();
-        var candidates=EffectRuntime.active(p).stream()
-            .filter(a->eligible(a,p,state,p.getMainHandItem())&&a.effect().amountPerRank()>0).toList();
-        if(candidates.isEmpty())return original.getAsBoolean();
-        float hardness=state.getDestroySpeed(level,pos);
-        Direction face=candidates.stream().anyMatch(a->a.effect().type().equals("radial_mining"))
-            ?hitFace(p,pos):null;
-        var root=new NativeBreak(p,pos,face,hardness);NATIVE.set(root);
+        if(SpellMiningScope.captures(p.serverLevel(),pos))return original.getAsBoolean();
+        var s=MINING.remove(p.getUUID());
+        if(s==null||!s.view().blocks().getFirst().equals(pos))
+            return original.getAsBoolean();
+        if(!valid(p,s,pos))return false;
+        var root=new NativeBreak(p,pos);
+        NATIVE.set(root);
         try{
             boolean result=original.getAsBoolean();
-            if(result&&!root.bulk&&root.receipt!=null&&!root.receipt.event().isCanceled()
-                &&p.serverLevel()==level&&level.hasChunkAt(pos)&&level.getBlockState(pos).getBlock()!=root.receipt.state().getBlock())
-                PENDING.putIfAbsent(p.getUUID(),root.receipt);
+            if(result&&!root.bulk&&root.drops!=null&&!root.drops.isCanceled()&&s.level().hasChunkAt(pos)
+                &&VerifiedMiningXp.removed(s.blocks().get(pos),s.level().getBlockState(pos))){
+                var fx=s.power().effect();
+                int cooldown=MechanicalSpec.integer(fx.params(),"cooldown_ticks",20,0,200);
+                if(cooldown>0)NEXT.put(p.getUUID(),s.level().getGameTime()+cooldown);
+                if(fx.type().equals("radial_mining")){
+                    for(var next:s.blocks().keySet())if(!pos.equals(next))commit(p,s,next);
+                }else{
+                    // A vetoed ore can't bridge to otherwise disconnected blocks.
+                    int budget=s.blocks().size()-1;
+                    BoundedVein.walk(pos,budget,1+6*(budget+1),MiningUtilities::neighbors,next->commit(p,s,next));
+                }
+            }
             return result;
         }finally{NATIVE.remove();}
     }
-    public static void observe(BlockDropsEvent event){
-        if(event.isCanceled()||!(event.getBreaker() instanceof ServerPlayer p)||!usable(p)||RUNNING.contains(p.getUUID())
-            ||SpellMiningScope.captures(event.getLevel(),event.getPos()))return;
-        var root=NATIVE.get();
-        if(root==null||root.player!=p){
-            // An unrelated drop before execution can signal an overlapping bulk producer.
-            if(PENDING.containsKey(p.getUUID()))PENDING.remove(p.getUUID());
-            return;
-        }
-        if(!root.pos.equals(event.getPos())||root.receipt!=null){root.bulk=true;return;}
-        if(root.bulk||PENDING.containsKey(p.getUUID())||event.getBlockEntity()!=null)return;
-        var level=event.getLevel();long now=level.getGameTime();
-        if(p.serverLevel()!=level||now<NEXT.getOrDefault(p.getUUID(),0L))return;
-        var hand=root.hand;
-        if(p.getMainHandItem()!=hand||hand.isEmpty()!=event.getTool().isEmpty()||!hand.isEmpty()&&hand.getItem()!=event.getTool().getItem())return;
-        if(p.distanceToSqr(event.getPos().getX()+.5,event.getPos().getY()+.5,event.getPos().getZ()+.5)>64)return;
-        if(!allowed(p,level,event.getPos(),false))return;
-        var candidates=EffectRuntime.active(p).stream()
-            .filter(a->eligible(a,p,event.getState(),hand)&&a.effect().amountPerRank()>0
-                &&(!a.effect().type().equals("radial_mining")||root.face!=null&&Float.isFinite(root.hardness)&&root.hardness>0))
-            // At most one bulk mechanic owns the origin; vein takes precedence on matching ore.
-            .sorted(Comparator.comparingInt((EffectRuntime.Active a)->a.effect().type().equals("vein_mining")?0:1)
-                .thenComparing(EffectRuntime.Active::id)).toList();
-        if(!candidates.isEmpty())
-            root.receipt=new Receipt(level,event.getPos().immutable(),event.getState(),hand,
-                candidates.getFirst().id(),now,event,root.face,root.hardness,root.grounded);
+    private static boolean valid(ServerPlayer p,Selection s,BlockPos pos){
+        var state=s.blocks().get(pos);
+        return state!=null&&active(p,s)&&permitted(p,pos,false)&&s.level().getBlockState(pos)==state
+            &&harvest(p,pos,state,s.power());
     }
-    public static void forget(ServerPlayer p){PENDING.remove(p.getUUID());NEXT.remove(p.getUUID());RUNNING.remove(p.getUUID());}
+    private static boolean commit(ServerPlayer p,Selection s,BlockPos pos){
+        return valid(p,s,pos)&&p.gameMode.destroyBlock(pos)&&s.level().hasChunkAt(pos)
+            &&VerifiedMiningXp.removed(s.blocks().get(pos),s.level().getBlockState(pos));
+    }
+    public static void observe(BlockDropsEvent event){
+        var root=NATIVE.get();
+        if(root==null||event.getBreaker()!=root.player||root.bulk)return;
+        if(!root.pos.equals(event.getPos())||root.drops!=null){root.bulk=true;return;}
+        var hand=root.player.getMainHandItem();
+        if(hand.isEmpty()!=event.getTool().isEmpty()||!hand.isEmpty()&&hand.getItem()!=event.getTool().getItem())return;
+        if(event.getLevel()==root.player.serverLevel()&&event.getBlockEntity()==null&&!event.isCanceled()
+            &&!SpellMiningScope.captures(event.getLevel(),event.getPos()))root.drops=event;
+    }
+    public static void forget(ServerPlayer p){MINING.remove(p.getUUID());NEXT.remove(p.getUUID());SENT.remove(p.getUUID());}
     public static void tick(ServerPlayer p){
-        Receipt receipt=PENDING.remove(p.getUUID());
-        if(receipt!=null)mine(p,receipt);
-        if(!usable(p)||p.tickCount%20!=0)return;
+        var s=MINING.get(p.getUUID());
+        if(s!=null){
+            var center=s.view().blocks().getFirst();
+            if(!active(p,s)||!permitted(p,center,false)||s.level().getBlockState(center)!=s.blocks().get(center)
+                ||!p.canInteractWithBlock(center,1.0)){
+                MINING.remove(p.getUUID());
+                show(p,Palm.CLEAR);
+            }
+        }else if(p.tickCount%4==0)update(p,null);
+        if(p.tickCount%20!=0||!usable(p))return;
         // One scan per player interval, even if several trees provide the mechanic.
-        for(var a:EffectRuntime.active(p)){
-            var fx=a.effect();if(!fx.type().equals("ore_sense"))continue;
+        for(var a:ActiveEffects.type(p,"ore_sense")){
+            var fx=a.effect();
             int interval=MechanicalSpec.integer(fx.params(),"interval_ticks",60,40,200);
             if(p.tickCount%(((interval+19)/20)*20)!=0)continue;
             scan(p,a);break;
         }
-    }
-    private static void mine(ServerPlayer p,Receipt r){
-        ServerLevel level=r.level();long now=level.getGameTime();
-        if(!usable(p)||p.serverLevel()!=level||now<r.tick()||now-r.tick()>2||r.event().isCanceled()
-            ||!level.hasChunkAt(r.pos())||level.getBlockState(r.pos()).getBlock()==r.state().getBlock()
-            ||p.getMainHandItem()!=r.hand()||now<NEXT.getOrDefault(p.getUUID(),0L))return;
-        var a=EffectRuntime.active(p).stream().filter(x->x.id().equals(r.effect())&&eligible(x,p,r.state(),r.hand())).findFirst().orElse(null);
-        if(a==null)return;
-        var fx=a.effect();
-        boolean radial=fx.type().equals("radial_mining");
-        int radius=radial?(int)MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),
-                MechanicalSpec.integer(fx.params(),"max_radius",3,1,3)):
-                MechanicalSpec.integer(fx.params(),"radius",6,1,8);
-        int budget=radial?0:(int)MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),
-                MechanicalSpec.integer(fx.params(),"max_blocks",16,1,32));
-        if((radial?(radius<1||r.face()==null):budget<1)||!RUNNING.add(p.getUUID()))return;
-        // Even without a cooldown, tick drains at most one pending origin per player.
-        int cooldown=MechanicalSpec.integer(fx.params(),"cooldown_ticks",20,radial?0:5,200);
-        if(cooldown>0)NEXT.put(p.getUUID(),now+cooldown);
-        try{
-            if(radial){
-                var axis=BoundedVein.Axis.valueOf(r.face().getAxis().name());
-                double ratio=MechanicalSpec.number(fx.params(),"hardness_multiplier",3,1,3);
-                boolean raised=r.grounded()&&MechanicalSpec.bool(fx.params(),"grounded_wall_anchor",false);
-                for(var offset:BoundedVein.plane(axis,radius,raised))
-                    commitSecondary(p,r,a,r.pos().offset(offset.x(),offset.y(),offset.z()),true,ratio);
-            }else{
-                BoundedVein.walk(r.pos(),budget,1+6*(budget+1),pos->{
-                    var neighbors=new ArrayList<BlockPos>(6);
-                    for(Direction d:Direction.values())neighbors.add(pos.relative(d));
-                    return neighbors;
-                },pos->pos.distSqr(r.pos())<=radius*radius&&commitSecondary(p,r,a,pos,false,0));
-            }
-        }finally{RUNNING.remove(p.getUUID());}
-    }
-    private static boolean commitSecondary(ServerPlayer p,Receipt r,EffectRuntime.Active a,BlockPos pos,
-                                           boolean radial,double ratio){
-        var level=r.level();
-        if(!usable(p)||p.serverLevel()!=level||p.getMainHandItem()!=r.hand()
-            ||p.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64||!allowed(p,level,pos,false))return false;
-        // Re-evaluate active conditions after each native break (equipment/mode changes may occur in callbacks).
-        if(EffectRuntime.active(p).stream().noneMatch(x->x.id().equals(r.effect())&&x.rank()==a.rank()))return false;
-        var state=level.getBlockState(pos);
-        if(state.isAir()||level.getBlockEntity(pos)!=null||!eligible(a,p,state,r.hand())
-            ||!radial&&state.getBlock()!=r.state().getBlock())return false;
-        float hardness=state.getDestroySpeed(level,pos);
-        if(!Float.isFinite(hardness)||hardness<0
-            ||radial&&!BoundedVein.radialHardness(r.hardness(),hardness,ratio)
-            ||!state.canHarvestBlock(level,pos,p)
-            ||(!r.hand().isEmpty()&&!r.hand().isCorrectToolForDrops(state)))return false;
-        // Native removal supplies ordinary protection, loot, Fortune/Silk and verified training events.
-        boolean result=p.gameMode.destroyBlock(pos);
-        return result&&level.getBlockState(pos).getBlock()!=state.getBlock();
     }
     private record Seen(BlockPos pos,double distance){}
     private static void scan(ServerPlayer p,EffectRuntime.Active a){

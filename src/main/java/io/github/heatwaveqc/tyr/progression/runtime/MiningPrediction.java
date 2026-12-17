@@ -19,6 +19,9 @@ public final class MiningPrediction {
             for(var a:EffectRuntime.active(player)){
                 var fx=a.effect();
                 switch(fx.type()){
+                    case "vein_mining","radial_mining" -> {
+                        if(fx.emptyHand())rules.add(new Rule("palm",fx.selector(),"",0,true,fx.unarmored()));
+                    }
                     case "break_speed" -> {
                         // Provider-specific form predicates are not represented by this projection.
                         // Scoped representative-tool speed needs a dedicated client rule; never project it as unconditional.
