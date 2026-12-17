@@ -93,7 +93,8 @@ public final class NativeHarvest {
             if(effect.type().equals("native_harvest")&&Selectors.block(effect.selector(),state)
                 &&correct(effect.params().get("tool"),state,effect.params().getOrDefault("exclude_selectors","")))return true;
         }
-        return !ToolForms.shearTool(p,state).isEmpty();
+        // A matching loot input is not a harvest override for ordinary hand-breakable blocks.
+        return state.requiresCorrectToolForDrops()&&!ToolForms.shearTool(p,state).isEmpty();
     }
 
     /** A configured material trial is derived from the representative's actual
