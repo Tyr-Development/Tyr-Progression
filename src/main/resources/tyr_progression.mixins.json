@@ -30,7 +30,7 @@
     "StunnedMobAiMixin",
     "FlyingKickAttackMixin",
     "DirectMobAttackMixin",
-    "VirtualProtectionMixin",
+    "VirtualEnchantmentMixin",
     "WallClimbingMixin",
     "HoverPressurePlateMixin",
     "FeignTargetingMixin",
