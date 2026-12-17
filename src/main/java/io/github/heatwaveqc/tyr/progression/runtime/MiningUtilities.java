@@ -67,7 +67,8 @@ public final class MiningUtilities {
     }
     private static boolean permitted(ServerPlayer p,BlockPos pos,boolean preview){
         if(p.distanceToSqr(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)>64||!allowed(p,p.serverLevel(),pos,false))return false;
-        return !preview||guardsPermit(p,pos,true);
+        // The native break event still performs authorization at completion.
+        return !preview||!p.blockActionRestricted(p.serverLevel(),pos,p.gameMode.getGameModeForPlayer())&&guardsPermit(p,pos,true);
     }
     private static boolean harvest(ServerPlayer p,BlockPos pos,BlockState state,EffectRuntime.Active a){
         ItemStack hand=p.getMainHandItem();
@@ -100,7 +101,7 @@ public final class MiningUtilities {
         java.util.function.Predicate<BlockPos> add=pos->{
             if(!permitted(p,pos,true))return false;
             var state=level.getBlockState(pos);
-            if(!radial&&state.getBlock()!=origin.getBlock()||!harvest(p,pos,state,a))return false;
+            if((!radial&&state.getBlock()!=origin.getBlock())||!harvest(p,pos,state,a))return false;
             float h=state.getDestroySpeed(level,pos);
             if(!Float.isFinite(h)||h<0||radial&&!BoundedVein.radialHardness(hardness,h,ratio))return false;
             total.accept(h);
@@ -129,8 +130,10 @@ public final class MiningUtilities {
             &&ActiveEffects.type(p,s.power().effect().type()).contains(s.power());
     }
     private static void show(ServerPlayer p,Palm view){
-        var previous=view.blocks().isEmpty()?SENT.remove(p.getUUID()):SENT.put(p.getUUID(),view);
-        if(!view.equals(previous)&&(previous!=null||!view.blocks().isEmpty()))PacketDistributor.sendToPlayer(p,view);
+        if(view.equals(SENT.getOrDefault(p.getUUID(),Palm.CLEAR)))return;
+        if(view.blocks().isEmpty())SENT.remove(p.getUUID());
+        else SENT.put(p.getUUID(),view);
+        PacketDistributor.sendToPlayer(p,view);
     }
     private static void update(ServerPlayer p,BlockPos start){
         var id=p.getUUID();
@@ -224,7 +227,7 @@ public final class MiningUtilities {
         var s=MINING.get(p.getUUID());
         if(s!=null){
             var center=s.view().blocks().getFirst();
-            if(!active(p,s)||!s.level().hasChunkAt(center)||s.level().getBlockState(center)!=s.blocks().get(center)
+            if(!active(p,s)||!permitted(p,center,false)||s.level().getBlockState(center)!=s.blocks().get(center)
                 ||!p.canInteractWithBlock(center,1.0)){
                 MINING.remove(p.getUUID());
                 show(p,Palm.CLEAR);
