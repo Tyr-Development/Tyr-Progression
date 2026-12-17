@@ -21,6 +21,6 @@ public abstract class VirtualToolLootMixin {
             BlockEntity blockEntity,Entity breaker,ItemStack tool,Operation<List<ItemStack>> original){
         var lootState=io.github.heatwaveqc.tyr.progression.runtime.OtherworldHarvest.revealIndirectLog(state,level,pos,breaker,tool);
         return original.call(lootState,level,pos,blockEntity,breaker,
-            blockEntity==null?NativeHarvest.lootTool(state,level,pos,breaker,tool):tool);
+            NativeHarvest.lootTool(state,level,pos,breaker,tool));
     }
 }
