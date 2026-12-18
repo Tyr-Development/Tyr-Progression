@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.core.Signal;
 import io.github.heatwaveqc.tyr.progression.data.*;
+import io.github.heatwaveqc.tyr.progression.foundation.AreaPolicy;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.nio.file.Files;
 import java.util.HashMap;
@@ -122,6 +123,25 @@ class UnlimitedMonkRecoveryTest {
                     params.addProperty("sneak_only",false);
                     params.addProperty("requires_not_sneaking",true);
                     params.addProperty("cooldown_ticks",0);
+                }
+                if(id.equals("tyr_progression:unlimited/gathering_aura")){
+                    // #104 replaces linear attraction with increasing direct pickup radii.
+                    expected=expected.deepCopy();
+                    expected.remove("description");
+                    mechanical.remove("description");
+                    var original=expected.getAsJsonArray("effects").get(0).getAsJsonObject();
+                    original.remove("per_rank");
+                    original.getAsJsonObject("params").addProperty("direct_pickup",true);
+                    mechanical.getAsJsonArray("effects").get(0).getAsJsonObject().remove("rank_values");
+                    var aura=path.skill(id).effects().get(0);
+                    double previous=0;
+                    for(int rank=1;rank<=10;rank++){
+                        var magnet=AreaPolicy.Magnet.decode(aura.atRank(rank));
+                        assertTrue(magnet.directPickup()&&magnet.radius(rank)>previous);
+                        previous=magnet.radius(rank);
+                        if(rank==1)assertEquals(5,previous);
+                    }
+                    assertEquals(15,previous);
                 }
                 assertEquals(expected,mechanical,"Do not silently change donor balance or gates");
                 if(s.get("base_cost").getAsInt()>0){

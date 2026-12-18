@@ -20,10 +20,10 @@ public final class AreaPolicy {
                 ParameterValues.integer(p,"max_targets",targetDefault,1,targetMax));
         }
     }
-    public record Magnet(String selector,double perRank,Schedule schedule,boolean moveXp){
+    public record Magnet(String selector,double perRank,Schedule schedule,boolean moveXp,boolean directPickup){
         public static Magnet decode(Definition.Effect e){
             return new Magnet(e.selector(),bounded(e,.1,32,false),Schedule.decode(e.params(),5,5,16,32),
-                ParameterValues.bool(e.params(),"move_xp",false));
+                ParameterValues.bool(e.params(),"move_xp",false),ParameterValues.bool(e.params(),"direct_pickup",false));
         }
         public double radius(int rank){return EffectMath.scaled(perRank,rank,32);}
     }
