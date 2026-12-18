@@ -890,6 +890,27 @@
       "phase": "classic"
     },
     {
+      "id": "tyr_progression:classic/dragons_grace",
+      "title": "Dragon’s Grace",
+      "lane": "Lightness Arts",
+      "description": "Defeat the Ender Dragon to ignore Elytra collision damage. This does not grant flight or prevent ordinary falls.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_ranks": [1],
+      "eligibility": {
+        "type": "advancement",
+        "id": "minecraft:end/kill_dragon"
+      },
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "damage_tag": "minecraft:fly_into_wall",
+          "per_rank": 1
+        }
+      ],
+      "phase": "classic"
+    },
+    {
       "id": "tyr_progression:classic/wall_climbing",
       "title": "Wall Climbing",
       "lane": "Lightness Arts",
