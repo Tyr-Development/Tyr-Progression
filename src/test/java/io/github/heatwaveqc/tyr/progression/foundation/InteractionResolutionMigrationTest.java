@@ -48,10 +48,11 @@ class InteractionResolutionMigrationTest {
         Track track=Track.empty().joinedAtRankOne(0).withSkill("fixture:skill",2,0);
         boolean path=true,activation=false,active=false,gate=true,sprint=true,sneak=false,empty=true,unarmored=true;
         int reads;
+        boolean paused;
         public Track track(String id){reads++;return track;}
         public boolean pathEligible(String id){return path;}
         public boolean hasActivation(String p,String s){return activation;}
-        public boolean activationActive(String p,String s){return active;}
+        public boolean activationActive(String p,String s){return s.equals("fixture:pause")?paused:active;}
         public boolean effectEligible(String p,String s,int i){return gate;}
         public boolean sprinting(){return sprint;}
         public boolean sneaking(){return sneak;}
@@ -76,6 +77,21 @@ class InteractionResolutionMigrationTest {
         assertEquals(1,one.rank());assertEquals(2,one.effect().amountPerRank());
         l.path=false;assertTrue(EffectResolution.resolve(index.route("attr"),l,Active::new).isEmpty());
         l.path=true;l.track=Track.empty();assertTrue(EffectResolution.resolve(index.route("attr"),l,Active::new).isEmpty());
+    }
+    @Test void pausingSpeedLeavesHarvestTierAvailableAndResumesWithoutRepurchase(){
+        var p=path("""
+            {"type":"break_speed","target":"#minecraft:mineable/pickaxe","empty_hand":true,
+             "per_rank":1,"params":{"paused_by":"fixture:pause"}},
+            {"type":"harvest_tier","target":"#minecraft:mineable/pickaxe","tier":2}
+            """);
+        var index=EffectIndex.build(Map.of(p.id(),p),type->"mining");
+        var live=new Live();
+        var before=EffectResolution.resolve(index.all(),live,Active::new);
+        assertEquals(List.of("break_speed","harvest_tier"),before.stream().map(a->a.effect().type()).toList());
+        live.paused=true;
+        assertEquals(List.of(before.getLast()),EffectResolution.resolve(index.route("mining"),live,Active::new));
+        live.paused=false;
+        assertEquals(before,EffectResolution.resolve(index.all(),live,Active::new));
     }
     @Test void activationAndPassiveEffectsRetainOriginalOrder(){
         var p=path("{\"type\":\"animal_friendship\"},{\"type\":\"animal_friendship\",\"params\":{\"passive\":true}}");
