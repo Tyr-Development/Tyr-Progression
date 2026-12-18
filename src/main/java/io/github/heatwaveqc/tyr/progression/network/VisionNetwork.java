@@ -13,19 +13,20 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** One-way visual permission projection. Clients never submit a vision grant. */
 public final class VisionNetwork {
     private VisionNetwork(){}
-    public record State(String dimension,int nightAmplifier,int lavaRange,int astralStage,int otherworldTier) implements CustomPacketPayload{
+    public record State(String dimension,int nightAmplifier,int lavaRange,int astralStage,int otherworldTier,boolean water) implements CustomPacketPayload{
         public static final Type<State> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID,"vision_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf,State> CODEC=StreamCodec.composite(
             ByteBufCodecs.stringUtf8(128),State::dimension,ByteBufCodecs.VAR_INT,State::nightAmplifier,
             ByteBufCodecs.VAR_INT,State::lavaRange,
-            ByteBufCodecs.VAR_INT,State::astralStage,ByteBufCodecs.VAR_INT,State::otherworldTier,State::new);
+            ByteBufCodecs.VAR_INT,State::astralStage,ByteBufCodecs.VAR_INT,State::otherworldTier,
+            ByteBufCodecs.BOOL,State::water,State::new);
         @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     public static void register(RegisterPayloadHandlersEvent event){
-        event.registrar("4").playToClient(State.TYPE,State.CODEC,(payload,context)->
-            context.enqueueWork(()->ClientVision.accept(payload.dimension(),payload.nightAmplifier(),payload.lavaRange(),payload.astralStage(),payload.otherworldTier())));
+        event.registrar("5").playToClient(State.TYPE,State.CODEC,(payload,context)->
+            context.enqueueWork(()->ClientVision.accept(payload.dimension(),payload.nightAmplifier(),payload.lavaRange(),payload.astralStage(),payload.otherworldTier(),payload.water())));
     }
-    public static void send(ServerPlayer player,int nightAmplifier,int lavaRange,int astralStage,int otherworldTier){
-        PacketDistributor.sendToPlayer(player,new State(player.level().dimension().location().toString(),nightAmplifier,lavaRange,astralStage,otherworldTier));
+    public static void send(ServerPlayer player,int nightAmplifier,int lavaRange,int astralStage,int otherworldTier,boolean water){
+        PacketDistributor.sendToPlayer(player,new State(player.level().dimension().location().toString(),nightAmplifier,lavaRange,astralStage,otherworldTier,water));
     }
 }

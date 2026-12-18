@@ -700,7 +700,7 @@
       "id": "tyr_progression:classic/water_breathing",
       "title": "Water Breathing",
       "lane": "Tempering the Body",
-      "description": "Breathe freely underwater.",
+      "description": "Breathe freely and see clearly underwater. Dark areas still need light.",
       "max_rank": 1,
       "base_cost": 0,
       "auto_achievements": ["tyr_progression:classic/deep_breath"],
@@ -710,6 +710,9 @@
           "params": {
             "full_breathing": true
           }
+        },
+        {
+          "type": "water_vision"
         }
       ],
       "phase": "classic"
