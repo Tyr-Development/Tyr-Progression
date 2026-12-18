@@ -13,8 +13,8 @@ public final class VillagerAttraction {
     public static void tick(ServerPlayer p){
         if(p.tickCount%20!=0||!p.isAlive()||p.isCreative()||p.isSpectator()||NewbieMode.isNewbie(p)
             ||!p.getMainHandItem().is(Items.EMERALD)&&!p.getOffhandItem().is(Items.EMERALD))return;
-        for(var a:EffectRuntime.active(p)){
-            var fx=a.effect();if(!fx.type().equals("villager_attraction"))continue;
+        for(var a:ActiveEffects.type(p,"villager_attraction")){
+            var fx=a.effect();
             double r=MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),12);
             if(r<3)continue;
             int cap=MechanicalSpec.integer(fx.params(),"max_targets",4,1,8);

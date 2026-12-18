@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
 import com.google.gson.JsonParser;
+import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules;
 import io.github.heatwaveqc.tyr.progression.data.PathJson;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,21 @@ class EffectIndexTest {
         assertEquals(1,index.route("water").size());
         assertEquals(1,ids(index.route("water")).size());
         assertEquals(301,ids(index.route("other")).size());
+    }
+    @Test void predictionIncludesSchemaOnlyMiningWithoutReplacingDispatch(){
+        var path=PathJson.read("fixture:path",JsonParser.parseString("""
+            {"schema":1,"rank_xp":[0,10],"skills":[{"id":"fixture:skill","max_rank":2,"effects":[
+                {"type":"break_speed","per_rank":1},
+                {"type":"water_breathing"},
+                {"type":"vein_mining","empty_hand":true,"target":"#c:ores","per_rank":2},
+                {"type":"harvest_tier","tier":3}
+            ]}]}
+            """).getAsJsonObject());
+        var index=EffectIndex.buildMulti(Map.of(path.id(),path),type->
+            MiningPredictionRules.indexRoutes(type,type.equals("break_speed")?Set.of("speed"):Set.of()));
+        assertEquals(ids(index.type("break_speed")),ids(index.route("speed")));
+        assertEquals(List.of("break_speed","vein_mining","harvest_tier"),
+            index.route(MiningPredictionRules.ROUTE).getFirst().effects().stream().map(c->c.effect().type()).toList());
     }
     @Test void modeAdminOrderIsIndependentOfToggleOrder(){
         var spec=new ModeRegistry.Spec("armor","fixture:armor","fixture:effect","on","on","off",null,"Armor","Unavailable","off");

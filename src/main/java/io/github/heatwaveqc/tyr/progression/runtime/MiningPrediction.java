@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules;
+import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +17,7 @@ public final class MiningPrediction {
         if(!player.isAlive()||player.isCreative()||player.isSpectator()||NewbieMode.isNewbie(player))return "";
         var rules=new ArrayList<Rule>();
         try{
-            for(var a:EffectRuntime.active(player)){
+            for(var a:ActiveEffects.route(player,PathRegistry.snapshot(),MiningPredictionRules.ROUTE)){
                 var fx=a.effect();
                 switch(fx.type()){
                     case "vein_mining","radial_mining" -> {
