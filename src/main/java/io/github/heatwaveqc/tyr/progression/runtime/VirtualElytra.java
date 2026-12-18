@@ -1,7 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
-import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.core.VirtualElytraPolicy;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
@@ -24,8 +23,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public final class VirtualElytra {
     public static final String POWER = "tyr_progression:elytra_glide";
-    private static final String NEWBIE = "tyr_progression:newbie";
-    private static final String MONK = "tyr_progression:monk_momentum_glide";
 
     /**
      * Deprecated read-only registration retained for old saved MobEffect IDs.
@@ -50,10 +47,8 @@ public final class VirtualElytra {
         if (player == null || player instanceof net.neoforged.neoforge.common.util.FakePlayer
                 || !player.isAlive() || player.isCreative() || player.isSpectator()) return Set.of();
         boolean newbie = NewbieMode.isNewbie(player);
-        // Do not enumerate Monk effects for Newbies or players with no glide.
-        boolean monk = !newbie && MovementRuntime.glideUnlocked(player);
-        boolean toggled = monk && "on".equals(ProgressionApi.mode(
-                player,"tyr_progression:momentum_glide","off"));
+        boolean monk = !newbie && ModeRuntime.unlocked(player,"glide");
+        boolean toggled = monk && "on".equals(ModeRuntime.value(player,"glide"));
         return VirtualElytraPolicy.sources(player.isAlive(),player.isCreative(),
                 player.isSpectator(),newbie,monk,toggled);
     }

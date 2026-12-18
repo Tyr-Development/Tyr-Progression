@@ -11,7 +11,7 @@ final class BuiltinModes {
             "Armor Lock","Armor Lock not unlocked","off"),new ModeRegistry.Hooks<>(){});
         registry.register(new ModeRegistry.Spec("treasure","tyr_progression:treasure_mode","treasure_hand","fortune","fortune","silk",null,
             "Treasure Hand","Treasure Hand not unlocked","fortune"),new ModeRegistry.Hooks<>(){});
-        registry.register(new ModeRegistry.Spec("glide","tyr_progression:momentum_glide","momentum_glide","off","on","off",null,
+        registry.register(new ModeRegistry.Spec("glide","tyr_progression:momentum_glide","momentum_glide","on","on","off",null,
             "Momentum Glide","Unlock Momentum Glide by completing Conquer Death (Wither)","off"),new ModeRegistry.Hooks<>(){
                 @Override public void afterToggle(ServerPlayer p,String from,String to){VirtualElytra.reconcile(p,true);}
             });
