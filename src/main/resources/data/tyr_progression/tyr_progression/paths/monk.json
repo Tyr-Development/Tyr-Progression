@@ -1051,6 +1051,20 @@
       "phase": "classic"
     },
     {
+      "id": "tyr_progression:classic/pause_hand_mining",
+      "title": "Pause Hand Mining",
+      "lane": "Earthly Arts",
+      "description": "Switch on for combat to pause Monk barehand mining speed, vein mining and area mining. Keep harvest tiers, Silk Touch and Fortune. Switch off to resume your previous settings.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_ranks": [1],
+      "activation": {
+        "mode": "toggle"
+      },
+      "effects": [],
+      "phase": "classic"
+    },
+    {
       "id": "tyr_progression:classic/wood_speed",
       "title": "Wooden Hands",
       "lane": "Earthly Arts",
@@ -1061,6 +1075,7 @@
       "effects": [
         {
           "type": "break_speed",
+          "params": {"paused_by": "tyr_progression:classic/pause_hand_mining"},
           "target": "#tyr_progression:classic_mineable",
           "per_rank": 1,
           "empty_hand": true,
@@ -1655,6 +1670,7 @@
       "effects": [
         {
           "type": "break_speed",
+          "params": {"paused_by": "tyr_progression:classic/pause_hand_mining"},
           "target": "#tyr_progression:classic_mineable",
           "per_rank": 5.222222222222222,
           "empty_hand": true,
@@ -3154,6 +3170,7 @@
       "effects": [
         {
           "type": "break_speed",
+          "params": {"paused_by": "tyr_progression:classic/pause_hand_mining"},
           "target": "#tyr_progression:classic_mineable",
           "per_rank": 10.963239583333332,
           "unarmored": true,
@@ -3252,6 +3269,7 @@
           "unarmored": true,
           "empty_hand": true,
           "params": {
+            "paused_by": "tyr_progression:classic/pause_hand_mining",
             "radius": 6,
             "max_blocks": 15,
             "cooldown_ticks": 0,
@@ -3291,6 +3309,7 @@
           "unarmored": true,
           "empty_hand": true,
           "params": {
+            "paused_by": "tyr_progression:classic/pause_hand_mining",
             "max_radius": 3,
             "hardness_multiplier": 3,
             "cooldown_ticks": 0,

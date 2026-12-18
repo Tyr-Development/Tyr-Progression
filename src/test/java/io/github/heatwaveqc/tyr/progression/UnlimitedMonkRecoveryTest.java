@@ -70,6 +70,20 @@ class UnlimitedMonkRecoveryTest {
         clarity.addProperty("type","water_vision");
         expectedBreath.getAsJsonArray("effects").add(clarity);
         var donor=read("design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/martial-candidate.json");
+        // #85 only adds a shared pause to the Monk speed and bulk effects.
+        String pause="tyr_progression:classic/pause_hand_mining";
+        for(var tree:List.of(classic,donor)){
+            for(var entry:tree.getAsJsonArray("skills")){
+                var skill=entry.getAsJsonObject();
+                if(!skill.has("effects"))continue;
+                for(var element:skill.getAsJsonArray("effects")){
+                    var fx=element.getAsJsonObject();
+                    if(!Set.of("break_speed","vein_mining","radial_mining").contains(fx.get("type").getAsString()))continue;
+                    if(!fx.has("params"))fx.add("params",new JsonObject());
+                    fx.getAsJsonObject("params").addProperty("paused_by",pause);
+                }
+            }
+        }
         var projection=live.deepCopy();
         var liveSkills=live.getAsJsonArray("skills");
         var liveMilestones=live.getAsJsonArray("milestones");
@@ -95,6 +109,10 @@ class UnlimitedMonkRecoveryTest {
         }
         var expanded=HarvestGeneration.expand(MONK,live,(i,b)->ClassicMonkCandidateTest.vanillaSurvey());
         var path=PathJson.read(MONK,TestPaths.project(expanded.path()));
+        var control=liveSkills.asList().stream().map(JsonElement::getAsJsonObject)
+            .filter(s->pause.equals(s.get("id").getAsString())).findFirst().orElseThrow();
+        assertEquals(List.of(1),path.skill(pause).autoRanks());
+        assertEquals("toggle",ActivationSpec.read(control).mode());
         ChallengeHudSpec.parse(expanded.path(),path);
         ObservedTrialSpec.parse(expanded.path(),path);
         TimedEnrollment.parse(expanded.path());

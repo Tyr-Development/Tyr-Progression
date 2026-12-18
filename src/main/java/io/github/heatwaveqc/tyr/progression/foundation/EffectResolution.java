@@ -33,6 +33,9 @@ public final class EffectResolution {
             var path=group.path();
             var track=live.track(path.id());
             if(!track.joined()||!live.pathEligible(path.id()))continue;
+            // Several effects can share one switch. Resolve it once per Path in this query.
+            String lastSwitch=null;
+            boolean paused=false;
             for(var candidate:group.effects()){
                 var skill=candidate.skill();
                 int rank=live.effectiveRank(path.id(),skill.id(),ProgressionMath.effectRank(path,track,skill,candidate.effect()));
@@ -41,8 +44,16 @@ public final class EffectResolution {
                 if(!live.equipmentAllows(skill,effect))continue;
                 if(live.hasActivation(path.id(),skill.id())&&
                     !"true".equals(effect.params().get("passive"))&&!live.activationActive(path.id(),skill.id()))continue;
-                if(live.effectEligible(path.id(),skill.id(),candidate.index())&&eligible(live,effect,track))
-                    result.add(create.create(candidate.id(),effect,rank));
+                if(!live.effectEligible(path.id(),skill.id(),candidate.index())||!eligible(live,effect,track))continue;
+                String pause=effect.params().get("paused_by");
+                if(pause!=null){
+                    if(!pause.equals(lastSwitch)){
+                        lastSwitch=pause;
+                        paused=live.activationActive(path.id(),pause);
+                    }
+                    if(paused)continue;
+                }
+                result.add(create.create(candidate.id(),effect,rank));
             }
         }
         return result;
