@@ -4354,7 +4354,7 @@
       "title": "Gathering Aura",
       "lane": "Earthly Arts",
       "phase": "unlimited",
-      "description": "Toggle item and experience-orb attraction within one block per rank, up to ten. Respects native item pickup delay, reservation and attraction guards; crouching suspends attraction. Owning this skill excludes the Universal Attractor, including the Reliquified Artifacts replacement.",
+      "description": "Toggle direct pickup of visible items and experience orbs within 5 blocks at rank 1, rising to 15 at rank 10. Works while crouching and respects pickup delays, reservations and protection. Owning this skill excludes the Universal Attractor, including the Reliquified Artifacts replacement.",
       "max_rank": 10,
       "base_cost": 1,
       "step_cost": 0,
@@ -4365,11 +4365,12 @@
       "effects": [
         {
           "type": "magnet",
-          "per_rank": 1,
+          "rank_values": [5, 6.1, 7.2, 8.3, 9.4, 10.6, 11.7, 12.8, 13.9, 15],
           "unarmored": true,
           "target": "*",
           "params": {
             "move_xp": true,
+            "direct_pickup": true,
             "interval_ticks": 5,
             "max_targets": 16
           }

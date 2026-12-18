@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.data;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.foundation.AreaPolicy;
 import io.github.heatwaveqc.tyr.progression.foundation.FlyingKickMath;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -33,6 +34,7 @@ public final class SkillEffectPreview {
             case "direct_dodge","evasion" -> amount(100*Math.min(.75,Math.max(0,n)),"% chance");
             case "damage_multiplier" -> amount(100*Math.min(1,Math.max(0,n)),"% reduction");
             case "flying_kick" -> amount(FlyingKickMath.radius(MechanicalSpec.number(e.params(),"base_radius",0,0,16),e.atRank(rank).amountPerRank(),rank)," blocks");
+            case "magnet" -> amount(rank==0?0:AreaPolicy.Magnet.decode(e.atRank(rank)).radius(rank)," blocks");
             case "danger_sense" -> amount(Math.min(64,Math.max(0,n))," blocks");
             case "stunning_strike" -> amount(rank==0?0:Math.max(1,Math.floor(Math.min(60,Math.max(0,n))))/20.0," s");
             case "break_speed" -> amount(1+n,"x speed");

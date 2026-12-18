@@ -66,24 +66,33 @@ final class AreaNative {
         return found.size();
     }
     static int magnet(ServerPlayer p,int rank,AreaPolicy.Magnet c,int limit){
-        if(p.isCrouching())return 0;
+        if(!c.directPickup()&&p.isCrouching())return 0;
         double r=c.radius(rank);if(r<=0)return 0;
         var box=p.getBoundingBox().inflate(r);var items=new ArrayList<ItemEntity>();
         p.serverLevel().getEntities(EntityTypeTest.forClass(ItemEntity.class),box,
             item->item.isAlive()&&!item.hasPickUpDelay()&&item.distanceToSqr(p)<=r*r
               &&(item.getTarget()==null||item.getTarget().equals(p.getUUID()))
               &&Selectors.item(c.selector(),item.getItem())&&AreaGuards.magnetAllowed(p,item),items,limit);
-        for(var item:items)attract(p,item);
+        for(var item:items)collect(p,item,c.directPickup());
         int left=limit-items.size();
-        if(left>0&&c.moveXp()){
+        if(left>0&&c.moveXp()&&(!c.directPickup()||p.takeXpDelay==0)){
             var orbs=new ArrayList<ExperienceOrb>();
             p.serverLevel().getEntities(EntityTypeTest.forClass(ExperienceOrb.class),box,
                 orb->orb.isAlive()&&orb.distanceToSqr(p)<=r*r,orbs,left);
-            orbs.forEach(orb->attract(p,orb));return items.size()+orbs.size();
+            for(var orb:orbs){
+                if(c.directPickup()&&p.takeXpDelay!=0)break;
+                collect(p,orb,c.directPickup());
+            }
+            return items.size()+orbs.size();
         }
         return items.size();
     }
-    private static void attract(ServerPlayer p,net.minecraft.world.entity.Entity entity){
+    private static void collect(ServerPlayer p,net.minecraft.world.entity.Entity entity,boolean direct){
+        if(direct){
+            // Check sight after limiting candidates so dense piles cannot trigger unbounded ray casts.
+            if(entity.isAlive()&&p.hasLineOfSight(entity))entity.playerTouch(p);
+            return;
+        }
         var v=MagnetMotion.toward(entity.getX()-p.getX(),entity.getY()-p.getY(),entity.getZ()-p.getZ(),entity.horizontalCollision);
         if(v.x()!=0||v.y()!=0||v.z()!=0)entity.setDeltaMovement(v.x(),v.y(),v.z());
     }
