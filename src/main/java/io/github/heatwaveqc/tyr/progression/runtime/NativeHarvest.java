@@ -90,7 +90,7 @@ public final class NativeHarvest {
         if(!ToolForms.usable(p))return false;
         for(var active:ActiveEffects.type(p,"native_harvest")){
             var effect=active.effect();
-            if(effect.type().equals("native_harvest")&&Selectors.block(effect.selector(),state)
+            if(Selectors.block(effect.selector(),state)
                 &&correct(effect.params().get("tool"),state,effect.params().getOrDefault("exclude_selectors","")))return true;
         }
         // A matching loot input is not a harvest override for ordinary hand-breakable blocks.
@@ -172,8 +172,7 @@ public final class NativeHarvest {
     }
 
     static boolean silkSelected(ServerPlayer p,BlockState state){
-        return ToolForms.usable(p)&&EffectRuntime.active(p).stream().anyMatch(a->
-            a.effect().type().equals("virtual_silk_touch")&&Selectors.block(a.effect().selector(),state));
+        return ToolForms.usable(p)&&HarvestAbilities.has(p,"virtual_silk_touch",state);
     }
     private static boolean exactScope(Scope scope,ServerPlayer player,ServerLevel level,BlockPos pos){
         return scope!=null&&scope.player==player&&scope.level==level&&scope.pos.equals(pos);

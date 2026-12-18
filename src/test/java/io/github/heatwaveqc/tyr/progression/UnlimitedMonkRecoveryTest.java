@@ -42,6 +42,20 @@ class UnlimitedMonkRecoveryTest {
             assertTrue(state.completed(winter)&&state.completed(thunder));
         }
     }
+    @Test void dragonVictoryProtectsAgainstFlightImpactsWithoutPurchases() throws Exception {
+        var live=read("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
+        var reward=live.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+            .filter(s->s.get("id").getAsString().equals("tyr_progression:classic/dragons_grace")).findFirst().orElseThrow();
+        var skill=TestPaths.read(MONK,live).skill(reward.get("id").getAsString());
+        assertEquals(List.of(1),skill.autoRanks());
+        assertEquals(0,skill.baseCost());
+        var gate=reward.getAsJsonObject("eligibility");
+        assertEquals("advancement",gate.get("type").getAsString());
+        assertEquals("minecraft:end/kill_dragon",gate.get("id").getAsString());
+        var impact=skill.effects().stream().filter(f->f.type().equals("damage_multiplier")
+            &&f.damageTag().equals("minecraft:fly_into_wall")).findFirst().orElseThrow();
+        assertEquals(1.0,impact.amountPerRank());
+    }
     @Test void recoveredRuntimeTreeParsesWithoutReplacingClassicOrInventingRanks() throws Exception {
         var live=read("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
         var classic=read("design/tree-drafts/classic-monk-v1/monk.json");
@@ -49,12 +63,16 @@ class UnlimitedMonkRecoveryTest {
         var projection=live.deepCopy();
         var liveSkills=live.getAsJsonArray("skills");
         var liveMilestones=live.getAsJsonArray("milestones");
-        assertEquals(118,liveSkills.size());
-        assertEquals(26,liveMilestones.size());
-        for(int i=0;i<classic.getAsJsonArray("skills").size();i++)
-            assertEquals(classic.getAsJsonArray("skills").get(i),liveSkills.get(i));
-        for(int i=0;i<classic.getAsJsonArray("milestones").size();i++)
-            assertEquals(classic.getAsJsonArray("milestones").get(i),liveMilestones.get(i));
+        // New rewards can sit beside related skills without displacing the Classic baseline.
+        for(String section:List.of("skills","milestones")){
+            var entries=new HashMap<String,JsonElement>();
+            for(var entry:live.getAsJsonArray(section))
+                assertNull(entries.put(entry.getAsJsonObject().get("id").getAsString(),entry));
+            for(var entry:classic.getAsJsonArray(section))
+                assertEquals(entry,entries.get(entry.getAsJsonObject().get("id").getAsString()));
+            for(var entry:donor.getAsJsonArray(section))
+                assertTrue(entries.containsKey(entry.getAsJsonObject().get("id").getAsString()));
+        }
         projection.add("skills",classic.get("skills"));
         projection.add("milestones",classic.get("milestones"));
         projection.remove("advancement_criterion_grants");
@@ -99,11 +117,9 @@ class UnlimitedMonkRecoveryTest {
         assertEquals(4,RankPurchaseSpec.grants(live).size());
         int purchased=0;
         var choices=new HashMap<String,Integer>();
-        var ids=new HashSet<String>();
         for(var e:liveSkills){
             var s=e.getAsJsonObject();
             String id=s.get("id").getAsString();
-            assertTrue(ids.add(id));
             assertNotNull(path.skill(id));
             PresentationSpec.parse(s);
             if(s.get("phase").getAsString().equals("unlimited")){

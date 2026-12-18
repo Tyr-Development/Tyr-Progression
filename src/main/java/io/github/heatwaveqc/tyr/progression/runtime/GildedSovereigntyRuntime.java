@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import io.github.heatwaveqc.tyr.progression.runtime.clothing.ClothingItems;
 import io.github.heatwaveqc.tyr.progression.foundation.GildedSovereigntyPolicy;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -20,7 +22,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-/** Native full-gold capstone and Nether specializations; no permanent tame/ownership state. */
+/** Native gold regalia capstone and Nether specializations; no permanent tame/ownership state. */
 public final class GildedSovereigntyRuntime {
     private GildedSovereigntyRuntime(){}
     private static final String CROSSBOW_ROCKET_OWNER="tyr_progression:crossbow_rocket_owner";
@@ -31,11 +33,14 @@ public final class GildedSovereigntyRuntime {
     private static boolean usable(ServerPlayer p){
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);
     }
-    private static boolean fullGold(ServerPlayer p){
-        return usable(p)&&p.getItemBySlot(EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET)&&
-            p.getItemBySlot(EquipmentSlot.CHEST).is(Items.GOLDEN_CHESTPLATE)&&
-            p.getItemBySlot(EquipmentSlot.LEGS).is(Items.GOLDEN_LEGGINGS)&&
-            p.getItemBySlot(EquipmentSlot.FEET).is(Items.GOLDEN_BOOTS);
+    private static boolean regalia(ItemStack worn,Item goldArmor){
+        return worn.is(goldArmor)||worn.is(ClothingItems.BARBELL_PIERCING.get());
+    }
+    private static boolean fullRegalia(ServerPlayer p){
+        return usable(p)&&regalia(p.getItemBySlot(EquipmentSlot.HEAD),Items.GOLDEN_HELMET)&&
+            regalia(p.getItemBySlot(EquipmentSlot.CHEST),Items.GOLDEN_CHESTPLATE)&&
+            regalia(p.getItemBySlot(EquipmentSlot.LEGS),Items.GOLDEN_LEGGINGS)&&
+            regalia(p.getItemBySlot(EquipmentSlot.FEET),Items.GOLDEN_BOOTS);
     }
     private static double rate(ServerPlayer p,String type){
         if(!usable(p))return 0;
@@ -43,12 +48,12 @@ public final class GildedSovereigntyRuntime {
     }
     public static double melee(ServerPlayer p,LivingIncomingDamageEvent event){
         var source=event.getSource();
-        return !event.isCanceled()&&fullGold(p)&&source.getDirectEntity()==p&&source.is(DamageTypes.PLAYER_ATTACK)?
+        return !event.isCanceled()&&fullRegalia(p)&&source.getDirectEntity()==p&&source.is(DamageTypes.PLAYER_ATTACK)?
             GildedSovereigntyPolicy.bonus(event.getAmount(),rate(p,"gilded_sovereign_damage")):0;
     }
     public static double crossbow(ServerPlayer p,LivingIncomingDamageEvent event,ItemStack weapon){
         var source=event.getSource();
-        return !event.isCanceled()&&fullGold(p)&&weapon!=null&&weapon.is(Items.CROSSBOW)&&
+        return !event.isCanceled()&&fullRegalia(p)&&weapon!=null&&weapon.is(Items.CROSSBOW)&&
             source.getDirectEntity() instanceof AbstractArrow&&source.is(DamageTypes.ARROW)?
             GildedSovereigntyPolicy.bonus(event.getAmount(),rate(p,"gilded_sovereign_damage")):0;
     }
@@ -61,7 +66,7 @@ public final class GildedSovereigntyRuntime {
     /** Native firework damage only, with launch provenance and live capstone eligibility at impact. */
     public static double crossbowRocket(ServerPlayer p,LivingIncomingDamageEvent event){
         var source=event.getSource();
-        if(event.isCanceled()||!fullGold(p)||!source.is(DamageTypes.FIREWORKS)||
+        if(event.isCanceled()||!fullRegalia(p)||!source.is(DamageTypes.FIREWORKS)||
            !(source.getDirectEntity() instanceof FireworkRocketEntity rocket)||rocket.getOwner()!=p||
            rocket.level()!=p.level()||!rocket.isShotAtAngle())return 0;
         var data=rocket.getPersistentData();
@@ -72,7 +77,7 @@ public final class GildedSovereigntyRuntime {
     /** Change only the native effective armor input; preserve toughness, native penetration and stored attributes. */
     public static float armor(net.minecraft.world.damagesource.DamageSource source,LivingEntity target,float original){
         if(!(source.getEntity() instanceof ServerPlayer p)||source.getDirectEntity()!=p||
-           !source.is(DamageTypes.PLAYER_ATTACK)||!(target instanceof Enemy)||!fullGold(p)||
+           !source.is(DamageTypes.PLAYER_ATTACK)||!(target instanceof Enemy)||!fullRegalia(p)||
            p.level().dimension()!=Level.NETHER||
            !(p.getMainHandItem().is(Items.GOLDEN_SWORD)||p.getMainHandItem().is(Items.GOLDEN_AXE)))return original;
         return (float)(original*GildedSovereigntyPolicy.factor(rate(p,"golden_penetration")));
@@ -80,7 +85,7 @@ public final class GildedSovereigntyRuntime {
     public static double resistance(ServerPlayer p,LivingIncomingDamageEvent event){
         var source=event.getSource();
         if(source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return 1;
-        double result=fullGold(p)?GildedSovereigntyPolicy.factor(rate(p,"gilded_sovereign_resistance")):1;
+        double result=fullRegalia(p)?GildedSovereigntyPolicy.factor(rate(p,"gilded_sovereign_resistance")):1;
         if(source.is(DamageTypes.FALL)&&p.level().dimension()==Level.NETHER&&
             Selectors.block("#tyr_progression:gilded_basalt_footing",p.level().getBlockState(p.getOnPos())))
             result*=GildedSovereigntyPolicy.factor(rate(p,"nether_landing_resistance"));
@@ -111,7 +116,7 @@ public final class GildedSovereigntyRuntime {
     }
     /** Real damaging player or hostile mob attacks trigger defense; preserve native anger and retaliation. */
     private static void defend(LivingDamageEvent.Post event){
-        if(event.getNewDamage()<=0||!(event.getEntity() instanceof ServerPlayer p)||!fullGold(p)||
+        if(event.getNewDamage()<=0||!(event.getEntity() instanceof ServerPlayer p)||!fullRegalia(p)||
            rate(p,"royal_authority")<=0||!GildedMechanics.piglinKin(p,false)||
            !(event.getSource().getEntity() instanceof LivingEntity attacker)||!royalTarget(p,attacker))return;
         for(var ally:p.serverLevel().getEntitiesOfClass(AbstractPiglin.class,p.getBoundingBox().inflate(16),a->

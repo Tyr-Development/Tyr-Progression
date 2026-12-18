@@ -1362,7 +1362,7 @@
     {
       "id": "tyr_progression:gilded_golden_penetration",
       "title": "Golden Penetration",
-      "description": "Ignore 10% effective enemy armor per rank with golden sword/axe and full gold armor in the Nether (30% maximum).",
+      "description": "In the Nether, a golden sword or axe ignores 10% of enemy armor per rank (up to 30%). Fill all four armor slots with gold armor or Barbell Piercings.",
       "lane": "Sovereignty",
       "max_rank": 3,
       "required_rank": 1,
@@ -1381,31 +1381,6 @@
                 "id": "minecraft:the_nether"
               },
               {
-                "type": "and",
-                "conditions": [
-                  {
-                    "type": "equipped",
-                    "slot": "head",
-                    "target": "minecraft:golden_helmet"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "chest",
-                    "target": "minecraft:golden_chestplate"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "legs",
-                    "target": "minecraft:golden_leggings"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "feet",
-                    "target": "minecraft:golden_boots"
-                  }
-                ]
-              },
-              {
                 "type": "equipped",
                 "slot": "mainhand",
                 "target": "#tyr_progression:gilded_gold_weapons"
@@ -1418,7 +1393,7 @@
     {
       "id": "tyr_progression:gilded_gilded_sovereign",
       "title": "Gilded Sovereign",
-      "description": "After mastering all 100 ordinary ranks, full golden armor grants 50% damage reduction, +150% direct melee and crossbow damage, and nearby friendly Piglin defense against hostile mobs and non-Gilded player attackers. All other Gilded are exempt from Royal Authority; no legacy level-20 or Nether-only gate.",
+      "description": "Master all 100 ordinary ranks and fill all four armor slots with gold armor or Barbell Piercings. Gain 50% damage reduction, +150% direct melee and crossbow damage, and nearby friendly Piglin defense against hostile mobs and non-Gilded player attackers in any dimension.",
       "lane": "Sovereignty",
       "max_rank": 1,
       "required_rank": 1,
@@ -1456,31 +1431,6 @@
           "when": {
             "type": "and",
             "conditions": [
-              {
-                "type": "and",
-                "conditions": [
-                  {
-                    "type": "equipped",
-                    "slot": "head",
-                    "target": "minecraft:golden_helmet"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "chest",
-                    "target": "minecraft:golden_chestplate"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "legs",
-                    "target": "minecraft:golden_leggings"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "feet",
-                    "target": "minecraft:golden_boots"
-                  }
-                ]
-              },
               {
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
@@ -1629,31 +1579,6 @@
             "type": "and",
             "conditions": [
               {
-                "type": "and",
-                "conditions": [
-                  {
-                    "type": "equipped",
-                    "slot": "head",
-                    "target": "minecraft:golden_helmet"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "chest",
-                    "target": "minecraft:golden_chestplate"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "legs",
-                    "target": "minecraft:golden_leggings"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "feet",
-                    "target": "minecraft:golden_boots"
-                  }
-                ]
-              },
-              {
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
                 "id": "tyr_progression:tmm_gilded_fortune_mastery",
@@ -1800,31 +1725,6 @@
           "when": {
             "type": "and",
             "conditions": [
-              {
-                "type": "and",
-                "conditions": [
-                  {
-                    "type": "equipped",
-                    "slot": "head",
-                    "target": "minecraft:golden_helmet"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "chest",
-                    "target": "minecraft:golden_chestplate"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "legs",
-                    "target": "minecraft:golden_leggings"
-                  },
-                  {
-                    "type": "equipped",
-                    "slot": "feet",
-                    "target": "minecraft:golden_boots"
-                  }
-                ]
-              },
               {
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
