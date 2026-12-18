@@ -2,11 +2,25 @@ package io.github.heatwaveqc.tyr.progression.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.function.Predicate;
 
 /** Bounded read-only client prediction projection; never accepted from clients. */
 public final class MiningPredictionRules {
     private MiningPredictionRules(){}
+    public static final String ROUTE="mining_prediction";
+    private static final Set<String> INPUTS=Set.of("break_speed","break_speed_flat","harvest_tier","held_harvest_tier",
+        "native_harvest","native_speed_floor","vein_mining","radial_mining");
+
+    /** At reload include schema-only powers too, retaining every native dispatch route. */
+    public static Set<String> indexRoutes(String type,Set<String> routes){
+        if(!INPUTS.contains(type))return routes;
+        var indexed=new HashSet<>(routes);
+        indexed.add(ROUTE);
+        return indexed;
+    }
+
     private static final class SetHolder {static final java.util.Set<String> FLAT_TOOLS=java.util.Set.of("","dragon_claw");}
     public static final int MAX_ENCODED=32768, MAX_RULES=128;
     public record Rule(String kind,String selector,String tool,double amount,boolean emptyHand,boolean unarmored,String exclusions){

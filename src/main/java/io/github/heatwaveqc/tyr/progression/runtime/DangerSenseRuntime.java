@@ -37,8 +37,7 @@ public final class DangerSenseRuntime {
     private static void tick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p)||p.tickCount%5!=0)return;
         var rules=new ArrayList<Rule>();
-        if(actor(p))for(var a:EffectRuntime.active(p)){
-            if(!a.effect().type().equals("danger_sense"))continue;
+        if(actor(p))for(var a:ActiveEffects.type(p,"danger_sense")){
             rules.add(new Rule(a.effect().selector(),MechanicalSpec.scaled(a.effect().amountPerRank(),a.rank(),64),
                 MechanicalSpec.integer(a.effect().params(),"alert_cooldown_ticks",100,20,1200)));
         }

@@ -10,6 +10,7 @@ import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPo
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
+import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectHandlers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -116,7 +117,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         public Snapshot{
             paths=Map.copyOf(paths);Objects.requireNonNull(capabilities);
             Objects.requireNonNull(access);Objects.requireNonNull(economy);Objects.requireNonNull(content);Objects.requireNonNull(catalogs);
-            effectIndex=EffectIndex.buildMulti(paths,capabilities::routesOfType);
+            effectIndex=EffectIndex.buildMulti(paths,type->
+                MiningPredictionRules.indexRoutes(type,capabilities.routesOfType(type)));
         }
         static Snapshot empty(){return new Snapshot(Map.of(),CapabilityRegistry.Compiled.empty());}
     }

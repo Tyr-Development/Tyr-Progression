@@ -15,7 +15,7 @@ public final class WallClimbing {
             ||p instanceof net.neoforged.neoforge.common.util.FakePlayer)return Set.of();
         // Aggregate currently eligible sources under one valid namespaced ID.
         // Any remaining eligible toggle keeps the power; no second ownership ledger.
-        return EffectRuntime.active(p).stream().anyMatch(a->a.effect().type().equals("wall_climbing"))
+        return ActiveEffects.has(p,"wall_climbing")
             ?Set.of("tyr_progression:owned_wall_climbing"):Set.of();
     }
     public static boolean canClimb(LivingEntity entity){
