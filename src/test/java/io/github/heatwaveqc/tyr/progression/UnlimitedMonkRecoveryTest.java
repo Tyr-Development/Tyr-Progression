@@ -45,6 +45,15 @@ class UnlimitedMonkRecoveryTest {
     @Test void recoveredRuntimeTreeParsesWithoutReplacingClassicOrInventingRanks() throws Exception {
         var live=read("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
         var classic=read("design/tree-drafts/classic-monk-v1/monk.json");
+        // #77 adds water clarity to the same free Deep Breath reward, without changing its receipt.
+        var expectedBreath=classic.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+            .filter(s->s.get("id").getAsString().equals("tyr_progression:classic/water_breathing")).findFirst().orElseThrow();
+        var breath=live.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+            .filter(s->s.get("id").equals(expectedBreath.get("id"))).findFirst().orElseThrow();
+        expectedBreath.add("description",breath.get("description"));
+        var clarity=new JsonObject();
+        clarity.addProperty("type","water_vision");
+        expectedBreath.getAsJsonArray("effects").add(clarity);
         var donor=read("design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/martial-candidate.json");
         var projection=live.deepCopy();
         var liveSkills=live.getAsJsonArray("skills");

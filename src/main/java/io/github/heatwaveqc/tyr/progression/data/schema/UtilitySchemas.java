@@ -24,7 +24,7 @@ final class UtilitySchemas {
             io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy::validate,"malum_soul_harvest");
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.STANDALONE_TOGGLE,
             io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy::validate,"eidolon_soul_harvest");
-        catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,1),"surface_hover","cosmetic_horns","cosmetic_torso","hover_speed");
+        catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,1),"water_vision","surface_hover","cosmetic_horns","cosmetic_torso","hover_speed");
         catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,8),"charm_range_bonus");
         catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,40),"charm_cooldown_reduction");
         catalog.add(false,false,fx->{bounded(fx.amountPerRank(),0,1);scoped(fx);companionScope(fx);},"companion_damage","companion_health","companion_speed");

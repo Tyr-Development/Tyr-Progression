@@ -1,7 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
-import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.data.PermanentBuffSpec;
 import io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,12 +23,7 @@ public final class PermanentBuffs {
         RESOLVING.set(true);
         try{
             var result=new TreeMap<>(HunterMutations.active(player));
-            // Avoid a full active-skill scan for packs that do not configure this capability.
-            boolean configured=PathRegistry.all().values().stream().anyMatch(path->path.skills().stream()
-                .anyMatch(skill->skill.effects().stream().anyMatch(fx->PermanentBuffSpec.TYPE.equals(fx.type()))));
-            if(!configured)return Map.copyOf(result);
-            for(var a:EffectRuntime.active(player)){
-                if(!PermanentBuffSpec.TYPE.equals(a.effect().type()))continue;
+            for(var a:ActiveEffects.type(player,PermanentBuffSpec.TYPE)){
                 String id=a.effect().params().get("effect");
                 if(!MutationPowerPolicy.validId(id))continue;
                 var holder=BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(id)).orElse(null);
