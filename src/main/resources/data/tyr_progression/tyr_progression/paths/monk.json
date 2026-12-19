@@ -1832,6 +1832,12 @@
           "operation": "add_value",
           "rank_values": [6,12,18,24,30],
           "unarmored": true
+        },
+        {
+          "type": "magic_cost_discount",
+          "target": "rootsclassic:terra",
+          "unarmored": true,
+          "rank_values": [0.06,0.12,0.18,0.24,0.3]
         }
       ],
       "phase": "classic"
@@ -1871,6 +1877,12 @@
           "target": "eidolon_repraised:frost",
           "rank_values": [0.2,0.4,0.6,0.8,1],
           "unarmored": true
+        },
+        {
+          "type": "magic_potency",
+          "target": "rootsclassic:terra",
+          "unarmored": true,
+          "rank_values": [0.2,0.4,0.6,0.8,1]
         }
       ],
       "phase": "classic"
@@ -3648,7 +3660,7 @@
       "title": "Perfect Efficiency",
       "lane": "Magical Cultivation",
       "phase": "unlimited",
-      "description": "Improve the supported Goety and Neo Vitae cost attributes by another 60 percentage points at mastery, reaching nominal 90% combined with Classic. Native cost floors and provider-specific limits apply; does not make paid spells free.",
+      "description": "Reduce Goety, Neo Vitae and Roots Classic staff costs by another 60 percentage points at mastery, reaching nominal 90% combined with Classic. Native cost floors and provider limits still apply.",
       "max_rank": 20,
       "base_cost": 1,
       "step_cost": 0,
@@ -3668,6 +3680,12 @@
           "operation": "add_value",
           "unarmored": true,
           "per_rank": 3
+        },
+        {
+          "type": "magic_cost_discount",
+          "target": "rootsclassic:terra",
+          "unarmored": true,
+          "per_rank": 0.03
         }
       ],
       "rank_invested_requirements": [125,125,175,175,225,225,300,300,375,375,450,550,550,625,625,700,800,800,875,950],
@@ -3699,7 +3717,7 @@
       "title": "Transcendent Potency",
       "lane": "Magical Cultivation",
       "phase": "unlimited",
-      "description": "Improve native personal spell potency while unarmored: additional Ars +20 spell damage, Iron +2 spell power, Goety +200 native potency units. Native spell scaling and limits apply; no universal magic damage multiplier.",
+      "description": "Improve native personal spell potency while unarmored: additional Ars +20 spell damage, Iron +2 spell power, Goety +200 native potency units and Roots Classic +2 staff potency. Native spell scaling and limits apply.",
       "max_rank": 40,
       "base_cost": 1,
       "step_cost": 0,
@@ -3726,6 +3744,12 @@
           "operation": "add_value",
           "unarmored": true,
           "per_rank": 5
+        },
+        {
+          "type": "magic_potency",
+          "target": "rootsclassic:terra",
+          "unarmored": true,
+          "per_rank": 0.05
         }
       ],
       "rank_invested_requirements": [125,125,125,125,175,175,175,175,225,225,225,225,300,300,300,300,375,375,375,450,450,450,550,550,550,550,625,625,625,700,700,700,800,800,800,875,875,875,950,950],

@@ -206,7 +206,7 @@
     {
       "id": "tyr_progression:tmm_magic_thrift_1",
       "title": "Thrift I",
-      "description": "Native Goety and Neo Vitae cost reductions. Committed payment and upper-limit behavior still require gameplay verification.",
+      "description": "Reduce Goety, Neo Vitae and Roots Classic staff costs by 6% per rank.",
       "lane": "Universal Magic",
       "max_rank": 5,
       "required_rank": 1,
@@ -242,13 +242,24 @@
             24,
             30
           ]
+        },
+        {
+          "type": "magic_cost_discount",
+          "target": "rootsclassic:terra",
+          "rank_values": [
+            0.06,
+            0.12,
+            0.18,
+            0.24,
+            0.3
+          ]
         }
       ]
     },
     {
       "id": "tyr_progression:tmm_magic_potency_1",
       "title": "Potency I",
-      "description": "Personal spell power through supported native magic attributes.",
+      "description": "Improve personal spell power, including Roots Classic staff potency.",
       "lane": "Universal Magic",
       "max_rank": 5,
       "required_rank": 1,
@@ -300,6 +311,17 @@
         {
           "type": "magic_potency",
           "target": "eidolon_repraised:frost",
+          "rank_values": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1
+          ]
+        },
+        {
+          "type": "magic_potency",
+          "target": "rootsclassic:terra",
           "rank_values": [
             0.2,
             0.4,
