@@ -1,0 +1,97 @@
+# https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/916
+# Owner decisions through 2026-12-17 16:36:36Z and Progression #62
+# Issue body SHA-256 (UTF-8) 1777026c776a5ccdcd06d7c2345c02d87a2589b8ebebaec852e9acac975b85df
+# Scope, expectation, held>requested, optional known discrepancy.
+# <> checks coexistence from both sides without implying legal initiation order.
+PAIR ALLOW tyr_progression:hunter<>tyr_progression:monk
+PAIR ALLOW tyr_progression:hunter<>tyr_progression:gilded
+PAIR DENY tyr_progression:hunter<>tyr_progression:sexy_demon
+PAIR ALLOW tyr_progression:gilded<>tyr_progression:sexy_demon
+PAIR DENY tyr_progression:monk<>tyr_progression:gilded ALLOW
+ORDER ALLOW tyr_progression:sexy_demon>tyr_progression:monk
+ORDER DENY tyr_progression:monk>tyr_progression:sexy_demon ALLOW
+PAIR DENY tyr_progression:hunter<>JAWR_VAMPIRE
+PAIR DENY tyr_progression:hunter<>JAWR_WEREWOLF
+PAIR DENY tyr_progression:hunter<>CAVE_DRAGON
+PAIR DENY tyr_progression:hunter<>FOREST_DRAGON
+PAIR DENY tyr_progression:hunter<>SEA_DRAGON
+ORDER ALLOW tyr_progression:hunter>GOETY_LICH DENY_INCOMPATIBLE
+ORDER ALLOW tyr_progression:hunter>FORBIDDEN_MAGIC_LICH DENY_INCOMPATIBLE
+ORDER DENY GOETY_LICH>tyr_progression:hunter
+ORDER DENY FORBIDDEN_MAGIC_LICH>tyr_progression:hunter
+PAIR DENY tyr_progression:monk<>JAWR_WEREWOLF
+PAIR DENY tyr_progression:monk<>GOETY_LICH
+PAIR DENY tyr_progression:monk<>FORBIDDEN_MAGIC_LICH
+ORDER ALLOW tyr_progression:monk>CAVE_DRAGON DENY_INCOMPATIBLE
+ORDER ALLOW tyr_progression:monk>FOREST_DRAGON DENY_INCOMPATIBLE
+ORDER ALLOW tyr_progression:monk>SEA_DRAGON DENY_INCOMPATIBLE
+ORDER DENY CAVE_DRAGON>tyr_progression:monk
+ORDER DENY FOREST_DRAGON>tyr_progression:monk
+ORDER DENY SEA_DRAGON>tyr_progression:monk
+# Lilith-specific constraint still needs verification.
+UNRESOLVED UNKNOWN tyr_progression:monk<>JAWR_VAMPIRE
+PAIR ALLOW tyr_progression:gilded<>CAVE_DRAGON
+PAIR ALLOW tyr_progression:gilded<>GOETY_LICH
+PAIR ALLOW tyr_progression:gilded<>FORBIDDEN_MAGIC_LICH
+PAIR ALLOW tyr_progression:sexy_demon<>CAVE_DRAGON
+PAIR ALLOW tyr_progression:sexy_demon<>JAWR_VAMPIRE DENY_INCOMPATIBLE
+PAIR ALLOW GOETY_LICH<>FORBIDDEN_MAGIC_LICH
+PAIR ALLOW GOETY_LICH<>CAVE_DRAGON
+PAIR ALLOW GOETY_LICH<>FOREST_DRAGON
+PAIR ALLOW GOETY_LICH<>SEA_DRAGON
+PAIR ALLOW FORBIDDEN_MAGIC_LICH<>CAVE_DRAGON
+PAIR ALLOW FORBIDDEN_MAGIC_LICH<>FOREST_DRAGON
+PAIR ALLOW FORBIDDEN_MAGIC_LICH<>SEA_DRAGON
+PROVIDER ALLOW JAWR_VAMPIRE<>JAWR_WEREWOLF
+LINEAGE ALLOW CAVE_DRAGON<>FOREST_DRAGON
+LINEAGE ALLOW CAVE_DRAGON<>SEA_DRAGON
+LINEAGE ALLOW FOREST_DRAGON<>SEA_DRAGON
+# Remaining pairs under the closed transformation whitelist.
+PAIR DENY tyr_progression:gilded<>JAWR_VAMPIRE
+PAIR DENY tyr_progression:gilded<>JAWR_WEREWOLF
+PAIR DENY tyr_progression:gilded<>FOREST_DRAGON
+PAIR DENY tyr_progression:gilded<>SEA_DRAGON
+PAIR DENY tyr_progression:sexy_demon<>JAWR_WEREWOLF
+PAIR DENY tyr_progression:sexy_demon<>GOETY_LICH
+PAIR DENY tyr_progression:sexy_demon<>FORBIDDEN_MAGIC_LICH
+PAIR DENY tyr_progression:sexy_demon<>FOREST_DRAGON
+PAIR DENY tyr_progression:sexy_demon<>SEA_DRAGON
+PAIR DENY JAWR_WEREWOLF<>GOETY_LICH
+PAIR DENY JAWR_WEREWOLF<>FORBIDDEN_MAGIC_LICH
+PAIR DENY JAWR_WEREWOLF<>CAVE_DRAGON
+PAIR DENY JAWR_WEREWOLF<>FOREST_DRAGON
+PAIR DENY JAWR_WEREWOLF<>SEA_DRAGON
+PAIR DENY JAWR_VAMPIRE<>GOETY_LICH
+PAIR DENY JAWR_VAMPIRE<>FORBIDDEN_MAGIC_LICH
+PAIR DENY JAWR_VAMPIRE<>CAVE_DRAGON
+PAIR DENY JAWR_VAMPIRE<>FOREST_DRAGON
+PAIR DENY JAWR_VAMPIRE<>SEA_DRAGON
+CONTROL DENY_NEWBIE tyr_progression:newbie>GOETY_LICH
+CONTROL ALLOW tyr_progression:core>GOETY_LICH
+CONTROL ALLOW tyr_progression:normie>GOETY_LICH
+CONTROL DENY_UNVERIFIED unknown_GOETY_LICH>tyr_progression:monk
+CONTROL DENY_UNVERIFIED unknown_GOETY_LICH>tyr_progression:hunter
+CONTROL DENY_UNVERIFIED unknown_GOETY_LICH>tyr_progression:gilded
+CONTROL DENY_UNVERIFIED unknown_GOETY_LICH>tyr_progression:sexy_demon
+CONTROL DENY_UNVERIFIED unknown_GOETY_LICH>tyr_progression:dragon
+CONTROL DENY_UNVERIFIED unknown_GOETY_LICH>tyr_progression:lich
+
+# Pending scenarios. Plus denotes held identities, never a proposed acquisition order.
+UNAVAILABLE ALLOW SEA_DRAGON>spawn
+UNAVAILABLE DENY spawn>SEA_DRAGON
+WHOLE_SET DENY hunter+GOETY_LICH>FORBIDDEN_MAGIC_LICH
+WHOLE_SET DENY hunter+FORBIDDEN_MAGIC_LICH>GOETY_LICH
+WHOLE_SET ALLOW sexy_demon+classic_monk>CAVE_DRAGON
+WHOLE_SET ALLOW gilded+GOETY_LICH+FORBIDDEN_MAGIC_LICH>scholar
+WHOLE_SET DENY gilded+GOETY_LICH>scholar
+WHOLE_SET DENY gilded+FORBIDDEN_MAGIC_LICH>scholar
+MASTERY ALLOW mastered_classic_monk+mastered_cave+mastered_sea>FOREST_DRAGON
+MASTERY DENY mastered_classic_monk+mastered_cave+unmastered_sea>FOREST_DRAGON
+CAPACITY DENY classic_monk+cave+sea+forest>fifth_specialization
+UNLIMITED ALLOW core+monk>unlimited
+UNLIMITED DENY monk+hunter>unlimited
+UNLIMITED DENY monk+CAVE_DRAGON>unlimited
+UNLIMITED DENY unlimited>hunter
+UNLIMITED DENY unlimited>CAVE_DRAGON
+RUNTIME DORMANT gilded_archlich+scholar_last>cure_one_lichdom
+RUNTIME RESTORE piglich+dormant_scholar>restore_missing_lichdom
