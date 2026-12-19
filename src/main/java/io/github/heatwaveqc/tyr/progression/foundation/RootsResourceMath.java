@@ -7,6 +7,18 @@ public final class RootsResourceMath {
     public static final float NATIVE_MAX=40;
     public static final double CAPACITY_LIMIT=MagicSkillMath.LARGE_PERSONAL_CAPACITY_LIMIT;
     public static final double RECOVERY_LIMIT=MagicSkillMath.LARGE_PERSONAL_RECOVERY_LIMIT;
+    /** Both staffs divide this float by (efficiency + 1) at affordability and debit.
+     * Fractional Terra is native. Never round to integer currency or mutate the component. */
+    public static float quote(float nominal,double discount){
+        if(!Float.isFinite(nominal)||nominal<=0)return nominal;
+        return (float)(nominal*(1-MagicSkillMath.cap(discount,.95)));
+    }
+    /** One potency unit adds a base spell's worth on e.g. Chorus (8 + 8P).
+     * Let each component do its own integer conversion. Lilac calls nextInt(5 - (int)P). */
+    public static double potency(double nativeValue,double bonus,boolean lilac){
+        double value=nativeValue+bonus;
+        return lilac?Math.min(4,value):value;
+    }
     /** Shared server/client bounds; a finite full-size pool is not a bad packet. */
     public static boolean validSnapshot(float current,float maximum){
         return Float.isFinite(current)&&Float.isFinite(maximum)&&current>=0&&current<=maximum&&

@@ -55,7 +55,7 @@ class CoreMagicPilotTest {
                 assertFalse(skill.getAsJsonArray("effects").isEmpty());
                 for (var fxEl : skill.getAsJsonArray("effects")) {
                     var fx = fxEl.getAsJsonObject();
-                    assertTrue(java.util.Set.of("attribute","magic_potency","magic_resource_capacity","magic_resource_recovery","magic_cast_time_reduction","magic_cooldown_reduction").contains(fx.get("type").getAsString()));
+                    assertTrue(java.util.Set.of("attribute","magic_cost_discount","magic_potency","magic_resource_capacity","magic_resource_recovery","magic_cast_time_reduction","magic_cooldown_reduction").contains(fx.get("type").getAsString()));
                     assertEquals(ranks, fx.getAsJsonArray("rank_values").size());
                 }
             }
@@ -78,6 +78,8 @@ class CoreMagicPilotTest {
                 java.util.Map.entry("irons_spellbooks:spell_power",1d),
                 java.util.Map.entry("goety:spell_potency",100d),
                 java.util.Map.entry("magic_potency/eidolon_repraised:frost",1d),
+                java.util.Map.entry("magic_potency/rootsclassic:terra",1d),
+                java.util.Map.entry("magic_cost_discount/rootsclassic:terra",.3d),
                 java.util.Map.entry("magic_resource_capacity/mahoutsukai:personal_mana",1d),
                 java.util.Map.entry("magic_resource_recovery/mahoutsukai:personal_mana",1d),
                 java.util.Map.entry("magic_resource_capacity/rootsclassic:terra",1d),

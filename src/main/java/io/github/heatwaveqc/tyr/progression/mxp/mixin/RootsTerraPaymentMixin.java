@@ -3,6 +3,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.NativePaidSources;
+import io.github.heatwaveqc.tyr.progression.mxp.hooks.RootsResourceSkills;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +21,10 @@ public abstract class RootsTerraPaymentMixin {
     private void tmm$release(ItemStack stack,Level level,LivingEntity caster,int timeLeft,Operation<Void> original){
         NativePaidSources.Roots.release(caster,()->original.call(stack,level,caster,timeLeft));
     }
+    @WrapOperation(method="releaseUsing",at=@At(value="INVOKE",target="Lelucent/rootsclassic/component/ComponentBase;getManaCost()F"),require=0,remap=false)
+    private float tyr$price(@Coerce Object component,Operation<Float> original){
+        return NativePaidSources.Roots.quote(original.call(component));
+    }
     @WrapOperation(method="releaseUsing",at=@At(value="INVOKE",target="Lelucent/rootsclassic/attachment/ManaAttachment;setMana(F)V"),require=0,remap=false)
     private void tmm$debit(@Coerce Object attachment,float target,Operation<Void> original){
         double before=NativePaidSources.Roots.before(attachment);
@@ -27,7 +33,14 @@ public abstract class RootsTerraPaymentMixin {
     }
     @WrapOperation(method="releaseUsing",at=@At(value="INVOKE",target="Lelucent/rootsclassic/component/ComponentBase;doEffect(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;Lelucent/rootsclassic/component/EnumCastType;DDDDDD)V"),require=0,remap=false)
     private void tmm$effect(@Coerce Object comp,Level level,Entity caster,@Coerce Object castType,double x,double y,double z,double potency,double duration,double size,Operation<Void> original){
-        original.call(comp,level,caster,castType,x,y,z,potency,duration,size);
+        original.call(comp,level,caster,castType,x,y,z,RootsResourceSkills.potency(comp,caster,potency),duration,size);
         NativePaidSources.Roots.effect(comp,caster);
+    }
+    @WrapOperation(method="onUseTick",at=@At(value="INVOKE",target="Lelucent/rootsclassic/component/ComponentBase;castingAction(Lnet/minecraft/world/entity/player/Player;IIII)V"),require=0,remap=false)
+    private void tyr$held(@Coerce Object comp,Player player,int ticks,int potency,int efficiency,int size,Operation<Void> original){
+        // Orange Tulip uses potency during the pull, not at release. Other held actions ignore it.
+        if(!player.level().isClientSide&&comp.getClass().getName().equals("elucent.rootsclassic.component.components.ComponentOrangeTulip"))
+            potency=(int)RootsResourceSkills.potency(comp,player,potency);
+        original.call(comp,player,ticks,potency,efficiency,size);
     }
 }

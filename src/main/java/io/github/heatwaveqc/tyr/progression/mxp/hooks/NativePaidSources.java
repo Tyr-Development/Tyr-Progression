@@ -5,6 +5,8 @@ import io.github.heatwaveqc.tyr.progression.mxp.core.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import io.github.heatwaveqc.tyr.progression.foundation.RootsResourceMath;
+import io.github.heatwaveqc.tyr.progression.network.RootsResourceNetwork;
 import java.util.UUID;
 
 /** Independent receipt scopes; native operations remain authoritative. No resource transfers. */
@@ -71,24 +73,35 @@ public final class NativePaidSources {
     public static final class Roots {
         private static final ThreadLocal<Scope> CURRENT=new ThreadLocal<>();
         private static final class Scope{
-            final ServerPlayer player;double debit,nominal;boolean valid=true;
-            Scope(ServerPlayer p){player=p;}
+            final ServerPlayer player;final double discount;
+            double debit,nominal;boolean valid=true;
+            Scope(ServerPlayer p){
+                player=p;
+                discount=RootsResourceSkills.supported()?MagicCostPolicy.rate(p,RootsResourceSkills.SOURCE):0;
+            }
         }
         public static void release(net.minecraft.world.entity.LivingEntity caster,Runnable run){
-            if(!(caster instanceof ServerPlayer p)||!eligible(p)||MxpSourceConfig.ROOTS_TERRA_POOL.get()<=0){run.run();return;}
             Scope outer=CURRENT.get();if(outer!=null){outer.valid=false;run.run();return;}
+            if(!(caster instanceof ServerPlayer p)||!MxpPlayerPolicy.eligible(p)){run.run();return;}
             Scope s=new Scope(p);CURRENT.set(s);
-            try{run.run();if(s.valid)credit(p,"rootsclassic:terra",s.nominal,MxpSourceConfig.ROOTS_TERRA_POOL.get(),s.debit,
+            try{run.run();if(s.valid&&MxpMod.active())credit(p,RootsResourceSkills.SOURCE,s.nominal,MxpSourceConfig.ROOTS_TERRA_POOL.get(),s.debit,
                     io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.of("rootsclassic",io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence.PAID_EFFECT_RETURN));}
             finally{CURRENT.remove();}
         }
+        public static float quote(float nominal){
+            Scope s=CURRENT.get();
+            return s!=null&&s.valid?RootsResourceMath.quote(nominal,s.discount):nominal;
+        }
         public static double before(Object mana){return CURRENT.get()==null?Double.NaN:MxpReflect.number(MxpReflect.call(mana,"getMana"));}
         public static void removed(Object mana,float target,double before){
-            Scope s=CURRENT.get();if(s==null)return;
+            Scope s=CURRENT.get();if(s==null||!s.valid)return;
             double after=MxpReflect.number(MxpReflect.call(mana,"getMana"));
             if(!Double.isFinite(before)||!Double.isFinite(target)||!Double.isFinite(after)||target<0||
                 Math.abs(after-target)>Math.max(1e-5,Math.ulp(target)*2)||s.debit>0){s.valid=false;return;}
             s.debit=ObservedPayment.delta(before,after);
+            // Client prediction uses the undiscounted quote. Reuse the existing owner-only snapshot.
+            if(s.discount>0&&s.debit>0&&MxpReflect.call(mana,"getMaxMana") instanceof Float max)
+                RootsResourceNetwork.send(s.player,(float)after,max);
         }
         public static void effect(Object component,net.minecraft.world.entity.Entity caster){
             Scope s=CURRENT.get();if(s==null||s.player!=caster||s.debit<=0)return;

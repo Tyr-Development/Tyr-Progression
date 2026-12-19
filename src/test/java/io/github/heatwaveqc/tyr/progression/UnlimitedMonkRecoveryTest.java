@@ -76,6 +76,20 @@ class UnlimitedMonkRecoveryTest {
             for(var entry:tree.getAsJsonArray("skills")){
                 var skill=entry.getAsJsonObject();
                 if(!skill.has("effects"))continue;
+                // #110 mirrors the existing Goety discount and Iron spell-power schedules.
+                String id=skill.get("id").getAsString();
+                boolean thrift=id.equals("tyr_progression:classic/inner_thrift")||id.equals("tyr_progression:unlimited/perfect_efficiency");
+                if(thrift||id.equals("tyr_progression:classic/inner_potency")||id.equals("tyr_progression:unlimited/transcendent_potency")){
+                    var effects=skill.getAsJsonArray("effects");
+                    var roots=effects.asList().stream().map(JsonElement::getAsJsonObject)
+                        .filter(e->e.has("attribute")&&e.get("attribute").getAsString().equals(
+                            thrift?"goety:soul_discount":"irons_spellbooks:spell_power")).findFirst().orElseThrow().deepCopy();
+                    roots.remove("attribute");
+                    roots.remove("operation");
+                    roots.addProperty("type",thrift?"magic_cost_discount":"magic_potency");
+                    roots.addProperty("target","rootsclassic:terra");
+                    effects.add(roots);
+                }
                 for(var element:skill.getAsJsonArray("effects")){
                     var fx=element.getAsJsonObject();
                     if(!Set.of("break_speed","vein_mining","radial_mining").contains(fx.get("type").getAsString()))continue;
@@ -166,6 +180,11 @@ class UnlimitedMonkRecoveryTest {
                     params.addProperty("sneak_only",false);
                     params.addProperty("requires_not_sneaking",true);
                     params.addProperty("cooldown_ticks",0);
+                }
+                if(id.equals("tyr_progression:unlimited/perfect_efficiency")||id.equals("tyr_progression:unlimited/transcendent_potency")){
+                    expected=expected.deepCopy();
+                    expected.remove("description");
+                    mechanical.remove("description");
                 }
                 if(id.equals("tyr_progression:unlimited/gathering_aura")){
                     // #104 replaces linear attraction with increasing direct pickup radii.

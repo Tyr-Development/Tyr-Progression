@@ -5,6 +5,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RootsResourceMathTest {
+    @Test void discountKeepsNativeEfficiencyAndFractionalTerra(){
+        assertEquals(7f,RootsResourceMath.quote(20,.30)/2);
+        assertEquals(.5f,RootsResourceMath.quote(20,.90)/4);
+        assertEquals(.25f,RootsResourceMath.quote(20,1.20)/4);
+        assertEquals(0f,RootsResourceMath.quote(0,.95));
+        assertEquals(10f,RootsResourceMath.quote(10,0));
+    }
+    @Test void staffPotencyAddsToZeroAndPreservesPowderAndArmor(){
+        assertEquals(.2,RootsResourceMath.potency(0,.2,false));
+        assertEquals(9,RootsResourceMath.potency(5,4,false));
+        assertEquals(4,RootsResourceMath.potency(5,0,true));
+        assertEquals(4,RootsResourceMath.potency(3,2,true));
+    }
     @Test void nativePulseAndRankFiveDoNotMintOnPurchase(){
         assertEquals(new RootsResourceMath.Plan(40,21,false),RootsResourceMath.regen(40,20,21,0,0,0));
         assertEquals(new RootsResourceMath.Plan(80,22,true),RootsResourceMath.regen(40,20,21,0,1,1));

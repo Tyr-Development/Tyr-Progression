@@ -39,9 +39,12 @@ class ClassicMonkCandidateTest {
         try(var core=ClassicMonkCandidateTest.class.getClassLoader().getResourceAsStream("data/tyr_progression/tyr_progression/paths/core.json")){
             assertNotNull(core);
             var coreSkills=JsonParser.parseReader(new java.io.InputStreamReader(core,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("skills");
+            // Check parity against today's bundled Monk, leaving the historical draft intact.
+            var bundled=JsonParser.parseString(Files.readString(TestFiles.processed(
+                "data/tyr_progression/tyr_progression/paths/monk.json"))).getAsJsonObject();
             for(String family:new String[]{"reservoir","wellspring","thrift","potency"}){
-                var expected=java.util.stream.StreamSupport.stream(coreSkills.spliterator(),false).map(x->x.getAsJsonObject()).filter(x->x.get("id").getAsString().equals("tyr_progression:tmm_magic_"+family+"_1")).findFirst().orElseThrow();
-                var actual=java.util.stream.StreamSupport.stream(raw.getAsJsonArray("skills").spliterator(),false).map(x->x.getAsJsonObject()).filter(x->x.get("id").getAsString().equals("tyr_progression:classic/inner_"+family)).findFirst().orElseThrow();
+                var expected=coreSkills.asList().stream().map(x->x.getAsJsonObject()).filter(x->x.get("id").getAsString().equals("tyr_progression:tmm_magic_"+family+"_1")).findFirst().orElseThrow();
+                var actual=bundled.getAsJsonArray("skills").asList().stream().map(x->x.getAsJsonObject()).filter(x->x.get("id").getAsString().equals("tyr_progression:classic/inner_"+family)).findFirst().orElseThrow();
                 var effects=actual.getAsJsonArray("effects").deepCopy();
                 for(var e:effects){assertTrue(e.getAsJsonObject().remove("unarmored").getAsBoolean());}
                 assertEquals(expected.getAsJsonArray("effects"),effects,"Core schedule parity: "+family);

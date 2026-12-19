@@ -65,7 +65,7 @@ final class GrowthEconomySchemas {
             double a=fx.amountPerRank();
             bounded(a,0,0.95);
             io.github.heatwaveqc.tyr.progression.data.MagicActionFilter.validate(fx);
-            if(!Set.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","goety:spell").contains(fx.selector()))
+            if(!Set.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","goety:spell","rootsclassic:terra").contains(fx.selector()))
             throw new IllegalArgumentException("Unknown committed cost adapter");
         },"magic_cost_discount");
         catalog.add(true,false,fx->{

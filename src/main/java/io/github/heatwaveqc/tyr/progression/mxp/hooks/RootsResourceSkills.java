@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
 
-/** Native attachment remains the single source of truth. Only native regen writes get modified. */
+/** Native attachment remains the single source of truth. Staff skills adjust the native cast inputs. */
 public final class RootsResourceSkills {
     private RootsResourceSkills(){}
     public static final String SOURCE="rootsclassic:terra";
@@ -22,6 +22,13 @@ public final class RootsResourceSkills {
     public static boolean supported(){
         return ModList.get().getModContainerById("rootsclassic")
             .filter(c->c.getModInfo().getVersion().toString().equals("1.21.1-1.5.10")).isPresent();
+    }
+    public static double potency(Object component,net.minecraft.world.entity.Entity caster,double nativeValue){
+        if(!supported())return nativeValue;
+        double bonus=caster instanceof ServerPlayer p
+            ?MagicSkillRuntime.contribution(p,"magic_potency",SOURCE,4):0;
+        return RootsResourceMath.potency(nativeValue,bonus,
+            component.getClass().getName().equals("elucent.rootsclassic.component.components.ComponentLilac"));
     }
     public static void regen(LivingEntity entity,Object attachment,float target,Consumer<Float> nativeSet){
         if(!(entity instanceof ServerPlayer p)||!supported()){nativeSet.accept(target);return;}
