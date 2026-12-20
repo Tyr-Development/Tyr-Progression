@@ -243,11 +243,18 @@ public final class ProgressionEvents {
             io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.reconcile(player);
             // Refresh conditional modifiers at the equipment boundary, not on durability changes.
             boolean changed=switch(event.getSlot()){
+                case OFFHAND -> ClothingApi.suspendsMonk(event.getFrom())!=ClothingApi.suspendsMonk(event.getTo());
                 case MAINHAND -> event.getFrom().isEmpty()!=event.getTo().isEmpty();
                 case HEAD,CHEST,LEGS,FEET -> ClothingApi.blocksUnarmored(event.getFrom())!=ClothingApi.blocksUnarmored(event.getTo());
                 default -> false;
             };
-            if(changed)AttributeRuntime.reconcile(player);
+            if(changed){
+                AttributeRuntime.reconcile(player);
+                if(event.getSlot()==net.minecraft.world.entity.EquipmentSlot.OFFHAND){
+                    PassivePowers.reconcile(player,false);
+                    VisionRuntime.reconcile(player,false);
+                }
+            }
         }
     }
     private static void targetChange(LivingChangeTargetEvent event) {

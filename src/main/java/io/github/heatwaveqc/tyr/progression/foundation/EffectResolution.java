@@ -5,15 +5,20 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /** Shared eligibility algorithm, with authoritative player queries provided by the native host.
  * The index contains structure only. Every invocation resolves fresh track, gates and conditions.
  */
 public final class EffectResolution {
     private EffectResolution(){}
+    // Equipment restrictions and the ongoing ordeal remain in force during suspension.
+    private static final Set<String> OBLIGATIONS=Set.of(
+        "reserved_fist","armor_lock","equipment_exclusion","blindness_ordeal");
     public interface Live {
         Track track(String path);
         boolean pathEligible(String path);
+        default boolean powersSuspended(String path){return false;}
         default int effectiveRank(String path,String skill,int owned){return owned;}
         default boolean equipmentAllows(Definition.Skill skill,Definition.Effect effect){return true;}
         boolean hasActivation(String path,String skill);
@@ -33,10 +38,12 @@ public final class EffectResolution {
             var path=group.path();
             var track=live.track(path.id());
             if(!track.joined()||!live.pathEligible(path.id()))continue;
+            boolean suspended=live.powersSuspended(path.id());
             // Several effects can share one switch. Resolve it once per Path in this query.
             String lastSwitch=null;
             boolean paused=false;
             for(var candidate:group.effects()){
+                if(suspended&&!OBLIGATIONS.contains(candidate.effect().type()))continue;
                 var skill=candidate.skill();
                 int rank=live.effectiveRank(path.id(),skill.id(),ProgressionMath.effectRank(path,track,skill,candidate.effect()));
                 if(rank<1)continue;

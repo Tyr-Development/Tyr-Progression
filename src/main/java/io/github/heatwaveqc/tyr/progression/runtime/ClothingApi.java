@@ -11,6 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.Tags;
 
 /** Shared clothing entitlement API. Datapack item tags are the server policy:
  * non_protective_clothing is an explicit allowlist (IDs or nested tags);
@@ -22,6 +24,18 @@ public final class ClothingApi {
         ResourceLocation.fromNamespaceAndPath("tyr_progression","non_protective_clothing"));
     public static final TagKey<Item> BLACKLIST=TagKey.create(Registries.ITEM,
         ResourceLocation.fromNamespaceAndPath("tyr_progression","clothing_blacklist"));
+
+    private static final TagKey<Item> VITAE_ORBS=TagKey.create(Registries.ITEM,
+        ResourceLocation.fromNamespaceAndPath("neovitae","orbs"));
+
+    /** The orb's native blood shield is allowed, even while blocking. */
+    static boolean suspendsMonk(ItemStack offhand){
+        return !offhand.isEmpty()&&!offhand.is(VITAE_ORBS)
+            &&(offhand.is(Tags.Items.TOOLS_SHIELD)||offhand.canPerformAction(ItemAbilities.SHIELD_BLOCK));
+    }
+    static boolean powersSuspended(LivingEntity player,String path){
+        return MonkTraining.PATH.equals(path)&&suspendsMonk(player.getOffhandItem());
+    }
 
     /** Empty equipment is not clothing. Call isUnarmored for the equipment predicate. */
     public static boolean isNonProtective(ItemStack stack){

@@ -36,6 +36,7 @@ public final class ActiveEffects {
     private record PlayerState(ServerPlayer player,PathRegistry.Snapshot snapshot) implements EffectResolution.Live{
         public Track track(String path){return ProgressionApi.track(player,path,snapshot);}
         public boolean pathEligible(String path){return snapshot.access().eligible(player,path);}
+        public boolean powersSuspended(String path){return ClothingApi.powersSuspended(player,path);}
         public int effectiveRank(String path,String skill,int owned){
             int rank=snapshot.access().effectiveRank(player,path,skill,owned);
             if(rank==0||!ArsThreadSlots.thread(path,skill))return rank;
