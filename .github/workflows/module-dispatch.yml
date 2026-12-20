@@ -11,7 +11,9 @@ jobs:
       contents: write
       actions: write
       issues: read
-    uses: Tyr-Development/Tyr-Development-Standards/.github/workflows/module-dispatch.yml@2ce66915368eacdab8ebecce854a71e1188350fd
+    uses: Tyr-Development/Tyr-Development-Standards/.github/workflows/module-dispatch.yml@4f2a7005d9355e1c9454a782ab583351a95b3b01
     with:
       console_issue: '24'
+      dev_repository_id: '1479767572'
+      dev_rights_base: 92f41740c78201693a2285346b9e68987f23b841
       ci_pin: 36e5713e7b2de10575a1bc8d4064c3e01ddba1be
