@@ -133,9 +133,18 @@ public final class ProgressionMath {
                 String key=counterKey(milestone.id(),i);
                 if(!signal.matches(criterion.event(),criterion.selector())
                     ||next.criterionCount(key)>=criterion.count())continue;
-                if(criterion.event().equals("animal_petted_unique")||criterion.event().equals("arrow_dodged")||criterion.event().equals("animal_bred")){
-                    if(signal.subject()==null)continue;
-                    String distinct=key+"/subject/"+signal.subject();
+                // Local first tastes reset on respec and rejoin. Match their distinctness
+                // to the lifetime of the criterion, just as for individual animals and arrows.
+                String subject=null;
+                switch(criterion.event()){
+                    case "food_discovered" -> subject=signal.target();
+                    case "animal_petted_unique","arrow_dodged","animal_bred" -> {
+                        if(signal.subject()==null)continue;
+                        subject=signal.subject().toString();
+                    }
+                }
+                if(subject!=null){
+                    String distinct=key+"/subject/"+subject;
                     if(next.criterionCount(distinct)>0)continue;
                     next=next.withCounter(distinct,1);
                 }
