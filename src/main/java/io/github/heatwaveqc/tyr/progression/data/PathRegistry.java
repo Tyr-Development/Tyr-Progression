@@ -16,6 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import java.nio.file.Files;
+import net.neoforged.fml.loading.FMLPaths;
 import java.util.HashMap;
 import java.util.Map;
 import io.github.heatwaveqc.tyr.progression.runtime.external.ExternalRewardPolicy;
@@ -85,7 +87,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         Map<String,FoodRite> foodRites,Map<String,EntityOfferingSpec> entityOfferings,Map<String,MasteryCompletion> masteryCompletions,
         Map<String,List<AdvancementCriterionGrant>> criterionGrants,Map<GateKey,PresentationSpec> presentations,
         Map<String,Map<String,Set<String>>> generatedTrials,Map<String,List<ChallengeHudSpec.Lane>> challengeHuds,
-        Map<String,List<HeightFallTrialSpec>> heightFallTrials,Map<String,List<ObservedTrialSpec>> observedTrials){
+        Map<String,List<HeightFallTrialSpec>> heightFallTrials,Map<String,List<ObservedTrialSpec>> observedTrials,
+        Set<String> expirationTargets){
         public Content{
             mutations=Map.copyOf(mutations);timed=Map.copyOf(timed);foodRites=Map.copyOf(foodRites);entityOfferings=Map.copyOf(entityOfferings);
             masteryCompletions=Map.copyOf(masteryCompletions);criterionGrants=freezeLists(criterionGrants);
@@ -98,8 +101,9 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             });
             generatedTrials=Map.copyOf(generated);
             challengeHuds=freezeLists(challengeHuds);heightFallTrials=freezeLists(heightFallTrials);observedTrials=freezeLists(observedTrials);
+            expirationTargets=Set.copyOf(expirationTargets);
         }
-        static Content empty(){return new Content(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of());}
+        static Content empty(){return new Content(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of());}
     }
     private static <K,V> Map<K,List<V>> freezeLists(Map<K,List<V>> input){
         var copy=new HashMap<K,List<V>>();input.forEach((key,value)->copy.put(key,List.copyOf(value)));return Map.copyOf(copy);
@@ -225,6 +229,37 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         ProgressionMod.LOGGER.info("Loaded {} progression path definitions",next.paths().size());
     }
 
+    // Only route expirations used by a challenge or an XP channel in this reload.
+    static Set<String> expirationTargets(Map<String,Definition.Path> paths, Map<String,XpChannel> systems) {
+        var targets = new java.util.HashSet<String>();
+        for (var path : paths.values()) for (var milestone : path.milestones())
+            for (var criterion : milestone.criteria())
+                if ("effect_expired".equals(criterion.event())) targets.add(criterion.selector());
+        for (var system : systems.values()) for (var source : system.sources())
+            if ("effect_expired".equals(source.event())) targets.add(source.selector());
+        return targets;
+    }
+
+    // TOML contributes ordinary source rows to the same pending reload. Never modify
+    // the resource listener's input or let an operator file replace a datapack Path.
+    private static Map<ResourceLocation,JsonElement> withConfiguredPaths(
+            Map<ResourceLocation,JsonElement> data, ResourceManager manager) {
+        var directory = FMLPaths.CONFIGDIR.get().resolve("tyr_progression/paths");
+        if (Files.notExists(directory)) return data;
+        var catalog = ResourceLocation.parse("tyr_progression:tyr_progression/skill_catalog.json");
+        var merged = new HashMap<>(data);
+        try (var reader = manager.getResourceOrThrow(catalog).openAsReader()) {
+            var definitions = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+            PathAssembly.load(directory, definitions).forEach((id, row) -> {
+                if (merged.putIfAbsent(ResourceLocation.parse(id), row) != null)
+                    throw new IllegalArgumentException("Duplicate configured and datapack Path " + id);
+            });
+        } catch (java.io.IOException ex) {
+            throw new IllegalArgumentException("Cannot read " + catalog, ex);
+        }
+        return merged;
+    }
+
     /** No writes to live configuration or player state during candidate preparation. */
     private static Snapshot prepare(Map<ResourceLocation,JsonElement> data,ResourceManager manager){
         var compilation=EffectHandlers.registry().beginCompilation();
@@ -296,7 +331,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         try(var reader=magicResource.openAsReader()){
             magicStats=MagicCatalog.read(com.google.gson.JsonParser.parseReader(reader).getAsJsonObject());
         }catch(java.io.IOException e){throw new IllegalArgumentException("Cannot load magic stat catalog",e);}
-        data.forEach((key,element) -> {
+        var sourcesByPath = withConfiguredPaths(data, manager);
+        sourcesByPath.forEach((key,element) -> {
             try {
                 var generated=HarvestGeneration.expand(key.toString(),element.getAsJsonObject(),
                     io.github.heatwaveqc.tyr.progression.runtime.NativeHarvest::fingerprints);
@@ -380,7 +416,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 throw new IllegalArgumentException("Rejected path "+key+"; retaining previous configuration",exception);
             }
         });
-        if(next.size()!=data.size()) throw new IllegalArgumentException("Rejected path; retaining previous configuration");
+        if(next.size()!=sourcesByPath.size()) throw new IllegalArgumentException("Rejected path; retaining previous configuration");
         ChannelConfig config=ChannelConfig.bind(systems,next,rawPaths);
         ExperienceEconomyConfig.validateReferences(economy,next,experience.keySet());
         if(!economy.systems().containsKey(XpChannel.MXP))
@@ -402,7 +438,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             modes,triggers,nextGates,nextActivations,nextPurchase,nextRankPurchase,nextLiveRanks);
         var economyConfig=new Economy(config,economy,newTraining,xpPolicies,newEconomyGates,newSourceGates);
         var content=new Content(mutations,timed,rites,offerings,completions,nextCriterionGrants,nextPresentation,
-            nextGenerated,nextHuds,nextFalls,nextObserved);
+            nextGenerated,nextHuds,nextFalls,nextObserved,expirationTargets(next,systems));
         return new Snapshot(next,compilation.finish(),null,access,economyConfig,content,new Catalogs(externalOffers,resourceCatalog));
     }
 }
