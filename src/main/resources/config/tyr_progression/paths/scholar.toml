@@ -1,0 +1,35 @@
+# Opt-in pilot. Copy into the server's config/tyr_progression/paths/ for a test world.
+# Short names are local to this Path. The catalog supplies the ability and challenge IDs.
+id = "tyr_progression:scholar"
+title = "Scholar"
+description = "Fieldcraft and Collections pilot. Operator enrollment only."
+xp_channel = "tyr_progression:mxp"
+# Test in isolation until ordered compatibility is available.
+incompatible_paths = ["tyr_progression:monk", "tyr_progression:hunter", "tyr_progression:dragon",
+                      "tyr_progression:lich", "tyr_progression:gilded", "tyr_progression:sexy_demon"]
+
+[[skills]]
+id = "soft_shoes"
+lane = "Fieldcraft"
+ability = "tyr_progression:sneak_speed"
+levels = 5
+
+[[skills]]
+id = "low_profile"
+lane = "Fieldcraft"
+ability = "tyr_progression:sneak_detection"
+levels = 5
+requires = { soft_shoes = 2 }
+
+[[skills]]
+id = "lucky_find"
+lane = "Collections"
+ability = "tyr_progression:luck"
+levels = 5
+
+[[skills]]
+id = "eyes_adjusted"
+lane = "Fieldcraft"
+ability = "tyr_progression:darkness_immunity"
+challenge = "tyr_progression:outlast_darkness"
+levels = 1
