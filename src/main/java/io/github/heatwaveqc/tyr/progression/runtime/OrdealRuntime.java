@@ -4,7 +4,6 @@ import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.foundation.BlindnessOrdealPolicy;
 import io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.animal.AbstractGolem;
@@ -34,8 +33,7 @@ public final class OrdealRuntime {
     }
     static void kill(ServerPlayer p,LivingDeathEvent event){
         if(!active(p)||!p.hasEffect(MobEffects.BLINDNESS)
-            ||event.getSource().getDirectEntity()!=p||!event.getSource().is(DamageTypes.PLAYER_ATTACK)
-            ||!p.getMainHandItem().isEmpty())return;
+            ||!Selectors.directFist(p,event.getSource()))return;
         var victim=event.getEntity();
         if(!(victim instanceof Enemy)&&!(victim instanceof AbstractGolem golem&&hostileTo(golem,p)))return;
         if(victim.isAlliedTo(p)||p.isAlliedTo(victim)
