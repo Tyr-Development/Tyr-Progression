@@ -1,0 +1,170 @@
+native_compatible_forms = ["jawr_vampire", "jawr_werewolf", "sea_dragon"]
+id = "tyr_progression:spawn"
+title = "Spawn"
+description = "Sneak and use an echo shard at a Deep Dark catalyst under Darkness. Complete trials and use /tyr_anatomy to choose two major and three minor organs as your trunk develops."
+enrollment = "admin"
+xp_channel = "tyr_progression:mxp"
+profile = "tyr_progression:spawn"
+subscriptions = ["tyr_progression:spawn/discovery", "tyr_progression:spawn/sculk", "tyr_progression:spawn/trial"]
+
+[[skills]]
+id = "dense_flesh"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/dense_flesh"
+levels = 5
+
+[[skills]]
+id = "carapace"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/carapace"
+levels = 5
+
+[[skills]]
+id = "repair_tissue"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/repair_tissue"
+levels = 5
+requires = { dense_flesh = 2 }
+
+[[skills]]
+id = "redundant_hearts"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/redundant_hearts"
+levels = 5
+requires = { dense_flesh = 3 }
+
+[[skills]]
+id = "anchor_muscles"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/anchor_muscles"
+levels = 5
+requires = { carapace = 1 }
+
+[[skills]]
+id = "cartilage"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/cartilage"
+levels = 5
+requires = { carapace = 2 }
+
+[[skills]]
+id = "long_stride"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/long_stride"
+levels = 5
+
+[[skills]]
+id = "spinal_spring"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/spinal_spring"
+levels = 5
+requires = { long_stride = 2 }
+
+[[skills]]
+id = "filtering_liver"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/filtering_liver"
+levels = 5
+
+[[skills]]
+id = "nerve_sheath"
+lane = "Shared trunk"
+ability = "tyr_progression:spawn/nerve_sheath"
+levels = 5
+requires = { filtering_liver = 2 }
+
+[[skills]]
+id = "mantle"
+lane = "Major organs"
+ability = "tyr_progression:spawn/mantle"
+levels = 10
+
+[[skills]]
+id = "resonant_ganglion"
+lane = "Major organs"
+ability = "tyr_progression:spawn/resonant_ganglion"
+levels = 10
+
+[[skills]]
+id = "jet_sacs"
+lane = "Major organs"
+ability = "tyr_progression:spawn/jet_sacs"
+levels = 10
+
+[[skills]]
+id = "jaw_hinge"
+lane = "Major organs"
+ability = "tyr_progression:spawn/jaw_hinge"
+levels = 10
+
+[[skills]]
+id = "piston_limb"
+lane = "Major organs"
+ability = "tyr_progression:spawn/piston_limb"
+levels = 10
+
+[[skills]]
+id = "gel_bladder"
+lane = "Major organs"
+ability = "tyr_progression:spawn/gel_bladder"
+levels = 10
+
+[[skills]]
+id = "sail_wings"
+lane = "Major organs"
+ability = "tyr_progression:spawn/sail_wings"
+levels = 10
+
+[[skills]]
+id = "spore_gland"
+lane = "Major organs"
+ability = "tyr_progression:spawn/spore_gland"
+levels = 10
+
+[[skills]]
+id = "tendrils"
+lane = "Minor organs"
+ability = "tyr_progression:spawn/tendrils"
+levels = 10
+
+[[skills]]
+id = "ink_sac"
+lane = "Minor organs"
+ability = "tyr_progression:spawn/ink_sac"
+levels = 10
+
+[[skills]]
+id = "gill_fans"
+lane = "Minor organs"
+ability = "tyr_progression:spawn/gill_fans"
+levels = 10
+
+[[skills]]
+id = "pressure_ear"
+lane = "Minor organs"
+ability = "tyr_progression:spawn/pressure_ear"
+levels = 10
+
+[[skills]]
+id = "sole_pads"
+lane = "Minor organs"
+ability = "tyr_progression:spawn/sole_pads"
+levels = 10
+
+[[skills]]
+id = "elastic_neck"
+lane = "Minor organs"
+ability = "tyr_progression:spawn/elastic_neck"
+levels = 10
+
+[[skills]]
+id = "spore_eyes"
+lane = "Minor organs"
+ability = "tyr_progression:spawn/spore_eyes"
+levels = 10
+
+[[skills]]
+id = "chitin_quills"
+lane = "Minor organs"
+ability = "tyr_progression:spawn/chitin_quills"
+levels = 10

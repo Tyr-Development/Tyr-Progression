@@ -1,36 +1,47 @@
-# Scholar authoring pilot
+# Path configuration and playtest notes
 
-This opt-in slice exercises 15 of the approved 100 paid ranks and one of four free discoveries. The pilot checks both advancements and Field Archaeology at enrollment. The remaining skills and fieldwork MXP are still pending. See [Scholar's full entry requirements](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Professions.md#scholar). Existing Paths keep their current data and save IDs.
+The [server templates](../src/main/resources/config/tyr_progression/paths) cover 21 Path IDs. A single Dragon tree represents all lineages. One Lich tree handles either lichdom and Archlich. Core, Newbie and Normie stay outside the specialist limit. The approved [profession](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Professions.md) and [form](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Forms.md) tables describe the intended balance.
 
-| Part | Owner and responsibility |
+## Configuration
+
+| Layer | Responsibility |
 |---|---|
-| [scholar.toml](../src/main/resources/config/tyr_progression/paths/scholar.toml) | The server selects abilities, local names, lanes, levels, minimum ranks, challenges, entry conditions and exclusions. |
-| [skill_catalog.json](../src/main/resources/data/tyr_progression/tyr_progression/skill_catalog.json) | The datapack supplies reusable skill names, descriptions, effects, challenge criteria and entry conditions. A higher priority copy currently replaces the whole file. |
-| Tyr Progression JAR | The reload listener resolves references and hands the result to the existing validator, purchase gates, ledger and effect handlers. The server reports timed effect expiration only for configured targets. No Java logic checks for Scholar. |
+| `config/tyr_progression/paths/*.toml` | Select abilities, levels, prerequisites, trials, subscriptions and entry conditions. The index lists the built-in defaults. |
+| [Shared catalog](../src/main/resources/data/tyr_progression/tyr_progression/skill_catalog.json) and [fragments](../src/main/resources/data/tyr_progression/tyr_progression/skill_catalog) | Define reusable effects, conditions, deeds, profiles and reward values. The highest-priority datapack copy of a particular file wins. Duplicate keys across files reject the reload. |
+| Tyr Progression | Observe committed actions, enforce eligibility and acquisition order, apply effects and maintain the existing ledger. |
 
-## Entry checks
+The JAR includes defaults. To change one Path, copy only its TOML to the instance's external config directory and reload. A local file with the same Path ID overrides that default. The server leaves operator files untouched. **An old Scholar pilot override keeps the small tree.** Back it up and remove that override to use the complete bundled tree. Invalid references leave the previous generation active. Keep the Path, skill and deed IDs stable across changes.
 
-The Scholar template selects **Field Archaeology**, **Local Brewery** (`minecraft:nether/brew_potion`) and **Enchanter** (`minecraft:story/enchant_item`). Field Archaeology is a zero-reward Core milestone. After graduation, personally finish 15 suspicious sand or gravel blocks in any mix. The server counts only a successful final stroke, regardless of loot or location. Losing another block never invalidates prior progress. The server checks all three conditions when a player joins. Existing advancement progress counts in either order. Revoking one after joining does not disable owned skills. Rejoining requires both again. These checks award no MXP.
+Use `extends_existing = true` to reuse a [direct Path document](../src/main/resources/data/tyr_progression/tyr_progression/paths). The `include_skills` list selects original save IDs before any additional rows. Existing rites, counters, observations and generated harvest families survive this selection. A new skill row can use `requires = { soft_shoes = 2 }` for a minimum rank, or `requires_any` for alternatives. Every paid rank allocates one point on these new trees. Joining and unlocking free deeds preserve MXP. Leaving releases allocated points while retaining the earned total and deed history.
 
-## Try it in a disposable test instance
+## Shared rewards
 
-1. Copy the template from the JAR to the instance's external `config/tyr_progression/paths/scholar.toml`. The directory is shared across worlds in that instance. Leaving it absent keeps the pilot off. If using the earlier template, refresh the entry conditions, profession flag and compatibility list before the skill tables. The server leaves existing operator files untouched.
-2. Start or reload the server. As a graduated survival operator with no other specialist Path, run `/tyrprogress admin join tyr_progression:scholar`. Try both advancements with 14 brushings and only one advancement with 15. Both must fail. Check that all three requirements in any order allow entry. Use a build that includes [the shared MXP fix](https://github.com/Tyr-Development/Tyr-Progression/pull/167). Start with some free points and partial progress toward the next level. Check that both rejected and successful joins preserve the full MXP total and free points. Earlier builds can clear unallocated MXP on entry.
-3. Buy one Soft Shoes rank and check that Low Profile is still locked. Buy rank two and check the unlock. Each Soft Shoes rank adds 0.06 to sneaking speed. Each Low Profile rank removes 8% of native initial detection range while crouched for the existing `monk_training_hostiles` tag. Lucky Find adds one Luck per rank where native loot reads Luck. Buying ranks should allocate points without changing MXP.
-4. Survive Darkness until it times out. Eyes Adjusted should grant immunity for free. Check removal before expiry and expiry of another effect separately. The event proves expiration while alive. It cannot distinguish a natural encounter from command-applied Darkness or prove when the exposure began.
-5. Reload with an unknown ability and check the prior configuration stays active. Restore the valid file. Keep local IDs stable across edits because the ledger uses the Path and local name together.
+The Dryad catalog defines `tyr_progression:grove_hand_harvest` once. Dryad and Hearth Fae select it in their TOML subscriptions. The server observes the action once. At least one joined, eligible subscriber qualifies the player. Firsts use the reward identity and the committed target, independent of which eligible tree matched. Existing Monk advancement receipts retain their original scope. A suspended third profession never acts as the only qualifying subscriber.
 
-## Exercise the third profession
+Scholar filters the existing advancement reward to the eight Witchery guidebook category requirements and six Botania Lexica progression gates. A Monk who is also a Scholar still earns one award per advancement, regardless of how many pages become available.
 
-Use the shared Core change and this pilot together. Start with Classic Monk and Hunter and qualify for Scholar. Confirm ordinary entry rejects a third profession. Enable Dedicated Human in Core and join Scholar. Allocate a rank and record the point balance. Disable the choice, then check the greyed-out Scholar tree, inactive effects and unchanged allocations. Relog and re-enable the choice. Repeat with a forced native form while the choice stays on, then cure it. In each case the same rank must return without another purchase. Also test a different order with Classic Monk or Hunter last.
+Bare Zerker’s [magical objects](../src/main/resources/data/tyr_progression/tags/block/magical_objects.json) default to monster spawners, trial spawners and sculk catalysts. The speed bonus applies to tagged blocks. Only tagged block entities observed during initial chunk generation can award MXP on a legal personal harvest. Existing chunks have no reliable original placement evidence.
 
-## Before enabling additional Paths
+## Playing the new Paths
 
-- Give each first discovery a stable identity for each player. Reuse existing MXP routing for one award per action. Test reopening a Lootr chest, two players opening the same chest, repeat structure types by dimension, and brush recovery versus chest discovery. Read actual enchanting cost after payment.
-- Reuse the shared night-vision toggle for Scholar. Other runtime-defined activations can use the existing skill menu keybindings. Only native Controls entries depend on the build-time catalog.
-- Apply acquisition order and the intersection of restrictions to the whole active set. Test the pilot together with the Dedicated Human change. The template allows Hunter and Classic Monk for the third profession test and excludes the other four bundled specialists. Pairwise exclusions alone cannot express every approved combination.
-- Exercise mixed sand and gravel, partial strokes, loot unpacking, another player finishing, a fall or explosion, and a relog at 14. Confirm that one eligible finisher gets one credit per completed block. The first stroke can unpack loot and must never count as completion. The hook cannot reconstruct earlier excavations from existing worlds.
-- Resolve natural Darkness provenance for Eyes Adjusted.
+For manual enrollment, graduate to Core and use `/tyrprogress enroll tyr_progression:scholar` with the appropriate ID after qualifying. In-world offerings and the two aberration rites enroll directly. Native form trees require their real provider state.
+
+| Path | What to try |
+|---|---|
+| Scholar | Complete 15 suspicious sand or gravel excavations personally and earn Local Brewery and Enchanter. Structure boundaries and earlier broken blocks are irrelevant. Partial strokes never count. Check the four discoveries and 100 paid ranks. |
+| Hearthkeeper | Prepare bread, mushroom stew and cake. Place your cake beside a lit campfire, ring a bell, enroll, then light your kitchen. Pass finished food to a second player and verify the original bonuses. |
+| Beastfriend | Heal your companion or travel 500 blocks together. Test `/beastfriend rally` and a healed split returning its actual HP. |
+| Rōnin | Finish ten qualifying contracts with a drink between each pair. Test `/ronin draw` and an allied kill. Its 250 MXP debt offsets future gains without revoking ranks. |
+| Bare Zerker | Win five unarmored sword or axe kills in one night, then apply blue dye. Test lethal hits at 50 and 51 pre-hit Fury. |
+| Dryad | Grow oak, birch and spruce. Offer a flower at sunrise. Use `/grove absorb` to test repaired durability, binding, death and removal. |
+| Hearth Fae | Place cake beside a lit campfire with four planted flowers and offer honey. Check flight stages, fuel and `/grove home`. |
+| Pixie | Offer feather, glowstone dust and honey at a flowering azalea at night. Verify shears, brushes, axe and the restricted tool classes. |
+| Vampire and Werewolf | Acquire the native JAWR condition before enrollment. Cure and restore it. Ranks should stay visible and unavailable during the cure. |
+| Sapient Slime | Alter Oozing at a cauldron with a slimeball in the offhand and drink it. At 80 maximum HP, dropping from 80 to 17 crosses 40 and 20. Expect six children. Each threshold splits its own budget three ways. Select one 30-rank family alongside the 70 shared ranks. |
+| Spawn | Surrender Hunter first if applicable. Sneak and use an echo shard at a Deep Dark catalyst under Darkness. Use `/tyr_anatomy` for trials, choices and remolting. A complete build combines 50 trunk ranks, two major organs and three minor organs. |
+| Dragon | Use `/tyrdragon evolve` after mastery while holding the Elder Dragon Heart. Use `/tyrdragon breath` to select a learned breath. Check 100, 175 and 300 cumulative ranks and native costs. |
+
+[Approved combinations](../src/main/resources/data/tyr_progression/tyr_progression/combinations.json) describe whole sets. Order is checked before acquiring another identity. Confirm Hunter before Lich, Sea Dragon before Spawn, Gold Fairy before Bare Zerker and Scholar last on Gilded Archlich. With Dedicated Human enabled in Core, add three compatible professions. Turning it off or a forced transformation must suspend the same third profession through relog and retain its allocated points. Re-enable the choice or cure the transformation to recover access.
 
 ## Multi-rank training
 
@@ -46,4 +57,4 @@ levels = 2
 challenges = ["tyr_progression:classic/three_fist_finishes", "tyr_progression:classic/ten_fist_finishes"]
 ```
 
-This shortened example needs matching catalog entries. Use a full milestone object in `challenges` to preserve an existing receipt ID. Its `after` array references other catalog deeds. The loader includes each dependency once. Set `strict_order` to true to reject early progress. Without it, a player can bank progress before qualifying for completion. An explicit `skill_id` keeps the existing skill save key. The original single `challenge` with a criteria array keeps its local receipt. A Path can select `harvest_families` by ID for the existing tool survey. The regression test assembles the seven real Classic combat candidates in isolation. This pilot leaves live Monk progression unchanged.
+This shortened example needs matching catalog entries. Use a full milestone object in `challenges` to preserve an existing receipt ID. Its `after` array references other catalog deeds. The loader includes each dependency once. Set `strict_order` to true to reject early progress. Without it, a player can bank progress before qualifying for completion. An explicit `skill_id` keeps the existing skill save key. The original single `challenge` with a criteria array keeps its local receipt. A Path can select `harvest_families` by ID for the existing tool survey. The regression test assembles the seven real Classic combat candidates in isolation. The separate [Classic practice conversion](https://github.com/Tyr-Development/Tyr-Progression/issues/114) still owns migration of the live Monk schedule.

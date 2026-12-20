@@ -1,0 +1,390 @@
+{
+  "profiles": {
+    "tyr_progression:werewolf": {
+      "eligibility": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "flag",
+            "id": "tyr_progression:jawr_werewolf"
+          },
+          {
+            "type": "native_form_level",
+            "provider": "jawr_werewolf",
+            "comparison": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "entry_when": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "flag",
+            "id": "tyr_progression:jawr_werewolf"
+          },
+          {
+            "type": "native_form_level",
+            "provider": "jawr_werewolf",
+            "comparison": ">=",
+            "value": 1
+          }
+        ]
+      }
+    }
+  },
+  "abilities": {
+    "tyr_progression:werewolf/blood_scent": {
+      "title": "Blood Scent",
+      "description": "Track a hostile you wounded for 100 blocks. Fresh wounds leave a private trail for 6 seconds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/blood_scent"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/grove_howl": {
+      "title": "Grove Howl",
+      "description": "Hunt alongside your tamed wolf. Call owned wolves within 12 blocks every 30 seconds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/grove_howl"
+          }
+        }
+      ],
+      "activation": {
+        "mode": "timed",
+        "duration_ticks": 200,
+        "cooldown_ticks": 400
+      }
+    },
+    "tyr_progression:werewolf/feral_vigor": {
+      "title": "Feral Vigor",
+      "description": "+5 max HP → +25.",
+      "effects": [
+        {
+          "type": "attribute",
+          "per_rank": 5,
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value"
+        }
+      ]
+    },
+    "tyr_progression:werewolf/regenerative_flesh": {
+      "title": "Regenerative Flesh",
+      "description": "+0.3 HP/s while fed in beast shape → 1.5 HP/s. Half rate for 5 s after hostile damage.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/regenerative_flesh"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/unbreakable_beast": {
+      "title": "Unbreakable Beast",
+      "description": "−8% non-silver physical damage below half HP → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/unbreakable_beast"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/bloodlust_recovery": {
+      "title": "Bloodlust Recovery",
+      "description": "+2 HP on a hostile beast kill → 10, once per 12 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/bloodlust_recovery"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/tempered_against_silver": {
+      "title": "Tempered Against Silver",
+      "description": "−4% confirmed silver damage → −20% of the native result. Retain weakness.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/tempered_against_silver"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/rending_claws": {
+      "title": "Rending Claws",
+      "description": "+20% empty-claw melee damage → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/rending_claws"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/savage_momentum": {
+      "title": "Savage Momentum",
+      "description": "+20% attack speed after consecutive claw hits within 4 s → +100% until the chain breaks.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/savage_momentum"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/bite_techniques": {
+      "title": "Bite Techniques",
+      "description": "Native damaging bite slows prey for 1 s per level → 5 s, once per 10 s per foe.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/bite_techniques"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/primal_fury": {
+      "title": "Primal Fury",
+      "description": "+40% direct beast melee damage below 35% HP → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/primal_fury"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/predators_focus": {
+      "title": "Predator’s Focus",
+      "description": "+20% damage against tracked hostiles below half HP → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/predators_focus"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/predators_stride": {
+      "title": "Predator’s Stride",
+      "description": "+20% beast ground speed → +100%.",
+      "effects": [
+        {
+          "type": "attribute",
+          "per_rank": 0.2,
+          "attribute": "minecraft:generic.movement_speed",
+          "operation": "add_multiplied_base",
+          "when": {
+            "type": "or",
+            "conditions": [
+              {
+                "type": "jawr_shape",
+                "shape": "WOLF"
+              },
+              {
+                "type": "jawr_shape",
+                "shape": "WEREWOLF"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/pouncing_leap": {
+      "title": "Pouncing Leap",
+      "description": "+0.5 block jump height → +2.5.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/pouncing_leap"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/lunar_chase": {
+      "title": "Lunar Chase",
+      "description": "+30% pursuit speed under a full moon → +150%, half on other moonlit nights.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/lunar_chase"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/feral_excavation": {
+      "title": "Feral Excavation",
+      "description": "+50% claw digging speed → +250%, unchanged harvest tier.",
+      "effects": [
+        {
+          "type": "break_speed",
+          "per_rank": 0.5,
+          "target": "*",
+          "params": {
+            "native_mining": "jawr_wolf_claw"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/arrow_awareness": {
+      "title": "Arrow Awareness",
+      "description": "+6 pp evasion against moving projectiles in beast shape → 30 pp.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/arrow_awareness"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/wild_attunement": {
+      "title": "Wild Attunement",
+      "description": "+20% personal nature spell potency and bone meal growth applied by hand → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/wild_attunement"
+          }
+        },
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.2,
+          "target": "tyr_progression:werewolf/wild_attunement",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/nature",
+            "maximum_group": "tyr_progression:werewolf/nature",
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/rootsong": {
+      "title": "Rootsong",
+      "description": "+30% nature healing applied to others or healing from feeding your wolves → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/rootsong"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/grove_chorus": {
+      "title": "Grove Chorus",
+      "description": "+20% owned wolf attack damage for 10 s after the call → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/grove_chorus"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/pack_moon": {
+      "title": "Pack Moon",
+      "description": "+3 blocks to call radius → 27.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/pack_moon"
+          }
+        }
+      ]
+    },
+    "tyr_progression:werewolf/moonlit_renewal": {
+      "title": "Moonlit Renewal",
+      "description": "Howl heals allied wolves by 2 HP per level under the moon → 10 HP.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "werewolf/moonlit_renewal"
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:werewolf/blood_scent": {
+      "title": "Blood Scent",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:werewolf/blood_scent",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:werewolf/grove_howl": {
+      "title": "Grove Howl",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:werewolf/grove_howl",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:werewolf/beast_kill": {
+      "event": "external",
+      "target": "tyr_progression:werewolf/beast_kill",
+      "base_mxp": 50
+    },
+    "tyr_progression:werewolf/hunted_species": {
+      "event": "external",
+      "target": "tyr_progression:werewolf/hunted_species",
+      "base_mxp": 100
+    },
+    "tyr_progression:werewolf/moon_phase": {
+      "event": "external",
+      "target": "tyr_progression:werewolf/moon_phase",
+      "base_mxp": 200
+    }
+  }
+}

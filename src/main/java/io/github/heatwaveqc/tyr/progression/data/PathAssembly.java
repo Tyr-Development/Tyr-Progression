@@ -5,6 +5,8 @@ import com.electronwill.nightconfig.toml.TomlParser;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -39,9 +41,70 @@ final class PathAssembly {
         return paths;
     }
 
+    /** Server TOMLs override a bundled Path by ID. Other templates retain their defaults. */
+    static Map<String,JsonObject> configured(Path directory,JsonObject catalog) {
+        var paths=Files.notExists(directory)?new HashMap<String,JsonObject>():load(directory,catalog);
+        String root="/config/tyr_progression/paths/";
+        try(var index=PathAssembly.class.getResourceAsStream(root+"index.txt")) {
+            for(String file:new String(index.readAllBytes(),StandardCharsets.UTF_8).lines().toList()) {
+                if(file.isBlank())continue;
+                try(var reader=new InputStreamReader(PathAssembly.class.getResourceAsStream(root+file),StandardCharsets.UTF_8)) {
+                    var source=new TomlParser().parse(reader);
+                    String id=text(source,"id");
+                    if(!paths.containsKey(id))paths.put(id,assemble(id,source,catalog));
+                } catch(RuntimeException ex) {
+                    throw new IllegalArgumentException("Rejected "+file+": "+ex.getMessage(),ex);
+                }
+            }
+        } catch(IOException ex) {throw new IllegalArgumentException("Cannot read bundled Paths",ex);}
+        return paths;
+    }
+
+    static void include(JsonObject catalog,JsonObject fragment) {
+        for(var section:fragment.entrySet()){
+            String name=section.getKey();
+            if(!catalog.has(name))catalog.add(name,new JsonObject());
+            var entries=catalog.getAsJsonObject(name);
+            for(var row:section.getValue().getAsJsonObject().entrySet()){
+                if(entries.has(row.getKey()))throw new IllegalArgumentException("Duplicate "+name+" entry "+row.getKey());
+                entries.add(row.getKey(),row.getValue());
+            }
+        }
+    }
+
+    private static JsonObject lookup(JsonObject catalog,String section,String key) {
+        var entries=catalog.getAsJsonObject(section);
+        if(entries==null||!entries.has(key)||!entries.get(key).isJsonObject())
+            throw new IllegalArgumentException("Missing "+section+" entry "+key);
+        return entries.getAsJsonObject(key).deepCopy();
+    }
+
     private static JsonObject assemble(String path, UnmodifiableConfig source, JsonObject catalog) {
-        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions", "profession", "harvest_families", "enrollment"));
-        var result = new JsonObject();
+        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions", "profession", "harvest_families", "enrollment", "profile", "subscriptions", "extends_existing", "native_compatible_forms", "include_skills"));
+        var result = source.contains("profile") ? lookup(catalog,"profiles",text(source,"profile")) : new JsonObject();
+        if(Boolean.TRUE.equals(source.get("extends_existing")))result.addProperty("extends_existing",true);
+        if(source.contains("subscriptions")){
+            var subscriptions=new JsonArray();
+            for(String key:source.<List<String>>get("subscriptions")){
+                var reward=lookup(catalog,"rewards",key);
+                if(!reward.has("system"))reward.addProperty("system","tyr_progression:mxp");
+                if(!reward.has("source"))reward.addProperty("source",key);
+                subscriptions.add(reward);
+            }
+            result.add("unified_mxp_sources",subscriptions);
+        }
+        if(source.contains("native_compatible_forms")){
+            var forms=new JsonArray();
+            for(String id:source.<List<String>>get("native_compatible_forms"))forms.add(id);
+            result.add("native_compatible_forms",forms);
+        }
+        if(source.contains("include_skills")){
+            if(!result.has("extends_existing"))throw new IllegalArgumentException("Missing base Path for include_skills");
+            var selection=new JsonArray();
+            for(String key:source.<List<String>>get("include_skills"))selection.add(key);
+            result.add("include_skills",selection);
+        }
+        if(result.has("extends_existing")&&!source.contains("skills"))return result;
         result.addProperty("schema", 1);
         String enrollment = source.contains("enrollment") ? text(source, "enrollment") : "admin";
         if (!Set.of("admin", "manual").contains(enrollment)) throw new IllegalArgumentException("Unsupported enrollment " + enrollment);
@@ -91,18 +154,19 @@ final class PathAssembly {
         List<UnmodifiableConfig> rows = source.get("skills");
         if (rows == null || rows.isEmpty()) throw new IllegalArgumentException("Missing [[skills]]");
         for (var row : rows) {
-            fields(row, Set.of("id", "ability", "lane", "levels", "requires", "challenge", "challenges", "skill_id"));
+            fields(row, Set.of("id", "ability", "lane", "levels", "requires", "challenge", "challenges", "skill_id", "requires_any", "choice_group"));
             String name = text(row, "id");
             var skill = ability(catalog, text(row, "ability"));
             if (!name.matches("[a-z0-9_]+") || byName.putIfAbsent(name, skill) != null)
                 throw new IllegalArgumentException("Invalid or duplicate local skill " + name);
             String id = row.contains("skill_id") ? text(row, "skill_id") : path + "/" + name;
             skill.addProperty("id", id);
+            if(row.contains("choice_group"))skill.addProperty("choice_group",text(row,"choice_group"));
             skill.addProperty("lane", text(row, "lane"));
             int levels = rank(row.get("levels"), name);
             skill.addProperty("max_rank", levels);
             if (row.contains("challenge") || row.contains("challenges")) {
-                if (row.contains("requires") || (row.contains("challenge") && row.contains("challenges")))
+                if (row.contains("requires") || row.contains("requires_any") || (row.contains("challenge") && row.contains("challenges")))
                     throw new IllegalArgumentException("Declare deed prerequisites with after and one challenge binding: " + name);
                 Object value = row.get(row.contains("challenge") ? "challenge" : "challenges");
                 List<?> keys = value instanceof List<?> list ? list : List.of(value);
@@ -122,7 +186,9 @@ final class PathAssembly {
         }
         for (var row : rows) {
             if (row.contains("requires"))
-                requirements(path, byName.get(text(row, "id")), row.get("requires"), byName);
+                requirements(path, byName.get(text(row, "id")), row.get("requires"), byName,false);
+            if (row.contains("requires_any"))
+                requirements(path, byName.get(text(row, "id")), row.get("requires_any"), byName,true);
         }
         result.add("skills", skills);
         result.add("milestones", deeds.rows);
@@ -132,10 +198,10 @@ final class PathAssembly {
     // Keep structural edges for cycle checks and the tree UI. Use the existing labeled
     // purchase condition for minimum levels above one. Both refer to this Path's own IDs.
     private static void requirements(String path, JsonObject skill, UnmodifiableConfig requires,
-                                     Map<String, JsonObject> byName) {
+                                     Map<String, JsonObject> byName, boolean any) {
         var edges = new JsonArray();
         var conditions = new JsonArray();
-        var labels = new StringJoiner(" + ");
+        var labels = new StringJoiner(any?" or ":" + ");
         for (var entry : requires.entrySet()) {
             String key = entry.getKey();
             var other = byName.get(key);
@@ -143,7 +209,7 @@ final class PathAssembly {
             if (other == null || minimum > other.get("max_rank").getAsInt())
                 throw new IllegalArgumentException("Unknown skill or unreachable rank: " + key + " " + minimum);
             edges.add(other.get("id"));
-            if (minimum == 1) continue;
+            if (!any && minimum == 1) continue;
             var gate = new JsonObject();
             gate.addProperty("type", "skill_rank");
             gate.addProperty("path", path);
@@ -152,16 +218,31 @@ final class PathAssembly {
             conditions.add(gate);
             labels.add(other.get("title").getAsString() + " " + minimum);
         }
-        skill.add("requires_skills", edges);
+        skill.add(any?"requires_any_skills":"requires_skills", edges);
         if (conditions.isEmpty()) return;
         var when = new JsonObject();
-        when.addProperty("type", "and");
+        when.addProperty("type", any?"or":"and");
         when.add("conditions", conditions);
         var gate = new JsonObject();
         gate.addProperty("label", labels.toString());
         gate.add("when", when);
         var schedule = new JsonArray();
-        for (int i = 0; i < skill.get("max_rank").getAsInt(); i++) schedule.add(gate);
+        int levels=skill.get("max_rank").getAsInt();
+        var existing=RankPurchaseSpec.gates(skill,levels);
+        for (int i=0;i<levels;i++) {
+            if(existing.isEmpty()){schedule.add(gate);continue;}
+            var before=existing.get(i);
+            var both=new JsonArray();
+            both.add(before.when());
+            both.add(when);
+            var and=new JsonObject();
+            and.addProperty("type","and");
+            and.add("conditions",both);
+            var combined=new JsonObject();
+            combined.addProperty("label",before.label()+" + "+labels);
+            combined.add("when",and);
+            schedule.add(combined);
+        }
         skill.add("rank_purchase_when", schedule);
     }
 
@@ -170,7 +251,9 @@ final class PathAssembly {
         if (entries == null || !entries.has(key) || !entries.get(key).isJsonObject())
             throw new IllegalArgumentException("Missing ability " + key);
         var definition = entries.getAsJsonObject(key);
-        if (!definition.keySet().equals(Set.of("title", "description", "effects"))
+        if (!Set.of("title","description","effects","eligibility","activation","purchase_when","rank_purchase_when",
+                "live_rank_when","rank_invested_requirements","presentation","requires_milestones").containsAll(definition.keySet())
+                || !definition.keySet().containsAll(Set.of("title","description","effects"))
                 || definition.getAsJsonArray("effects").isEmpty())
             throw new IllegalArgumentException("Invalid ability " + key);
         for (String field : List.of("title", "description")) {

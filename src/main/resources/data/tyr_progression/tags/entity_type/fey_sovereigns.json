@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "feywild:mab",
+      "required": false
+    },
+    {
+      "id": "feywild:titania",
+      "required": false
+    },
+    {
+      "id": "feywild:oberon",
+      "required": false
+    },
+    {
+      "id": "feywild:ashen_lord",
+      "required": false
+    }
+  ]
+}

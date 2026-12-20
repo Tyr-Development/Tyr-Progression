@@ -1,0 +1,57 @@
+package io.github.heatwaveqc.tyr.progression.runtime.paths.domestic;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+/** Approved household transfer example, rank endpoints, and discovery boundaries. */
+class DomesticRulesTest {
+    @Test void rankThreeMealPreservesFractionAcrossFiveServings() {
+        int carry=0,total=0;
+        for (int i=0;i<5;i++) {
+            long fifths=DomesticRules.nutritionFifths(8,3,carry);
+            total+=(int)(fifths/5);
+            carry=(int)(fifths%5);
+        }
+        assertEquals(64,total);
+        assertEquals(0,carry);
+        assertEquals(560,DomesticRules.duration(400,2));
+        assertEquals(800,DomesticRules.duration(400,Math.max(5,3)));
+        assertEquals(5,DomesticRules.saturation(2,5),1e-8);
+        assertEquals(2,DomesticRules.saturation(2,0),1e-8);
+    }
+
+    @Test void bonusProgressStaysOnTheBlockUntilAWholeStroke() {
+        int strokes=0,carry=0;
+        for (int i=0;i<10;i++) {
+            int next=DomesticRules.brushTenths(carry,3);
+            strokes+=1+next/10;
+            carry=next%10;
+        }
+        assertEquals(19,strokes);
+        assertEquals(0,carry);
+        assertEquals(15,DomesticRules.brushTenths(0,5));
+        assertEquals(0,DomesticRules.brushTenths(0,0));
+    }
+
+    @Test void chanceAndWeightDoNotShareTheSameFormula() {
+        assertEquals(.2,DomesticRules.treasureChance(.1,5),1e-8);
+        assertEquals(1,DomesticRules.treasureChance(.8,5),1e-8);
+        assertEquals(.125,DomesticRules.sherdChance(0),1e-8);
+        assertEquals(.3,DomesticRules.sherdChance(5),1e-8);
+    }
+
+    @Test void onlyPositiveCompletedNativeKnowledgeCounts() {
+        assertNull(DomesticRules.knowledge("OBSERVATION",0));
+        assertNull(DomesticRules.knowledge("THEORY",-1));
+        assertNull(DomesticRules.knowledge("UNRECOGNIZED",1));
+        assertEquals("observation",DomesticRules.knowledge("OBSERVATION",2));
+        assertEquals("theory",DomesticRules.knowledge("THEORY",1));
+    }
+
+    @Test void anUnrelatedDarknessTimerDoesNotProveSurvival() {
+        assertFalse(DomesticRules.naturalExpiry(0,0));
+        assertFalse(DomesticRules.naturalExpiry(560,661));
+        assertTrue(DomesticRules.naturalExpiry(560,559));
+        assertTrue(DomesticRules.naturalExpiry(560,560));
+    }
+}

@@ -1,0 +1,170 @@
+native_compatible_forms = ["jawr_vampire", "jawr_werewolf", "cave_dragon", "forest_dragon", "sea_dragon"]
+id = "tyr_progression:hearthkeeper"
+title = "Hearthkeeper"
+profession = true
+enrollment = "manual"
+description = "Make bread, mushroom stew and cake. Set your cake beside a lit campfire and ring a bell. Light a campfire after joining to designate your kitchen."
+xp_channel = "tyr_progression:mxp"
+subscriptions = [
+    "tyr_progression:hearthkeeper/first_recipe",
+    "tyr_progression:hearthkeeper/batch",
+    "tyr_progression:hearthkeeper/diner"
+]
+entry_conditions = ["tyr_progression:hearthkeeper/open_hearth"]
+
+[[skills]]
+id = "place_setting"
+lane = "Cookery"
+ability = "tyr_progression:hearthkeeper/place_setting"
+levels = 1
+challenge = "tyr_progression:hearthkeeper/place_setting"
+
+[[skills]]
+id = "packed_lunch"
+lane = "Pantry"
+ability = "tyr_progression:hearthkeeper/packed_lunch"
+levels = 1
+challenge = "tyr_progression:hearthkeeper/packed_lunch"
+
+[[skills]]
+id = "kitchen_garden"
+lane = "Garden"
+ability = "tyr_progression:hearthkeeper/kitchen_garden"
+levels = 1
+challenge = "tyr_progression:hearthkeeper/kitchen_garden"
+
+[[skills]]
+id = "hearty_portions"
+lane = "Cookery"
+ability = "tyr_progression:hearthkeeper/hearty_portions"
+levels = 5
+
+[[skills]]
+id = "slow_simmer"
+lane = "Cookery"
+ability = "tyr_progression:hearthkeeper/slow_simmer"
+levels = 5
+requires = { hearty_portions = 2 }
+
+[[skills]]
+id = "well_seasoned"
+lane = "Cookery"
+ability = "tyr_progression:hearthkeeper/well_seasoned"
+levels = 5
+requires = { place_setting = 1 }
+
+[[skills]]
+id = "comfort_food"
+lane = "Cookery"
+ability = "tyr_progression:hearthkeeper/comfort_food"
+levels = 5
+requires = { hearty_portions = 3 }
+
+[[skills]]
+id = "family_recipe"
+lane = "Cookery"
+ability = "tyr_progression:hearthkeeper/family_recipe"
+levels = 5
+requires = { well_seasoned = 2 }
+
+[[skills]]
+id = "sure_hands"
+lane = "Pantry"
+ability = "tyr_progression:hearthkeeper/sure_hands"
+levels = 5
+
+[[skills]]
+id = "bakers_dozen"
+lane = "Pantry"
+ability = "tyr_progression:hearthkeeper/bakers_dozen"
+levels = 5
+requires = { packed_lunch = 1 }
+
+[[skills]]
+id = "preserves"
+lane = "Pantry"
+ability = "tyr_progression:hearthkeeper/preserves"
+levels = 5
+requires = { hearty_portions = 1 }
+
+[[skills]]
+id = "tea_service"
+lane = "Pantry"
+ability = "tyr_progression:hearthkeeper/tea_service"
+levels = 5
+requires = { place_setting = 1 }
+
+[[skills]]
+id = "cellar_master"
+lane = "Pantry"
+ability = "tyr_progression:hearthkeeper/cellar_master"
+levels = 5
+requires = { packed_lunch = 1 }
+
+[[skills]]
+id = "kitchen_plot"
+lane = "Garden"
+ability = "tyr_progression:hearthkeeper/kitchen_plot"
+levels = 5
+
+[[skills]]
+id = "seed_steward"
+lane = "Garden"
+ability = "tyr_progression:hearthkeeper/seed_steward"
+levels = 5
+requires = { kitchen_garden = 1 }
+
+[[skills]]
+id = "greenhouse"
+lane = "Garden"
+ability = "tyr_progression:hearthkeeper/greenhouse"
+levels = 5
+requires = { kitchen_plot = 2 }
+
+[[skills]]
+id = "orchard"
+lane = "Garden"
+ability = "tyr_progression:hearthkeeper/orchard"
+levels = 5
+requires = { kitchen_plot = 2 }
+
+[[skills]]
+id = "market_basket"
+lane = "Garden"
+ability = "tyr_progression:hearthkeeper/market_basket"
+levels = 5
+requires = { kitchen_garden = 1, seed_steward = 2 }
+
+[[skills]]
+id = "long_table"
+lane = "Hospitality"
+ability = "tyr_progression:hearthkeeper/long_table"
+levels = 5
+
+[[skills]]
+id = "welcome_rest"
+lane = "Hospitality"
+ability = "tyr_progression:hearthkeeper/welcome_rest"
+levels = 5
+requires = { long_table = 1 }
+
+[[skills]]
+id = "warm_blanket"
+lane = "Hospitality"
+ability = "tyr_progression:hearthkeeper/warm_blanket"
+levels = 5
+requires = { long_table = 2 }
+
+[[skills]]
+id = "supper_bell"
+lane = "Hospitality"
+ability = "tyr_progression:hearthkeeper/supper_bell"
+levels = 5
+requires = { long_table = 3 }
+
+[[skills]]
+id = "carry_the_hearth"
+lane = "Hospitality"
+ability = "tyr_progression:hearthkeeper/carry_the_hearth"
+levels = 5
+requires = { welcome_rest = 3, packed_lunch = 1 }

@@ -1,0 +1,470 @@
+{
+  "conditions": {
+    "tyr_progression:pixie_rite": {
+      "type": "flag",
+      "id": "tyr_progression:pixie_rite"
+    }
+  },
+  "abilities": {
+    "tyr_progression:pixie/little_wings": {
+      "title": "Little Wings",
+      "description": "Fly at half a block tall with 8 base HP. Spend glowstone dust on /grove spark, /grove dust and /grove glimmer. Ride a bonded cat or wolf.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": -12
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.scale",
+          "operation": "add_value",
+          "per_rank": -0.7222222222222222
+        },
+        {
+          "type": "attribute",
+          "attribute": "neoforge:creative_flight",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    "tyr_progression:pixie/stone_tier": {
+      "title": "Stone Tier",
+      "description": "Carry pollen between flowers at least eight blocks apart with an empty hand. Pollinate five different varieties to unlock stone Glimmer.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/stone_tier"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/iron_tier": {
+      "title": "Iron Tier",
+      "description": "Smelt iron after stone tier.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/iron_tier"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/diamond_tier": {
+      "title": "Diamond Tier",
+      "description": "Acquire a diamond after iron tier.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/diamond_tier"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/dust_trail": {
+      "title": "Dust Trail",
+      "description": "Ride your own cat or wolf 200 blocks for a visible trail back to your mount.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/dust_trail"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/tiny_spells": {
+      "title": "Tiny Spells",
+      "description": "+12 pp chance to preserve dust or −12% supported personal spell cost → 60%. Minimum one for divisible native charges.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/tiny_spells"
+          }
+        },
+        {
+          "type": "magic_cost_discount",
+          "per_rank": 0.12,
+          "target": "irons_spellbooks:spell"
+        },
+        {
+          "type": "magic_cost_discount",
+          "per_rank": 0.12,
+          "target": "ars_nouveau:spell"
+        },
+        {
+          "type": "magic_cost_discount",
+          "per_rank": 0.12,
+          "target": "goety:spell"
+        }
+      ]
+    },
+    "tyr_progression:pixie/quick_spark": {
+      "title": "Quick Spark",
+      "description": "+40% Spark recharge rate and personal magic recovery → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/quick_spark"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "ars_nouveau:ars_nouveau.perk.mana_regen",
+          "operation": "add_value",
+          "per_rank": 1.0
+        },
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:mana_regen",
+          "operation": "add_value",
+          "per_rank": 0.4
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:regen",
+          "operation": "add_value",
+          "per_rank": 10.0
+        },
+        {
+          "type": "attribute",
+          "attribute": "forbidden_arcanus:generic.aureal_regeneration",
+          "operation": "add_value",
+          "per_rank": 1.0
+        },
+        {
+          "type": "magic_resource_recovery",
+          "per_rank": 0.4,
+          "target": "mahoutsukai:personal_mana"
+        },
+        {
+          "type": "magic_resource_recovery",
+          "per_rank": 0.4,
+          "target": "rootsclassic:terra"
+        }
+      ]
+    },
+    "tyr_progression:pixie/starfire": {
+      "title": "Starfire",
+      "description": "+30% Spark and eligible personal offensive magic damage → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/starfire"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/giant_killer": {
+      "title": "Giant Killer",
+      "description": "+40% spell damage against enemies taller than 2 blocks → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/giant_killer"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/glittering_reach": {
+      "title": "Glittering Reach",
+      "description": "+3 blocks Spark range → 27.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/glittering_reach"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/dart": {
+      "title": "Dart",
+      "description": "+20% flight speed → +100%, toggleable.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/dart"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/needle_turn": {
+      "title": "Needle Turn",
+      "description": "+30% airborne braking strength → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/needle_turn"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/blink_of_light": {
+      "title": "Blink of Light",
+      "description": "+6 pp moving projectile evasion in flight → 30 pp.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/blink_of_light"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/slip_away": {
+      "title": "Slip Away",
+      "description": "−10% initial detection range when hovering still → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/slip_away"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/thistledown": {
+      "title": "Thistledown",
+      "description": "−10% damage from a single hit larger than half your maximum HP → −50%, 10 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/thistledown"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/small_bites": {
+      "title": "Small Bites",
+      "description": "+10 pp preservation → 60% including innate chance.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/small_bites"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/glimmercraft": {
+      "title": "Glimmercraft",
+      "description": "+40% magical breaking speed → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/glimmercraft"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/long_fingers": {
+      "title": "Long Fingers",
+      "description": "+1 block Glimmer range → 9.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/long_fingers"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/gem_dust": {
+      "title": "Gem Dust",
+      "description": "+1 Fortune level on eligible Glimmer harvests → +5. Silk Touch wins.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/gem_dust"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/pollen_basket": {
+      "title": "Pollen Basket",
+      "description": "+1 nearby crop receiving a growth attempt on pollination → 5 within 6 blocks.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/pollen_basket"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/mending_dust": {
+      "title": "Mending Dust",
+      "description": "+2 HP healed per cast → 12.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/mending_dust"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/blessing": {
+      "title": "Blessing",
+      "description": "+20% duration of finite helpful magic you apply to others → +100%. Dust also grants Speed I for 5 s plus this bonus.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/blessing"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/riding_wind": {
+      "title": "Riding Wind",
+      "description": "+20% riding speed on a bonded cat or wolf → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/riding_wind"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/safe_passenger": {
+      "title": "Safe Passenger",
+      "description": "−10% ordinary damage to the mount while ridden → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/safe_passenger"
+          }
+        }
+      ]
+    },
+    "tyr_progression:pixie/guiding_star": {
+      "title": "Guiding Star",
+      "description": "+12 s Dust Trail duration and +2 blocks of Dust range per level → 90 s and 16 blocks.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "pixie/guiding_star"
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:pixie/little_wings": {
+      "title": "Little Wings",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:pixie/little_wings",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:pixie/stone_tier": {
+      "title": "Stone Tier",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:pixie/stone_tier",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:pixie/iron_tier": {
+      "title": "Iron Tier",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:pixie/iron_tier",
+          "count": 1
+        }
+      ],
+      "after": [
+        "tyr_progression:pixie/stone_tier"
+      ]
+    },
+    "tyr_progression:pixie/diamond_tier": {
+      "title": "Diamond Tier",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:pixie/diamond_tier",
+          "count": 1
+        }
+      ],
+      "after": [
+        "tyr_progression:pixie/iron_tier"
+      ]
+    },
+    "tyr_progression:pixie/dust_trail": {
+      "title": "Dust Trail",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:pixie/dust_trail",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:grove_pollinate": {
+      "event": "external",
+      "target": "tyr_progression:grove_pollinate",
+      "base_mxp": 50
+    },
+    "tyr_progression:grove_magic_kill": {
+      "event": "external",
+      "target": "tyr_progression:grove_magic_kill",
+      "base_mxp": 25
+    },
+    "tyr_progression:grove_glimmer": {
+      "event": "external",
+      "target": "tyr_progression:grove_glimmer",
+      "base_mxp": 10
+    }
+  }
+}

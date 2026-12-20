@@ -215,6 +215,7 @@ public final class MxpCastHooks {
     public static void clear() { IRON.remove(); ARS.remove(); MANAGED_IRON.remove(); }
 
     private static void deliver(Cast cast, double firstPool, double actuallySpent) {
+        io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.spellCast(cast.player);
         if (!MxpPlayerPolicy.eligible(cast.player) || !Double.isFinite(firstPool) || firstPool <= 0) return;
         try {
             MagicAffinityReceipts.resource(cast.player, cast.origin == MxpManaProbe.Origin.ARS

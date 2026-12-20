@@ -23,6 +23,7 @@ public abstract class NativeHarvestRoutingMixin {
     private void tmm$harvest(Block block,Level level,Player player,BlockPos pos,BlockState state,BlockEntity be,ItemStack tool,Operation<Void> original){
         if(player instanceof ServerPlayer p&&level instanceof ServerLevel server){
             FluidHarvestEffects.harvest(p,server,pos,state,()->original.call(block,level,player,pos,state,be,tool));
+            io.github.heatwaveqc.tyr.progression.runtime.paths.martial.BareZerker.harvested(p,be);
         }else original.call(block,level,player,pos,state,be,tool);
     }
 }

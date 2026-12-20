@@ -1,0 +1,166 @@
+native_compatible_forms = ["jawr_vampire", "jawr_werewolf", "goety_lich", "forbidden_magic_lich", "cave_dragon", "forest_dragon", "sea_dragon"]
+id = "tyr_progression:beastfriend"
+title = "Beastfriend"
+profession = true
+enrollment = "manual"
+description = "Heal your bonded companion or travel 500 blocks together."
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:beastfriend/entry"]
+subscriptions = ["tyr_progression:beastfriend/bond", "tyr_progression:beastfriend/birth", "tyr_progression:beastfriend/care", "tyr_progression:beastfriend/biome"]
+
+[[skills]]
+id = "rally"
+lane = "Deeds"
+ability = "tyr_progression:beastfriend/rally"
+levels = 1
+challenge = "tyr_progression:beastfriend/rally"
+
+[[skills]]
+id = "tend"
+lane = "Deeds"
+ability = "tyr_progression:beastfriend/tend"
+levels = 1
+challenge = "tyr_progression:beastfriend/tend"
+
+[[skills]]
+id = "sanctuary"
+lane = "Deeds"
+ability = "tyr_progression:beastfriend/sanctuary"
+levels = 1
+challenge = "tyr_progression:beastfriend/sanctuary"
+
+[[skills]]
+id = "stout_hearts"
+lane = "Pack"
+ability = "tyr_progression:beastfriend/stout_hearts"
+levels = 5
+
+[[skills]]
+id = "fangs_and_talons"
+lane = "Pack"
+ability = "tyr_progression:beastfriend/fangs_and_talons"
+levels = 5
+
+[[skills]]
+id = "thick_hide"
+lane = "Pack"
+ability = "tyr_progression:beastfriend/thick_hide"
+levels = 5
+requires = { stout_hearts = 2 }
+
+[[skills]]
+id = "stand_fast"
+lane = "Pack"
+ability = "tyr_progression:beastfriend/stand_fast"
+levels = 5
+requires = { thick_hide = 2 }
+
+[[skills]]
+id = "close_ranks"
+lane = "Pack"
+ability = "tyr_progression:beastfriend/close_ranks"
+levels = 5
+requires = { stout_hearts = 3 }
+
+[[skills]]
+id = "gentle_hands"
+lane = "Care"
+ability = "tyr_progression:beastfriend/gentle_hands"
+levels = 5
+requires = { tend = 1 }
+
+[[skills]]
+id = "second_wind"
+lane = "Care"
+ability = "tyr_progression:beastfriend/second_wind"
+levels = 5
+requires = { gentle_hands = 2 }
+
+[[skills]]
+id = "shared_remedy"
+lane = "Care"
+ability = "tyr_progression:beastfriend/shared_remedy"
+levels = 5
+requires = { gentle_hands = 3 }
+
+[[skills]]
+id = "safe_haven"
+lane = "Care"
+ability = "tyr_progression:beastfriend/safe_haven"
+levels = 5
+requires = { sanctuary = 1 }
+
+[[skills]]
+id = "last_whistle"
+lane = "Care"
+ability = "tyr_progression:beastfriend/last_whistle"
+levels = 5
+requires = { safe_haven = 2, rally = 1 }
+
+[[skills]]
+id = "long_stride"
+lane = "Travel"
+ability = "tyr_progression:beastfriend/long_stride"
+levels = 5
+
+[[skills]]
+id = "spring_heels"
+lane = "Travel"
+ability = "tyr_progression:beastfriend/spring_heels"
+levels = 5
+requires = { long_stride = 1 }
+
+[[skills]]
+id = "sure_footing"
+lane = "Travel"
+ability = "tyr_progression:beastfriend/sure_footing"
+levels = 5
+requires = { long_stride = 2 }
+
+[[skills]]
+id = "pack_call"
+lane = "Travel"
+ability = "tyr_progression:beastfriend/pack_call"
+levels = 5
+requires = { rally = 1 }
+
+[[skills]]
+id = "river_crossing"
+lane = "Travel"
+ability = "tyr_progression:beastfriend/river_crossing"
+levels = 5
+requires = { pack_call = 1 }
+
+[[skills]]
+id = "patient_trainer"
+lane = "Bond"
+ability = "tyr_progression:beastfriend/patient_trainer"
+levels = 5
+
+[[skills]]
+id = "nursery"
+lane = "Bond"
+ability = "tyr_progression:beastfriend/nursery"
+levels = 5
+requires = { patient_trainer = 1 }
+
+[[skills]]
+id = "good_stock"
+lane = "Bond"
+ability = "tyr_progression:beastfriend/good_stock"
+levels = 5
+requires = { nursery = 2 }
+
+[[skills]]
+id = "watch_my_back"
+lane = "Bond"
+ability = "tyr_progression:beastfriend/watch_my_back"
+levels = 5
+requires = { rally = 1 }
+
+[[skills]]
+id = "guard_the_fallen"
+lane = "Bond"
+ability = "tyr_progression:beastfriend/guard_the_fallen"
+levels = 5
+requires = { watch_my_back = 2, gentle_hands = 2 }

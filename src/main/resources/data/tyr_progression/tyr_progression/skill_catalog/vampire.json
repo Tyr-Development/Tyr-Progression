@@ -1,0 +1,406 @@
+{
+  "profiles": {
+    "tyr_progression:vampire": {
+      "eligibility": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "flag",
+            "id": "tyr_progression:jawr_vampire"
+          },
+          {
+            "type": "native_form_level",
+            "provider": "jawr_vampire",
+            "comparison": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "entry_when": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "flag",
+            "id": "tyr_progression:jawr_vampire"
+          },
+          {
+            "type": "native_form_level",
+            "provider": "jawr_vampire",
+            "comparison": ">=",
+            "value": 1
+          }
+        ]
+      }
+    }
+  },
+  "abilities": {
+    "tyr_progression:vampire/blood_trail": {
+      "title": "Blood Trail",
+      "description": "Feed directly on a hostile to mark your prey privately for 4 seconds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/blood_trail"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/dusk_sense": {
+      "title": "Dusk Sense",
+      "description": "Survive sunlight between two shelters to learn when you are exposed.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/dusk_sense"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/efficient_feeding": {
+      "title": "Efficient Feeding",
+      "description": "+20% accepted bite or bottle gain → +100%. Donor loses normal blood once.",
+      "effects": [
+        {
+          "type": "jawr_feeding_bonus",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    "tyr_progression:vampire/deep_reservoir": {
+      "title": "Deep Reservoir",
+      "description": "Requires native level 2. +40% native maximum blood → +200%.",
+      "effects": [
+        {
+          "type": "jawr_blood_capacity",
+          "per_rank": 0.4
+        }
+      ],
+      "purchase_when": {
+        "type": "native_form_level",
+        "provider": "jawr_vampire",
+        "comparison": ">=",
+        "value": 2
+      }
+    },
+    "tyr_progression:vampire/blood_thrift": {
+      "title": "Blood Thrift",
+      "description": "−8% personal upkeep and timed blood charges → −40%, minimum one.",
+      "effects": [
+        {
+          "type": "jawr_blood_thrift",
+          "per_rank": 0.08
+        }
+      ]
+    },
+    "tyr_progression:vampire/crimson_renewal": {
+      "title": "Crimson Renewal",
+      "description": "+1 HP on feeding that raises the pool → 5, once per 20 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/crimson_renewal"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/measured_hunger": {
+      "title": "Measured Hunger",
+      "description": "+1 HP per native self-heal that spends blood → +5, unchanged interval.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/measured_hunger"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/fang_training": {
+      "title": "Fang Training",
+      "description": "+20% to first melee hit on marked prey → +100%, once per mark.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/fang_training"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/blood_duelist": {
+      "title": "Blood Duelist",
+      "description": "+30% melee damage against hostile prey below half HP → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/blood_duelist"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/predatory_precision": {
+      "title": "Predatory Precision",
+      "description": "+6 pp direct melee critical chance at night → 30 pp.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/predatory_precision"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/long_scent": {
+      "title": "Long Scent",
+      "description": "+2 s mark life → 14 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/long_scent"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/elder_presence": {
+      "title": "Elder Presence",
+      "description": "Apply Weakness I for 1 s per level on a night melee hit → 5 s, 10 s per foe.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/elder_presence"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/shadow_stalker": {
+      "title": "Shadow Stalker",
+      "description": "−10% initial hostile detection distance while crouched in darkness → −50%.",
+      "effects": [
+        {
+          "type": "detection_range",
+          "per_rank": 0.1,
+          "target": "#tyr_progression:monk_training_hostiles",
+          "params": {
+            "native_range": true,
+            "sneak_only": true
+          },
+          "when": {
+            "type": "flag",
+            "id": "tyr_progression:vampire/dark"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/night_runner": {
+      "title": "Night Runner",
+      "description": "+20% ground speed in darkness → +100%.",
+      "effects": [
+        {
+          "type": "attribute",
+          "per_rank": 0.2,
+          "attribute": "minecraft:generic.movement_speed",
+          "operation": "add_multiplied_base",
+          "when": {
+            "type": "flag",
+            "id": "tyr_progression:vampire/dark"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/bat_mastery": {
+      "title": "Bat Mastery",
+      "description": "Requires the native bat unlock at level 7. +40% native bat duration → +200%.",
+      "effects": [
+        {
+          "type": "jawr_bat_duration",
+          "per_rank": 0.4
+        }
+      ],
+      "purchase_when": {
+        "type": "native_form_level",
+        "provider": "jawr_vampire",
+        "comparison": ">=",
+        "value": 7
+      }
+    },
+    "tyr_progression:vampire/night_veil": {
+      "title": "Night Veil",
+      "description": "+5 pp projectile evasion crouched in darkness → 25 pp.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/night_veil"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/sunshroud": {
+      "title": "Sunshroud",
+      "description": "−8% ordinary sunlight damage → −40%. Preserve lethal exposure rules.",
+      "effects": [
+        {
+          "type": "jawr_sun_resistance",
+          "per_rank": 0.08
+        }
+      ]
+    },
+    "tyr_progression:vampire/pale_resilience": {
+      "title": "Pale Resilience",
+      "description": "−8% duration of newly suffered finite debuffs → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/pale_resilience"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/bloodbound_vitality": {
+      "title": "Bloodbound Vitality",
+      "description": "+4 max HP while at least half full → +20. No free heal.",
+      "effects": [
+        {
+          "type": "attribute",
+          "per_rank": 4,
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "when": {
+            "type": "vampire_blood_fraction",
+            "comparison": ">=",
+            "value": 0.5
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/sanguine_attunement": {
+      "title": "Sanguine Attunement",
+      "description": "+20% personal blood-paid spell magnitude and native damaging bite damage → +100%, once per action.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/sanguine_attunement"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/hematic_efficiency": {
+      "title": "Hematic Efficiency",
+      "description": "−8% personal blood spell cost and native active bat upkeep → −40%. Use the larger single discount.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "vampire/hematic_efficiency"
+          }
+        }
+      ]
+    },
+    "tyr_progression:vampire/midnight_invocation": {
+      "title": "Midnight Invocation",
+      "description": "+20% nighttime blood spell casting and bat movement speed → +100%.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.2,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "jawr_shape",
+                "shape": "BAT"
+              },
+              {
+                "type": "time_window",
+                "start": 13000,
+                "end": 23000
+              }
+            ]
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.flying_speed",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.2,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "jawr_shape",
+                "shape": "BAT"
+              },
+              {
+                "type": "time_window",
+                "start": 13000,
+                "end": 23000
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:vampire/blood_trail": {
+      "title": "Blood Trail",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:vampire/blood_trail",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:vampire/dusk_sense": {
+      "title": "Dusk Sense",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:vampire/dusk_sense",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:vampire/accepted_blood": {
+      "event": "external",
+      "target": "tyr_progression:vampire/accepted_blood",
+      "base_mxp": 10
+    },
+    "tyr_progression:vampire/donor_species": {
+      "event": "external",
+      "target": "tyr_progression:vampire/donor_species",
+      "base_mxp": 50
+    },
+    "tyr_progression:vampire/native_level": {
+      "event": "external",
+      "target": "tyr_progression:vampire/native_level",
+      "base_mxp": 200
+    }
+  }
+}

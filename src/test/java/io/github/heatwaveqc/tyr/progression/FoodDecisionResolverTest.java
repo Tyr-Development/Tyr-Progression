@@ -54,6 +54,17 @@ class FoodDecisionResolverTest {
             id -> liveTags.getOrDefault(id,Set.of()));
     }
 
+    @Test void integratedLineagesUseTheBestRecipeAndRespectOtherForms() {
+        var r = resolver(Map.of());
+        var pair = Set.of("forest_dragon", "cave_dragon");
+        assertEquals(6, r.decide(pair, "example:carrot").nutrition().hunger());
+        assertEquals(6, r.decide(pair, "example:beef").nutrition().hunger());
+        var all = Set.of("forest_dragon", "sea_dragon", "cave_dragon");
+        assertEquals(FoodDecisionResolver.Outcome.PERMIT_NATIVE, r.decide(all, "example:unknown").outcome());
+        assertEquals(FoodDecisionResolver.Outcome.DENY, r.decide(Set.of("forest_dragon", "sea_dragon",
+            "cave_dragon", "dryad"), "example:beef").outcome());
+    }
+
     @Test void strictDryadVetoBeatsForestAffirmation() {
         var resolver=resolver(Map.of());
         var forest=resolver.decide(Set.of("forest_dragon"),"example:carrot");

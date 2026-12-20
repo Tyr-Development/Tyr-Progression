@@ -1,0 +1,363 @@
+{
+  "conditions": {
+    "tyr_progression:beastfriend/entry": {
+      "type": "flag",
+      "id": "tyr_progression:beastfriend/entry"
+    }
+  },
+  "abilities": {
+    "tyr_progression:beastfriend/rally": {
+      "title": "Rally",
+      "description": "Use /beastfriend rally to call standing followers within 16 blocks.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/rally"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/tend": {
+      "title": "Tend",
+      "description": "Sneak and touch an injured companion empty-handed for 2 HP every 10 seconds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/tend"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/sanctuary": {
+      "title": "Sanctuary",
+      "description": "Sneak and use an empty hand on a bed or campfire to designate a resting point.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/sanctuary"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/stout_hearts": {
+      "title": "Stout Hearts",
+      "description": "+50% companion base maximum HP → +250%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/stout_hearts"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/fangs_and_talons": {
+      "title": "Fangs and Talons",
+      "description": "+50% companion direct attack damage → +250%, including owned undead projectiles.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/fangs_and_talons"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/thick_hide": {
+      "title": "Thick Hide",
+      "description": "+3 armor per pet per level → +15.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/thick_hide"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/stand_fast": {
+      "title": "Stand Fast",
+      "description": "+10 pp companion knockback resistance → 50 pp.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/stand_fast"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/close_ranks": {
+      "title": "Close Ranks",
+      "description": "−8% area damage to companions within 8 blocks of owner → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/close_ranks"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/gentle_hands": {
+      "title": "Gentle Hands",
+      "description": "+2 HP per touch → 12 including base.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/gentle_hands"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/second_wind": {
+      "title": "Second Wind",
+      "description": "−1 s Tend cooldown → 5 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/second_wind"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/shared_remedy": {
+      "title": "Shared Remedy",
+      "description": "Tend also heals one more wounded pet within 6 blocks per level → 5 additional at half strength.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/shared_remedy"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/safe_haven": {
+      "title": "Safe Haven",
+      "description": "+1 HP per 5 s to each resting companion within 8 blocks → 5 HP per pulse outside combat.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/safe_haven"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/last_whistle": {
+      "title": "Last Whistle",
+      "description": "When a pet falls below 25% HP, restore 4% max HP per level → 20%, once per pet per 2 min. Does not cancel death or extend a summon.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/last_whistle"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/long_stride": {
+      "title": "Long Stride",
+      "description": "+20% companion ground movement speed → +100%, including mounts. Toggle while riding.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/long_stride"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/spring_heels": {
+      "title": "Spring Heels",
+      "description": "+0.5 block jump height per level → +2.5 for jumping mounts.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/spring_heels"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/sure_footing": {
+      "title": "Sure Footing",
+      "description": "−15% pet fall damage → −75%, including ridden mounts.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/sure_footing"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/pack_call": {
+      "title": "Pack Call",
+      "description": "+4 blocks to Rally range → 36.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/pack_call"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/river_crossing": {
+      "title": "River Crossing",
+      "description": "+30% pet swimming speed → +150%, including ridden swimmers.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/river_crossing"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/patient_trainer": {
+      "title": "Patient Trainer",
+      "description": "+20% weight of a successful eligible tame versus failure → +100% weight. A 1 in 3 chance becomes 1 in 2. Existing costs apply.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/patient_trainer"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/nursery": {
+      "title": "Nursery",
+      "description": "+40% juvenile growth rate while tended → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/nursery"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/good_stock": {
+      "title": "Good Stock",
+      "description": "−10% parental breeding cooldown after a real birth → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/good_stock"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/watch_my_back": {
+      "title": "Watch My Back",
+      "description": "+30% companion attack speed against a hostile that struck the owner in the last 6 s → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/watch_my_back"
+          }
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/guard_the_fallen": {
+      "title": "Guard the Fallen",
+      "description": "When the owner drops below 25% HP, grant pets 4 absorption HP per level → 20 for 15 s, 60 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "beastfriend/guard_the_fallen"
+          }
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:beastfriend/bond": {
+      "event": "external",
+      "target": "tyr_progression:beastfriend/bond",
+      "base_mxp": 100
+    },
+    "tyr_progression:beastfriend/birth": {
+      "event": "external",
+      "target": "tyr_progression:beastfriend/birth",
+      "base_mxp": 50
+    },
+    "tyr_progression:beastfriend/care": {
+      "event": "external",
+      "target": "tyr_progression:beastfriend/care",
+      "base_mxp": 10
+    },
+    "tyr_progression:beastfriend/biome": {
+      "event": "external",
+      "target": "tyr_progression:beastfriend/biome",
+      "base_mxp": 50
+    }
+  },
+  "challenges": {
+    "tyr_progression:beastfriend/rally": {
+      "title": "Win a fight beside your companion.",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:beastfriend/rally",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/tend": {
+      "title": "Heal an injured companion.",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:beastfriend/tend",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:beastfriend/sanctuary": {
+      "title": "Lead a companion home.",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:beastfriend/sanctuary",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,354 @@
+{
+  "abilities": {
+    "tyr_progression:hearthkeeper/place_setting": {
+      "title": "Place Setting",
+      "description": "Serve your first prepared meal. Inspect the nutrition and effects of held meals.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/place_setting"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/packed_lunch": {
+      "title": "Packed Lunch",
+      "description": "Brew a drink and bake a dish in your kitchen to preserve bonuses on placed portions.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/packed_lunch"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/kitchen_garden": {
+      "title": "Kitchen Garden",
+      "description": "Tend and harvest three kinds of crops to replant mature crops using seeds from their drops.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/kitchen_garden"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/hearty_portions": {
+      "title": "Hearty Portions",
+      "description": "+20% base hunger on prepared food → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/hearty_portions"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/slow_simmer": {
+      "title": "Slow Simmer",
+      "description": "+30% native saturation on prepared food → +150%, independent of hunger bonus.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/slow_simmer"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/well_seasoned": {
+      "title": "Well Seasoned",
+      "description": "+20% finite beneficial effect duration on prepared food → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/well_seasoned"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/comfort_food": {
+      "title": "Comfort Food",
+      "description": "Cooked mixed meals heal 1 HP per level → 5 on consumption, once per diner per 30 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/comfort_food"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/family_recipe": {
+      "title": "Family Recipe",
+      "description": "+10 pp chance to upgrade one eligible food effect by one amplifier step → 50%, rolled at preparation, capped at II.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/family_recipe"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/sure_hands": {
+      "title": "Sure Hands",
+      "description": "+15 pp chance to spare one tool wear on personal food preparation → 75%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/sure_hands"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/bakers_dozen": {
+      "title": "Baker’s Dozen",
+      "description": "+5 pp chance of one extra ordinary bread or cookie per full recipe → 25%. No containers or further production bonuses.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/bakers_dozen"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/preserves": {
+      "title": "Preserves",
+      "description": "+2 s of hunger exhaustion protection per level on fruit preserves or prepared sweet foods → 10 s, refresh only.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/preserves"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/tea_service": {
+      "title": "Tea Service",
+      "description": "+1 HP restored per level by non-potion prepared drinks → 5, shared 30 s Comfort Food timer.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/tea_service"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/cellar_master": {
+      "title": "Cellar Master",
+      "description": "+20% duration of personally brewed positive drinkable potions → +100%. Use the larger of this and Well Seasoned.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/cellar_master"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/kitchen_plot": {
+      "title": "Kitchen Plot",
+      "description": "+1 block to garden radius around kitchen → 13.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/kitchen_plot"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/seed_steward": {
+      "title": "Seed Steward",
+      "description": "+10 pp chance of one extra seed on hand harvesting mature seed crops → 50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/seed_steward"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/greenhouse": {
+      "title": "Greenhouse",
+      "description": "+20% growth progress from a successful growth tick on tended crops → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/greenhouse"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/orchard": {
+      "title": "Orchard",
+      "description": "+10 pp chance of an extra fruit on ripe hand harvest → 50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/orchard"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/market_basket": {
+      "title": "Market Basket",
+      "description": "+1 adjacent ripe crop harvested and replanted per deliberate use → 5 extra, each requires its own seed.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/market_basket"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/long_table": {
+      "title": "Long Table",
+      "description": "+2 blocks to 8-block meal service radius → 18.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/long_table"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/welcome_rest": {
+      "title": "Welcome Rest",
+      "description": "+1 HP per 10 s to resting diners for 60 s after a meal near the kitchen → 5 per pulse.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/welcome_rest"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/warm_blanket": {
+      "title": "Warm Blanket",
+      "description": "−10% incoming freezing damage to diners in service range → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/warm_blanket"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/supper_bell": {
+      "title": "Supper Bell",
+      "description": "Ring after serving to give nearby diners +2 absorption HP per level → 10 for 60 s, once per diner per 5 min.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/supper_bell"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearthkeeper/carry_the_hearth": {
+      "title": "Carry the Hearth",
+      "description": "Let Welcome Rest follow a departing diner for 10 s per level → 50 s within its original minute.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearthkeeper/carry_the_hearth"
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:hearthkeeper/place_setting": [
+      {
+        "event": "external",
+        "target": "tyr_progression:hearthkeeper/served",
+        "count": 1
+      }
+    ],
+    "tyr_progression:hearthkeeper/packed_lunch": [
+      {
+        "event": "external",
+        "target": "tyr_progression:hearthkeeper/brew",
+        "count": 1
+      },
+      {
+        "event": "external",
+        "target": "tyr_progression:hearthkeeper/bake",
+        "count": 1
+      }
+    ],
+    "tyr_progression:hearthkeeper/kitchen_garden": [
+      {
+        "event": "external",
+        "target": "tyr_progression:hearthkeeper/garden",
+        "count": 1
+      }
+    ]
+  },
+  "rewards": {
+    "tyr_progression:hearthkeeper/first_recipe": {
+      "event": "external",
+      "target": "tyr_progression:hearthkeeper/first_recipe",
+      "base_mxp": 100
+    },
+    "tyr_progression:hearthkeeper/batch": {
+      "event": "external",
+      "target": "tyr_progression:hearthkeeper/batch",
+      "base_mxp": 10
+    },
+    "tyr_progression:hearthkeeper/diner": {
+      "event": "external",
+      "target": "tyr_progression:hearthkeeper/diner",
+      "base_mxp": 25
+    }
+  },
+  "conditions": {
+    "tyr_progression:hearthkeeper/open_hearth": {
+      "type": "flag",
+      "id": "tyr_progression:hearthkeeper/open_hearth"
+    }
+  }
+}

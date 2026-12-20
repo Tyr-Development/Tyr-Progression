@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "feywild:autumn_pixie_wing_tiara",
+      "required": false
+    },
+    {
+      "id": "feywild:winter_pixie_wing_tiara",
+      "required": false
+    },
+    {
+      "id": "feywild:spring_pixie_wing_tiara",
+      "required": false
+    },
+    {
+      "id": "feywild:summer_pixie_wing_tiara",
+      "required": false
+    },
+    {
+      "id": "feywild:shadow_wing_tiara",
+      "required": false
+    },
+    {
+      "id": "feywild:light_wing_tiara",
+      "required": false
+    }
+  ]
+}

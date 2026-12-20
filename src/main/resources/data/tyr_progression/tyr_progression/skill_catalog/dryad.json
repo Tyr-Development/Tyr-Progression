@@ -1,0 +1,393 @@
+{
+  "conditions": {
+    "tyr_progression:dryad_rite": {
+      "type": "flag",
+      "id": "tyr_progression:dryad_rite"
+    }
+  },
+  "abilities": {
+    "tyr_progression:dryad/plant_first": {
+      "title": "Plant First",
+      "description": "Sun, water and living ground nourish you. Fire deals 50% extra. Nature potency rises 20% and death potency falls 20%. Drink or eat Magical food.",
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.2,
+          "target": "tyr_progression:dryad/plant_first",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/nature",
+            "opposed_tags": "tyr_progression:magic/necromancy",
+            "opposed_per_rank": -0.2,
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/greening": {
+      "title": "Greening",
+      "description": "Stand on bare dirt in sunlight for 30 seconds. Toggle /grove greening to restore soil and grow flowers.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/greening"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/armor_absorption": {
+      "title": "Armor Absorption",
+      "description": "Grow a sapling you planted as a Dryad. Toggle /grove absorb for repairs and binding. Switching off releases all pieces and resets progress.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/armor_absorption"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/sap": {
+      "title": "Sap",
+      "description": "Heal a damaged creature with a healing potion. Use /grove sap at touch range for 2 HP at the cost of 1 saturation.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/sap"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/broad_leaves": {
+      "title": "Broad Leaves",
+      "description": "+20% combined environmental nourishment → +100%, after adding sources.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/broad_leaves"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/heartwood": {
+      "title": "Heartwood",
+      "description": "+4 max HP → +20.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 4
+        }
+      ]
+    },
+    "tyr_progression:dryad/winter_stores": {
+      "title": "Winter Stores",
+      "description": "+4 saturation capacity → 50.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/winter_stores"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/deep_shade": {
+      "title": "Deep Shade",
+      "description": "−10% exhaustion underground without sunlight → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/deep_shade"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/morning_dew": {
+      "title": "Morning Dew",
+      "description": "+1 HP every 5 s while in sunlight and water → 5.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/morning_dew"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/tough_bark": {
+      "title": "Tough Bark",
+      "description": "+3 natural armor → +15.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 3
+        }
+      ]
+    },
+    "tyr_progression:dryad/ironwood": {
+      "title": "Ironwood",
+      "description": "+2 toughness → +10.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    "tyr_progression:dryad/living_weave": {
+      "title": "Living Weave",
+      "description": "+1 durability restored per eligible piece per pulse → 6.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/living_weave"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/grafting": {
+      "title": "Grafting",
+      "description": "−1 s repair interval → 5 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/grafting"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/firebreak": {
+      "title": "Firebreak",
+      "description": "−8% remaining fire damage while standing in water → −40%. Dry heat stays dangerous.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/firebreak"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/spreading_green": {
+      "title": "Spreading Green",
+      "description": "+1 block Greening radius → 7.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/spreading_green"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/spring_rain": {
+      "title": "Spring Rain",
+      "description": "−3 s per Greening pulse → 5 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/spring_rain"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/pollination": {
+      "title": "Pollination",
+      "description": "+1 eligible nearby crop receiving a growth attempt per newly grown flower → 5.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/pollination"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/woodland_walk": {
+      "title": "Woodland Walk",
+      "description": "+20% movement on leaves, moss or grass → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/woodland_walk"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/thorn_coat": {
+      "title": "Thorn Coat",
+      "description": "Return 2 damage per level on hostile contact → 10 once per attacker per second, no reflection chains.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/thorn_coat"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/sweet_sap": {
+      "title": "Sweet Sap",
+      "description": "+2 HP per touch → 12.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/sweet_sap"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/quickening_sap": {
+      "title": "Quickening Sap",
+      "description": "−1 s healing cooldown → 5 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/quickening_sap"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/verdant_gift": {
+      "title": "Verdant Gift",
+      "description": "+30% nature spell magnitude or personal bone meal growth → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/verdant_gift"
+          }
+        },
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.3,
+          "target": "tyr_progression:dryad/verdant_gift",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/nature",
+            "opposed_tags": "tyr_progression:magic/necromancy",
+            "opposed_per_rank": 0,
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/sheltering_bough": {
+      "title": "Sheltering Bough",
+      "description": "Touch grants 2 absorption HP per level to an ally → 10 for 20 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/sheltering_bough"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dryad/wild_orchard": {
+      "title": "Wild Orchard",
+      "description": "+10 pp chance of an extra fruit or sapling when natural leaves decay near you → 50%. One Dryad per drop.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dryad/wild_orchard"
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:dryad/plant_first": {
+      "title": "Plant First",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:dryad/plant_first",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:dryad/greening": {
+      "title": "Greening",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:dryad/greening",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:dryad/armor_absorption": {
+      "title": "Armor Absorption",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:dryad/armor_absorption",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:dryad/sap": {
+      "title": "Sap",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:dryad/sap",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:grove_tree": {
+      "event": "external",
+      "target": "tyr_progression:grove_tree",
+      "base_mxp": 50
+    },
+    "tyr_progression:grove_hand_harvest": {
+      "event": "external",
+      "target": "tyr_progression:grove_hand_harvest",
+      "base_mxp": 10
+    },
+    "tyr_progression:grove_species": {
+      "event": "external",
+      "target": "tyr_progression:grove_species",
+      "base_mxp": 100
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.PhysicalCombatWeight;
 import java.math.BigDecimal;
@@ -152,7 +153,7 @@ public final class VerifiedCombatXp {
         if(proof.settled())return;
         victim.setData(ProgressionAttachments.COMBAT_PROOF.get(),proof.finish());
         ServerPlayer credited=attacker(victim,event.getSource());
-        if(credited==null)return;
+        if(credited==null||MartialPaths.alliedKill(credited,victim))return;
         double baseline=proof.baselineMaxHp()>0?proof.baselineMaxHp():victim.getMaxHealth();
         boolean directFistFinisher=credited.getUUID().toString()
             .equals(barehandOwner(victim,event.getSource()));

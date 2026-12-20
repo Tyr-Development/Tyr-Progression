@@ -1,0 +1,563 @@
+{
+  "conditions": {
+    "tyr_progression:hearth_fae_rite": {
+      "type": "flag",
+      "id": "tyr_progression:hearth_fae_rite"
+    }
+  },
+  "abilities": {
+    "tyr_progression:hearth_fae/hearth_magic": {
+      "title": "Hearth Magic",
+      "description": "Fuel a lit dedicated campfire with logs. Use /grove touch, /grove bless or /grove purify. Eat processed dishes made from different sources. Rest near flowers.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/hearth_magic"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/hurry_home": {
+      "title": "Hurry Home",
+      "description": "Sleep in your bed to unlock /grove home. Stand still during warmup.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/hurry_home"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/blessing": {
+      "title": "Blessing",
+      "description": "Heal a guest or tame animal to grant Speed I for 20 seconds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/blessing"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/purify": {
+      "title": "Purify",
+      "description": "Cleanse an ailment with milk or offer a dandelion to your lit hearth to earn Purify.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/purify"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/flight_i": {
+      "title": "Flight I",
+      "description": "Plant eight flowers around your home to earn two midair jumps with /grove jump, slow falling and 75% fall damage reduction.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/flight_i"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/flight_ii": {
+      "title": "Flight II",
+      "description": "Acquire Elytra after Flight I for toggleable innate gliding.",
+      "effects": [
+        {
+          "type": "momentum_glide"
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/flight_iii": {
+      "title": "Flight III",
+      "description": "Defeat a Fey sovereign after Flight II for creative flight. Without Feywild, defeat the Ender Dragon.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "neoforge:creative_flight",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/flight_iv": {
+      "title": "Flight IV",
+      "description": "Craft upgraded Wing Tiara after Flight III to toggle double speed with /grove dart. Without Feywild, craft a beacon.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/flight_iv"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/banked_embers": {
+      "title": "Banked Embers",
+      "description": "+20% maximum banked fuel time from a 60 min cap → 120 min and +20% supported personal magic capacity → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/banked_embers"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:max_mana",
+          "operation": "add_value",
+          "per_rank": 20
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:total_psi",
+          "operation": "add_value",
+          "per_rank": 1000
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 0.2,
+          "target": "ars_nouveau:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 0.2,
+          "target": "mahoutsukai:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 0.2,
+          "target": "rootsclassic:terra"
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/kindle": {
+      "title": "Kindle",
+      "description": "+20% hearth spell recharge rate and supported magic recovery → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/kindle"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "ars_nouveau:ars_nouveau.perk.mana_regen",
+          "operation": "add_value",
+          "per_rank": 0.5
+        },
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:mana_regen",
+          "operation": "add_value",
+          "per_rank": 0.2
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:regen",
+          "operation": "add_value",
+          "per_rank": 5.0
+        },
+        {
+          "type": "attribute",
+          "attribute": "forbidden_arcanus:generic.aureal_regeneration",
+          "operation": "add_value",
+          "per_rank": 0.5
+        },
+        {
+          "type": "magic_resource_recovery",
+          "per_rank": 0.2,
+          "target": "mahoutsukai:personal_mana"
+        },
+        {
+          "type": "magic_resource_recovery",
+          "per_rank": 0.2,
+          "target": "rootsclassic:terra"
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/economy_of_grace": {
+      "title": "Economy of Grace",
+      "description": "−10% personal spell cost → −50%, including spent hearth seconds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/economy_of_grace"
+          }
+        },
+        {
+          "type": "magic_cost_discount",
+          "per_rank": 0.1,
+          "target": "irons_spellbooks:spell"
+        },
+        {
+          "type": "magic_cost_discount",
+          "per_rank": 0.1,
+          "target": "ars_nouveau:spell"
+        },
+        {
+          "type": "magic_cost_discount",
+          "per_rank": 0.1,
+          "target": "goety:spell"
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/potent_touch": {
+      "title": "Potent Touch",
+      "description": "+30% Touch and equivalent direct aid magic magnitude → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/potent_touch"
+          }
+        },
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.3,
+          "target": "tyr_progression:hearth_fae/potent_touch",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/healing",
+            "opposed_tags": "tyr_progression:magic/necromancy",
+            "opposed_per_rank": 0,
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/purifying_touch": {
+      "title": "Purifying Touch",
+      "description": "+15 pp chance per cast to cleanse a second eligible effect → 75%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/purifying_touch"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/verdant_presence": {
+      "title": "Verdant Presence",
+      "description": "Each 10 s give one nearby crop per level a growth attempt within 6 blocks → 5.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/verdant_presence"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/bountiful_harvest": {
+      "title": "Bountiful Harvest",
+      "description": "+10 pp chance of one extra mature produce → 50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/bountiful_harvest"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/green_magic": {
+      "title": "Green Magic",
+      "description": "+30% personal growth spell or bone meal progress → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/green_magic"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/animal_husbandry": {
+      "title": "Animal Husbandry",
+      "description": "−10% breeding cooldown after successful breeding → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/animal_husbandry"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/garden_helpers": {
+      "title": "Garden Helpers",
+      "description": "+1 crop receiving an additional growth attempt near a tended animal every 10 s → 5 total, independent of herd size.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/garden_helpers"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/sacred_ground": {
+      "title": "Sacred Ground",
+      "description": "+2 blocks hostile exclusion radius for dedicated hearth or personal Sage → +10.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/sacred_ground"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/everlasting_hearth": {
+      "title": "Everlasting Hearth",
+      "description": "+40% sanctuary and Sage duration → +200%, ordinary burn time only.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/everlasting_hearth"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/welcoming_hearth": {
+      "title": "Welcoming Hearth",
+      "description": "+1 HP per healing pulse → 6.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/welcoming_hearth"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/greater_sanctuary": {
+      "title": "Greater Sanctuary",
+      "description": "+2 blocks to guest healing radius → 14.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/greater_sanctuary"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/long_blessing": {
+      "title": "Long Blessing",
+      "description": "+20% duration of finite helpful spells personally applied → +100%, including hearth Blessing.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/long_blessing"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/windborne": {
+      "title": "Windborne",
+      "description": "+20% midair jump impulse and gliding thrust → +100%. Creative speeds stay tiered.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/windborne"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/fairy_footsteps": {
+      "title": "Fairy Footsteps",
+      "description": "+20% walking speed on paths or near the hearth → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/fairy_footsteps"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/good_fortune": {
+      "title": "Good Fortune",
+      "description": "+2 Luck → +10 in native Luck contexts.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.luck",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/flower_rest": {
+      "title": "Flower Rest",
+      "description": "+2 HP per flower minute → 12. Food rate stays fixed.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/flower_rest"
+          }
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/homecoming": {
+      "title": "Homecoming",
+      "description": "On successful return grant guests in your healing radius 2 absorption HP per level → 10 for 60 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "hearth_fae/homecoming"
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:hearth_fae/hearth_magic": {
+      "title": "Hearth Magic",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hearth_fae/hearth_magic",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/hurry_home": {
+      "title": "Hurry Home",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hearth_fae/hurry_home",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/blessing": {
+      "title": "Blessing",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hearth_fae/blessing",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/purify": {
+      "title": "Purify",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hearth_fae/purify",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/flight_i": {
+      "title": "Flight I",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hearth_fae/flight_i",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:hearth_fae/flight_ii": {
+      "title": "Flight II",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hearth_fae/flight_ii",
+          "count": 1
+        }
+      ],
+      "after": [
+        "tyr_progression:hearth_fae/flight_i"
+      ]
+    },
+    "tyr_progression:hearth_fae/flight_iii": {
+      "title": "Flight III",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hearth_fae/flight_iii",
+          "count": 1
+        }
+      ],
+      "after": [
+        "tyr_progression:hearth_fae/flight_ii"
+      ]
+    },
+    "tyr_progression:hearth_fae/flight_iv": {
+      "title": "Flight IV",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hearth_fae/flight_iv",
+          "count": 1
+        }
+      ],
+      "after": [
+        "tyr_progression:hearth_fae/flight_iii"
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:grove_offspring": {
+      "event": "external",
+      "target": "tyr_progression:grove_offspring",
+      "base_mxp": 25
+    },
+    "tyr_progression:grove_fish": {
+      "event": "external",
+      "target": "tyr_progression:grove_fish",
+      "base_mxp": 10
+    },
+    "tyr_progression:grove_dish": {
+      "event": "external",
+      "target": "tyr_progression:grove_dish",
+      "base_mxp": 100
+    }
+  }
+}

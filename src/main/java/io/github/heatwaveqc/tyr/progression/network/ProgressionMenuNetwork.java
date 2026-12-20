@@ -146,7 +146,7 @@ public final class ProgressionMenuNetwork {
 
     private static void send(ServerPlayer player, String pathId) {
         var activePaths=BaselinePaths.visibleSkillTrees(PathRegistry.all().keySet(),
-            id->ProgressionApi.track(player,id).joined(),id->PathRegistry.eligible(player,id)||DedicatedHuman.suspended(player,id));
+            id->ProgressionApi.track(player,id).joined(),id->true);
         pathId=io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.activePath(activePaths,pathId);
         if(pathId.isEmpty()){
             LAST_VIEW.put(player.getUUID(),"");
@@ -179,6 +179,16 @@ public final class ProgressionMenuNetwork {
             json.addProperty("suspension", DedicatedHuman.chosen(player)
                 ? "Third profession suspended. Return to human form."
                 : "Third profession suspended. Enable Dedicated Human in Core.");
+        else if(state.joined()&&!PathRegistry.eligible(player,pathId)) {
+            String restore=io.github.heatwaveqc.tyr.progression.core.IdentityRules.missingPrerequisite(player,pathId);
+            json.addProperty("suspension",restore.isEmpty()?switch(pathId) {
+                case "tyr_progression:vampire" -> "Restore native vampirism to resume this tree.";
+                case "tyr_progression:werewolf" -> "Restore native lycanthropy to resume this tree.";
+                case "tyr_progression:dragon" -> "Restore your Dragon form to resume this tree.";
+                case "tyr_progression:lich" -> "Restore lichdom to resume this tree.";
+                default -> "Restore this Path’s eligibility to resume your saved skills.";
+            }:restore);
+        }
         var ledger=player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get());
         var catalog=PathRegistry.economyCatalog();
         var spec=channel==null?null:catalog.systems().get(channel.id());

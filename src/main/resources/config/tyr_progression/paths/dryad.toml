@@ -1,0 +1,171 @@
+native_compatible_forms = ["jawr_werewolf", "forest_dragon"]
+id = "tyr_progression:dryad"
+title = "Dryad"
+description = "Grow an oak, birch and spruce from saplings, then offer a flower to a living tree at sunrise."
+enrollment = "manual"
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:dryad_rite"]
+subscriptions = ["tyr_progression:grove_tree", "tyr_progression:grove_hand_harvest", "tyr_progression:grove_species"]
+
+[[skills]]
+id = "plant_first"
+lane = "Gifts"
+ability = "tyr_progression:dryad/plant_first"
+levels = 1
+challenge = "tyr_progression:dryad/plant_first"
+
+[[skills]]
+id = "greening"
+lane = "Gifts"
+ability = "tyr_progression:dryad/greening"
+levels = 1
+challenge = "tyr_progression:dryad/greening"
+
+[[skills]]
+id = "armor_absorption"
+lane = "Gifts"
+ability = "tyr_progression:dryad/armor_absorption"
+levels = 1
+challenge = "tyr_progression:dryad/armor_absorption"
+
+[[skills]]
+id = "sap"
+lane = "Gifts"
+ability = "tyr_progression:dryad/sap"
+levels = 1
+challenge = "tyr_progression:dryad/sap"
+
+[[skills]]
+id = "broad_leaves"
+lane = "Canopy"
+ability = "tyr_progression:dryad/broad_leaves"
+levels = 5
+
+[[skills]]
+id = "heartwood"
+lane = "Canopy"
+ability = "tyr_progression:dryad/heartwood"
+levels = 5
+
+[[skills]]
+id = "winter_stores"
+lane = "Canopy"
+ability = "tyr_progression:dryad/winter_stores"
+levels = 5
+requires = { broad_leaves = 2 }
+
+[[skills]]
+id = "deep_shade"
+lane = "Canopy"
+ability = "tyr_progression:dryad/deep_shade"
+levels = 5
+requires = { winter_stores = 1 }
+
+[[skills]]
+id = "morning_dew"
+lane = "Canopy"
+ability = "tyr_progression:dryad/morning_dew"
+levels = 5
+requires = { broad_leaves = 3 }
+
+[[skills]]
+id = "tough_bark"
+lane = "Bark"
+ability = "tyr_progression:dryad/tough_bark"
+levels = 5
+
+[[skills]]
+id = "ironwood"
+lane = "Bark"
+ability = "tyr_progression:dryad/ironwood"
+levels = 5
+requires = { tough_bark = 2 }
+
+[[skills]]
+id = "living_weave"
+lane = "Bark"
+ability = "tyr_progression:dryad/living_weave"
+levels = 5
+requires = { armor_absorption = 1 }
+
+[[skills]]
+id = "grafting"
+lane = "Bark"
+ability = "tyr_progression:dryad/grafting"
+levels = 5
+requires = { living_weave = 2 }
+
+[[skills]]
+id = "firebreak"
+lane = "Bark"
+ability = "tyr_progression:dryad/firebreak"
+levels = 5
+requires = { tough_bark = 3 }
+
+[[skills]]
+id = "spreading_green"
+lane = "Meadow"
+ability = "tyr_progression:dryad/spreading_green"
+levels = 5
+requires = { greening = 1 }
+
+[[skills]]
+id = "spring_rain"
+lane = "Meadow"
+ability = "tyr_progression:dryad/spring_rain"
+levels = 5
+requires = { greening = 1 }
+
+[[skills]]
+id = "pollination"
+lane = "Meadow"
+ability = "tyr_progression:dryad/pollination"
+levels = 5
+requires = { spreading_green = 2 }
+
+[[skills]]
+id = "woodland_walk"
+lane = "Meadow"
+ability = "tyr_progression:dryad/woodland_walk"
+levels = 5
+
+[[skills]]
+id = "thorn_coat"
+lane = "Meadow"
+ability = "tyr_progression:dryad/thorn_coat"
+levels = 5
+requires = { tough_bark = 2 }
+
+[[skills]]
+id = "sweet_sap"
+lane = "Life"
+ability = "tyr_progression:dryad/sweet_sap"
+levels = 5
+requires = { sap = 1 }
+
+[[skills]]
+id = "quickening_sap"
+lane = "Life"
+ability = "tyr_progression:dryad/quickening_sap"
+levels = 5
+requires = { sweet_sap = 2 }
+
+[[skills]]
+id = "verdant_gift"
+lane = "Life"
+ability = "tyr_progression:dryad/verdant_gift"
+levels = 5
+
+[[skills]]
+id = "sheltering_bough"
+lane = "Life"
+ability = "tyr_progression:dryad/sheltering_bough"
+levels = 5
+requires = { sweet_sap = 2 }
+
+[[skills]]
+id = "wild_orchard"
+lane = "Life"
+ability = "tyr_progression:dryad/wild_orchard"
+levels = 5
+requires = { pollination = 2, verdant_gift = 2 }

@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.core.Signal;
 import net.minecraft.server.level.ServerPlayer;
@@ -140,6 +141,8 @@ public final class ProgressionEvents {
         // One Hunter settlement for native player or exact scoped magical damage only.
         // This does not expand the native branch's other kill/weapon/loot/class effects.
         ServerPlayer hunter=OwnedMagicDamage.hunterOwner(event.getEntity(),event.getSource());
+        if (hunter != null && MartialPaths.alliedKill(hunter,event.getEntity())
+            || event.getSource().getEntity() instanceof ServerPlayer p && MartialPaths.alliedKill(p,event.getEntity())) return;
         var credited=hunter==null?java.util.Set.<String>of():HunterExperience.kill(hunter,event.getEntity());
         if (event.getSource().getEntity() instanceof ServerPlayer player
             && event.getEntity() != player) {
@@ -249,9 +252,9 @@ public final class ProgressionEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         String path = event.getAdvancement().id().getPath();
         if (path.startsWith("recipes/") || path.contains("/recipes/")) return;
-        ProgressionApi.record(player,new Signal(
-                "advancement",event.getAdvancement().id().toString(),java.util.Set.of()));
         String id=event.getAdvancement().id().toString();
+        ProgressionApi.record(player,new Signal("advancement",id,
+                io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.DomesticRules.advancementTags(id)));
         if(io.github.heatwaveqc.tyr.progression.foundation.BossRewardPolicy.dragonAdvancementKey(id)!=null){
             try {
                 var receipt=io.github.heatwaveqc.tyr.progression.mxp.MxpService.dragonAdvancement(player,id);

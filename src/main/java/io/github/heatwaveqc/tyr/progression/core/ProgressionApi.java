@@ -122,6 +122,7 @@ public final class ProgressionApi {
         changed=BaselinePaths.reconcile(changed,false);
         player.setData(ProgressionAttachments.LEDGER.get(),changed);
         DedicatedHuman.afterChange(player,changed,"");
+        io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.afterLeave(player,pathId);
         clearPathDiscoveries(player,pathId);
         io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,pathId);
         return true;
@@ -150,6 +151,7 @@ public final class ProgressionApi {
         player.setData(ProgressionAttachments.LEDGER.get(),next);
         DedicatedHuman.afterChange(player,next,"");
         for(String id:departed){
+            io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.afterLeave(player,id);
             clearPathDiscoveries(player,id);
             io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,id);
         }
@@ -197,7 +199,8 @@ public final class ProgressionApi {
     public static boolean respec(ServerPlayer player, String pathId) {
         Definition.Path path = PathRegistry.get(pathId);
         var channel=PathRegistry.channel(pathId);
-        if (path == null || channel==null || !track(player,pathId).joined() || DedicatedHuman.suspended(player,pathId)) return false;
+        if (path == null || channel==null || !track(player,pathId).joined() || !PathRegistry.eligible(player,pathId)
+                || !io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers.canRespec(player,pathId)) return false;
         Ledger ledger = player.getData(ProgressionAttachments.LEDGER.get());
         player.setData(ProgressionAttachments.LEDGER.get(),
             ChannelEngine.refund(ledger,path,PathRegistry.economyCatalog()));
@@ -347,7 +350,7 @@ public final class ProgressionApi {
             for(var award:PathRegistry.config().unifiedSources().getOrDefault(path.id(),List.of())){
                 if(!signal.matches(award.event(),award.selector()))continue;
                 String first=award.oncePerTarget()
-                        ?award.firstCompletionKey(path.id(),signal.target()):null;
+                        ?award.receipt(signal.target()):null;
                 activityAwards.add(new XpSourceRouting.Candidate(award.systemId(),
                         award.category(),first,award.nominal(),false));
             }
@@ -413,6 +416,7 @@ public final class ProgressionApi {
             }
         }
         if (next != ledger) {
+            next=io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.applyDebt(player,ledger,next);
             player.setData(ProgressionAttachments.LEDGER.get(),next);
             io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.committed(player,ledger,next);
         }
@@ -508,6 +512,7 @@ public final class ProgressionApi {
 
     private static boolean publishAward(ServerPlayer player,Ledger prior,Ledger next){
         if(next==prior)return false;
+        next=io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.applyDebt(player,prior,next);
         player.setData(ProgressionAttachments.LEDGER.get(),next);
         io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.committed(player,prior,next);
         return true;

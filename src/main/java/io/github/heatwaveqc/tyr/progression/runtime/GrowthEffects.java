@@ -1,6 +1,8 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
+import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,7 +21,7 @@ public final class GrowthEffects {
     private GrowthEffects(){}
     private static final int MAX_PENDING=256;
     private record CropKey(ServerLevel level,BlockPos pos){}
-    private record CropReceipt(ServerPlayer player,BonemealEvent event,int count,int age){}
+    private record CropReceipt(ServerPlayer player,BonemealEvent event,int count,int age,int bonusTenths){}
     private record BreedReceipt(ServerPlayer player,BabyEntitySpawnEvent event,long tick,Set<String> paths,Map<String,Set<String>> milestones){}
     private static final Map<CropKey,CropReceipt> CROPS=new HashMap<>();
     private static final Set<CropKey> AMBIGUOUS=new HashSet<>();
@@ -58,8 +60,14 @@ public final class GrowthEffects {
         if(!(event.getPlayer() instanceof ServerPlayer p)||!usable(p)||!event.isValidBonemealTarget()
             ||!event.getStack().is(Items.BONE_MEAL)||event.getStack().isEmpty()
             ||!(event.getState().getBlock() instanceof CropBlock crop)||!ordinary(crop))return;
-        if(EffectRuntime.active(p).stream().noneMatch(a->a.effect().type().equals("bonemeal_growth")&&Selectors.block(a.effect().selector(),event.getState())))return;
-        CROPS.put(key,new CropReceipt(p,event,event.getStack().getCount(),crop.getAge(event.getState())));
+        int bonus=bonusTenths(p);
+        if(bonus==0&&EffectRuntime.active(p).stream().noneMatch(a->a.effect().type().equals("bonemeal_growth")&&Selectors.block(a.effect().selector(),event.getState())))return;
+        CROPS.put(key,new CropReceipt(p,event,event.getStack().getCount(),crop.getAge(event.getState()),bonus));
+    }
+    // Each Path adds a fraction of the same measured vanilla age change.
+    private static int bonusTenths(ServerPlayer p){
+        return 2*PathPowers.rank(p,"werewolf/wild_attunement")
+            +3*PathPowers.rank(p,"dryad/verdant_gift")+3*PathPowers.rank(p,"hearth_fae/green_magic");
     }
     private static boolean ordinary(CropBlock crop){
         return crop==Blocks.WHEAT||crop==Blocks.CARROTS||crop==Blocks.POTATOES||crop==Blocks.BEETROOTS;
@@ -87,8 +95,17 @@ public final class GrowthEffects {
             chance+=MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),1);
             extra=Math.max(extra,MechanicalSpec.integer(fx.params(),"extra_stages",1,1,3));
         }
-        if(extra>0&&p.getRandom().nextDouble()<Math.min(1,chance))
-            level.setBlock(pos,crop.getStateForAge(Math.min(crop.getMaxAge(),age+extra)),2);
+        if(extra>0&&p.getRandom().nextDouble()>=Math.min(1,chance))extra=0;
+        int tenths=Math.min(r.bonusTenths(),bonusTenths(p));
+        if(tenths>0){
+            String carryKey="tyr_progression:bonemeal_remainder";
+            String previous=ProgressionApi.mode(p,carryKey,"0");
+            int carry=previous.matches("[0-9]")?Integer.parseInt(previous):0;
+            int growth=carry+(age-r.age())*tenths;
+            extra+=growth/10;
+            ProgressionApi.setMode(p,carryKey,Integer.toString(growth%10));
+        }
+        if(extra>0)level.setBlock(pos,crop.getStateForAge(Math.min(crop.getMaxAge(),age+extra)),2);
     }
     private static void finishBreed(ServerTickEvent.Post tick,BreedReceipt r,Set<UUID> done){
         var p=r.player();var e=r.event();var level=p.serverLevel();

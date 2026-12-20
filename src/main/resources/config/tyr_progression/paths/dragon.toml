@@ -1,0 +1,142 @@
+native_compatible_forms = ["goety_lich", "forbidden_magic_lich", "cave_dragon", "forest_dragon", "sea_dragon"]
+# Extend the original Dragon wallet. The Elder Dragon Heart rite opens a second or third lineage.
+id = "tyr_progression:dragon"
+title = "Dragon"
+description = "Shared draconic mastery, lineage integration and True Dragon ascension."
+extends_existing = true
+xp_channel = "tyr_progression:mxp"
+enrollment = "manual"
+subscriptions = ["tyr_progression:dragon/first_pairing", "tyr_progression:dragon/pair_mastery"]
+
+[[skills]]
+id = "steam_shock"
+lane = "Cave and Sea"
+ability = "tyr_progression:dragon/steam_shock"
+levels = 5
+
+[[skills]]
+id = "pressure_front"
+lane = "Cave and Sea"
+ability = "tyr_progression:dragon/pressure_front"
+levels = 5
+requires = { steam_shock = 1 }
+
+[[skills]]
+id = "quenched_scales"
+lane = "Cave and Sea"
+ability = "tyr_progression:dragon/quenched_scales"
+levels = 5
+requires = { steam_shock = 2 }
+
+[[skills]]
+id = "black_sand"
+lane = "Cave and Sea"
+ability = "tyr_progression:dragon/black_sand"
+levels = 5
+
+[[skills]]
+id = "boiling_current"
+lane = "Cave and Sea"
+ability = "tyr_progression:dragon/boiling_current"
+levels = 5
+requires = { black_sand = 2 }
+
+[[skills]]
+id = "fireweed"
+lane = "Cave and Forest"
+ability = "tyr_progression:dragon/fireweed"
+levels = 5
+
+[[skills]]
+id = "new_growth"
+lane = "Cave and Forest"
+ability = "tyr_progression:dragon/new_growth"
+levels = 5
+requires = { fireweed = 1 }
+
+[[skills]]
+id = "charcoal_bark"
+lane = "Cave and Forest"
+ability = "tyr_progression:dragon/charcoal_bark"
+levels = 5
+requires = { fireweed = 2 }
+
+[[skills]]
+id = "root_splitter"
+lane = "Cave and Forest"
+ability = "tyr_progression:dragon/root_splitter"
+levels = 5
+
+[[skills]]
+id = "ash_garden"
+lane = "Cave and Forest"
+ability = "tyr_progression:dragon/ash_garden"
+levels = 5
+requires = { new_growth = 2 }
+
+[[skills]]
+id = "monsoon"
+lane = "Sea and Forest"
+ability = "tyr_progression:dragon/monsoon"
+levels = 5
+
+[[skills]]
+id = "rain_garden"
+lane = "Sea and Forest"
+ability = "tyr_progression:dragon/rain_garden"
+levels = 5
+requires = { monsoon = 1 }
+
+[[skills]]
+id = "reed_bed"
+lane = "Sea and Forest"
+ability = "tyr_progression:dragon/reed_bed"
+levels = 5
+requires = { monsoon = 2 }
+
+[[skills]]
+id = "mangrove"
+lane = "Sea and Forest"
+ability = "tyr_progression:dragon/mangrove"
+levels = 5
+
+[[skills]]
+id = "riptide_hunt"
+lane = "Sea and Forest"
+ability = "tyr_progression:dragon/riptide_hunt"
+levels = 5
+requires = { mangrove = 2 }
+
+[[skills]]
+id = "threefold_breath"
+lane = "True Dragon"
+ability = "tyr_progression:dragon/threefold_breath"
+levels = 5
+
+[[skills]]
+id = "long_memory"
+lane = "True Dragon"
+ability = "tyr_progression:dragon/long_memory"
+levels = 5
+requires = { threefold_breath = 1 }
+
+[[skills]]
+id = "crown_of_scales"
+lane = "True Dragon"
+ability = "tyr_progression:dragon/crown_of_scales"
+levels = 5
+requires = { threefold_breath = 2 }
+
+[[skills]]
+id = "ancient_choir"
+lane = "True Dragon"
+ability = "tyr_progression:dragon/ancient_choir"
+levels = 5
+requires = { long_memory = 2 }
+
+[[skills]]
+id = "worldheart"
+lane = "True Dragon"
+ability = "tyr_progression:dragon/worldheart"
+levels = 5
+requires = { crown_of_scales = 3, ancient_choir = 3 }

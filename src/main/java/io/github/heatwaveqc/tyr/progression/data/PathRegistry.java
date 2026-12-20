@@ -8,6 +8,7 @@ import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyGa
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
 import io.github.heatwaveqc.tyr.progression.core.DedicatedHuman;
+import io.github.heatwaveqc.tyr.progression.core.IdentityRules;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
@@ -34,7 +35,7 @@ import net.minecraft.server.level.ServerPlayer;
 /** data/<namespace>/tyr_progression/paths/<name>.json -> <namespace>:<name>. */
 public final class PathRegistry extends SimpleJsonResourceReloadListener {
     /** Immutable path admission, ownership gates and activation metadata. */
-    public record Access(PathCompatibility.Rules compatibility,NativePhysiologyPolicy.Rules nativeCompatibility,
+    public record Access(IdentityRules identities,PathCompatibility.Rules compatibility,NativePhysiologyPolicy.Rules nativeCompatibility,
         Map<String,String> enrollmentModes,Map<String,PotionEnrollmentTrigger> potionTriggers,
         Map<GateKey,Condition<ServerPlayer>> gates,Map<GateKey,ActivationSpec> activations,
         Map<GateKey,Condition<ServerPlayer>> purchaseGates,Map<GateKey,RankPurchaseGate> rankPurchaseGates,
@@ -46,19 +47,20 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             purchaseGates=Map.copyOf(purchaseGates);rankPurchaseGates=Map.copyOf(rankPurchaseGates);
             liveRankGates=freezeLists(liveRankGates);
         }
-        static Access empty(){return new Access(new PathCompatibility.Rules(Map.of(),Map.of()),
+        static Access empty(){return new Access(IdentityRules.EMPTY,new PathCompatibility.Rules(Map.of(),Map.of()),
             NativePhysiologyGateway.withApprovedPairData(Map.of()),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of());}
         private boolean test(ServerPlayer player,GateKey key){
             var condition=gates.get(key);return condition!=null&&condition.test(player);
         }
         public boolean eligible(ServerPlayer player,String path){
             return (!compatibility.professions().contains(path) || !DedicatedHuman.suspended(player,path))
+                && IdentityRules.missingPrerequisite(player,path).isEmpty()
                 && test(player,new GateKey(path,"",-1));
         }
         /** Milestone keys occupy a separate negative index from skill and effect gates. */
         public boolean milestoneEligible(ServerPlayer player,String path,String milestone){
             return eligible(player,path)&&test(player,new GateKey(path,milestone,-2))
-                && (!DedicatedHuman.UNLIMITED.equals(milestone) || !DedicatedHuman.chosen(player));
+                && (!DedicatedHuman.UNLIMITED.equals(milestone) || IdentityRules.canUnlockUnlimited(player));
         }
         public boolean skillEligible(ServerPlayer player,String path,String skill){
             return eligible(player,path)&&test(player,new GateKey(path,skill,-1));
@@ -257,13 +259,45 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     private static Map<ResourceLocation,JsonElement> withConfiguredPaths(
             Map<ResourceLocation,JsonElement> data, ResourceManager manager) {
         var directory = FMLPaths.CONFIGDIR.get().resolve("tyr_progression/paths");
-        if (Files.notExists(directory)) return data;
         var catalog = ResourceLocation.parse("tyr_progression:tyr_progression/skill_catalog.json");
         var merged = new HashMap<>(data);
         try (var reader = manager.getResourceOrThrow(catalog).openAsReader()) {
             var definitions = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
-            PathAssembly.load(directory, definitions).forEach((id, row) -> {
-                if (merged.putIfAbsent(ResourceLocation.parse(id), row) != null)
+            for(var resource:manager.listResources("tyr_progression/skill_catalog",id->id.getPath().endsWith(".json")).entrySet()){
+                try(var input=resource.getValue().openAsReader()){
+                    PathAssembly.include(definitions,com.google.gson.JsonParser.parseReader(input).getAsJsonObject());
+                } catch(RuntimeException ex){throw new IllegalArgumentException("Invalid catalog "+resource.getKey(),ex);}
+            }
+            PathAssembly.configured(directory, definitions).forEach((id, row) -> {
+                var key=ResourceLocation.parse(id);
+                if(row.has("extends_existing")){
+                    if(!merged.containsKey(key))throw new IllegalArgumentException("Missing base Path "+id);
+                    var base=merged.get(key).getAsJsonObject().deepCopy();
+                    if(row.has("include_skills")) {
+                        var existing=new HashMap<String,JsonElement>();
+                        for(var skill:base.getAsJsonArray("skills")){
+                            String name=skill.getAsJsonObject().get("id").getAsString();
+                            if(existing.put(name,skill)!=null)throw new IllegalArgumentException("Duplicate skill "+name);
+                        }
+                        var selection=new com.google.gson.JsonArray();
+                        for(var name:row.getAsJsonArray("include_skills")){
+                            var selected=existing.remove(name.getAsString());
+                            if(selected==null)throw new IllegalArgumentException("Missing or repeated skill "+name);
+                            selection.add(selected);
+                        }
+                        base.add("skills",selection);
+                    }
+                    if(row.has("native_compatible_forms"))base.add("native_compatible_forms",row.get("native_compatible_forms"));
+                    // Apply lineage rite conditions before the pair and ascension grants.
+                    if(id.equals("tyr_progression:dragon"))
+                        io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths.extend(base);
+                    for(String field:List.of("skills","milestones","unified_mxp_sources","harvest_generation")){
+                        if(!row.has(field))continue;
+                        if(!base.has(field))base.add(field,new com.google.gson.JsonArray());
+                        base.getAsJsonArray(field).addAll(row.getAsJsonArray(field));
+                    }
+                    merged.put(key,base);
+                } else if (merged.putIfAbsent(key, row) != null)
                     throw new IllegalArgumentException("Duplicate configured and datapack Path " + id);
             });
         } catch (java.io.IOException ex) {
@@ -447,7 +481,12 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             throw new IllegalArgumentException("Unknown specialty path "+policy.specialtyPath());
         // All potentially rejecting work, including native pair construction and defensive copies,
         // completes before the one publication write.
-        var access=new Access(nextCompatibility,NativePhysiologyGateway.withApprovedPairData(nativePairs),
+        IdentityRules identities;
+        var matrix=ResourceLocation.parse("tyr_progression:tyr_progression/combinations.json");
+        try(var input=manager.getResourceOrThrow(matrix).openAsReader()){
+            identities=IdentityRules.read(com.google.gson.JsonParser.parseReader(input).getAsJsonObject());
+        } catch(java.io.IOException ex){throw new IllegalArgumentException("Missing "+matrix,ex);}
+        var access=new Access(identities,nextCompatibility,NativePhysiologyGateway.withApprovedPairData(nativePairs),
             modes,triggers,nextGates,nextActivations,nextPurchase,nextRankPurchase,nextLiveRanks);
         var economyConfig=new Economy(config,economy,newTraining,xpPolicies,newEconomyGates,newSourceGates);
         var content=new Content(mutations,timed,rites,offerings,completions,nextCriterionGrants,nextPresentation,

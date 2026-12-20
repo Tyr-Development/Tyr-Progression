@@ -1,0 +1,41 @@
+native_compatible_forms = ["goety_lich", "forbidden_magic_lich", "cave_dragon", "forest_dragon", "sea_dragon"]
+# Select existing skills by their stable save IDs. The datapack supplies effects, deeds and rites.
+id = "tyr_progression:lich"
+extends_existing = true
+include_skills = [
+  "tyr_progression:lich/dark_mastery",
+  "tyr_progression:lich/soul_reserve",
+  "tyr_progression:lich/soul_recovery",
+  "tyr_progression:lich/soul_conservation",
+  "tyr_progression:lich/grave_quickening",
+  "tyr_progression:lich/deaths_tempo",
+  "tyr_progression:lich/bone_captain",
+  "tyr_progression:lich/grave_vigil",
+  "tyr_progression:lich/deathless_legion",
+  "tyr_progression:lich/grave_regiment",
+  "tyr_progression:lich/ossuary_skin",
+  "tyr_progression:lich/deathless_frame",
+  "tyr_progression:lich/intrinsic_defense",
+  "tyr_progression:lich/mana_repair",
+  "tyr_progression:lich/otherworld_sight",
+  "tyr_progression:lich/soul_reaper_malum",
+  "tyr_progression:lich/soul_reaper_eidolon",
+  "tyr_progression:lich/soul_sovereignty",
+  "tyr_progression:lich/ravenous_arca",
+  "tyr_progression:lich/infinite_vessel",
+  "tyr_progression:lich/soul_refinement",
+  "tyr_progression:lich/grave_magi",
+  "tyr_progression:lich/deathless_host",
+  "tyr_progression:lich/spoils_of_the_dead",
+  "tyr_progression:lich/soul_harvesters",
+  "tyr_progression:lich/unholy_bulwark",
+  "tyr_progression:lich/owner_area_immunity",
+  "tyr_progression:lich/black_apotheosis",
+  "tyr_progression:lich/deathless_wellspring",
+  "tyr_progression:lich/endless_reservoir",
+  "tyr_progression:lich/fragmented_eternity",
+  "tyr_progression:lich/arcane_reconstruction",
+  "tyr_progression:lich/death_denied",
+  "tyr_progression:lich/deaths_retribution",
+  "tyr_progression:lich/death_knows_no_borders"
+]

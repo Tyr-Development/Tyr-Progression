@@ -1,0 +1,58 @@
+package io.github.heatwaveqc.tyr.progression.runtime.paths.domestic;
+
+/** Integer carries for the native whole-unit actions and the two supplementary loot rolls. */
+public final class DomesticRules {
+    private DomesticRules() {}
+
+    // Category conditions in Witchery 0.5.42's Modonomicon guidebook and
+    // the six progression gates shared by Botania Revived 3.0.1 Lexica entries.
+    // A gate is one discovery regardless of how many pages it opens.
+    private static final java.util.Set<String> CHAPTERS = java.util.Set.of(
+        "witchery:cauldron", "witchery:spirit_world", "witchery:vampire/1", "witchery:tarot",
+        "witchery:chalk", "witchery:symbology", "witchery:brazier", "witchery:werewolf_altar",
+        "botania:main/flower_pickup_lexicon", "botania:main/pure_daisy_pickup",
+        "botania:main/mana_pool_pickup_lexicon", "botania:main/runic_altar_pickup",
+        "botania:main/terrasteel_pickup_lexicon", "botania:main/elf_lexicon_pickup");
+
+    public static java.util.Set<String> advancementTags(String id) {
+        return CHAPTERS.contains(id) ? java.util.Set.of("tyr_progression:research_chapters") : java.util.Set.of();
+    }
+
+    public static int brushTenths(int carried,int rank) {
+        return carried+3*rank;
+    }
+
+    static double sherdChance(int rank) {
+        double weight=1+.4*rank;
+        return weight/(7+weight);
+    }
+
+    static double treasureChance(double base,int rank) {
+        return Math.min(1,base*(1+.2*rank));
+    }
+
+    static int duration(int base,int rank) {
+        return (int)Math.min(Integer.MAX_VALUE,(long)base*(5+rank)/5);
+    }
+
+    static long nutritionFifths(int base,int rank,int carry) {
+        return (long)base*(5+rank)+carry;
+    }
+
+    static double saturation(double base,int rank) {
+        return base*(1+.3*rank);
+    }
+
+    static String knowledge(String kind,int delta) {
+        if (delta<=0) return null;
+        return switch (kind) {
+            case "OBSERVATION" -> "observation";
+            case "THEORY" -> "theory";
+            default -> null;
+        };
+    }
+
+    static boolean naturalExpiry(long expected,long now) {
+        return expected>0 && Math.abs(expected-now)<=1;
+    }
+}

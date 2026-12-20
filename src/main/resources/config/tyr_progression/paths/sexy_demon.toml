@@ -1,0 +1,36 @@
+native_compatible_forms = ["jawr_vampire", "cave_dragon"]
+# Select existing skills by their stable save IDs. The datapack supplies effects, deeds and rites.
+id = "tyr_progression:sexy_demon"
+extends_existing = true
+include_skills = [
+  "tyr_progression:sexy_demon/infernal_nature",
+  "tyr_progression:sexy_demon/unholy_physiology",
+  "tyr_progression:sexy_demon/hells_appetite",
+  "tyr_progression:sexy_demon/demonic_constitution",
+  "tyr_progression:sexy_demon/demonic_visage",
+  "tyr_progression:sexy_demon/dark_vision",
+  "tyr_progression:sexy_demon/lava_vision",
+  "tyr_progression:sexy_demon/charm",
+  "tyr_progression:sexy_demon/taming",
+  "tyr_progression:sexy_demon/hover",
+  "tyr_progression:sexy_demon/hellforged_hide",
+  "tyr_progression:sexy_demon/demonic_vitality",
+  "tyr_progression:sexy_demon/infernal_claws",
+  "tyr_progression:sexy_demon/obsidian_bones",
+  "tyr_progression:sexy_demon/born_of_flame",
+  "tyr_progression:sexy_demon/feed_the_fire",
+  "tyr_progression:sexy_demon/devils_grace",
+  "tyr_progression:sexy_demon/silver_tongue",
+  "tyr_progression:sexy_demon/irresistible_presence",
+  "tyr_progression:sexy_demon/hells_legion",
+  "tyr_progression:sexy_demon/infernal_fortitude",
+  "tyr_progression:sexy_demon/demonic_protection",
+  "tyr_progression:sexy_demon/loyal_until_death",
+  "tyr_progression:sexy_demon/march_of_hell",
+  "tyr_progression:sexy_demon/abyssal_reservoir",
+  "tyr_progression:sexy_demon/infernal_wellspring",
+  "tyr_progression:sexy_demon/dark_bargain",
+  "tyr_progression:sexy_demon/hellfire_mastery",
+  "tyr_progression:sexy_demon/wicked_haste",
+  "tyr_progression:sexy_demon/lingering_curse"
+]

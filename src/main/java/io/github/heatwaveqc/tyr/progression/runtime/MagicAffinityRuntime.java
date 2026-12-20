@@ -20,6 +20,9 @@ public final class MagicAffinityRuntime {
     private static double apply(ServerPlayer p,String verifiedProvider,Set<String> tags,Set<String> exactTags,double nativeValue){
         if(p==null||!MxpPlayerPolicy.eligible(p)||NewbieMode.isNewbie(p))return nativeValue;
         var contributions=new ArrayList<MagicAffinityMath.Contribution>();
+        if (verifiedProvider != null && !tags.contains("tyr_progression:magic/blood")
+            && io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers.active(p,"tyr_progression:bare_zerker"))
+            contributions.add(new MagicAffinityMath.Contribution("", -.25));
         for(var a:EffectRuntime.active(p)){
             var effect=a.effect();
             if(effect.type().equals("magic_personal_spell_potency")&&verifiedProvider!=null&&

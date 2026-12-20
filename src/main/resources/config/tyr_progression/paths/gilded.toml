@@ -1,0 +1,37 @@
+native_compatible_forms = ["goety_lich", "forbidden_magic_lich", "cave_dragon"]
+# Select existing skills by their stable save IDs. The datapack supplies effects, deeds and rites.
+id = "tyr_progression:gilded"
+extends_existing = true
+include_skills = [
+  "tyr_progression:gilded_nether_diet",
+  "tyr_progression:gilded_piglin_kin",
+  "tyr_progression:gilded_gold_diamond_equivalence",
+  "tyr_progression:gilded_renewal",
+  "tyr_progression:gilded_fortunes_favor",
+  "tyr_progression:gilded_all_that_glitters",
+  "tyr_progression:gilded_looting",
+  "tyr_progression:gilded_undying_ember",
+  "tyr_progression:tmm_gilded_fortune_mastery",
+  "tyr_progression:tmm_gilded_looting_mastery",
+  "tyr_progression:gilded_lasting_gilt",
+  "tyr_progression:gilded_golden_renewal",
+  "tyr_progression:gilded_gilded_grip_mastery",
+  "tyr_progression:gilded_metallurgist",
+  "tyr_progression:gilded_hoglin_pursuit",
+  "tyr_progression:gilded_piglin_diplomacy",
+  "tyr_progression:gilded_barter_acumen",
+  "tyr_progression:gilded_warband_camaraderie",
+  "tyr_progression:gilded_lava_angler",
+  "tyr_progression:gilded_magma_linecraft",
+  "tyr_progression:gilded_gold_nourishment",
+  "tyr_progression:gilded_nether_forager",
+  "tyr_progression:gilded_nether_affinity",
+  "tyr_progression:gilded_basalt_footing",
+  "tyr_progression:gilded_molten_reflex",
+  "tyr_progression:gilded_ashen_resolve",
+  "tyr_progression:gilded_glittering_luck",
+  "tyr_progression:gilded_ember_salvage",
+  "tyr_progression:gilded_prospectors_practice",
+  "tyr_progression:gilded_golden_penetration",
+  "tyr_progression:gilded_gilded_sovereign"
+]

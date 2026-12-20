@@ -1,0 +1,356 @@
+{
+  "abilities": {
+    "tyr_progression:dragon/steam_shock": {
+      "title": "Steam Shock",
+      "description": "Opposite fire and water breaths on one foe deal +4 thermal damage per level up to 20.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_sea"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/steam_shock"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/pressure_front": {
+      "title": "Pressure Front",
+      "description": "Extend Steam Shock to one additional hostile per level within 5 blocks up to 5 at half damage.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_sea"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/pressure_front"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/quenched_scales": {
+      "title": "Quenched Scales",
+      "description": "Gain 4 absorption HP per level on a reaction up to 20 for 10 s, refresh only.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_sea"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/quenched_scales"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/black_sand": {
+      "title": "Black Sand",
+      "description": "+40% submerged claw mining speed up to +200%, native tiers.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_sea"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/black_sand"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/boiling_current": {
+      "title": "Boiling Current",
+      "description": "+30% movement in lava and underwater while using breath up to +150%.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_sea"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/boiling_current"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/fireweed": {
+      "title": "Fireweed",
+      "description": "Opposite fire and nature breaths sprout a 3-block ember patch for 5 s. Deal +1 damage per level per second to hostiles up to 5/s.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/fireweed"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/new_growth": {
+      "title": "New Growth",
+      "description": "Allies in the patch regain 1 HP per level per second up to 5/s. One patch per caster.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/new_growth"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/charcoal_bark": {
+      "title": "Charcoal Bark",
+      "description": "−8% physical damage inside your patch up to −40%.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/charcoal_bark"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/root_splitter": {
+      "title": "Root Splitter",
+      "description": "+40% claw speed on stone under soil or timber up to +200%.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/root_splitter"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/ash_garden": {
+      "title": "Ash Garden",
+      "description": "On patch expiry give one surviving adjacent crop per level a growth attempt up to 5. No fire or block replacement.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/cave_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/ash_garden"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/monsoon": {
+      "title": "Monsoon",
+      "description": "Opposite water and nature breaths snare one hostile with Slowness II for 1 s per level up to 5 s.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/sea_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/monsoon"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/rain_garden": {
+      "title": "Rain Garden",
+      "description": "Heal nearby owned pets within 8 blocks by 2 HP per level per snare up to 10.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/sea_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/rain_garden"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/reed_bed": {
+      "title": "Reed Bed",
+      "description": "+1 additional target per level for the snare within 5 blocks up to 5. One healing pulse per cast.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/sea_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/reed_bed"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/mangrove": {
+      "title": "Mangrove",
+      "description": "+30% pet movement in water or rain up to +150%.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/sea_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/mangrove"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/riptide_hunt": {
+      "title": "Riptide Hunt",
+      "description": "+40% pet damage to snared targets up to +200%.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/sea_forest"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/riptide_hunt"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/threefold_breath": {
+      "title": "Threefold Breath",
+      "description": "Using all three distinct breaths on a target in 15 s adds 8 damage per level up to 40, consumes sequence.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/true_dragon"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/threefold_breath"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/long_memory": {
+      "title": "Long Memory",
+      "description": "+2 s to breath mark lifetime and sequence window up to 18 s and 25 s.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/true_dragon"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/long_memory"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/crown_of_scales": {
+      "title": "Crown of Scales",
+      "description": "Each completed sequence grants 6 absorption HP per level up to 30 for 10 s. Keep strongest shield.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/true_dragon"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/crown_of_scales"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/ancient_choir": {
+      "title": "Ancient Choir",
+      "description": "Allies within 12 blocks gain +20% direct damage for 6 s after a sequence up to +100%, strongest choir only.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/true_dragon"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/ancient_choir"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dragon/worldheart": {
+      "title": "Worldheart",
+      "description": "A sequence restores 2% max HP per level up to 10%, once per 20 s.",
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:dragon/true_dragon"
+      },
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dragon/worldheart"
+          }
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:dragon/first_pairing": {
+      "event": "external",
+      "target": "tyr_progression:dragon/first_pairing",
+      "base_mxp": 100
+    },
+    "tyr_progression:dragon/pair_mastery": {
+      "event": "external",
+      "target": "tyr_progression:dragon/pair_mastery",
+      "base_mxp": 500
+    }
+  }
+}

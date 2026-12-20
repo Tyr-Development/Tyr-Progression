@@ -42,6 +42,10 @@ public final class AbilityNetwork {
                 long old = LAST.getOrDefault(player.getUUID(),Long.MIN_VALUE);
                 if (old != Long.MIN_VALUE && now >= old && now - old < 2) return;
                 LAST.put(player.getUUID(),now);
+                if (action.equals("hearth_jump")) {
+                    io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GrovePaths.jump(player);
+                    return;
+                }
                 boolean ok = switch (action) {
                     case "charm","tame" -> TargetedAbilities.request(player,action);
                     case "feign_death" -> io.github.heatwaveqc.tyr.progression.runtime.FeignDeath.hotkey(player);

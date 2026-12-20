@@ -1,0 +1,158 @@
+native_compatible_forms = ["jawr_vampire", "jawr_werewolf", "goety_lich", "forbidden_magic_lich"]
+id = "tyr_progression:ronin"
+title = "Rōnin"
+profession = true
+enrollment = "manual"
+description = "Redeem ten distinct bounties after visiting a bounty board in full iron or better. Keep your armor on, use only swords and drink alcohol between redemptions."
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:ronin/entry"]
+subscriptions = ["tyr_progression:ronin/contract", "tyr_progression:ronin/quest", "tyr_progression:ronin/enemy"]
+
+[[skills]]
+id = "riposte"
+lane = "Deeds"
+ability = "tyr_progression:ronin/riposte"
+levels = 1
+challenge = "tyr_progression:ronin/riposte"
+
+[[skills]]
+id = "stillness"
+lane = "Deeds"
+ability = "tyr_progression:ronin/stillness"
+levels = 1
+challenge = "tyr_progression:ronin/stillness"
+
+[[skills]]
+id = "listen_for_steel"
+lane = "Draw"
+ability = "tyr_progression:ronin/listen_for_steel"
+levels = 5
+
+[[skills]]
+id = "first_cut"
+lane = "Draw"
+ability = "tyr_progression:ronin/first_cut"
+levels = 5
+
+[[skills]]
+id = "return_to_sheath"
+lane = "Draw"
+ability = "tyr_progression:ronin/return_to_sheath"
+levels = 5
+requires = { first_cut = 2 }
+
+[[skills]]
+id = "passing_wind"
+lane = "Draw"
+ability = "tyr_progression:ronin/passing_wind"
+levels = 5
+requires = { first_cut = 1 }
+
+[[skills]]
+id = "cut_the_string"
+lane = "Draw"
+ability = "tyr_progression:ronin/cut_the_string"
+levels = 5
+requires = { return_to_sheath = 3 }
+
+[[skills]]
+id = "sword_school"
+lane = "Duel"
+ability = "tyr_progression:ronin/sword_school"
+levels = 5
+
+[[skills]]
+id = "measure"
+lane = "Duel"
+ability = "tyr_progression:ronin/measure"
+levels = 5
+requires = { sword_school = 1 }
+
+[[skills]]
+id = "turn_the_edge"
+lane = "Duel"
+ability = "tyr_progression:ronin/turn_the_edge"
+levels = 5
+requires = { riposte = 1 }
+
+[[skills]]
+id = "answer"
+lane = "Duel"
+ability = "tyr_progression:ronin/answer"
+levels = 5
+requires = { riposte = 1, sword_school = 2 }
+
+[[skills]]
+id = "quiet_mind"
+lane = "Duel"
+ability = "tyr_progression:ronin/quiet_mind"
+levels = 5
+requires = { stillness = 1 }
+
+[[skills]]
+id = "road_dust"
+lane = "Road"
+ability = "tyr_progression:ronin/road_dust"
+levels = 5
+
+[[skills]]
+id = "light_pack"
+lane = "Road"
+ability = "tyr_progression:ronin/light_pack"
+levels = 5
+requires = { road_dust = 1 }
+
+[[skills]]
+id = "rain_cloak"
+lane = "Road"
+ability = "tyr_progression:ronin/rain_cloak"
+levels = 5
+requires = { road_dust = 2 }
+
+[[skills]]
+id = "pilgrim"
+lane = "Road"
+ability = "tyr_progression:ronin/pilgrim"
+levels = 5
+requires = { light_pack = 2 }
+
+[[skills]]
+id = "roadside_inn"
+lane = "Road"
+ability = "tyr_progression:ronin/roadside_inn"
+levels = 5
+requires = { pilgrim = 2 }
+
+[[skills]]
+id = "oathkeeper"
+lane = "Duty"
+ability = "tyr_progression:ronin/oathkeeper"
+levels = 5
+
+[[skills]]
+id = "sentinel"
+lane = "Duty"
+ability = "tyr_progression:ronin/sentinel"
+levels = 5
+requires = { listen_for_steel = 2 }
+
+[[skills]]
+id = "intercede"
+lane = "Duty"
+ability = "tyr_progression:ronin/intercede"
+levels = 5
+requires = { sentinel = 1 }
+
+[[skills]]
+id = "vendetta"
+lane = "Duty"
+ability = "tyr_progression:ronin/vendetta"
+levels = 5
+requires = { intercede = 2 }
+
+[[skills]]
+id = "keep_the_peace"
+lane = "Duty"
+ability = "tyr_progression:ronin/keep_the_peace"
+levels = 5
+requires = { oathkeeper = 3, return_to_sheath = 2 }

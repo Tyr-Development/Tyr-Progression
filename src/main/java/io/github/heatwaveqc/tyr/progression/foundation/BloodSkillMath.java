@@ -6,7 +6,7 @@ public final class BloodSkillMath {
     public static int price(int nominal,double rate){
         if(nominal<=0||!Double.isFinite(rate)||rate<=0)return nominal;
         var product=java.math.BigDecimal.valueOf(nominal).multiply(java.math.BigDecimal.ONE.subtract(
-            java.math.BigDecimal.valueOf(Math.min(.25,rate))));
+            java.math.BigDecimal.valueOf(Math.min(.40,rate))));
         return Math.max(1,product.setScale(0,java.math.RoundingMode.CEILING).intValueExact());
     }
     public static int feedingBonus(int actual,int remaining,double fraction){

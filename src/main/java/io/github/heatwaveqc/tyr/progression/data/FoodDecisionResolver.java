@@ -36,6 +36,7 @@ public final class FoodDecisionResolver {
         }
     }
 
+    private static final Set<String> LINEAGES = Set.of("cave_dragon", "sea_dragon", "forest_dragon");
     private final FoodPolicyRules rules;
     private final Map<String, StrictDietPolicy> strict;
     private final Map<String, FoodSourceEvidence> roots;
@@ -86,14 +87,26 @@ public final class FoodDecisionResolver {
             if (policy != null && policy.denies(observed)) return Decision.deny();
         }
 
+        // An ascended Dragon has one affinity. Evaluate its best whole recipe once
+        // per lineage, retaining unrelated strict vetoes and independent affinities.
+        boolean unrestricted = activeProfiles.containsAll(LINEAGES);
+        FoodPolicyRules.Nutrition dragon = null;
+
         // Independent affinities cannot turn one shared item into different
         // stack variants. Use the lower envelope across recognized profiles.
         Double lowestHunger = null, lowestSaturation = null;
         for (String profile : activeProfiles) {
             if (!rules.profiles().containsKey(profile)) continue;
+            if (unrestricted && LINEAGES.contains(profile)) continue;
             Optional<FoodPolicyRules.Nutrition> value = recipes.evaluate(profile, item);
             if (value.isEmpty()) continue; // Unknown provenance preserves native.
             var result = value.orElseThrow();
+            if (LINEAGES.contains(profile)) {
+                if (dragon == null || result.hunger() > dragon.hunger()
+                        || (result.hunger() == dragon.hunger() && result.theoreticalSaturationPoints()
+                            > dragon.theoreticalSaturationPoints())) dragon = result;
+                continue;
+            }
             if (lowestHunger == null) {
                 lowestHunger = (double) result.hunger();
                 lowestSaturation = result.theoreticalSaturationPoints();
@@ -103,7 +116,12 @@ public final class FoodDecisionResolver {
                     result.theoreticalSaturationPoints());
             }
         }
-        if (lowestHunger == null) return Decision.nativeResult();
+        if (dragon != null) {
+            if (lowestHunger == null) return Decision.nutrition(dragon);
+            lowestHunger = Math.min(lowestHunger, dragon.hunger());
+            lowestSaturation = Math.min(lowestSaturation, dragon.theoreticalSaturationPoints());
+        }
+        if (lowestHunger == null) return unrestricted ? Decision.permitNative() : Decision.nativeResult();
         return Decision.nutrition(
             FoodPolicyRules.rounded(lowestHunger, lowestSaturation));
     }

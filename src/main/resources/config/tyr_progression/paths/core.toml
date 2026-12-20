@@ -1,0 +1,32 @@
+# Select existing skills by their stable save IDs. The datapack supplies effects, deeds and rites.
+id = "tyr_progression:core"
+extends_existing = true
+include_skills = [
+  "tyr_progression:tmm_magic_reservoir_1",
+  "tyr_progression:tmm_magic_wellspring_1",
+  "tyr_progression:tmm_magic_thrift_1",
+  "tyr_progression:tmm_magic_potency_1",
+  "tyr_progression:expanded_library",
+  "tyr_progression:tmm_magic_quickening",
+  "tyr_progression:core_health_boost",
+  "tyr_progression:core_block_reach",
+  "tyr_progression:core_attack_damage",
+  "tyr_progression:core_sneaking_speed",
+  "tyr_progression:core_speed_boost",
+  "tyr_progression:core_swim_speed",
+  "tyr_progression:core_excavation",
+  "tyr_progression:core_metabolism",
+  "tyr_progression:core_wisdom",
+  "tyr_progression:core_warding",
+  "tyr_progression:core_attack_speed",
+  "tyr_progression:core_ranged_damage",
+  "tyr_progression:core_projectile_speed",
+  "tyr_progression:core_jump_strength",
+  "tyr_progression:core_knockback_resistance",
+  "tyr_progression:core_fall_resistance",
+  "tyr_progression:core_breath_holding",
+  "tyr_progression:core_armor_penetration",
+  "tyr_progression:core_luck",
+  "tyr_progression:core_critical_strike",
+  "tyr_progression:core_critical_damage"
+]

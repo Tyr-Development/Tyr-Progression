@@ -32,6 +32,10 @@ public final class SpecializedSchemas {
     private static final Map<String,Schema> SCHEMAS=build();
     private static Map<String,Schema> build(){
         var catalog=new Builder();
+        catalog.add(false,false,fx->{
+            if(!fx.params().getOrDefault("power","").matches("[a-z0-9_./-]+")||fx.amountPerRank()!=1)
+                throw new IllegalArgumentException("A Path power requires a power ID and one unit per rank");
+        },"path_power");
         FormSchemas.register(catalog);
         HarvestSchemas.register(catalog);
         UtilitySchemas.register(catalog);
