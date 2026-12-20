@@ -10,6 +10,28 @@ import java.util.*;
 /** Read-only projection of configured challenge lanes, real criteria and earned receipts. */
 public final class ChallengeMenuProjection {
     private ChallengeMenuProjection(){}
+    /** Display incomplete goals and shared counters directly on the skill they unlock. */
+    public static List<String> practice(Definition.Path path,Track track,List<String> receipts){
+        var result=new ArrayList<String>();
+        for(String id:receipts){
+            if(track.completed(id))continue;
+            var m=path.milestones().stream().filter(row->row.id().equals(id)).findFirst().orElse(null);
+            if(m==null)continue;
+            var progress=new StringJoiner(", ");
+            for(int i=0;i<m.criteria().size();i++){
+                var c=m.criteria().get(i);
+                int current=track.criterionCount(ProgressionMath.counterKey(id,i));
+                String name=c.selector().equals("*")?c.event():c.selector();
+                name=name.substring(Math.max(name.lastIndexOf('/'),name.lastIndexOf(':'))+1).replace('_',' ');
+                progress.add((m.criteria().size()>1?name+" ":"")+Math.min(current,c.count())+"/"+c.count());
+            }
+            String wait=m.after().stream().filter(key->!track.completed(key))
+                .flatMap(key->path.milestones().stream().filter(prior->prior.id().equals(key)))
+                .map(Definition.Milestone::title).collect(java.util.stream.Collectors.joining(", "));
+            result.add(m.title()+" ("+progress+")"+(wait.isEmpty()?"":" after "+wait));
+        }
+        return result;
+    }
     public static JsonArray project(Definition.Path path,Track track,List<ChallengeHudSpec.Lane> lanes){
         var result=new JsonArray();
         if(!track.joined()||lanes.isEmpty())return result;

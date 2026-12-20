@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:enderman",
+    "minecraft:iron_golem",
+    "minecraft:hoglin",
+    "minecraft:ravager",
+    "minecraft:piglin_brute",
+    "minecraft:elder_guardian",
+    "minecraft:warden",
+    "minecraft:wither",
+    "minecraft:ender_dragon",
+    {
+      "id": "cataclysm:ignis",
+      "required": false
+    },
+    {
+      "id": "alexscaves:luxtructosaurus",
+      "required": false
+    }
+  ]
+}

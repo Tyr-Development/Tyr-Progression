@@ -26,37 +26,8 @@
     "points_per_stage": 50,
     "max_stage": 20
   },
-  "unified_mxp_sources": [
-    {
-      "system": "tyr_progression:mxp",
-      "source": "tyr_progression:monk_advancement",
-      "event": "advancement",
-      "target": "*",
-      "base_mxp": 100,
-      "once_per_target": true
-    },
-    {
-      "system": "tyr_progression:mxp",
-      "source": "tyr_progression:monk_animal_friendship",
-      "event": "animal_petted",
-      "target": "*",
-      "base_mxp": 10,
-      "once_per_target": false
-    }
-  ],
-  "training_mxp": {
-    "system": "tyr_progression:mxp",
-    "hardness": 35,
-    "sprint": 1,
-    "ordinary_kill_per_hp": 20,
-    "strict_fist_kill_per_hp": 100,
-    "strict_window_ticks": 6000,
-    "first_consumable": 100,
-    "meditative_food_fixed": 5,
-    "meditative_drink_fixed": 2,
-    "meditative_tag": "tyr_progression:meditative",
-    "discovery_replay": false
-  },
+  "unified_mxp_sources": [],
+  "training_mxp": {"system": "tyr_progression:mxp", "strict_window_ticks": 6000, "meditative_tag": "tyr_progression:meditative"},
   "challenge_hud": [
     {
       "id": "journey",
@@ -664,7 +635,113 @@
       ],
       "xp": 0,
       "points": 0
-    }
+    },
+    {"id": "tyr_progression:classic/natural_armor_1", "title": "Natural Armor 1", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 1}]},
+    {"id": "tyr_progression:classic/three_fist_finishes", "title": "Three barehanded victories", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 3}]},
+    {"id": "tyr_progression:classic/natural_armor_3", "title": "Natural Armor 3", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 6}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 1}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 1}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 1}]},
+    {"id": "tyr_progression:classic/natural_armor_4", "title": "Natural Armor 4", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 10}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 2}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 2}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 2}]},
+    {"id": "tyr_progression:classic/natural_armor_5", "title": "Natural Armor 5", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 15}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 4}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 4}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 4}]},
+    {"id": "tyr_progression:classic/natural_armor_6", "title": "Natural Armor 6", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 22}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 6}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 6}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 6}]},
+    {"id": "tyr_progression:classic/natural_armor_7", "title": "Natural Armor 7", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 32}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 10}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 10}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 10}]},
+    {"id": "tyr_progression:classic/natural_armor_8", "title": "Natural Armor 8", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 45}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 15}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 15}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 15}]},
+    {"id": "tyr_progression:classic/natural_armor_9", "title": "Natural Armor 9", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 65}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 22}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 22}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 22}]},
+    {"id": "tyr_progression:classic/natural_armor_10", "title": "Natural Armor 10", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 90}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 30}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 30}, {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 30}]},
+    {"id": "tyr_progression:classic/natural_toughness_1", "title": "Natural Toughness 1", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 1}]},
+    {"id": "tyr_progression:classic/natural_toughness_2", "title": "Natural Toughness 2", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 3}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 1}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 1}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 1}]},
+    {"id": "tyr_progression:classic/natural_toughness_3", "title": "Natural Toughness 3", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 6}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 2}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 2}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 2}]},
+    {"id": "tyr_progression:classic/natural_toughness_4", "title": "Natural Toughness 4", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 10}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 3}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 3}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 3}]},
+    {"id": "tyr_progression:classic/natural_toughness_5", "title": "Natural Toughness 5", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 15}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 5}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 5}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 5}]},
+    {"id": "tyr_progression:classic/natural_toughness_6", "title": "Natural Toughness 6", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 22}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 8}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 8}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 8}]},
+    {"id": "tyr_progression:classic/iron_palm_2", "title": "Iron Palm 2", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 10}]},
+    {"id": "tyr_progression:classic/iron_palm_3", "title": "Iron Palm 3", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 25}]},
+    {"id": "tyr_progression:classic/iron_palm_4", "title": "Iron Palm 4", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 60}]},
+    {"id": "tyr_progression:classic/iron_palm_5", "title": "Iron Palm 5", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 120}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 25}]},
+    {"id": "tyr_progression:classic/fist_tempo_1", "title": "Fist Tempo 1", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 5}]},
+    {"id": "tyr_progression:classic/fist_tempo_2", "title": "Fist Tempo 2", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 20}]},
+    {"id": "tyr_progression:classic/sense_force", "title": "Read Force", "criteria": [{"event": "kill", "target": "#tyr_progression:classic/force", "count": 5}]},
+    {"id": "tyr_progression:classic/sense_precision", "title": "Read Precision", "criteria": [{"event": "kill", "target": "#tyr_progression:classic/precision", "count": 5}]},
+    {"id": "tyr_progression:classic/sense_chaos", "title": "Read Chaos", "criteria": [{"event": "kill", "target": "#tyr_progression:classic/chaos", "count": 5}]},
+    {"id": "tyr_progression:classic/dodge_diversity", "title": "Dodge across schools", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 10}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 10}, {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 10}]},
+    {"id": "tyr_progression:classic/forceful_palm_1", "title": "Powerful foes defeated unarmed · 4", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/powerful", "count": 4}]},
+    {"id": "tyr_progression:classic/forceful_palm_2", "title": "Powerful foes defeated unarmed · 16", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/powerful", "count": 16}], "after": ["tyr_progression:classic/forceful_palm_1"]},
+    {"id": "tyr_progression:classic/kick_start", "title": "Land an airborne critical punch", "criteria": [{"event": "external", "target": "tyr_progression:practice/aerial_hit", "count": 1}]},
+    {"id": "tyr_progression:classic/kick_combo", "title": "Defeat 6 foes with aerial crits or kicks", "criteria": [{"event": "external", "target": "tyr_progression:practice/aerial_kill", "count": 6}], "after": ["tyr_progression:classic/kick_start"]},
+    {"id": "tyr_progression:classic/kick_master", "title": "Defeat 16 foes with Flying Kick", "criteria": [{"event": "external", "target": "tyr_progression:practice/kick_kill", "count": 16}], "after": ["tyr_progression:classic/kick_combo"]},
+    {"id": "tyr_progression:classic/reap_dead", "title": "Defeat 5 undead unarmed", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/dead", "count": 5}]},
+    {"id": "tyr_progression:classic/reap_living", "title": "Defeat 10 living hostiles unarmed", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/living", "count": 10}]},
+    {"id": "tyr_progression:classic/reap_nether", "title": "Defeat 15 Nether foes unarmed", "criteria": [{"event": "unarmed_kill", "target": "#tyr_progression:classic/nether", "count": 15}]},
+    {"id": "tyr_progression:classic/stunning_palm_1", "title": "Fist-only victories over ranged foes · 2", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision", "count": 2}]},
+    {"id": "tyr_progression:classic/stunning_palm_2", "title": "Fist-only victories over ranged foes · 8", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision", "count": 8}], "after": ["tyr_progression:classic/stunning_palm_1"]},
+    {"id": "tyr_progression:classic/stunning_palm_3", "title": "Fist-only victories over ranged foes · 25", "criteria": [{"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision", "count": 25}], "after": ["tyr_progression:classic/stunning_palm_2"]},
+    {"id": "tyr_progression:classic/vitality_1", "title": "Different foods or drinks tried · 3", "criteria": [{"event": "food_discovered", "target": "*", "count": 3}]},
+    {"id": "tyr_progression:classic/vitality_2", "title": "Different foods or drinks tried · 6", "criteria": [{"event": "food_discovered", "target": "*", "count": 6}], "after": ["tyr_progression:classic/vitality_1"]},
+    {"id": "tyr_progression:classic/vitality_3", "title": "Different foods or drinks tried · 10", "criteria": [{"event": "food_discovered", "target": "*", "count": 10}], "after": ["tyr_progression:classic/vitality_2"]},
+    {"id": "tyr_progression:classic/vitality_4", "title": "Different foods or drinks tried · 15", "criteria": [{"event": "food_discovered", "target": "*", "count": 15}], "after": ["tyr_progression:classic/vitality_3"]},
+    {"id": "tyr_progression:classic/vitality_5", "title": "Different foods or drinks tried · 20", "criteria": [{"event": "food_discovered", "target": "*", "count": 20}], "after": ["tyr_progression:classic/vitality_4"]},
+    {"id": "tyr_progression:classic/root_stone", "title": "Break 100 stone barehanded", "criteria": [{"event": "barehand_block_break", "target": "#tyr_progression:classic/stone", "count": 100}]},
+    {"id": "tyr_progression:classic/root_deepslate", "title": "Break 50 deepslate barehanded", "criteria": [{"event": "barehand_block_break", "target": "#tyr_progression:classic/deep", "count": 50}]},
+    {"id": "tyr_progression:classic/root_obsidian", "title": "Break 10 obsidian barehanded", "criteria": [{"event": "barehand_block_break", "target": "minecraft:obsidian", "count": 10}]},
+    {"id": "tyr_progression:classic/meditate_10", "title": "Consume 10 meditative foods or drinks", "criteria": [{"event": "external", "target": "tyr_progression:practice/meditation", "count": 10}]},
+    {"id": "tyr_progression:classic/meditate_50", "title": "Consume 50 meditative foods or drinks", "criteria": [{"event": "external", "target": "tyr_progression:practice/meditation", "count": 50}]},
+    {"id": "tyr_progression:classic/hunger_discipline_1", "title": "Meals eaten · 5", "criteria": [{"event": "food_consumed", "target": "*", "count": 5}]},
+    {"id": "tyr_progression:classic/hunger_discipline_2", "title": "Meals eaten · 15", "criteria": [{"event": "food_consumed", "target": "*", "count": 15}], "after": ["tyr_progression:classic/hunger_discipline_1"]},
+    {"id": "tyr_progression:classic/hunger_discipline_3", "title": "Meals eaten · 30", "criteria": [{"event": "food_consumed", "target": "*", "count": 30}], "after": ["tyr_progression:classic/hunger_discipline_2"]},
+    {"id": "tyr_progression:classic/hunger_discipline_4", "title": "Meals eaten · 50", "criteria": [{"event": "food_consumed", "target": "*", "count": 50}], "after": ["tyr_progression:classic/hunger_discipline_3"]},
+    {"id": "tyr_progression:classic/hunger_discipline_5", "title": "Meals eaten · 75", "criteria": [{"event": "food_consumed", "target": "*", "count": 75}, {"event": "food_discovered", "target": "*", "count": 15}], "after": ["tyr_progression:classic/hunger_discipline_4"]},
+    {"id": "tyr_progression:classic/swift_step_1", "title": "Sprint distance in meters · 100", "criteria": [{"event": "external", "target": "tyr_progression:practice/sprint", "count": 100}]},
+    {"id": "tyr_progression:classic/swift_step_2", "title": "Sprint distance in meters · 300", "criteria": [{"event": "external", "target": "tyr_progression:practice/sprint", "count": 300}], "after": ["tyr_progression:classic/swift_step_1"]},
+    {"id": "tyr_progression:classic/swift_step_3", "title": "Sprint distance in meters · 750", "criteria": [{"event": "external", "target": "tyr_progression:practice/sprint", "count": 750}], "after": ["tyr_progression:classic/swift_step_2"]},
+    {"id": "tyr_progression:classic/swift_step_4", "title": "Sprint distance in meters · 1,500", "criteria": [{"event": "external", "target": "tyr_progression:practice/sprint", "count": 1500}], "after": ["tyr_progression:classic/swift_step_3"]},
+    {"id": "tyr_progression:classic/swift_step_5", "title": "Sprint distance in meters · 3,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/sprint", "count": 3000}], "after": ["tyr_progression:classic/swift_step_4"]},
+    {"id": "tyr_progression:classic/swift_step_6", "title": "Sprint distance in meters · 5,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/sprint", "count": 5000}], "after": ["tyr_progression:classic/swift_step_5"]},
+    {"id": "tyr_progression:classic/swift_step_7", "title": "Sprint distance in meters · 8,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/sprint", "count": 8000}], "after": ["tyr_progression:classic/swift_step_6"]},
+    {"id": "tyr_progression:classic/swift_step_8", "title": "Sprint distance in meters · 12,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/sprint", "count": 12000}], "after": ["tyr_progression:classic/swift_step_7"]},
+    {"id": "tyr_progression:classic/monk_leap_1", "title": "Jumps · 25", "criteria": [{"event": "external", "target": "tyr_progression:practice/jump", "count": 25}]},
+    {"id": "tyr_progression:classic/monk_leap_2", "title": "Jumps · 150", "criteria": [{"event": "external", "target": "tyr_progression:practice/jump", "count": 150}], "after": ["tyr_progression:classic/monk_leap_1"]},
+    {"id": "tyr_progression:classic/underwater_20", "title": "Harvest 20 blocks underwater", "criteria": [{"event": "external", "target": "tyr_progression:practice/underwater", "count": 20}]},
+    {"id": "tyr_progression:classic/swim_500", "title": "Swim 500 meters", "criteria": [{"event": "external", "target": "tyr_progression:practice/swim", "count": 500}]},
+    {"id": "tyr_progression:classic/soul_break", "title": "Break 32 soul sand or soul soil barehanded", "criteria": [{"event": "barehand_block_break", "target": "#tyr_progression:classic/soul", "count": 32}]},
+    {"id": "tyr_progression:classic/soul_move", "title": "Travel 250 meters on soul blocks", "criteria": [{"event": "external", "target": "tyr_progression:practice/soul", "count": 250}]},
+    {"id": "tyr_progression:classic/silent_step_1", "title": "Sneak distance in meters · 20", "criteria": [{"event": "external", "target": "tyr_progression:practice/sneak", "count": 20}]},
+    {"id": "tyr_progression:classic/silent_step_2", "title": "Sneak distance in meters · 100", "criteria": [{"event": "external", "target": "tyr_progression:practice/sneak", "count": 100}], "after": ["tyr_progression:classic/silent_step_1"]},
+    {"id": "tyr_progression:classic/silent_step_3", "title": "Sneak distance in meters · 300", "criteria": [{"event": "external", "target": "tyr_progression:practice/sneak", "count": 300}], "after": ["tyr_progression:classic/silent_step_2"]},
+    {"id": "tyr_progression:classic/dark_30", "title": "Stay in darkness at night for 30 seconds", "criteria": [{"event": "external", "target": "tyr_progression:practice/dark_30", "count": 1}]},
+    {"id": "tyr_progression:classic/dark_120", "title": "Stay in darkness at night for 120 seconds", "criteria": [{"event": "external", "target": "tyr_progression:practice/dark_120", "count": 1}]},
+    {"id": "tyr_progression:classic/hand_mining_1", "title": "Blocks mined barehanded · 25", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 25}], "after": ["tyr_progression:classic/wood_speed_trial"]},
+    {"id": "tyr_progression:classic/hand_mining_2", "title": "Blocks mined barehanded · 75", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 75}], "after": ["tyr_progression:classic/hand_mining_1"]},
+    {"id": "tyr_progression:classic/hand_mining_3", "title": "Blocks mined barehanded · 150", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 150}, {"event": "barehand_block_break", "target": "#tyr_progression:classic/stone", "count": 25}], "after": ["tyr_progression:classic/hand_mining_2"]},
+    {"id": "tyr_progression:classic/hand_mining_4", "title": "Blocks mined barehanded · 300", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 300}], "after": ["tyr_progression:classic/hand_mining_3"]},
+    {"id": "tyr_progression:classic/hand_mining_5", "title": "Blocks mined barehanded · 600", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 600}, {"event": "barehand_block_break", "target": "#c:ores", "count": 25}], "after": ["tyr_progression:classic/hand_mining_4"]},
+    {"id": "tyr_progression:classic/hand_mining_6", "title": "Blocks mined barehanded · 1,200", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 1200}, {"event": "barehand_block_break", "target": "#tyr_progression:classic/deep", "count": 100}], "after": ["tyr_progression:classic/hand_mining_5"]},
+    {"id": "tyr_progression:classic/hand_mining_7", "title": "Blocks mined barehanded · 2,400", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 2400}], "after": ["tyr_progression:classic/hand_mining_6"]},
+    {"id": "tyr_progression:classic/hand_mining_8", "title": "Blocks mined barehanded · 4,800", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 4800}, {"event": "barehand_block_break", "target": "minecraft:obsidian", "count": 10}], "after": ["tyr_progression:classic/hand_mining_7"]},
+    {"id": "tyr_progression:classic/hand_mining_9", "title": "Blocks mined barehanded · 8,000", "criteria": [{"event": "barehand_block_break", "target": "*", "count": 8000}, {"event": "barehand_block_break", "target": "#tyr_progression:classic/terrain", "count": 500}], "after": ["tyr_progression:classic/hand_mining_8"]},
+    {"id": "tyr_progression:classic/fortunate_hands_1", "title": "Ores mined barehanded · 25", "criteria": [{"event": "barehand_block_break", "target": "#c:ores", "count": 25}]},
+    {"id": "tyr_progression:classic/fortunate_hands_2", "title": "Ores mined barehanded · 100", "criteria": [{"event": "barehand_block_break", "target": "#c:ores", "count": 100}, {"event": "barehand_block_break", "target": "#tyr_progression:classic/precious", "count": 10}], "after": ["tyr_progression:classic/fortunate_hands_1"]},
+    {"id": "tyr_progression:classic/fortunate_hands_3", "title": "Ores mined barehanded · 250", "criteria": [{"event": "barehand_block_break", "target": "#c:ores", "count": 250}, {"event": "barehand_block_break", "target": "#tyr_progression:classic/precious", "count": 25}, {"event": "barehand_block_break", "target": "#tyr_progression:classic/nether_ores", "count": 25}], "after": ["tyr_progression:classic/fortunate_hands_2"]},
+    {"id": "tyr_progression:classic/vessel", "title": "Craft a magical vessel or focus", "criteria": [{"event": "item_crafted", "target": "#tyr_progression:classic/vessel", "count": 1}]},
+    {"id": "tyr_progression:classic/inner_reservoir_2", "title": "Spell energy spent · 250", "criteria": [{"event": "external", "target": "tyr_progression:practice/spent", "count": 250}], "after": ["tyr_progression:classic/vessel"]},
+    {"id": "tyr_progression:classic/inner_reservoir_3", "title": "Spell energy spent · 1,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/spent", "count": 1000}], "after": ["tyr_progression:classic/inner_reservoir_2"]},
+    {"id": "tyr_progression:classic/inner_reservoir_4", "title": "Spell energy spent · 4,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/spent", "count": 4000}], "after": ["tyr_progression:classic/inner_reservoir_3"]},
+    {"id": "tyr_progression:classic/inner_reservoir_5", "title": "Spell energy spent · 10,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/spent", "count": 10000}], "after": ["tyr_progression:classic/inner_reservoir_4"]},
+    {"id": "tyr_progression:classic/inner_wellspring_2", "title": "Energy recovered naturally · 250", "criteria": [{"event": "external", "target": "tyr_progression:practice/recovery", "count": 250}], "after": ["tyr_progression:classic/lunar_trial"]},
+    {"id": "tyr_progression:classic/inner_wellspring_3", "title": "Energy recovered naturally · 1,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/recovery", "count": 1000}], "after": ["tyr_progression:classic/inner_wellspring_2"]},
+    {"id": "tyr_progression:classic/inner_wellspring_4", "title": "Energy recovered naturally · 4,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/recovery", "count": 4000}], "after": ["tyr_progression:classic/inner_wellspring_3"]},
+    {"id": "tyr_progression:classic/inner_wellspring_5", "title": "Energy recovered naturally · 10,000", "criteria": [{"event": "external", "target": "tyr_progression:practice/recovery", "count": 10000}], "after": ["tyr_progression:classic/inner_wellspring_4", "tyr_progression:classic/bedrock_trial"]},
+    {"id": "tyr_progression:classic/inner_thrift_1", "title": "Successful spells · 5", "criteria": [{"event": "external", "target": "tyr_progression:practice/cast", "count": 5}]},
+    {"id": "tyr_progression:classic/inner_thrift_2", "title": "Successful spells · 15", "criteria": [{"event": "external", "target": "tyr_progression:practice/cast", "count": 15}], "after": ["tyr_progression:classic/inner_thrift_1"]},
+    {"id": "tyr_progression:classic/inner_thrift_3", "title": "Successful spells · 40", "criteria": [{"event": "external", "target": "tyr_progression:practice/cast", "count": 40}], "after": ["tyr_progression:classic/inner_thrift_2"]},
+    {"id": "tyr_progression:classic/inner_thrift_4", "title": "Successful spells · 100", "criteria": [{"event": "external", "target": "tyr_progression:practice/cast", "count": 100}], "after": ["tyr_progression:classic/inner_thrift_3"]},
+    {"id": "tyr_progression:classic/inner_thrift_5", "title": "Successful spells · 250", "criteria": [{"event": "external", "target": "tyr_progression:practice/cast", "count": 250}], "after": ["tyr_progression:classic/inner_thrift_4"]},
+    {"id": "tyr_progression:classic/inner_potency_1", "title": "Magic damage dealt · 25", "criteria": [{"event": "external", "target": "tyr_progression:practice/magic_damage", "count": 25}]},
+    {"id": "tyr_progression:classic/inner_potency_2", "title": "Magic damage dealt · 100", "criteria": [{"event": "external", "target": "tyr_progression:practice/magic_damage", "count": 100}], "after": ["tyr_progression:classic/inner_potency_1"]},
+    {"id": "tyr_progression:classic/inner_potency_3", "title": "Magic damage dealt · 300", "criteria": [{"event": "external", "target": "tyr_progression:practice/magic_damage", "count": 300}], "after": ["tyr_progression:classic/inner_potency_2"]},
+    {"id": "tyr_progression:classic/inner_potency_4", "title": "Magic damage dealt · 750", "criteria": [{"event": "external", "target": "tyr_progression:practice/magic_damage", "count": 750}], "after": ["tyr_progression:classic/inner_potency_3"]},
+    {"id": "tyr_progression:classic/inner_potency_5", "title": "Magic damage dealt · 1,500", "criteria": [{"event": "external", "target": "tyr_progression:practice/magic_damage", "count": 1500}, {"event": "external", "target": "tyr_progression:practice/magic_kill", "count": 10}], "after": ["tyr_progression:classic/inner_potency_4"]},
+    {"id": "tyr_progression:classic/brew", "title": "Brew a potion", "criteria": [{"event": "external", "target": "tyr_progression:practice/brew", "count": 1}]},
+    {"id": "tyr_progression:classic/enchant", "title": "Enchant an item", "criteria": [{"event": "external", "target": "tyr_progression:practice/enchant", "count": 1}]},
+    {"id": "tyr_progression:classic/ritual", "title": "Complete a magical ritual", "criteria": [{"event": "external", "target": "tyr_progression:practice/ritual", "count": 1}]},
+    {"id": "tyr_progression:classic/magic_foe", "title": "Defeat a magical foe", "criteria": [{"event": "kill", "target": "#tyr_progression:classic/magical", "count": 1}]}
   ],
   "skills": [
     {
@@ -1246,7 +1323,9 @@
       "lane": "Martial Arts",
       "description": "Add 3.8 raw fist damage per rank.",
       "max_rank": 5,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/three_fist_finishes", "tyr_progression:classic/iron_palm_2", "tyr_progression:classic/iron_palm_3", "tyr_progression:classic/iron_palm_4", "tyr_progression:classic/iron_palm_5"],
       "step_cost": 0,
       "effects": [
         {
@@ -1265,7 +1344,9 @@
       "lane": "Martial Arts",
       "description": "Increase fist attack speed by 0.4 per rank.",
       "max_rank": 2,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/fist_tempo_1", "tyr_progression:classic/fist_tempo_2"],
       "step_cost": 0,
       "effects": [
         {
@@ -1285,7 +1366,9 @@
       "lane": "Martial Arts",
       "description": "Increase native barehand attack knockback by one per rank.",
       "max_rank": 2,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/forceful_palm_1", "tyr_progression:classic/forceful_palm_2"],
       "step_cost": 0,
       "effects": [
         {
@@ -1303,9 +1386,11 @@
       "id": "tyr_progression:classic/flying_kick",
       "title": "Flying Kick",
       "lane": "Martial Arts",
-      "description": "A charged aerial critical attack at least one block above ground becomes a full-damage area kick; radius increases from 3 to 5 blocks. No additional cooldown.",
+      "description": "Punch a hostile with an airborne critical hit to learn. Attack with a block of air below you to leap onto the block in your sights within five blocks. Strike foes along the route and within 1/2/3 blocks of landing.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/kick_start", "tyr_progression:classic/kick_combo", "tyr_progression:classic/kick_master"],
       "step_cost": 0,
       "effects": [
         {
@@ -1315,7 +1400,7 @@
           "unarmored": true,
           "per_rank": 1,
           "params": {
-            "base_radius": 2,
+            "base_radius": 0,
             "min_clearance": 1
           }
         }
@@ -1328,7 +1413,9 @@
       "lane": "Martial Arts",
       "description": "Gain one native Looting level per rank against scoped hostiles.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/reap_dead", "tyr_progression:classic/reap_living", "tyr_progression:classic/reap_nether"],
       "step_cost": 0,
       "effects": [
         {
@@ -1351,7 +1438,9 @@
       "lane": "Martial Arts",
       "description": "Ten ticks of stun per rank, with five seconds of enemy-wide recovery.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/stunning_palm_1", "tyr_progression:classic/stunning_palm_2", "tyr_progression:classic/stunning_palm_3"],
       "step_cost": 0,
       "effects": [
         {
@@ -1374,7 +1463,9 @@
       "lane": "Tempering the Body",
       "description": "Gain two natural armor per rank.",
       "max_rank": 10,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/natural_armor_1", "tyr_progression:classic/three_fist_finishes", "tyr_progression:classic/natural_armor_3", "tyr_progression:classic/natural_armor_4", "tyr_progression:classic/natural_armor_5", "tyr_progression:classic/natural_armor_6", "tyr_progression:classic/natural_armor_7", "tyr_progression:classic/natural_armor_8", "tyr_progression:classic/natural_armor_9", "tyr_progression:classic/natural_armor_10"],
       "step_cost": 0,
       "effects": [
         {
@@ -1393,7 +1484,9 @@
       "lane": "Tempering the Body",
       "description": "Gain two toughness per rank.",
       "max_rank": 6,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/natural_toughness_1", "tyr_progression:classic/natural_toughness_2", "tyr_progression:classic/natural_toughness_3", "tyr_progression:classic/natural_toughness_4", "tyr_progression:classic/natural_toughness_5", "tyr_progression:classic/natural_toughness_6"],
       "step_cost": 0,
       "effects": [
         {
@@ -1412,7 +1505,9 @@
       "lane": "Tempering the Body",
       "description": "Gain two enchantment protection points per rank while unarmored; native protection cap applies.",
       "max_rank": 8,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/deep_breath", "tyr_progression:classic/arrow_trial", "tyr_progression:classic/fire_trial", "tyr_progression:classic/creeper_trial", "tyr_progression:classic/height_trial", "tyr_progression:classic/bedrock_trial", "tyr_progression:classic/blind_trial", "tyr_progression:classic/wither_trial"],
       "step_cost": 0,
       "effects": [
         {
@@ -1429,7 +1524,9 @@
       "lane": "Tempering the Body",
       "description": "Gain four maximum health per rank.",
       "max_rank": 5,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/vitality_1", "tyr_progression:classic/vitality_2", "tyr_progression:classic/vitality_3", "tyr_progression:classic/vitality_4", "tyr_progression:classic/vitality_5"],
       "step_cost": 0,
       "effects": [
         {
@@ -1448,7 +1545,9 @@
       "lane": "Tempering the Body",
       "description": "Gain ten percentage points of knockback resistance per rank.",
       "max_rank": 4,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/root_stone", "tyr_progression:classic/root_deepslate", "tyr_progression:classic/root_obsidian", "tyr_progression:classic/bedrock_trial"],
       "step_cost": 0,
       "effects": [
         {
@@ -1467,7 +1566,9 @@
       "lane": "Tempering the Body",
       "description": "Recover 0.2 health per second per rank.",
       "max_rank": 4,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/lunar_trial", "tyr_progression:classic/meditate_10", "tyr_progression:classic/bedrock_trial", "tyr_progression:classic/meditate_50"],
       "step_cost": 0,
       "effects": [
         {
@@ -1488,7 +1589,9 @@
       "lane": "Tempering the Body",
       "description": "Reduce exhaustion ten percentage points per rank.",
       "max_rank": 5,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/hunger_discipline_1", "tyr_progression:classic/hunger_discipline_2", "tyr_progression:classic/hunger_discipline_3", "tyr_progression:classic/hunger_discipline_4", "tyr_progression:classic/hunger_discipline_5"],
       "step_cost": 0,
       "effects": [
         {
@@ -1505,7 +1608,9 @@
       "lane": "Lightness Arts",
       "description": "Increase walk speed by 0.01 per rank, double intrinsic bonus when sprinting.",
       "max_rank": 8,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/swift_step_1", "tyr_progression:classic/swift_step_2", "tyr_progression:classic/swift_step_3", "tyr_progression:classic/swift_step_4", "tyr_progression:classic/swift_step_5", "tyr_progression:classic/swift_step_6", "tyr_progression:classic/swift_step_7", "tyr_progression:classic/swift_step_8"],
       "step_cost": 0,
       "effects": [
         {
@@ -1534,7 +1639,9 @@
       "lane": "Lightness Arts",
       "description": "Increase jump impulse by 0.1 per rank.",
       "max_rank": 2,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/monk_leap_1", "tyr_progression:classic/monk_leap_2"],
       "step_cost": 0,
       "effects": [
         {
@@ -1553,7 +1660,9 @@
       "lane": "Lightness Arts",
       "description": "Improve water movement efficiency by one third per rank.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/deep_breath", "tyr_progression:classic/underwater_20", "tyr_progression:classic/swim_500"],
       "step_cost": 0,
       "effects": [
         {
@@ -1572,7 +1681,9 @@
       "lane": "Lightness Arts",
       "description": "Move across soul sand and soul soil with native Soul Speed I–III equivalent speed and no soul sand slowdown.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/nether_trial", "tyr_progression:classic/soul_break", "tyr_progression:classic/soul_move"],
       "step_cost": 0,
       "effects": [
         {
@@ -1589,7 +1700,9 @@
       "lane": "Lightness Arts",
       "description": "Increase sneak movement ratio by 0.15 per rank.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/silent_step_1", "tyr_progression:classic/silent_step_2", "tyr_progression:classic/silent_step_3"],
       "step_cost": 0,
       "effects": [
         {
@@ -1608,7 +1721,9 @@
       "lane": "Lightness Arts",
       "description": "While sneaking, reduce hostile acquisition range by ten percentage points per rank.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/dark_30", "tyr_progression:classic/dark_120", "tyr_progression:classic/blind_trial"],
       "step_cost": 0,
       "effects": [
         {
@@ -1629,7 +1744,9 @@
       "lane": "Lightness Arts",
       "description": "Sense mobs targeting you within eight blocks per rank.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/sense_force", "tyr_progression:classic/sense_precision", "tyr_progression:classic/sense_chaos"],
       "step_cost": 0,
       "effects": [
         {
@@ -1649,7 +1766,9 @@
       "lane": "Tempering the Body",
       "description": "Chance to evade a verified direct hit: 10/20/30%. Area damage and unclassified damage cannot be dodged.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/arrow_trial", "tyr_progression:classic/dodge_diversity", "tyr_progression:classic/blind_trial"],
       "step_cost": 0,
       "effects": [
         {
@@ -1666,7 +1785,9 @@
       "lane": "Earthly Arts",
       "description": "Increase native barehand mining-speed factor; 49 with Wooden Hands at full rank.",
       "max_rank": 9,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/hand_mining_1", "tyr_progression:classic/hand_mining_2", "tyr_progression:classic/hand_mining_3", "tyr_progression:classic/hand_mining_4", "tyr_progression:classic/hand_mining_5", "tyr_progression:classic/hand_mining_6", "tyr_progression:classic/hand_mining_7", "tyr_progression:classic/hand_mining_8", "tyr_progression:classic/hand_mining_9"],
       "step_cost": 0,
       "effects": [
         {
@@ -1686,7 +1807,9 @@
       "lane": "Earthly Arts",
       "description": "Gain one native Fortune level per rank for scoped pickaxe blocks.",
       "max_rank": 3,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/fortunate_hands_1", "tyr_progression:classic/fortunate_hands_2", "tyr_progression:classic/fortunate_hands_3"],
       "step_cost": 0,
       "effects": [
         {
@@ -1708,7 +1831,9 @@
       "lane": "Magical Cultivation",
       "description": "Increase personal magical capacity through supported native attributes.",
       "max_rank": 5,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/vessel", "tyr_progression:classic/inner_reservoir_2", "tyr_progression:classic/inner_reservoir_3", "tyr_progression:classic/inner_reservoir_4", "tyr_progression:classic/inner_reservoir_5"],
       "step_cost": 0,
       "effects": [
         {
@@ -1759,7 +1884,9 @@
       "lane": "Magical Cultivation",
       "description": "Recover personal magical resources more quickly.",
       "max_rank": 5,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/lunar_trial", "tyr_progression:classic/inner_wellspring_2", "tyr_progression:classic/inner_wellspring_3", "tyr_progression:classic/inner_wellspring_4", "tyr_progression:classic/inner_wellspring_5"],
       "step_cost": 0,
       "effects": [
         {
@@ -1817,7 +1944,9 @@
       "lane": "Magical Cultivation",
       "description": "Reduce supported personal magical resource costs.",
       "max_rank": 5,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/inner_thrift_1", "tyr_progression:classic/inner_thrift_2", "tyr_progression:classic/inner_thrift_3", "tyr_progression:classic/inner_thrift_4", "tyr_progression:classic/inner_thrift_5"],
       "step_cost": 0,
       "effects": [
         {
@@ -1849,7 +1978,9 @@
       "lane": "Magical Cultivation",
       "description": "Improve personal spell power in supported magic systems.",
       "max_rank": 5,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/inner_potency_1", "tyr_progression:classic/inner_potency_2", "tyr_progression:classic/inner_potency_3", "tyr_progression:classic/inner_potency_4", "tyr_progression:classic/inner_potency_5"],
       "step_cost": 0,
       "effects": [
         {
@@ -1894,7 +2025,9 @@
       "lane": "Magical Cultivation",
       "description": "Improve native casting speed and spell cooldown recovery.",
       "max_rank": 5,
-      "base_cost": 1,
+      "base_cost": 0,
+      "mastery_rank": true,
+      "auto_achievements": ["tyr_progression:classic/otherworld_trial", "tyr_progression:classic/brew", "tyr_progression:classic/enchant", "tyr_progression:classic/ritual", "tyr_progression:classic/magic_foe"],
       "step_cost": 0,
       "effects": [
         {
@@ -2180,7 +2313,7 @@
       "title": "Heavenly Kick",
       "lane": "Martial Arts",
       "phase": "unlimited",
-      "description": "Extend the radius of a qualifying charged aerial kick from five blocks to ten, one block per rank. Uses the existing strongest kick handler; no new cooldown.",
+      "description": "Extend the landing radius of your five-block Flying Kick to 6–10 blocks. Each enemy is struck once per launch.",
       "max_rank": 5,
       "base_cost": 1,
       "step_cost": 0,

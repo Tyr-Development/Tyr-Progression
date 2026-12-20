@@ -57,6 +57,7 @@ public final class VerifiedConsumptionXp {
             }
             if(drink&&ElixirRuntime.finished(player,path,policy,consumed,awards))continue;
             if(tagged(consumed,policy.meditativeTag())){
+                if(path.equals(MonkTraining.PATH))MonkTraining.event(player,"meditation");
                 awards.add(TrainingRewards.candidate(policy,drink?"meditative_drink":"meditative_food",
                     drink?policy.meditativeDrink():policy.meditativeFood(),true,null));
             }

@@ -279,7 +279,12 @@ public final class ProgressionMenuNetwork {
             item.addProperty("title",present.title());item.addProperty("description",present.description());item.addProperty("lane",present.lane());
             item.addProperty("phase",present.phase());
             item.addProperty("presentation_role",present.role());
-            item.add("auto_achievements",strings(PathRegistry.config().achievements().getOrDefault(new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id()),java.util.List.of())));
+            var key=new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id());
+            var goals=PathRegistry.config().achievements().getOrDefault(key,java.util.List.of());
+            item.add("auto_achievements",strings(goals));
+            var training=PathRegistry.config().skills().get(key);
+            if(training!=null && training.masteryRank() && owned<skill.maxRank())
+                item.add("practice",strings(io.github.heatwaveqc.tyr.progression.data.ChallengeMenuProjection.practice(path,state,goals)));
             item.addProperty("owned", owned);
             item.addProperty("maximum", skill.maxRank());
             item.addProperty("required_rank", skill.nextRequiredRank(owned));

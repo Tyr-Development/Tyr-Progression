@@ -12,6 +12,7 @@ public final class RitualSettlement {
         if(receipt==null||!MxpPlayerPolicy.eligible(player)||!player.getUUID().equals(receipt.actor())||!MxpMod.active())return false;
         var rule=receipt.rule();
         if(rule==null)return false;
+        io.github.heatwaveqc.tyr.progression.runtime.MonkTraining.event(player,"ritual");
         if(rule.band().repeat()==0&&MxpService.inspect(player).firstCompletions().contains("ritual:"+rule.family()))return false;
         try {
             var status=MxpService.ritual(player,rule.family(),receipt.transaction(),rule.band().first(),rule.band().repeat());

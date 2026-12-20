@@ -17,10 +17,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Exercise the unshipped training rows against the actual Monk tree and economy. */
+/** Exercise the bundled training rows against the actual Monk tree and economy. */
 class ClassicTrainingTest {
     private static final String MONK="tyr_progression:monk", CLASSIC="tyr_progression:classic/";
-    private static final Path DRAFT=TestFiles.source("design/tree-drafts/classic-training");
+    private static final Path RESOURCES=TestFiles.processed(".");
     private static JsonObject read(Path file) throws Exception {
         return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
     }
@@ -28,7 +28,7 @@ class ClassicTrainingTest {
     // Expand the candidate's native tags assuming the optional mod ids are installed.
     private static Set<String> members(String name) throws Exception {
         var ids=new HashSet<String>();
-        for(var entry:read(DRAFT.resolve("data/tyr_progression/tags/entity_type/classic/"+name+".json")).getAsJsonArray("values")){
+        for(var entry:read(RESOURCES.resolve("data/tyr_progression/tags/entity_type/classic/"+name+".json")).getAsJsonArray("values")){
             String id=entry.isJsonObject()?entry.getAsJsonObject().get("id").getAsString():entry.getAsString();
             if(id.startsWith("#"+CLASSIC))ids.addAll(members(id.substring(CLASSIC.length()+1)));
             else ids.add(id);
@@ -52,19 +52,14 @@ class ClassicTrainingTest {
     }
 
     @Test void combatAdvancesTogetherWithoutPurchases() throws Exception {
-        var draft=read(DRAFT.resolve("combat.json"));
+
         var raw=read(TestFiles.processed("data/tyr_progression/tyr_progression/paths/monk.json"));
         var skills=new HashSet<String>();
-        for(var row:draft.getAsJsonArray("skills")){
-            var edit=row.getAsJsonObject();
-            String id=edit.get("id").getAsString();
-            assertTrue(skills.add(id));
-            var live=raw.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
-                    .filter(s->s.get("id").equals(edit.get("id"))).findFirst().orElseThrow();
-            edit.entrySet().forEach(e->live.add(e.getKey(),e.getValue()));
+        for(var row:raw.getAsJsonArray("skills")){
+            var skill=row.getAsJsonObject();
+            if(skill.has("mastery_rank"))skills.add(skill.get("id").getAsString());
         }
-        raw.add("training_mxp",draft.get("training_mxp"));
-        raw.getAsJsonArray("milestones").addAll(draft.getAsJsonArray("milestones"));
+        assertEquals(28,skills.size());
         var systems=ChannelConfig.definitions(Map.of(),1.02);
         var training=TrainingXpSpec.parse(raw,systems);
         assertEquals(0,training.kill(20,false).signum());
@@ -145,10 +140,72 @@ class ClassicTrainingTest {
         var view=ChannelEngine.view(start.with(MONK,state),path,config,economy);
         var saved=ChannelEngine.ownership(start,path,view,config);
         for(String id:skills){
-            assertEquals(path.skill(id).maxRank(),view.skillRank(id),id);
+            if(Set.of("iron_palm","fist_tempo","natural_armor","natural_toughness","danger_sense","dodge","protection").contains(id.substring(CLASSIC.length())))
+                assertEquals(path.skill(id).maxRank(),view.skillRank(id),id);
             assertEquals(0,saved.get(MONK).skillRank(id));
         }
-        assertEquals(0L,ChannelEngine.investedRanks(saved,MONK,config));
+        // Shared Journey deeds also confer Rooted Body, Regeneration, Depth Strider and Hide in Shadows.
+        assertEquals(44L,ChannelEngine.investedRanks(saved,MONK,config));
         assertEquals(view,ChannelEngine.view(saved,path,config,economy));
+    }
+
+    @Test void bundledClassicEarnsAllRanksAndCarriesLegacyPaymentsOnce() throws Exception {
+        var raw=read(TestFiles.processed("data/tyr_progression/tyr_progression/paths/monk.json"));
+        var expanded=HarvestGeneration.expand(MONK,raw,(i,b)->ClassicMonkCandidateTest.vanillaSurvey()).path();
+        var systems=ChannelConfig.definitions(Map.of(),1.02);
+        var path=PathJson.read(MONK,ChannelConfig.treeInput(expanded,systems));
+        var config=ChannelConfig.bind(systems,Map.of(MONK,path),Map.of(MONK,expanded));
+        var mxp=systems.get(XpChannel.MXP);
+        var economy=ExperienceEconomyConfig.read(read(TestFiles.processed("data/tyr_progression/tyr_progression/economy.json")));
+        var start=ChannelEngine.join(Ledger.empty(),path,mxp,economy);
+        String kick=CLASSIC+"flying_kick";
+        var state=start.get(MONK);
+        var funded=ChannelEngine.magic(start,mxp,"test:training","test:fund",null,101000,101000,true,true,economy);
+        var paid=funded.withEconomy(io.github.heatwaveqc.tyr.progression.core.ExperienceEconomy.buy(
+            funded.economy(),economy.systems().get(XpChannel.MXP),MONK,kick,1,3,3),economy);
+        assertEquals(1,ChannelEngine.view(paid,path,config,economy).skillRank(kick));
+        assertEquals(0,ChannelEngine.view(start,path,config,economy).skillRank(kick));
+        state=signal(path,state,Signal.training("aerial_hit",1));
+        assertEquals(1,ChannelEngine.view(start.with(MONK,state),path,config,economy).skillRank(kick));
+        assertEquals(1,ChannelEngine.investedRanks(paid.with(MONK,state),MONK,config));
+        state=signal(path,state,Signal.training("aerial_kill",6));
+        state=signal(path,state,Signal.training("kick_kill",15));
+        assertEquals(2,ChannelEngine.view(start.with(MONK,state),path,config,economy).skillRank(kick));
+        var objective=ChallengeMenuProjection.practice(path,state,config.achievements().get(new ChannelConfig.SkillKey(MONK,kick)));
+        assertEquals(List.of("Defeat 16 foes with Flying Kick (15/16)"),objective);
+        state=signal(path,state,Signal.training("kick_kill",1));
+        assertEquals(3,ChannelEngine.view(paid.with(MONK,state),path,config,economy).skillRank(kick));
+        assertEquals(3,ChannelEngine.investedRanks(paid.with(MONK,state),MONK,config));
+        // Topological traversal catches cycles, missing receipts and gates dependent on a purchase.
+        var known=new HashSet<String>();
+        for(int i=0;i<path.milestones().size();i++){
+            int before=known.size();
+            for(var m:path.milestones())if(known.containsAll(m.after()))known.add(m.id());
+            if(known.size()==before)break;
+        }
+        assertEquals(path.milestones().size(),known.size());
+        int positions=0;
+        for(var skill:path.skills()){
+            var key=new ChannelConfig.SkillKey(MONK,skill.id());
+            if(!config.skills().get(key).masteryRank())continue;
+            int rank=0;
+            for(String id:config.achievements().get(key)){
+                assertTrue(known.contains(id),id);
+                state=state.complete(id);
+                rank++;
+                positions++;
+            }
+            assertEquals(skill.maxRank(),rank);
+        }
+        var completed=start.with(MONK,state);
+        assertEquals(125,positions);
+        for(var entry:config.skills().entrySet())if(entry.getValue().masteryRank()){
+            String id=entry.getKey().skill();
+            assertEquals(path.skill(id).maxRank(),ChannelEngine.view(completed,path,config,economy).skillRank(id),id);
+        }
+        assertEquals(0,ChannelEngine.investedRanks(start,MONK,config));
+        assertEquals(125,ChannelEngine.investedRanks(completed,MONK,config));
+        assertTrue(completed.economy().paidRanks().isEmpty());
+        assertFalse(state.completed(CLASSIC+"unlimited_unlocked"));
     }
 }

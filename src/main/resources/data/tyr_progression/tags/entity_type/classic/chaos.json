@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:creeper",
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    "minecraft:slime",
+    "minecraft:magma_cube",
+    "minecraft:witch",
+    "minecraft:enderman",
+    "minecraft:endermite",
+    "minecraft:silverfish",
+    "minecraft:ghast",
+    "minecraft:vex",
+    "minecraft:wither",
+    "minecraft:ender_dragon",
+    {"id": "creeperoverhaul:desert_creeper", "required": false},
+    {"id": "goety:bone_spider", "required": false},
+    {"id": "eternal_starlight:nightfall_spider", "required": false}
+  ]
+}

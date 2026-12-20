@@ -106,8 +106,23 @@ class UnlimitedMonkRecoveryTest {
             var entries=new HashMap<String,JsonElement>();
             for(var entry:live.getAsJsonArray(section))
                 assertNull(entries.put(entry.getAsJsonObject().get("id").getAsString(),entry));
-            for(var entry:classic.getAsJsonArray(section))
-                assertEquals(entry,entries.get(entry.getAsJsonObject().get("id").getAsString()));
+            for(var entry:classic.getAsJsonArray(section)){
+                var expected=entry.getAsJsonObject();
+                var actual=entries.get(expected.get("id").getAsString()).getAsJsonObject().deepCopy();
+                if(section.equals("skills") && expected.get("base_cost").getAsInt()>0){
+                    assertTrue(actual.remove("mastery_rank").getAsBoolean());
+                    assertEquals(expected.get("max_rank").getAsInt(),actual.remove("auto_achievements").getAsJsonArray().size());
+                    assertEquals(0,actual.get("base_cost").getAsInt());
+                    actual.add("base_cost",expected.get("base_cost"));
+                    if(expected.get("id").getAsString().endsWith("/flying_kick")){
+                        var params=actual.getAsJsonArray("effects").get(0).getAsJsonObject().getAsJsonObject("params");
+                        assertEquals(0,params.get("base_radius").getAsInt());
+                        params.addProperty("base_radius",2);
+                        actual.add("description",expected.get("description"));
+                    }
+                }
+                assertEquals(entry,actual);
+            }
             for(var entry:donor.getAsJsonArray(section))
                 assertTrue(entries.containsKey(entry.getAsJsonObject().get("id").getAsString()));
         }
@@ -115,6 +130,10 @@ class UnlimitedMonkRecoveryTest {
         projection.add("milestones",classic.get("milestones"));
         projection.remove("advancement_criterion_grants");
         assertEquals(new com.google.gson.JsonPrimitive(true),projection.remove("profession"));
+        for(String key:List.of("training_mxp","unified_mxp_sources")){
+            classic.remove(key);
+            projection.remove(key);
+        }
         assertEquals(classic,projection);
         assertEquals(donor.get("advancement_criterion_grants"),live.get("advancement_criterion_grants"));
         var authored=new HashMap<String,JsonObject>();
@@ -172,6 +191,7 @@ class UnlimitedMonkRecoveryTest {
                     mechanical.remove("presentation_role");
                 }
                 var expected=authored.get(id);
+                if(id.endsWith("/heavenly_kick"))mechanical.add("description",expected.get("description"));
                 if(id.equals("tyr_progression:unlimited/resonant_palm")||id.equals("tyr_progression:unlimited/shattering_palm")){
                     // #103 changes the crouch controls and text. #124 and #128 allow consecutive areas and veins.
                     expected=expected.deepCopy();
@@ -221,7 +241,7 @@ class UnlimitedMonkRecoveryTest {
             else purchased+=ranks;
         }
         assertEquals(1,choices.size());
-        assertEquals(1001,purchased+choices.values().stream().mapToInt(Integer::intValue).sum());
+        assertEquals(1001,125+purchased+choices.values().stream().mapToInt(Integer::intValue).sum());
     }
     /** Source-level reachability, conditional on earned Classic mastery, free deeds and
      * genuine native tier combat criteria. This is not a runtime advancement test. */
@@ -240,7 +260,7 @@ class UnlimitedMonkRecoveryTest {
                 if(s.get("phase").getAsString().equals("classic")||s.get("base_cost").getAsInt()==0){
                     int max=s.get("max_rank").getAsInt();
                     ranks.put(s.get("id").getAsString(),max);
-                    if(s.get("base_cost").getAsInt()>0)invested+=max;
+                    if(s.has("mastery_rank") && s.get("mastery_rank").getAsBoolean())invested+=max;
                 }
             }
             assertEquals(125,invested);
