@@ -50,7 +50,8 @@ class InteractionResolutionMigrationTest {
         Track track=Track.empty().joinedAtRankOne(0).withSkill("fixture:skill",2,0);
         boolean path=true,activation=false,active=false,gate=true,sprint=true,sneak=false,empty=true,unarmored=true;
         int reads;
-        boolean paused;
+        boolean paused,suspended;
+        public boolean powersSuspended(String id){return suspended;}
         public Track track(String id){reads++;return track;}
         public boolean pathEligible(String id){return path;}
         public boolean hasActivation(String p,String s){return activation;}
@@ -60,6 +61,21 @@ class InteractionResolutionMigrationTest {
         public boolean sneaking(){return sneak;}
         public boolean emptyHand(){return empty;}
         public boolean unarmored(){return unarmored;}
+    }
+    @Test void temporarySuspensionKeepsEquipmentRulesAndRestoresPowers(){
+        var tree=path("""
+            {"type":"armor_lock"},{"type":"reserved_fist"},{"type":"water_vision"}
+            """);
+        var effects=EffectIndex.build(Map.of(tree.id(),tree),type->null).all();
+        var live=new Live();
+        var before=EffectResolution.resolve(effects,live,Active::new);
+        assertEquals(3,before.size());
+        live.suspended=true;
+        var during=EffectResolution.resolve(effects,live,Active::new);
+        assertEquals(Set.of("armor_lock","reserved_fist"),during.stream()
+            .map(a->a.effect().type()).collect(java.util.stream.Collectors.toSet()));
+        live.suspended=false;
+        assertEquals(before,EffectResolution.resolve(effects,live,Active::new));
     }
     @Test void forcefulPalmKeepsItsBonusUntilDisabledAndRestoresOnlyWhileEligible() throws Exception {
         var file=TestFiles.processed("data/tyr_progression/tyr_progression/paths/monk.json");

@@ -48,14 +48,16 @@ public final class SkillActivation {
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
             &&snapshot.access().skillEligible(p,path,skill)&&ProgressionApi.track(p,path,snapshot).skillRank(skill)>0;
     }
-    public static boolean active(ServerPlayer p,String path,String skill){return active(p,path,skill,PathRegistry.snapshot());}
+    public static boolean active(ServerPlayer p,String path,String skill){
+        return !ClothingApi.powersSuspended(p,path)&&active(p,path,skill,PathRegistry.snapshot());
+    }
     static boolean active(ServerPlayer p,String path,String skill,PathRegistry.Snapshot snapshot){
         var spec=snapshot.access().activation(path,skill);
         return spec!=null&&owned(p,path,skill,snapshot)&&get(p,path,skill,spec).active(now(p));
     }
     public static boolean canRequest(ServerPlayer p,String path,String skill){
         var spec=PathRegistry.activation(path,skill);
-        if(spec==null||!owned(p,path,skill)||!io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationUseful(p,spec))return false;
+        if(spec==null||ClothingApi.powersSuspended(p,path)||!owned(p,path,skill)||!io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationUseful(p,spec))return false;
         var before=get(p,path,skill);
         if(ArsThreadSlots.thread(path,skill)&&!before.active(now(p))&&freeSlot(p,path)==0)return false;
         if(!before.active(now(p))&&!ActivationHooks.mayStart(p,path,skill))return false;
