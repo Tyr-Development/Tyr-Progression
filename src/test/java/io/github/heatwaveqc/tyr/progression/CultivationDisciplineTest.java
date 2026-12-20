@@ -4,9 +4,14 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.data.Cultivation;
+import io.github.heatwaveqc.tyr.progression.foundation.AttributeProjectionPolicy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,6 +29,7 @@ class CultivationDisciplineTest {
         modules.add("realms");
         modules.add("practice");
         modules.add("early");
+        modules.add("foundations");
         var mods = Set.of(providers);
         Cultivation.assemble(tree, modules, directory,
             mod -> mod.equals("apotheosis") ? "8.9.0" : mods.contains(mod) ? UnlimitedCultivationTest.installed(mod) : null);
@@ -65,5 +71,34 @@ class CultivationDisciplineTest {
         assertEquals("ars_nouveau:ars_nouveau.perk.max_mana",
                 reserve.getAsJsonArray("effects").get(0).getAsJsonObject().get("attribute").getAsString());
         assertNotNull(find(assembled("ars_nouveau","ars_conflux"),"skills","ars_conflux_mastery"));
+    }
+
+    @Test void foundationsUseBestEquipmentPerAttributeAndKeepOrdinaryAugments() throws IOException {
+        var raw = assembled("forbidden_arcanus","rootsclassic");
+        assertEquals(1,raw.getAsJsonArray("lane_order").asList().stream()
+            .filter(name -> name.getAsString().equals("Foundation Cultivation")).count());
+        var path = TestPaths.read("tyr_progression:monk",raw);
+        var armor = "foundation/minecraft/generic.armor";
+        var weapon = "foundation/minecraft/generic.attack_damage";
+        for (var order : List.of(List.of("draco_arcanus_foundation","tyr_foundation"),
+                                 List.of("tyr_foundation","draco_arcanus_foundation"),
+                                 List.of("draco_arcanus_foundation"))) {
+            var amounts = new HashMap<String,Double>();
+            var projection = new AttributeProjectionPolicy.Selection(c ->
+                assertNull(amounts.put(c.occurrence(),c.amount()),"duplicated modifier"));
+            var learned = new ArrayList<>(order);
+            learned.add("engraved_foundation");
+            learned.add("diamond_body");
+            for (String name : learned) {
+                var effect = path.skill(ROOT + name).effects().getFirst();
+                projection.accept(effect,AttributeProjectionPolicy.Config.decode(effect).contribution(name,1));
+            }
+            projection.finish();
+            var bonus = path.skill(ROOT + "diamond_body").effects().getFirst().amountPerRank();
+            assertEquals(Map.of(armor,order.size()==2 ? 17d : 10d,weapon,4d,"diamond_body",bonus),amounts);
+        }
+        var effect = find(raw,"skills","tyr_foundation").getAsJsonArray("effects").get(0).getAsJsonObject();
+        effect.addProperty("operation","add_multiplied_base");
+        assertThrows(IllegalArgumentException.class,() -> TestPaths.read("tyr_progression:monk",raw));
     }
 }

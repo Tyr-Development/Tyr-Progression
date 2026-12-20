@@ -1,0 +1,32 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:zombie",
+    "minecraft:husk",
+    "minecraft:drowned",
+    "minecraft:zombie_villager",
+    "minecraft:zombified_piglin",
+    "minecraft:wither_skeleton",
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:bogged",
+    "minecraft:phantom",
+    "minecraft:wither",
+    {
+      "id": "cataclysm:draugr",
+      "required": false
+    },
+    {
+      "id": "eidolon_repraised:zombie_brute",
+      "required": false
+    },
+    {
+      "id": "goety:hostile_zombie_vindicator",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:catacombs_zombie",
+      "required": false
+    }
+  ]
+}

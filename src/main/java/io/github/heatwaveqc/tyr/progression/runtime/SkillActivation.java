@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import io.github.heatwaveqc.tyr.progression.data.ArsThreadSlots;
 import io.github.heatwaveqc.tyr.progression.data.ActivationSpec;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
@@ -21,10 +22,20 @@ public final class SkillActivation {
     private static String member(String skill){
         return UUID.nameUUIDFromBytes(skill.getBytes(StandardCharsets.UTF_8)).toString();
     }
+    private static String slotKey(int slot){return "tyr_progression:ars_thread_slot/"+slot;}
+    static int threadSlot(ServerPlayer player,String skill){
+        return ArsThreadSlots.find(slot -> ProgressionApi.mode(player,slotKey(slot),"off"),member(skill),12);
+    }
+    private static int freeSlot(ServerPlayer player,String path){
+        return ArsThreadSlots.find(slot -> ProgressionApi.mode(player,slotKey(slot),"off"),"off",
+            ArsThreadSlots.capacity(ProgressionApi.track(player,path)));
+    }
     private static ActivationSpec.State get(ServerPlayer p,String path,String skill){
         return get(p,path,skill,PathRegistry.activation(path,skill));
     }
     private static ActivationSpec.State get(ServerPlayer p,String path,String skill,ActivationSpec spec){
+        if(ArsThreadSlots.thread(path,skill))
+            return threadSlot(p,skill)>0?new ActivationSpec.State(Long.MAX_VALUE,0):ActivationSpec.State.empty();
         if(spec!=null&&!spec.exclusiveGroup().isEmpty()){
             var selected=ProgressionApi.mode(p,groupKey(path,spec.exclusiveGroup()),"off");
             return selected.equals(member(skill))?new ActivationSpec.State(Long.MAX_VALUE,0):ActivationSpec.State.empty();
@@ -45,6 +56,7 @@ public final class SkillActivation {
         var spec=PathRegistry.activation(path,skill);
         if(spec==null||!owned(p,path,skill)||!io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationUseful(p,spec))return false;
         var before=get(p,path,skill);
+        if(ArsThreadSlots.thread(path,skill)&&!before.active(now(p))&&freeSlot(p,path)==0)return false;
         if(!before.active(now(p))&&!ActivationHooks.mayStart(p,path,skill))return false;
         var next=before.request(spec,now(p));
         return !next.equals(before)&&io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationAffordable(p,spec,()->before.active(now(p)));
@@ -59,6 +71,11 @@ public final class SkillActivation {
             var spec=PathRegistry.activation(path,skill);
             var before=get(p,path,skill);long at=now(p);var next=before.request(spec,at);
             if(next.equals(before))return false;
+            if(ArsThreadSlots.thread(path,skill)){
+                int current=threadSlot(p,skill);
+                int slot=current>0?current:freeSlot(p,path);
+                return slot>0&&ProgressionApi.setMode(p,slotKey(slot),current>0?"off":member(skill));
+            }
             if(!spec.exclusiveGroup().isEmpty()){
                 // Atomic single selection; switching to a different form implicitly disables the old one.
                 var group=groupKey(path,spec.exclusiveGroup());
@@ -79,13 +96,13 @@ public final class SkillActivation {
     public static String adminState(ServerPlayer p,String path,String skill){
         if(PathRegistry.activation(path,skill)==null)throw new IllegalArgumentException("Unknown activation");
         var spec=PathRegistry.activation(path,skill);
-        if(!spec.exclusiveGroup().isEmpty())return get(p,path,skill).encode();
+        if(ArsThreadSlots.thread(path,skill)||!spec.exclusiveGroup().isEmpty())return get(p,path,skill).encode();
         return ProgressionApi.mode(p,key(path,skill),"0/0");
     }
     public static void adminReset(ServerPlayer p,String path,String skill,String expected){
         if(!adminState(p,path,skill).equals(expected))throw new IllegalStateException("Activation changed");
         var spec=PathRegistry.activation(path,skill);
-        if(!spec.exclusiveGroup().isEmpty()){
+        if(ArsThreadSlots.thread(path,skill)||!spec.exclusiveGroup().isEmpty()){
             stop(p,path,skill);
             return;
         }
@@ -111,7 +128,9 @@ public final class SkillActivation {
         var before=get(p,path,skill);
         if(before.until()==0)return;
         var spec=PathRegistry.activation(path,skill);
-        if(spec!=null&&!spec.exclusiveGroup().isEmpty())
+        if(ArsThreadSlots.thread(path,skill))
+            ProgressionApi.setMode(p,slotKey(threadSlot(p,skill)),"off");
+        else if(spec!=null&&!spec.exclusiveGroup().isEmpty())
             ProgressionApi.setMode(p,groupKey(path,spec.exclusiveGroup()),"off");
         else ProgressionApi.setMode(p,key(path,skill),before.stop().encode());
     }

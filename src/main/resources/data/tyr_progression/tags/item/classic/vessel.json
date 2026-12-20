@@ -1,0 +1,32 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:glass_bottle",
+    "minecraft:enchanting_table",
+    "minecraft:ender_eye",
+    {
+      "id": "ars_nouveau:novice_spell_book",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:source_jar",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:common_ink",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:iron_spell_book",
+      "required": false
+    },
+    {
+      "id": "botania:mana_tablet",
+      "required": false
+    },
+    {
+      "id": "psi:cad_assembler",
+      "required": false
+    }
+  ]
+}

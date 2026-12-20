@@ -233,7 +233,9 @@
           "title": "Inner Phial",
           "description": "Take in a phial’s capacity and remaining Media. Offering a larger one replaces both. Use Recharge on dropped Media with no rechargeable item in either hand.",
           "offers": [{"target": "hexcasting:battery"}],
-          "effects": []
+          "effects": [
+            {"type": "path_power", "params": {"power": "monk/inner_phial"}, "unarmored": true, "per_rank": 1}
+          ]
         }
       ]
     }

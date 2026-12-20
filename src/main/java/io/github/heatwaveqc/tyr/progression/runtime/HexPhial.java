@@ -1,8 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
-import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
-import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
+import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,11 +64,7 @@ public final class HexPhial {
         if (!environment.getClass().getName().equals(ENV + "env.StaffCastEnv")
                 || !(MxpReflect.call(environment, "getCaster") instanceof ServerPlayer player)
                 || !player.hasData(ProgressionAttachments.INNER_PHIAL.get())) return ItemStack.EMPTY;
-        var path = PathRegistry.get(MONK);
-        if (path == null || path.skill(SKILL) == null || !PathRegistry.skillEligible(player, MONK, SKILL))
-            return ItemStack.EMPTY;
-        var track = ProgressionApi.track(player, MONK);
-        return track.joined() && track.skillRank(SKILL) > 0
+        return PathPowers.rank(player, "monk/inner_phial") > 0
             ? player.getData(ProgressionAttachments.INNER_PHIAL.get()) : ItemStack.EMPTY;
     }
 

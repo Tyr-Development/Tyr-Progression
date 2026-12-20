@@ -6,12 +6,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FlyingKickTest {
-    @Test void naturalCritFallingAndClearanceAllRequired(){
-        assertTrue(FlyingKickMath.eligible(true,true,-0.1,true));
-        assertFalse(FlyingKickMath.eligible(false,true,-0.1,true));
-        assertFalse(FlyingKickMath.eligible(true,false,-0.1,true));
-        assertFalse(FlyingKickMath.eligible(true,true,0.1,true));
-        assertFalse(FlyingKickMath.eligible(true,true,-0.1,false));
+    @Test void routeUsesTheWholeMovingBodyAndStopsAtTheLanding(){
+        var body=new net.minecraft.world.phys.AABB(-.3,0,-.3,.3,1.8,.3);
+        var delta=new net.minecraft.world.phys.Vec3(4,0,0);
+        assertTrue(FlyingKickMath.onRoute(body.move(2,0,.55),body,delta));
+        assertTrue(FlyingKickMath.onRoute(body.move(4,0,0),body,delta));
+        assertFalse(FlyingKickMath.onRoute(body.move(2,0,1),body,delta));
+        assertFalse(FlyingKickMath.onRoute(body.move(5,0,0),body,delta));
     }
     @Test void radiusIsAdditiveAndBounded(){
         assertEquals(3.0,FlyingKickMath.radius(2,1,1));

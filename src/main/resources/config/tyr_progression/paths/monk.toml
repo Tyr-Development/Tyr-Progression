@@ -2,7 +2,7 @@ native_compatible_forms = ["jawr_vampire", "cave_dragon", "forest_dragon", "sea_
 # Select existing skills by their stable save IDs. The datapack supplies effects, deeds and rites.
 id = "tyr_progression:monk"
 extends_existing = true
-cultivation = ["realms", "practice", "enchantments", "early", "late"]
+cultivation = ["realms", "practice", "enchantments", "early", "late", "foundations", "ars"]
 include_skills = [
   "tyr_progression:classic/reserved_fist",
   "tyr_progression:classic/armor_lock",

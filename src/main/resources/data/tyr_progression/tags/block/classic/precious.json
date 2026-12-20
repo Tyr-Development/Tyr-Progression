@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:gold_ores",
+    "#minecraft:diamond_ores",
+    "#minecraft:emerald_ores",
+    {"id": "#c:ores/silver", "required": false},
+    {"id": "#c:ores/platinum", "required": false}
+  ]
+}

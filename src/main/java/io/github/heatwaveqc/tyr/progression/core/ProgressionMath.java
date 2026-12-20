@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.core;
 
+import io.github.heatwaveqc.tyr.progression.data.ArsThreadSlots;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.util.List;
@@ -36,7 +37,7 @@ public final class ProgressionMath {
         return buy(spec,old,skillId,pointCost,0);
     }
 
-    /** Invested rank count is derived from authoritative purchase receipts by the caller. */
+    /** Path ranks come from server purchases and explicitly configured mastery receipts. */
     public static Track buy(Definition.Path spec, Track old, String skillId, int pointCost,long investedRanks) {
         Definition.Skill skill = spec.skill(skillId);
         if (!old.joined() || skill == null || pointCost < 0) return old;
@@ -51,6 +52,7 @@ public final class ProgressionMath {
 
     /** Graph and choice requirements apply to explicit offerings as well as rank purchases. */
     public static boolean meetsPrerequisites(Definition.Path spec, Track old, Definition.Skill skill) {
+        if (!ArsThreadSlots.canOffer(spec.id(), skill.id(), old)) return false;
         if (old.skillRank(skill.id()) == 0 && !skill.choiceGroup().isEmpty()) {
             for (Definition.Skill other : spec.skills()) {
                 if (!other.id().equals(skill.id()) &&
@@ -144,7 +146,7 @@ public final class ProgressionMath {
                     if(next.criterionCount(distinct)>0)continue;
                     next=next.withCounter(distinct,1);
                 }
-                next=recordCriterion(next,key,1);
+                next=recordCriterion(next,key,Math.min(signal.units(),criterion.count()-next.criterionCount(key)));
             }
         }
         return next;

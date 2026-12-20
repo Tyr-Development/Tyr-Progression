@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import io.github.heatwaveqc.tyr.progression.data.ArsThreadSlots;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
@@ -35,7 +36,12 @@ public final class ActiveEffects {
     private record PlayerState(ServerPlayer player,PathRegistry.Snapshot snapshot) implements EffectResolution.Live{
         public Track track(String path){return ProgressionApi.track(player,path,snapshot);}
         public boolean pathEligible(String path){return snapshot.access().eligible(player,path);}
-        public int effectiveRank(String path,String skill,int owned){return snapshot.access().effectiveRank(player,path,skill,owned);}
+        public int effectiveRank(String path,String skill,int owned){
+            int rank=snapshot.access().effectiveRank(player,path,skill,owned);
+            if(rank==0||!ArsThreadSlots.thread(path,skill))return rank;
+            int slot=SkillActivation.threadSlot(player,skill);
+            return slot==0?0:ArsThreadSlots.tier(track(path),slot);
+        }
         public boolean equipmentAllows(Definition.Skill skill,Definition.Effect effect){
             return EquipmentExclusion.TYPE.equals(effect.type())||!EquipmentExclusion.conflicts(player,skill);
         }

@@ -46,6 +46,10 @@ public final class AbilityNetwork {
                     io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.open(player);
                     return;
                 }
+                if (action.equals("flying_kick")) {
+                    io.github.heatwaveqc.tyr.progression.runtime.FlyingKick.launch(player);
+                    return;
+                }
                 if (action.equals("hearth_jump")) {
                     io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GrovePaths.jump(player);
                     return;

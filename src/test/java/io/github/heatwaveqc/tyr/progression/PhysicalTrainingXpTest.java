@@ -39,20 +39,14 @@ class PhysicalTrainingXpTest {
         assertEquals(new BigDecimal("2"),p.meditativeDrink());
         assertFalse(p.discoveryReplay());
     }
-    @Test void shippedMonkCombatRatesAreOneFifthWhileMiningAndFoodRemainUnchanged() throws Exception {
+    @Test void monkChallengesRetainStrictProofWithoutTrainingPayouts() throws Exception {
         try(var in=PhysicalTrainingXpTest.class.getClassLoader().getResourceAsStream(
                 "data/tyr_progression/tyr_progression/paths/monk.json")){
             assertNotNull(in);
             var raw=JsonParser.parseReader(new java.io.InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
             var p=TrainingXpSpec.parse(raw,Map.of("tyr_progression:mxp",XpChannel.mxp(1.02)));
-            assertEquals(new BigDecimal("400.0"),p.kill(20,false));
-            assertEquals(new BigDecimal("2000.0"),p.kill(20,true));
-            assertEquals(new BigDecimal("30000.0"),p.kill(300,true));
-            assertEquals(new BigDecimal("52.5"),p.mining(1.5));
-            assertEquals(new BigDecimal("1.0"),p.sprint(1));
-            assertEquals(new BigDecimal("100"),p.discovery());
-            assertEquals(new BigDecimal("5"),p.meditativeFood());
-            assertEquals(new BigDecimal("2"),p.meditativeDrink());
+            for(var amount:java.util.List.of(p.kill(20,false),p.kill(20,true),p.kill(300,true),p.mining(1.5),
+                    p.sprint(1),p.discovery(),p.meditativeFood(),p.meditativeDrink()))assertEquals(0,amount.signum());
             assertEquals(6000,p.strictWindow());
         }
     }

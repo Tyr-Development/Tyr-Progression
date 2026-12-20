@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.library.attribute.OwnedAttributeModifiers;
+import io.github.heatwaveqc.tyr.progression.foundation.AttributeProjectionPolicy;
 import io.github.heatwaveqc.tyr.progression.foundation.HealthModifierPolicy;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,9 +39,7 @@ public final class AttributeRuntime {
         var attributes=ActiveEffects.route(player,snapshot,EffectHandlers.ATTRIBUTE_PROJECTION);
         var curios=ActiveEffects.type(player,snapshot,io.github.heatwaveqc.tyr.progression.runtime.curios.CurioSlotRuntime.EFFECT);
         io.github.heatwaveqc.tyr.progression.runtime.curios.CurioSlotRuntime.reconcile(player,curios);
-        snapshot.capabilities().dispatchLocated(EffectHandlers.ATTRIBUTE_PROJECTION,attributes,(handler,active)->{
-            var contribution=handler.attributeContribution(active.id(),active.rank());
-            if(contribution==null)return;
+        var selected=new AttributeProjectionPolicy.Selection(contribution->{
             Holder<Attribute> attr = attribute(contribution.attribute());
             if (attr == null) return;
             AttributeInstance instance = player.getAttribute(attr);
@@ -61,6 +60,9 @@ public final class AttributeRuntime {
             OwnedAttributeModifiers.reconcileTransient(instance,id,amount,op);
             desired.put(id,contribution.attribute());
         });
+        snapshot.capabilities().dispatchLocated(EffectHandlers.ATTRIBUTE_PROJECTION,attributes,(handler,active)->
+            selected.accept(active.effect(),handler.attributeContribution(active.id(),active.rank())));
+        selected.finish();
         // Dynamic native reference: one syncable DS attribute contribution, so
         // the native HUD, reserve checks and storage clamp see the same capacity.
         double dragonMana=io.github.heatwaveqc.tyr.progression.runtime.forms.DragonManaCapacity.bonus(player);

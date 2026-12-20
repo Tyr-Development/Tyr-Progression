@@ -47,6 +47,8 @@ public final class RootsResourceSkills {
         }
         if(plan.owned())OWNED.put(attachment,plan.maximum());else OWNED.remove(attachment);
         nativeSet.accept(plan.current());
+        if(plan.current()>current && MxpReflect.call(attachment,"getMana") instanceof Float stored)
+            io.github.heatwaveqc.tyr.progression.runtime.MonkTraining.units(p,"recovery",stored-current);
         // Native client predicts independently; send actual server snapshot for active modifiers,
         // cap removal, and periodic baseline after entity replacement. No client-to-server writer.
         if(cap>0||recovery>0||previous>0||p.tickCount%20==0){

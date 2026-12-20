@@ -78,7 +78,8 @@ class BundledPathsTest {
         var sources=List.of(dryad,fae).stream().map(e->new XpSourceRouting.Candidate(
             e.systemId(),event,e.receipt("farm"),e.nominal(),false)).toList();
         assertEquals(1,XpSourceRouting.empty().normalize(sources).size());
-        var legacy=UnifiedMxpSource.parse(resource(DATA.resolve("paths/monk.json")),systems).getFirst();
+        assertTrue(UnifiedMxpSource.parse(resource(DATA.resolve("paths/monk.json")),systems).isEmpty());
+        var legacy=new UnifiedMxpSource(NS+"mxp",NS+"monk_advancement","advancement","*",java.math.BigDecimal.valueOf(100),true);
         assertEquals(legacy.firstCompletionKey(NS+"monk","test:a"),legacy.receipt("test:a"));
         assertNotEquals(legacy.receipt("test:a"),legacy.receipt("test:b"));
         var chapter=config.unifiedSources().get(NS+"scholar").stream()

@@ -37,6 +37,7 @@ public final class ProgressionEvents {
         DangerSenseRuntime.register();
         StunningStrike.register();
         FlyingKick.register();
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,MonkTraining::stat);
         DodgeCounter.register();
         EquipmentExclusion.register();
         io.github.heatwaveqc.tyr.progression.runtime.capabilities.IntrinsicDefenseRuntime.register();
@@ -315,6 +316,7 @@ public final class ProgressionEvents {
             io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.reconcile(player);
             VerifiedMiningXp.tick(player);
             VerifiedSprintingXp.tick(player);
+            MonkTraining.tick(player);
             VillagerAttraction.tick(player);
             if(player.tickCount%10==0){
                 VisionRuntime.reconcile(player,false);
@@ -340,6 +342,7 @@ public final class ProgressionEvents {
             MiningUtilities.forget(player);
             VerifiedMiningXp.forget(player);
             VerifiedSprintingXp.forget(player);
+            MonkTraining.forget(player);
             VerifiedConsumptionXp.forget(player);
             VisionRuntime.forget(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.DietPermissions.forget(player);
@@ -369,6 +372,7 @@ public final class ProgressionEvents {
             MiningUtilities.forget(player);
             VerifiedMiningXp.forget(player);
             VerifiedSprintingXp.forget(player);
+            MonkTraining.forget(player);
             VerifiedConsumptionXp.forget(player);
             Enrollment.clear(player);
             ObservedTrials.forget(player);
@@ -402,6 +406,7 @@ public final class ProgressionEvents {
             MiningUtilities.forget(player);
             VerifiedMiningXp.forget(player);
             VerifiedSprintingXp.forget(player);
+            MonkTraining.forget(player);
             VerifiedConsumptionXp.forget(player);
             VisionRuntime.forget(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.DietPermissions.forget(player);

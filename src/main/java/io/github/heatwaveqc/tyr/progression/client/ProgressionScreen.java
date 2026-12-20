@@ -81,7 +81,7 @@ public final class ProgressionScreen extends Screen {
         if(achievements.size()!=1)return false;
         return visibleChallenge(achievements.getFirst())!=null;
     }
-    private boolean onCanvas(JsonObject node){return visiblePhase(node)&&!railReward(node)&&(!hideMastered||!mastered(node)||node.has("activation_mode")||capstone(node));}
+    private boolean onCanvas(JsonObject node){return visiblePhase(node)&&!railReward(node)&&(!hideMastered||!mastered(node)||node.has("offer")||node.has("activation_mode")||capstone(node));}
     private void resetView(){challengeSelection="";selection="";currencyChoice="";closeChoice();panX=0;panY=0;relayout();clampPan();}
     private void resetRails(){challengeLanes.clear();nextChallenge=null;leftScroll=0;rightScroll=0;challengeSelection="";challengeOnly=false;unlimitedView=false;}
     private JsonObject selectedChallenge(){return challengeSelection.isEmpty()?null:visibleChallenge(challengeSelection);}
@@ -125,8 +125,8 @@ public final class ProgressionScreen extends Screen {
     private static boolean toggle(JsonObject n){return n.has("activation_mode")&&n.get("activation_mode").getAsString().equals("toggle")&&n.get("owned").getAsInt()>0;}
     private static boolean mastered(JsonObject n){return n.get("owned").getAsInt()>=n.get("maximum").getAsInt();}
     private static String rewardStatus(JsonObject node,boolean detail){
-        if (!mastered(node) && node.get("maximum").getAsInt() > 1)
-            return node.get("owned").getAsInt()+"/"+node.get("maximum").getAsInt();
+        if(node.get("maximum").getAsInt()>1 && !mastered(node))
+            return (detail?"Challenge rank ":"")+node.get("owned").getAsInt()+"/"+node.get("maximum").getAsInt();
         if(!mastered(node))return detail?"Challenge reward":"Challenge";
         if(!node.get("eligible").getAsBoolean())return "Inactive";
         return detail?"Challenge earned":"Earned";
@@ -607,10 +607,12 @@ public final class ProgressionScreen extends Screen {
                 lines.add("");var source=selectedSource(n);
                 if(source!=null)wrapInspector(lines,"Next rank: "+source.get("price").getAsInt()+" point(s) via "+label(selectedCurrency(n)),w);
                 if(n.get("required_rank").getAsInt()>1)wrapInspector(lines,"Required level: "+n.get("level_system").getAsString()+" "+n.get("required_rank").getAsInt(),w);
-                if(n.has("required_invested_ranks"))lines.add("Invested ranks: "+n.get("invested_ranks").getAsLong()+"/"+n.get("required_invested_ranks").getAsInt());
+                if(n.has("required_invested_ranks"))lines.add("Path ranks: "+n.get("invested_ranks").getAsLong()+"/"+n.get("required_invested_ranks").getAsInt());
             }
             if(n.has("external_reward"))lines.add("Requires native Astral mastery");
-            for(String key:List.of("requires","requires_any","milestones","auto_achievements"))if(!strings(n,key).isEmpty())wrapInspector(lines,label(key)+": "+String.join(", ",strings(n,key).stream().map(ProgressionScreen::label).toList()),w);
+            for(String objective:strings(n,"practice"))wrapInspector(lines,objective,w);
+            for(String key:List.of("requires","requires_any","milestones","auto_achievements"))
+                if(!(key.equals("auto_achievements")&&n.has("practice"))&&!strings(n,key).isEmpty())wrapInspector(lines,label(key)+": "+String.join(", ",strings(n,key).stream().map(ProgressionScreen::label).toList()),w);
             if(!n.get("eligible").getAsBoolean())lines.add("Eligibility condition not met");
         }
         return lines;

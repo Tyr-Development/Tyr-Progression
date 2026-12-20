@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "tyr_progression_mxp.refmap.json",
   "mixins": [
+    "ArsRecoveryMixin",
+    "IronRecoveryMixin",
     "MxpArsResolverMixin",
     "MxpAnsArsCommitMixin",
     "MxpAnsIronEffectMixin",
@@ -56,6 +58,7 @@
     "HexPackagedPaymentMixin",
     "RootsTerraPaymentMixin",
     "RootsResourceRegenMixin",
+    "ArsThreadMixin",
     "ArsPersonalCapacityMixin",
     "EmberPersonalPaymentMixin",
     "EmberCuriosPaymentMixin",

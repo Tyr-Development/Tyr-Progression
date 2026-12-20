@@ -8,7 +8,7 @@
       "skills": [
         {
           "id": "boon_of_the_earth",
-          "title": "Boon Of The Earth",
+          "title": "Boon of the Earth",
           "description": "Channel ore finds through your barehanded pickaxe.",
           "offers": [
             {
@@ -70,7 +70,7 @@
         },
         {
           "id": "knowledge_of_the_ages",
-          "title": "Knowledge Of The Ages",
+          "title": "Knowledge of the Ages",
           "description": "Toggle conversion of eligible unarmed drops into vanilla experience.",
           "offers": [
             {

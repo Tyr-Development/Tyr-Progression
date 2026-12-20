@@ -282,7 +282,7 @@
         {
           "id": "iron_ice",
           "title": "Ice Mastery",
-          "description": "Internalize a Ice upgrade orb to add 4% to Ice spell power.",
+          "description": "Internalize an Ice upgrade orb to add 4% to Ice spell power.",
           "offers": [
             {"target":"irons_spellbooks:ice_upgrade_orb"}
           ],
@@ -350,7 +350,7 @@
         {
           "id": "iron_ender",
           "title": "Ender Mastery",
-          "description": "Internalize a Ender upgrade orb to add 4% to Ender spell power.",
+          "description": "Internalize an Ender upgrade orb to add 4% to Ender spell power.",
           "offers": [
             {"target":"irons_spellbooks:ender_upgrade_orb"}
           ],
@@ -384,7 +384,7 @@
         {
           "id": "iron_evocation",
           "title": "Evocation Mastery",
-          "description": "Internalize a Evocation upgrade orb to add 4% to Evocation spell power.",
+          "description": "Internalize an Evocation upgrade orb to add 4% to Evocation spell power.",
           "offers": [
             {"target":"irons_spellbooks:evocation_upgrade_orb"}
           ],

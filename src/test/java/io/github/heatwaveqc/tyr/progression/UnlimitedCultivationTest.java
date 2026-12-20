@@ -26,7 +26,10 @@ class UnlimitedCultivationTest {
     private JsonObject assembled(Function<String,String> mods) throws Exception {
         var raw=read("paths/monk.json");
         var modules=new JsonArray();
-        List.of("realms","practice","enchantments","early","late").forEach(modules::add);
+        try (var input = Files.newBufferedReader(TestFiles.processed("config/tyr_progression/paths/monk.toml"))) {
+            var config = new com.electronwill.nightconfig.toml.TomlParser().parse(input);
+            config.<List<String>>get("cultivation").forEach(modules::add);
+        }
         Cultivation.assemble(raw,modules,directory,mods);
         return HarvestGeneration.expand(MONK,raw,(i,b)->ClassicMonkCandidateTest.vanillaSurvey()).path();
     }
@@ -38,6 +41,7 @@ class UnlimitedCultivationTest {
             case "rootsclassic" -> "1.21.1-1.5.10";
             case "witchery" -> "0.5.42";
             case "botania" -> "3.0.1";
+            case "ars_nouveau" -> "5.14.0";
             case "hexcasting" -> "0.11.1-19+neoforge.1.21.1";
             case "occultism" -> "1.227.0";
             default -> "1";
@@ -51,7 +55,15 @@ class UnlimitedCultivationTest {
         ChallengeHudSpec.parse(raw,path);
         ObservedTrialSpec.parse(raw,path);
         PresentationSpec.parse(raw);
+        AdvancementCriterionGrant.read(raw);
+        Eligibility.parse(raw.getAsJsonObject("mastery_completion").get("when"));
+        for (var milestone : raw.getAsJsonArray("milestones"))
+            Eligibility.parse(milestone.getAsJsonObject().get("eligibility"));
         for(var skill:raw.getAsJsonArray("skills")){
+            Eligibility.parse(skill.getAsJsonObject().get("eligibility"));
+            if (skill.getAsJsonObject().has("effects"))
+                for (var effect : skill.getAsJsonObject().getAsJsonArray("effects"))
+                    Eligibility.parse(effect.getAsJsonObject().get("when"));
             PresentationSpec.parse(skill.getAsJsonObject());
             ActivationSpec.read(skill.getAsJsonObject());
         }
@@ -60,6 +72,9 @@ class UnlimitedCultivationTest {
         var start=ChannelEngine.join(Ledger.empty(),path,systems.get(XpChannel.MXP),economy);
         var all=start.get(MONK);
         for(var deed:path.milestones())all=all.complete(deed.id());
+        // Dragon ascension requires all Classic ranks. No Unlimited deed should increase that count.
+        assertEquals(0,ChannelEngine.investedRanks(start,MONK,config));
+        assertEquals(125,ChannelEngine.investedRanks(start.with(MONK,all),MONK,config));
         var full=ChannelEngine.view(start.with(MONK,all),path,config,economy);
         var empty=ChannelEngine.view(start,path,config,economy);
         int skills=0,levels=0;

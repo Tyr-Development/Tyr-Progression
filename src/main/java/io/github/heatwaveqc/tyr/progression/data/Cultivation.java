@@ -58,6 +58,7 @@ public final class Cultivation {
             String name = module.getAsString();
             if (!name.matches("[a-z0-9_-]+") || !names.add(name))
                 throw new IllegalArgumentException("Invalid or duplicate cultivation module " + name);
+            if (name.equals("ars") && !"5.14.0".equals(version.apply("ars_nouveau"))) continue;
             var file = directory.resolve(name + ".json");
             var bundled = "/config/tyr_progression/cultivation/" + name + ".json";
             try (var input = Files.exists(file) ? Files.newInputStream(file) : Cultivation.class.getResourceAsStream(bundled)) {

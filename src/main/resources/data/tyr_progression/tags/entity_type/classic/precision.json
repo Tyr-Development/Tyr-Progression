@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:bogged",
+    "minecraft:pillager",
+    "minecraft:blaze",
+    "minecraft:guardian",
+    "minecraft:elder_guardian",
+    "minecraft:shulker",
+    "minecraft:breeze",
+    "minecraft:evoker",
+    "minecraft:phantom",
+    {"id": "goety:hostile_skeleton_pillager", "required": false},
+    {"id": "eidolon_repraised:giant_skeleton", "required": false}
+  ]
+}
