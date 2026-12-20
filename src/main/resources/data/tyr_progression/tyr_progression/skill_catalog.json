@@ -1,4 +1,14 @@
 {
+  "conditions": {
+    "tyr_progression:local_brewery": {
+      "type": "advancement",
+      "id": "minecraft:nether/brew_potion"
+    },
+    "tyr_progression:enchanter": {
+      "type": "advancement",
+      "id": "minecraft:story/enchant_item"
+    }
+  },
   "abilities": {
     "tyr_progression:sneak_speed": {
       "title": "Soft Shoes",

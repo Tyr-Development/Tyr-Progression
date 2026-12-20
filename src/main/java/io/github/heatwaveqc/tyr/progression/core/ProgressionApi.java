@@ -65,6 +65,7 @@ public final class ProgressionApi {
         var ledger=player.getData(ProgressionAttachments.LEDGER.get());
         if(ledger.get(pathId).joined())return "";
         if(NewbieMode.isNewbie(player))return "Newbie stage blocks specialist enrollment";
+        if(!PathRegistry.entryAllowed(player,pathId))return "Path entry requirements incomplete";
         if(!BaselinePaths.isCore(pathId)){
             for(var veto:JOIN_VETOES)if(!veto.test(player,pathId))return "Registered join veto rejected";
             for(var other:PathRegistry.all().values())

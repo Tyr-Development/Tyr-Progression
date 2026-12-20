@@ -131,7 +131,9 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         var snapshot=ConfigurationRuntime.snapshot();return snapshot==null?EMPTY:snapshot;
     }
     private record SourceKey(String system,int index) {}
-    private record GateKey(String path,String skill,int index) {}
+    private record GateKey(String path,String skill,int index) {
+        static GateKey entry(String path){return new GateKey(path,"",-3);}
+    }
     public record FoodRite(FoodRiteSpec spec,Condition<ServerPlayer> conditions){}
     public record MasteryCompletion(String milestone,String event,Condition<ServerPlayer> condition){}
     public static NativePhysiologyPolicy.Rules nativeCompatibilityRules(){return snapshot().access().nativeCompatibility();}
@@ -178,6 +180,11 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     }
     public static ActivationSpec activation(String path,String skill){return snapshot().access().activation(path,skill);}
     public static boolean eligible(ServerPlayer p,String path){return snapshot().access().eligible(p,path);}
+    /** Entry requirements apply to new joins only. Ongoing eligibility remains independent. */
+    public static boolean entryAllowed(ServerPlayer player,String path){
+        var gate=snapshot().access().gates().get(GateKey.entry(path));
+        return gate==null||gate.test(player);
+    }
     public static boolean milestoneEligible(ServerPlayer p,String path,String milestone){
         return snapshot().access().milestoneEligible(p,path,milestone);
     }
@@ -372,6 +379,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 if(timer!=null)timed.put(path.id(),timer);
                 Map<GateKey,Condition<ServerPlayer>> localGates=new HashMap<>();
                 localGates.put(new GateKey(path.id(),"",-1),Eligibility.parse(raw.get("eligibility")));
+                if(raw.has("entry_when"))localGates.put(GateKey.entry(path.id()),Eligibility.parse(raw.get("entry_when")));
                 if(raw.has("milestones"))for(var milestoneElement:raw.getAsJsonArray("milestones")){
                     var milestone=milestoneElement.getAsJsonObject();
                     String milestoneId=milestone.get("id").getAsString();

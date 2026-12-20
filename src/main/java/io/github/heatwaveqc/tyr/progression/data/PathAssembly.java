@@ -39,13 +39,27 @@ final class PathAssembly {
     }
 
     private static JsonObject assemble(String path, UnmodifiableConfig source, JsonObject catalog) {
-        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths"));
+        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions"));
         var result = new JsonObject();
         result.addProperty("schema", 1);
         result.addProperty("enrollment", "admin");
         result.addProperty("xp_channel", text(source, "xp_channel"));
         result.addProperty("title", text(source, "title"));
         result.addProperty("description", text(source, "description"));
+        if (source.contains("entry_conditions")) {
+            var definitions = catalog.getAsJsonObject("conditions");
+            var conditions = new JsonArray();
+            for (String key : source.<List<String>>get("entry_conditions")) {
+                if (definitions == null || !definitions.has(key) || !definitions.get(key).isJsonObject())
+                    throw new IllegalArgumentException("Missing entry condition " + key);
+                conditions.add(definitions.get(key).deepCopy());
+            }
+            if (conditions.isEmpty()) throw new IllegalArgumentException("Empty entry_conditions");
+            var gate = new JsonObject();
+            gate.addProperty("type", "and");
+            gate.add("conditions", conditions);
+            result.add("entry_when", gate);
+        }
         if (source.contains("incompatible_paths")) {
             var blocked = new JsonArray();
             for (String id : source.<List<String>>get("incompatible_paths")) blocked.add(id);

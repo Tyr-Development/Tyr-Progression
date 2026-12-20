@@ -59,6 +59,40 @@ class PathAssemblyEngineTest {
         assertEquals(0, ChannelEngine.view(ledger, second, config).skillRank(other + "/soft_shoes"));
     }
 
+    @Test void bothAdvancementsAreRequiredOnlyAtEntry() throws Exception {
+        var file = directory.resolve("pilot.toml");
+        Files.writeString(file, template());
+        var raw = PathAssembly.load(directory, catalog()).get(ID);
+        assertFalse(raw.has("eligibility"));
+        var gate = raw.getAsJsonObject("entry_when");
+        assertNotNull(Eligibility.parse(gate));
+        var conditions = gate.getAsJsonArray("conditions");
+        assertEquals(2, conditions.size());
+        var expected = Set.of("minecraft:nether/brew_potion", "minecraft:story/enchant_item");
+        for (var row : conditions) assertEquals("advancement", row.getAsJsonObject().get("type").getAsString());
+        assertEquals(expected, Set.of(conditions.get(0).getAsJsonObject().get("id").getAsString(),
+            conditions.get(1).getAsJsonObject().get("id").getAsString()));
+
+        // Use deterministic conditions to exercise the same assembly and condition evaluator offline.
+        for (int mask = 0; mask < 4; mask++) {
+            var definitions = catalog();
+            int bit = 1;
+            for (String key : List.of("tyr_progression:local_brewery", "tyr_progression:enchanter")) {
+                var condition = definitions.getAsJsonObject("conditions").getAsJsonObject(key);
+                boolean earned = (mask & bit) != 0;
+                condition.addProperty("type", earned ? "always" : "not");
+                if (!earned) condition.add("condition", com.google.gson.JsonParser.parseString("{\"type\":\"always\"}"));
+                bit <<= 1;
+            }
+            var tree = PathAssembly.load(directory, definitions).get(ID);
+            assertEquals(mask == 3, Eligibility.parse(tree.get("entry_when")).test(null));
+        }
+        Files.writeString(file, template().replace("tyr_progression:enchanter", "test:unknown"));
+        assertThrows(IllegalArgumentException.class, () -> PathAssembly.load(directory, catalog()));
+        Files.writeString(file, template().replaceAll("(?m)^entry_conditions = .*", ""));
+        assertFalse(PathAssembly.load(directory, catalog()).get(ID).has("entry_when"));
+    }
+
     @Test void existingGraphValidatorRejectsCycle() throws Exception {
         Files.writeString(directory.resolve("cycle.toml"), template()
             .replace("id = \"soft_shoes\"", "id = \"soft_shoes\"\nrequires = { low_profile = 1 }"));

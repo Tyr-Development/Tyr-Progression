@@ -4,6 +4,8 @@ id = "tyr_progression:scholar"
 title = "Scholar"
 description = "Fieldcraft and Collections pilot. Operator enrollment only."
 xp_channel = "tyr_progression:mxp"
+# All are required at enrollment. Excavation tracking is still pending in the pilot.
+entry_conditions = ["tyr_progression:local_brewery", "tyr_progression:enchanter"]
 # Test in isolation until ordered compatibility is available.
 incompatible_paths = ["tyr_progression:monk", "tyr_progression:hunter", "tyr_progression:dragon",
                       "tyr_progression:lich", "tyr_progression:gilded", "tyr_progression:sexy_demon"]
