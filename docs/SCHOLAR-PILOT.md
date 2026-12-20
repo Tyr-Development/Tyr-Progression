@@ -1,6 +1,6 @@
 # Scholar authoring pilot
 
-This opt-in slice exercises 15 of the approved 100 paid ranks and one of four free discoveries. The remaining skills, fieldwork MXP and enrollment rite are specified in [the skill trees](https://github.com/Tyr-Development/Tyr-Progression/pull/157). Existing Paths keep their current data and save IDs.
+This opt-in slice exercises 15 of the approved 100 paid ranks and one of four free discoveries. The remaining skills, fieldwork MXP and entry requirement are specified in [the skill trees](https://github.com/Tyr-Development/Tyr-Progression/pull/157). Existing Paths keep their current data and save IDs.
 
 | Part | Owner and responsibility |
 |---|---|
@@ -21,4 +21,5 @@ This opt-in slice exercises 15 of the approved 100 paid ranks and one of four fr
 - Give each first discovery a stable identity for each player. Reuse existing MXP routing for one award per action. Test reopening a Lootr chest, two players opening the same chest, repeat structure types by dimension, and brush recovery versus chest discovery. Read actual enchanting cost after payment.
 - Reuse the shared night-vision toggle for Scholar. Other runtime-defined activations can use the existing skill menu keybindings. Only native Controls entries depend on the build-time catalog.
 - Apply acquisition order and the intersection of restrictions to the whole active set. The pilot excludes the six bundled specialists and retains Core. Pairwise exclusions alone cannot express every approved combination.
-- Resolve natural Darkness provenance and confirm the lectern gesture. A concrete rite would accept placing the player's own signed book on a lectern after qualifying fieldwork, with explicit enrollment intent.
+- Track successful brush completions before enrollment. [Scholar entry](https://github.com/Tyr-Development/Tyr-Progression/blob/e0780efcbaba66daaf19513bc4734274ada82404/design/skill-trees-2026-12-19/Professions.md#scholar) requires one player to clear two distinct structures with at least three original suspicious blocks each. Exercise mixed sand and gravel, lost blocks before first contact, shared digs, multi-chunk sites and reloads. A count of remaining blocks cannot establish a clean excavation. This pilot still uses operator enrollment.
+- Resolve natural Darkness provenance for Eyes Adjusted.
