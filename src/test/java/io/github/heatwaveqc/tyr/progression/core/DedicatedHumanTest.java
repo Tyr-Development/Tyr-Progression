@@ -1,0 +1,81 @@
+package io.github.heatwaveqc.tyr.progression.core;
+
+import static io.github.heatwaveqc.tyr.progression.core.DedicatedHuman.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.mojang.serialization.JsonOps;
+import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.*;
+import io.github.heatwaveqc.tyr.progression.state.Ledger;
+import io.github.heatwaveqc.tyr.progression.state.Modes;
+import io.github.heatwaveqc.tyr.progression.state.Track;
+import java.util.EnumMap;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class DedicatedHumanTest {
+    private static final String A="tyr_progression:monk", B="tyr_progression:hunter", C="tyr_progression:scholar";
+    private static final String OTHER="test:fourth", FORM="tyr_progression:gilded";
+    private static final Set<String> JOBS=Set.of(A,B,C,OTHER);
+    private static final Track HELD=Track.empty().joinedAtRankOne(0);
+    private static final Ledger CORE=Ledger.empty().with(BaselinePaths.CORE,HELD);
+    private static final Ledger TWO=CORE.with(A,HELD).with(B,HELD);
+    private static final Ledger THREE=TWO.with(C,HELD.withSkill("test:rank",3,0).withCounter("test:trial",7));
+    private static final Modes OFF=Modes.empty(), ON=choose(OFF,true);
+    private static final Snapshot HUMAN=Snapshot.allAbsent();
+
+    private static Snapshot state(Form form, Presence presence) {
+        var map=new EnumMap<>(HUMAN.states());
+        map.put(form,presence);
+        return new Snapshot(map);
+    }
+    private static Modes reload(Modes modes) {
+        var json=Modes.CODEC.encodeStart(JsonOps.INSTANCE,modes).getOrThrow();
+        return Modes.CODEC.parse(JsonOps.INSTANCE,json).getOrThrow();
+    }
+    @Test void coreChoiceCannotBypassFormsOrUnlimitedIncludingRejoining() {
+        assertFalse(choiceBlocker(Ledger.empty(),OFF,JOBS,HUMAN).isEmpty());
+        assertEquals("",choiceBlocker(TWO,OFF,JOBS,HUMAN));
+        assertFalse(choiceBlocker(CORE.with(FORM,HELD),OFF,JOBS,HUMAN).isEmpty());
+        assertFalse(choiceBlocker(CORE.with(A,HELD.complete(UNLIMITED)),OFF,JOBS,HUMAN).isEmpty());
+        assertFalse(joinBlocker(A,CORE.with(A,Track.empty().complete(UNLIMITED)),ON,JOBS).isEmpty());
+        assertFalse(joinBlocker(FORM,CORE,ON,JOBS).isEmpty());
+        assertEquals("",joinBlocker(A,CORE,ON,JOBS));
+        assertFalse(joinBlocker(C,TWO,OFF,JOBS).isEmpty());
+        assertEquals("",joinBlocker(C,TWO,ON,JOBS));
+        assertFalse(joinBlocker(OTHER,THREE,ON,JOBS).isEmpty());
+    }
+    @Test void reversibleChoiceAndEveryForcedFormPreserveTheExactThirdSlot() {
+        for (var third : Set.of(A,B,C)) {
+            var saved=reload(afterChange(ON,THREE,JOBS,third));
+            var paused=reload(choose(saved,false));
+            assertFalse(joinBlocker(OTHER,THREE,paused,JOBS).isEmpty());
+            assertEquals("",joinBlocker(FORM,THREE,paused,JOBS));
+            for (var id : Set.of(A,B,C)) {
+                assertEquals(id.equals(third),suspended(id,THREE,paused,JOBS,HUMAN));
+                assertFalse(suspended(id,THREE,choose(paused,true),JOBS,HUMAN));
+                for (var form : Form.values()) {
+                    var forced=state(form,Presence.PRESENT);
+                    assertFalse(choiceBlocker(THREE,paused,JOBS,forced).isEmpty());
+                    assertEquals(id.equals(third),suspended(id,THREE,saved,JOBS,forced));
+                    assertEquals(id.equals(third),suspended(id,THREE,paused,JOBS,forced));
+                    assertFalse(suspended(id,THREE,saved,JOBS,HUMAN));
+                }
+            }
+            assertTrue(suspended(third,THREE.with(FORM,HELD),saved,JOBS,HUMAN));
+            assertTrue(suspended(third,THREE,saved,JOBS,state(Form.GOETY_LICH,Presence.UNKNOWN)));
+            assertEquals(3,THREE.get(C).skillRank("test:rank"));
+            assertEquals(7,THREE.get(C).criterionCount("test:trial"));
+        }
+    }
+    @Test void actualDepartureAllowsADifferentThirdButSwitchingOffDoesNot() {
+        var saved=afterChange(ON,THREE,JOBS,C);
+        var off=choose(saved,false);
+        assertTrue(suspended(C,THREE,off,JOBS,HUMAN));
+        var removed=afterChange(off,TWO,JOBS,"");
+        assertFalse(joinBlocker(OTHER,TWO,removed,JOBS).isEmpty());
+        var other=TWO.with(OTHER,HELD);
+        var updated=afterChange(choose(removed,true),other,JOBS,OTHER);
+        assertTrue(suspended(OTHER,other,choose(updated,false),JOBS,HUMAN));
+        assertFalse(chosen(afterChange(updated,Ledger.empty(),JOBS,"")));
+    }
+}

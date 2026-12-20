@@ -114,6 +114,7 @@ class UnlimitedMonkRecoveryTest {
         projection.add("skills",classic.get("skills"));
         projection.add("milestones",classic.get("milestones"));
         projection.remove("advancement_criterion_grants");
+        assertEquals(new com.google.gson.JsonPrimitive(true),projection.remove("profession"));
         assertEquals(classic,projection);
         assertEquals(donor.get("advancement_criterion_grants"),live.get("advancement_criterion_grants"));
         var authored=new HashMap<String,JsonObject>();

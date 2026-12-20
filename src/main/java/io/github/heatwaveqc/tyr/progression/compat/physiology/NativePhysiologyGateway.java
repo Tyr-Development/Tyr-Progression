@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.compat.physiology;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Decision;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Rules;
+import io.github.heatwaveqc.tyr.progression.core.DedicatedHuman;
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.state.Track;
@@ -14,10 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Server-facing bridge from player Path state to pure native-form compatibility.
  *
- * This is deliberately NOT registered as a second admission handler while the
- * legacy Transformations JAR still owns native setter mixins. The migration
- * writer will install one unified callback at both native acquisition and Path
- * enrollment after the configurable compatibility matrix is available.
+ * Shared by the built-in native setter hooks and ordinary Path admission.
+ * A suspended profession is still owned and does not veto a native acquisition.
  */
 public final class NativePhysiologyGateway {
     private NativePhysiologyGateway() {}
@@ -50,8 +49,13 @@ public final class NativePhysiologyGateway {
      */
     public static Decision mayAcquire(ServerPlayer player, Form form, Rules rules,
                                       NativePhysiologyPolicy.Snapshot observations) {
-        return NativePhysiologyPolicy.mayAcquire(NewbieMode.isNewbie(player),
-            joinedPaths(player), observations, form, rules);
+        if (observations.get(form) != NativePhysiologyPolicy.Presence.PRESENT
+                && DedicatedHuman.chosen(player))
+            return Decision.DENY_INCOMPATIBLE;
+        var active = joinedPaths(player).stream().filter(path ->
+            !DedicatedHuman.suspended(player,path))
+            .collect(Collectors.toUnmodifiableSet());
+        return NativePhysiologyPolicy.mayAcquire(NewbieMode.isNewbie(player), active, observations, form, rules);
     }
 
     /** Baseline Newbie/Normie and universal Core are never specialist admission vetoes. */

@@ -1,6 +1,7 @@
 {
   "xp_channel": "tyr_progression:mxp",
   "schema": 1,
+  "profession": true,
   "exclusive_group": "tyr_progression:human_disciplines",
   "milestones": [
     {
