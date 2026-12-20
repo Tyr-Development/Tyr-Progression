@@ -144,7 +144,7 @@ public final class ProgressionCommands {
                         String path=ResourceLocationArgument.getId(ctx,"path").toString();
                         boolean ok=ProgressionApi.leave(player,path);
                         ctx.getSource().sendSuccess(() -> Component.literal(ok ?
-                            "Left "+path+": paid Path ranks and unallocated MXP permanently forfeited" :
+                            "Left "+path :
                             "Cannot leave: missing, inactive, or automatic baseline Path"),false);
                         return ok?1:0;
                     })))
@@ -193,7 +193,7 @@ public final class ProgressionCommands {
                                 String path=ResourceLocationArgument.getId(ctx,"path").toString();
                                 boolean ok=ProgressionApi.leave(target,path);
                                 ctx.getSource().sendSuccess(() -> Component.literal(ok ?
-                                    "Removed "+path+"; purchased ranks and unallocated MXP forfeited" :
+                                    "Removed "+path :
                                     "Path removal blocked or already inactive"),false);
                                 return ok?1:0;
                             }))))

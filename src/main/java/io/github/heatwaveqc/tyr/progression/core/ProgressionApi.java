@@ -87,11 +87,9 @@ public final class ProgressionApi {
         var channel=PathRegistry.channel(pathId);
         Ledger ledger=player.getData(ProgressionAttachments.LEDGER.get());
         if(ledger.get(pathId).joined())return true;
-        // Join is a real Path change: TMM's configured default sacrifices
-        // unallocated MXP, but never already purchased Core/retained Path ranks.
         Ledger next=ChannelEngine.join(ledger,path,channel,PathRegistry.economyCatalog());
         if(!BaselinePaths.isCore(pathId)) {
-            // Actual specialist enrollment forfeits any unallocated MXP.
+            // Apply only the configured transition policy. Ordinary enrollment preserves MXP.
             next=ChannelEngine.pathChange(next,java.util.Set.of(),PathRegistry.economyCatalog());
             // Normie is only the graduated, unspecialized fallback.
             next=BaselinePaths.reconcile(next,false);
@@ -101,9 +99,8 @@ public final class ProgressionApi {
     }
 
     /**
-     * Validated, punitive Path departure for both gameplay and operator commands.
-     * Achievements/counters persist; all purchased ranks of the lost Path are
-     * destroyed and current MXP rebases from surviving purchased ranks.
+     * Gameplay and operator departures share the configured policy. By default,
+     * the departed ranks release their points while MXP and deed history persist.
      */
     public static boolean leave(ServerPlayer player,String pathId) {
         if(player==null || player.getServer()==null || !player.getServer().isSameThread())return false;

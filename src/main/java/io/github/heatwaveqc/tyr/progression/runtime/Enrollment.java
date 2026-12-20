@@ -35,7 +35,7 @@ public final class Enrollment {
         if(!"manual".equals(PathRegistry.enrollment(path))||
             ProgressionApi.track(player,path).joined()||!NewbieMode.mayInitiate(player)||
             !ProgressionApi.joinBlocker(player,path).isEmpty())return;
-        player.sendSystemMessage(Component.literal("Dragon Path available: /tyrprogress enroll tyr_progression:dragon (normal Path enrollment costs apply)."));
+        player.sendSystemMessage(Component.literal("Dragon Path available: /tyrprogress enroll tyr_progression:dragon."));
     }
 
     /**
