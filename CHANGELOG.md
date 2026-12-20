@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5-dev — authored Paths and challenge progression
+
+- Ship the twelve approved Path trees and their shared progression rules, including Dragon ascensions, cross-Path interactions and data-driven TOML/JSON assembly (PR #170).
+- Add challenge-earned Unlimited Monk cultivation with practice, sacrifice and mod-specific disciplines instead of MXP spending (PR #175).
+- Include the current transformation, profession, persistence, UI and compatibility work already integrated on `main`, including Dedicated Human and last-open Path handling.
+- Preserve immutable Tyr-Library 0.2.1 and the reviewed Minecraft 1.21.1 / NeoForge dependency contract.
+- Development release candidate for the upcoming TMM Prism QA build; native gameplay acceptance remains part of that build. No new bundled providers or unidentified third-party material.
+
 ## 0.1.4-dev — compatibility patch
 
 - Restore Mahou catalyst exchange by matching the verified native loader version `1.21.1-v1.36.31` (PR #69).
