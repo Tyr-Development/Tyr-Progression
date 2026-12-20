@@ -8,7 +8,11 @@
 
 ## Scholar
 
-**Entry.** Recover a find by brushing, then sign a book at a lectern. The inscription is the decision to enroll. A player who discovers a structure and enchants a book may sign instead. In worlds without archaeology, personally opening a new structure chest with a brush grants the same fieldwork trials and uses the find pool. No specific relic roll is required.
+**Entry.** To qualify for Scholar, personally finish brushing every naturally generated suspicious sand and suspicious gravel block in **two distinct structures**. Each must contain **at least three** of those blocks in total. Sand and gravel count together. Two sites of the same structure type count. Completing the second qualifying site satisfies the entire entry requirement.
+
+**Site integrity.** Track each structure across its pieces and chunks. Record its original eligible blocks as they generate and wait until the full site is accounted for before counting it. Credit a block to the player who completes brushing it, regardless of the loot. Partial strokes give no credit. If any eligible block is destroyed before successful brushing, including by a fall or explosion, that site can never count. Replacing the block cannot repair the loss. Other completed sites stay credited.
+
+**Examples.** Clearing all three blocks in one ruin and all five in another qualifies. Brushing three and breaking a fourth fails that site. Splitting a site's blocks between two players gives neither a complete site. Revisit or reload a completed site and it still counts only once.
 
 **Fieldwork.** Award 100 MXP per first personal Lootr opening (one genuine loot container, or personal discovery of untouched generated loot without Lootr), 100 per completed excavation, 250 per first structure type per dimension and 25 per level actually paid at an enchanting table. A brush recovery pays only excavation. Give 25 per new Primal Observation, 100 per Theory and 100 per newly earned Witchcraft, Botania or equivalent research chapter. Count real advances once, including repeatable discoveries with distinct records. Reading, spending knowledge and re-opening pay nothing.
 
