@@ -2,6 +2,8 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 
 import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.data.PathJson;
+import io.github.heatwaveqc.tyr.progression.data.ActivationSpec;
+import io.github.heatwaveqc.tyr.progression.TestFiles;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import org.junit.jupiter.api.Test;
@@ -58,6 +60,39 @@ class InteractionResolutionMigrationTest {
         public boolean sneaking(){return sneak;}
         public boolean emptyHand(){return empty;}
         public boolean unarmored(){return unarmored;}
+    }
+    @Test void forcefulPalmKeepsItsBonusUntilDisabledAndRestoresOnlyWhileEligible() throws Exception {
+        var file=TestFiles.processed("data/tyr_progression/tyr_progression/paths/monk.json");
+        var tree=JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
+        String id="tyr_progression:classic/forceful_palm";
+        var node=tree.getAsJsonArray("skills").asList().stream().map(e->e.getAsJsonObject())
+                .filter(s->id.equals(s.get("id").getAsString())).findFirst().orElseThrow();
+        var spec=ActivationSpec.read(node);
+        var skill=path(node.getAsJsonArray("effects").get(0).toString());
+        var effects=EffectIndex.build(Map.of(skill.id(),skill),type->"attr").route("attr");
+        var live=new Live();
+        live.activation=true;
+        var state=spec.selection(null);
+        for(int rank=1;rank<=2;rank++){
+            live.track=live.track.withSkill("fixture:skill",rank,0);
+            long now=rank*10L;
+            live.active=state.active(now);
+            var bonus=EffectResolution.resolve(effects,live,Active::new).getFirst();
+            var contribution=AttributeProjectionPolicy.Config.decode(bonus.effect()).contribution(bonus.id(),bonus.rank());
+            assertEquals("minecraft:generic.attack_knockback",contribution.attribute());
+            assertEquals((double)rank,contribution.amount());
+            state=spec.selection(state.request(spec,now).encode());
+            live.active=state.active(now+1);
+            assertTrue(EffectResolution.resolve(effects,live,Active::new).isEmpty());
+            state=spec.selection(state.request(spec,now+1).encode());
+            live.active=state.active(now+2);
+            live.empty=false;
+            assertTrue(EffectResolution.resolve(effects,live,Active::new).isEmpty());
+            live.empty=true;live.unarmored=false;
+            assertTrue(EffectResolution.resolve(effects,live,Active::new).isEmpty());
+            live.unarmored=true;
+            assertEquals(List.of(bonus),EffectResolution.resolve(effects,live,Active::new));
+        }
     }
     @Test void liveConditionsAndRankChangesAreNeverCached(){
         var p=path("{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.attack_damage\",\"rank_values\":[2,6],\"empty_hand\":true,\"unarmored\":true,\"params\":{\"requires_sprinting\":true,\"requires_not_sneaking\":true,\"requires_milestone\":\"fixture:ready\"}}");

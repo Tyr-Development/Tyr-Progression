@@ -3,7 +3,10 @@ import com.google.gson.JsonObject;
 import java.util.Set;
 
 /** Optional activation for an owned skill, not a separate detachable power. */
-public record ActivationSpec(String mode,int durationTicks,int cooldownTicks,int jawrBloodCost,double jawrHealOnActivation,String exclusiveGroup) {
+public record ActivationSpec(String mode,int durationTicks,int cooldownTicks,int jawrBloodCost,double jawrHealOnActivation,String exclusiveGroup,boolean defaultOn) {
+    public ActivationSpec(String mode,int durationTicks,int cooldownTicks,int cost,double heal,String group){
+        this(mode,durationTicks,cooldownTicks,cost,heal,group,false);
+    }
     public ActivationSpec(String mode,int durationTicks,int cooldownTicks,int jawrBloodCost,double jawrHealOnActivation){this(mode,durationTicks,cooldownTicks,jawrBloodCost,jawrHealOnActivation,"");}
     public ActivationSpec(String mode,int durationTicks,int cooldownTicks,int jawrBloodCost){this(mode,durationTicks,cooldownTicks,jawrBloodCost,0);}
     public ActivationSpec(String mode,int durationTicks,int cooldownTicks){this(mode,durationTicks,cooldownTicks,0);}
@@ -11,6 +14,8 @@ public record ActivationSpec(String mode,int durationTicks,int cooldownTicks,int
         if(exclusiveGroup==null || !exclusiveGroup.isEmpty() && (!exclusiveGroup.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")
             || exclusiveGroup.length()>128 || !mode.equals("toggle") || cooldownTicks!=0 || jawrBloodCost!=0 || jawrHealOnActivation!=0))
             throw new IllegalArgumentException("Exclusive activation group requires a free, cooldown-free toggle and namespaced ID");
+        if(defaultOn&&(!mode.equals("toggle")||!exclusiveGroup.isEmpty()))
+            throw new IllegalArgumentException("Default on requires a standalone toggle");
         if(!Set.of("toggle","timed").contains(mode)||durationTicks<0||durationTicks>72000||cooldownTicks<0||cooldownTicks>72000
             ||mode.equals("timed")&&durationTicks<1||mode.equals("toggle")&&durationTicks!=0
             ||jawrBloodCost<0||jawrBloodCost>1_000_000||jawrBloodCost>0&&!mode.equals("timed")
@@ -20,13 +25,25 @@ public record ActivationSpec(String mode,int durationTicks,int cooldownTicks,int
     public static ActivationSpec read(JsonObject skill){
         if(!skill.has("activation"))return null;
         var j=skill.getAsJsonObject("activation");
-        for(var key:j.keySet())if(!Set.of("mode","duration_ticks","cooldown_ticks","jawr_blood_cost","jawr_heal_on_activation","exclusive_group").contains(key))
+        for(var key:j.keySet())if(!Set.of("mode","duration_ticks","cooldown_ticks","jawr_blood_cost","jawr_heal_on_activation","exclusive_group","default_on").contains(key))
             throw new IllegalArgumentException("Unsupported activation field "+key);
+        var initial=j.get("default_on");
+        if(initial!=null&&(!initial.isJsonPrimitive()||!initial.getAsJsonPrimitive().isBoolean()))
+            throw new IllegalArgumentException("default_on must be a boolean");
+        boolean defaultOn=initial!=null&&initial.getAsBoolean();
+        // Session effects and start hooks must still require an explicit activation.
+        if(defaultOn&&(!skill.has("effects")||skill.getAsJsonArray("effects").asList().stream()
+                .anyMatch(e->!"attribute".equals(e.getAsJsonObject().get("type").getAsString()))))
+            throw new IllegalArgumentException("Default on requires attribute effects");
         return new ActivationSpec(j.get("mode").getAsString(),j.has("duration_ticks")?j.get("duration_ticks").getAsInt():0,
             j.has("cooldown_ticks")?j.get("cooldown_ticks").getAsInt():0,
             j.has("jawr_blood_cost")?j.get("jawr_blood_cost").getAsBigDecimal().intValueExact():0,
             j.has("jawr_heal_on_activation")?j.get("jawr_heal_on_activation").getAsDouble():0,
-            j.has("exclusive_group")?j.get("exclusive_group").getAsString():"");
+            j.has("exclusive_group")?j.get("exclusive_group").getAsString():"",defaultOn);
+    }
+    /** Applied only when there is no saved preference. An explicit off survives reload. */
+    public State selection(String saved){
+        return saved==null&&defaultOn?new State(Long.MAX_VALUE,0):State.decode(saved);
     }
     /** A group has one selection, not one independently enabled flag per member. */
     public static String toggleSelection(String selected,String member) {
@@ -57,6 +74,7 @@ public record ActivationSpec(String mode,int durationTicks,int cooldownTicks,int
         }
         public String encode(){return until+"/"+ready;}
         public static State decode(String raw){
+            if(raw==null)return empty();
             try{var parts=raw.split("/",-1);if(parts.length!=2)return empty();
                 return new State(Long.parseLong(parts[0]),Long.parseLong(parts[1]));}
             catch(RuntimeException bad){return empty();}
