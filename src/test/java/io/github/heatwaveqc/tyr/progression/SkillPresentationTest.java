@@ -15,6 +15,16 @@ class SkillPresentationTest {
         assertEquals("core",SkillPresentation.activePath(active,""));
         assertEquals("",SkillPresentation.activePath(List.of(),"monk"));
     }
+    @Test void generalOpenRestoresOnlyVisiblePathsAndExplicitRequestsWin(){
+        String core="tyr_progression:core",monk="tyr_progression:monk";
+        var visible=List.of("addon:archer",core,monk);
+        assertEquals(monk,SkillPresentation.activePath(visible,"",monk));
+        assertEquals(core,SkillPresentation.activePath(visible,core,monk));
+        assertEquals(core,SkillPresentation.activePath(visible,"",""));
+        assertEquals(core,SkillPresentation.activePath(visible,"","removed:path"));
+        assertEquals(monk,SkillPresentation.activePath(List.of(monk),"",core));
+        assertEquals("",SkillPresentation.activePath(List.of(),"",monk));
+    }
     @Test void nextRankAvailabilityDistinguishesPartialOwnershipWithoutOverridingMastery(){
         assertEquals(SkillPresentation.State.LOCKED,SkillPresentation.state(0,5,false));
         assertEquals(SkillPresentation.State.AVAILABLE,SkillPresentation.state(0,5,true));

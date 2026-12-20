@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
+import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import java.util.*;
 
 /** Presentation-only decisions. Never grants ownership or purchase eligibility. */
@@ -26,6 +27,11 @@ public final class SkillPresentation {
     /** Only server-projected active paths may be selected; empty is an explicit empty view. */
     public static String activePath(List<String> active,String requested){
         return active.contains(requested)?requested:active.isEmpty()?"":active.getFirst();
+    }
+    /** Only a general open restores the preference. Dormant trees may still be viewable. */
+    public static String activePath(List<String> visible,String requested,String remembered){
+        if(!requested.isEmpty())return activePath(visible,requested);
+        return visible.contains(remembered)?remembered:activePath(visible,BaselinePaths.CORE);
     }
     public record Choice(String id,String group,int owned,List<String> required,List<String> alternatives) {}
     /** Hide only unowned nodes excluded by a committed choice and its strictly impossible descendants. */
