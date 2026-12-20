@@ -17,10 +17,17 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
-/** Exact deliberate dispatch only. No serverTickActive, inventoryTick or Curio tick interception. */
+/** Deliberate actions can grant practice. Upkeep only authenticates paid Fast Miner. */
 @Pseudo
 @Mixin(targets="com.breakinblocks.neovitae.common.item.sigil.SigilItem",remap=false)
 public abstract class NeoSigilObservationMixin {
+    @WrapOperation(method="serverTickActive",at=@At(value="INVOKE",target="Lcom/breakinblocks/neovitae/api/soul/SyphonResult;success()Z"),require=0,remap=false)
+    private boolean tyr$upkeep(@Coerce Object result,Operation<Boolean> original,ItemStack stack,Level level,Player player,int slot,boolean selected){
+        boolean success=original.call(result);
+        if(success)NeoDirectActions.paidMiner(player,level,stack,result);
+        return success;
+    }
+
     @WrapOperation(method="use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/InteractionResultHolder;",at=@At(value="INVOKE",target="Lcom/breakinblocks/neovitae/api/sigil/ISigilEffect;useOnAir(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Z"),require=0,remap=false)
     private boolean tyr$air(@Coerce Object effect,Level level,Player player,ItemStack stack,Operation<Boolean> original){
         return NeoDirectActions.effect(effect,level,player,stack,Context.AIR,()->original.call(effect,level,player,stack));

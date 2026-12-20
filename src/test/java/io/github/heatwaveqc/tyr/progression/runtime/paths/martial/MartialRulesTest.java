@@ -12,6 +12,17 @@ import org.junit.jupiter.api.Test;
 
 /** Boundary cases for the three professions and the shared ledger. */
 class MartialRulesTest {
+    @Test void paidBloodOnlyScalesTheFiniteBenefit() {
+        assertEquals(0,miningBonus(0,5));
+        assertEquals(0,miningBonus(1,0));
+        assertEquals(1.24,1.2*(1+miningBonus(1,1)),1e-9);
+        assertEquals(1.4,1.2*(1+miningBonus(1,5)),1e-9);
+        assertEquals(270,bloodDuration(270,0));
+        assertEquals(675,bloodDuration(270,5));
+        assertEquals(-1,bloodDuration(-1,5));
+        assertEquals(Integer.MAX_VALUE,bloodDuration(Integer.MAX_VALUE,5));
+    }
+
     @Test void onlyLostHealthFuelsFuryAndLethalityIsStrict() {
         assertEquals(51.25, fury(50, 1.25f, -100));
         assertEquals(99, fury(99, 12, 20));

@@ -75,6 +75,8 @@
     "HexPackagedTimingMixin",
     "PrimalManaDebitMixin",
     "EvilCraftBloodConsumeMixin",
+    "PaidPendantMixin",
+    "PaidMinerMixin",
     "EvilCraftFleshPaymentMixin",
     "EvilCraftMacePaymentMixin",
     "PastelInkPaymentMixin",

@@ -333,7 +333,7 @@ public final class Ronin {
         if (!hostile(p, target)) return;
         Beastfriend.victory(p, target);
         if (!PathPowers.active(p, RONIN)) return;
-        if (Selectors.entity("#tyr_progression:ronin_enemies", target))
+        if (RoninFactions.matches(p,target,"enemies"))
             PathPowers.reward(p, RONIN + "/enemy", target.getStringUUID(), 1);
         String key = "vendetta/" + p.getUUID();
         if (now(p) < target.getPersistentData().getLong(key)) {

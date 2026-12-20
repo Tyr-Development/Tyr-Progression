@@ -305,6 +305,14 @@ public final class Kitchen {
 
     private static int serviceRadius(ServerPlayer p) { return 8+2*hearth(p,"long_table"); }
 
+    static void settle(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer maker)) return;
+        var receipts=Household.of(maker.server.overworld()).take(maker.getUUID());
+        if (receipts.isEmpty() || !personal(maker) || !PathPowers.active(maker,HEARTH)) return;
+        ProgressionApi.recordExternal(maker,PREFIX+"served");
+        for (String first:receipts) PathPowers.reward(maker,PREFIX+"diner",first,1);
+    }
+
     private static void served(ServerPlayer diner,CompoundTag meal) {
         if (!meal.hasUUID("maker")) return;
         var state=data(diner);
@@ -314,10 +322,16 @@ public final class Kitchen {
             diner.heal(meal.getInt("heal"));
             state.putLong("heal_next",now+600);
         }
-        var maker=diner.server.getPlayerList().getPlayer(meal.getUUID("maker"));
-        if (maker==null || !PathPowers.active(maker,HEARTH)) return;
+        if (!personal(diner)) return;
+        var makerId=meal.getUUID("maker");
+        String first=diner.getUUID()+"/"+meal.getString("recipe")+"/"+(diner.server.overworld().getDayTime()/24000);
+        var maker=diner.server.getPlayerList().getPlayer(makerId);
+        if (maker==null) {
+            Household.of(diner.server.overworld()).remember(makerId,first);
+            return;
+        }
+        if (!PathPowers.active(maker,HEARTH)) return;
         ProgressionApi.recordExternal(maker,PREFIX+"served");
-        String first=diner.getUUID()+"/"+meal.getString("recipe")+"/"+(diner.level().getDayTime()/24000);
         PathPowers.reward(maker,PREFIX+"diner",first,1);
         if (diner.level()==maker.level() && near(maker,diner.blockPosition(),serviceRadius(maker))) {
             state.putUUID("host",maker.getUUID());

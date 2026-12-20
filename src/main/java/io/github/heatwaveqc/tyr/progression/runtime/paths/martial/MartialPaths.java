@@ -92,7 +92,7 @@ public final class MartialPaths {
 
     static boolean factionAlly(ServerPlayer p, LivingEntity target) {
         return p != target && (p.getTeam() != null && p.getTeam().isAlliedTo(target.getTeam())
-            || Selectors.entity("#tyr_progression:ronin_allies", target));
+            || RoninFactions.matches(p,target,"allies"));
     }
 
     static boolean ally(ServerPlayer p, LivingEntity target) {
@@ -102,7 +102,7 @@ public final class MartialPaths {
     }
 
     static boolean hostile(ServerPlayer p, LivingEntity target) {
-        return (target instanceof Enemy || Selectors.entity("#tyr_progression:ronin_enemies", target))
+        return (target instanceof Enemy || RoninFactions.matches(p,target,"enemies"))
             && !ally(p, target) && !(target instanceof OwnableEntity o && o.getOwnerUUID() != null)
             && !(target instanceof Mob mob && (TamingRuntime.hasCompanionReceipt(mob) || AberrationPaths.isFragment(mob)))
             && !HunterNativePreyOwnership.excluded(target);

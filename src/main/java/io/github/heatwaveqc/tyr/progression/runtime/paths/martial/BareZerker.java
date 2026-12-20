@@ -126,6 +126,10 @@ public final class BareZerker {
         var s = state(p);
         long time = now(p);
         boolean woad = enabled && time < s.getLong("woad");
+        var miner = MINERS.get(p);
+        if (miner != null && (!enabled || miner.until <= time)) { MINERS.remove(p); miner = null; }
+        modify(p, Attributes.BLOCK_BREAK_SPEED, "bloodmaster",
+            miner != null && miner.applied == time ? MartialRules.miningBonus(miner.haste,rank(p,"bloodmaster")) : 0,true);
         modify(p, Attributes.MAX_HEALTH, "bare", enabled ? 4 * rank(p, "no_armor_no_fear") : 0, false);
         modify(p, Attributes.ARMOR, "woad", woad ? 4 + rank(p, "bloodmaster") : 0, false);
         modify(p, Attributes.ARMOR_TOUGHNESS, "woad", woad ? 2 : 0, false);
@@ -342,14 +346,33 @@ public final class BareZerker {
             PathPowers.reward(p, BARE + "/magic_object", original.toString(), 1);
     }
 
-    /** Provider-only magnitude of an already paid, beneficial personal Neo Vitae spell. */
-    public static double bloodSpell(ServerPlayer p, double paidBeneficialMagnitude) {
-        return paidBeneficialMagnitude * (1 + .2 * rank(p, "bloodmaster"));
+    // Do not persist a paid interval across sessions or transfer it to a different sigil.
+    private record Miner(ItemStack item,long until,long applied,int haste) {}
+    private static final Map<ServerPlayer,Miner> MINERS = new java.util.WeakHashMap<>();
+
+    public static void paidMiner(ServerPlayer p, ItemStack stack, int interval) {
+        if (active(p) && rank(p,"bloodmaster")>0)
+            MINERS.put(p,new Miner(stack,now(p)+interval,-1,0));
     }
 
-    /** Provider-only duration of a finite paid personal EvilCraft blood effect. */
-    public static int bloodDuration(ServerPlayer p, int finiteTicks) {
-        return finiteTicks <= 0 ? finiteTicks : (int)Math.min(Integer.MAX_VALUE, Math.round(finiteTicks * (1 + .3 * rank(p, "hematurgy"))));
+    public static void mining(net.minecraft.world.entity.player.Player actor,ItemStack stack) {
+        if (!(actor instanceof ServerPlayer p)) return;
+        var miner=MINERS.get(p);
+        if (miner==null || stack!=miner.item || now(p)>=miner.until) return;
+        var haste=p.getEffect(MobEffects.DIG_SPEED);
+        if (haste!=null && haste.getDuration()==2)
+            MINERS.put(p,new Miner(stack,miner.until,now(p),haste.getAmplifier()+1));
     }
 
+    public static void pendant(net.minecraft.world.entity.player.Player actor,MobEffectInstance effect,
+                               net.neoforged.neoforge.fluids.FluidStack paid) {
+        if (!(actor instanceof ServerPlayer p) || !active(p) || p.getEffect(effect.getEffect())!=effect
+                || !effect.getEffect().value().isBeneficial()
+                || !io.github.heatwaveqc.tyr.progression.mxp.hooks.EvilCraftPaidBlood.blood(paid)) return;
+        int ticks=MartialRules.bloodDuration(effect.getDuration(),rank(p,"hematurgy"));
+        if(ticks==effect.getDuration())return;
+        ((io.github.heatwaveqc.tyr.progression.mixin.MobEffectDurationAccess)(Object)effect).tmm$setDuration(ticks);
+        p.serverLevel().getChunkSource().broadcastAndSend(p,
+            new net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket(p.getId(),effect,false));
+    }
 }

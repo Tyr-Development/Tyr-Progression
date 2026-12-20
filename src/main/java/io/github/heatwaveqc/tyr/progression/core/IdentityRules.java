@@ -9,6 +9,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
+import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.RoninFactions;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
@@ -102,6 +103,9 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
         return monk.joined()&&monk.completed(DedicatedHuman.UNLIMITED);
     }
 
+    public Set<String> current(ServerPlayer p) {
+        return current(p,ProviderFlags.adminSnapshot(p));
+    }
     private Set<String> current(ServerPlayer p,Snapshot forms) {
         var held=new HashSet<String>();
         for(var row:p.getData(ProgressionAttachments.LEDGER.get()).paths().entrySet()){
@@ -129,11 +133,14 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
                 &&!canUnlockUnlimited(p))return false;
         var held=current(p,forms);
         var requested=local(path);
+        if(RoninFactions.conflict(held,NATIVE.contains(requested) ? "" : requested))return false;
         if(NATIVE.contains(requested))return held.size()<2||combinations.contains(held);
         return permits(held,requested,AberrationPaths.family(p));
     }
     public boolean acquire(ServerPlayer p,Snapshot forms,Form form) {
-        return !unlimited(p)&&permits(current(p,forms),nativeName(form),AberrationPaths.family(p));
+        var held=current(p,forms);
+        return !unlimited(p)&&permits(held,nativeName(form),AberrationPaths.family(p))
+            && !RoninFactions.conflict(held,nativeName(form));
     }
     public static boolean canAscend(ServerPlayer p,String lineage) {
         var rules=PathRegistry.snapshot().access().identities();

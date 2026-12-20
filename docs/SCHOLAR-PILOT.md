@@ -22,6 +22,12 @@ Scholar filters the existing advancement reward to the eight Witchery guidebook 
 
 Bare Zerker’s [magical objects](../src/main/resources/data/tyr_progression/tags/block/magical_objects.json) default to monster spawners, trial spawners and sculk catalysts. The speed bonus applies to tagged blocks. Only tagged block entities observed during initial chunk generation can award MXP on a legal personal harvest. Existing chunks have no reliable original placement evidence.
 
+Rōnin checks scoreboard allies and the entity type tags `tyr_progression:ronin_allies` and `tyr_progression:ronin_enemies`. Supply additional faction evidence with a suffix such as `/gilded` for any active identity in the combination table. A creature type on both sides blocks acquiring that combination in either order. A hostile creature alone does not prove a faction relationship. No enemy roster is assumed.
+
+For Bloodmaster, test a self-bound Neo Vitae Fast Miner sigil after a successful network debit. Haste I contributes 20% normally and 40% at rank five. A free sigil tick without a paid interval, someone else's binding and alchemy arrays do not qualify. For Hematurgy, compare a paid EvilCraft Primed Pendant effect with the same effect from another source. A 270-tick benefit lasts 675 ticks at rank five. Woad uses the standalone armor benefit.
+
+For Hearthkeeper, log out as the cook, eat two identical prepared meals as another player, and log back in as the eligible cook. The server holds one diner reward per recipe, diner and overworld day. A second login must not repeat the reward.
+
 ## Playing the new Paths
 
 For manual enrollment, graduate to Core and use `/tyrprogress enroll tyr_progression:scholar` with the appropriate ID after qualifying. In-world offerings and the two aberration rites enroll directly. Native form trees require their real provider state.

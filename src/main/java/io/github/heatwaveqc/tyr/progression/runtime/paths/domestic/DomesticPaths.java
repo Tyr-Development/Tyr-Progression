@@ -28,6 +28,7 @@ public final class DomesticPaths {
         bus.addListener(Fieldwork::cycle);
         bus.addListener(EventPriority.LOWEST,Kitchen::placed);
         bus.addListener(Kitchen::crafted);
+        bus.addListener(Kitchen::settle);
         bus.addListener(Kitchen::consumed);
         bus.addListener(Kitchen::freeze);
         bus.addListener(EventPriority.LOWEST,Garden::harvest);

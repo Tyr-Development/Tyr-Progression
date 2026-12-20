@@ -10,6 +10,15 @@ final class MartialRules {
 
     private MartialRules() {}
 
+    // Scale only Haste's contribution. Haste I gives 1.20x and reaches 1.40x at rank five.
+    static double miningBonus(int haste,int rank) {
+        return .2 * haste * .2 * rank / (1 + .2 * haste);
+    }
+
+    static int bloodDuration(int ticks, int rank) {
+        return ticks<=0 ? ticks : (int)Math.min(Integer.MAX_VALUE, Math.round(ticks*(1+.3*rank)));
+    }
+
     static double fury(double current, float before, float after) {
         return Math.min(100, current + Math.max(0, before - Math.max(0, after)));
     }

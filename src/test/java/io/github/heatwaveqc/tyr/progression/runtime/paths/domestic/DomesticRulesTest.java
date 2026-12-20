@@ -5,6 +5,18 @@ import org.junit.jupiter.api.Test;
 
 /** Approved household transfer example, rank endpoints, and discovery boundaries. */
 class DomesticRulesTest {
+    @Test void offlineDinersSettleOncePerDishAndDayAcrossReload() {
+        var owner=java.util.UUID.randomUUID();
+        var ledger=new Household(new net.minecraft.nbt.CompoundTag());
+        ledger.remember(owner,"guest/soup/1");
+        ledger.remember(owner,"guest/soup/1");
+        ledger.remember(owner,"guest/soup/2");
+        var loaded=new Household(ledger.save(new net.minecraft.nbt.CompoundTag(),null));
+        assertTrue(loaded.take(java.util.UUID.randomUUID()).isEmpty());
+        assertEquals(java.util.Set.of("guest/soup/1","guest/soup/2"),loaded.take(owner));
+        assertTrue(loaded.take(owner).isEmpty());
+    }
+
     @Test void rankThreeMealPreservesFractionAcrossFiveServings() {
         int carry=0,total=0;
         for (int i=0;i<5;i++) {

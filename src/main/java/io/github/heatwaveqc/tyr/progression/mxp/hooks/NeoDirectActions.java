@@ -60,6 +60,16 @@ public final class NeoDirectActions {
             return result;
         },()->{if(scoped&&player!=null&&NeoSigilPolicy.completionWorld(id,player.level()==level)&&eligible(player,player.level()))emit(player,"ability",id,Evidence.NATIVE_EFFECT_ACCEPTED);});
     }
+    public static void paidMiner(Player player,Level level,ItemStack stack,Object result){
+        if (!(player instanceof ServerPlayer p) || !eligible(player,level)
+                || !"neovitae:fast_miner".equals(sigil(stack.getItem(),stack,level,p,null))) return;
+        var binding=MxpReflect.call(stack.getItem(),"getBinding",stack);
+        if(binding!=null && p.getUUID().equals(MxpReflect.call(binding,"uuid"))
+                && MxpReflect.number(MxpReflect.call(result,"amount"))>0
+                && MxpReflect.call(stack.getItem(),"getDrainInterval",stack,level) instanceof Integer interval && interval>0)
+            io.github.heatwaveqc.tyr.progression.runtime.paths.martial.BareZerker.paidMiner(p,stack,interval);
+    }
+
     public static void accepted(Player player,Level level,boolean accepted){
         if(accepted&&player!=null&&player.level()==level)EFFECT.accept(player,true);
     }
