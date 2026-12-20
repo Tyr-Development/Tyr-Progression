@@ -78,6 +78,10 @@ class UnlimitedMonkRecoveryTest {
                 if(!skill.has("effects"))continue;
                 // #110 mirrors the existing Goety discount and Iron spell-power schedules.
                 String id=skill.get("id").getAsString();
+                if(id.equals("tyr_progression:classic/forceful_palm"))
+                    skill.add("activation",JsonParser.parseString("""
+                        {"mode":"toggle","default_on":true}
+                        """));
                 boolean thrift=id.equals("tyr_progression:classic/inner_thrift")||id.equals("tyr_progression:unlimited/perfect_efficiency");
                 if(thrift||id.equals("tyr_progression:classic/inner_potency")||id.equals("tyr_progression:unlimited/transcendent_potency")){
                     var effects=skill.getAsJsonArray("effects");

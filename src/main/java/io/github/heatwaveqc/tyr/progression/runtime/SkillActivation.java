@@ -29,7 +29,8 @@ public final class SkillActivation {
             var selected=ProgressionApi.mode(p,groupKey(path,spec.exclusiveGroup()),"off");
             return selected.equals(member(skill))?new ActivationSpec.State(Long.MAX_VALUE,0):ActivationSpec.State.empty();
         }
-        return ActivationSpec.State.decode(ProgressionApi.mode(p,key(path,skill),"0/0"));
+        String saved=ProgressionApi.mode(p,key(path,skill),null);
+        return spec==null?ActivationSpec.State.decode(saved):spec.selection(saved);
     }
     private static boolean owned(ServerPlayer p,String path,String skill){return owned(p,path,skill,PathRegistry.snapshot());}
     private static boolean owned(ServerPlayer p,String path,String skill,PathRegistry.Snapshot snapshot){
@@ -77,10 +78,10 @@ public final class SkillActivation {
     }
     /** Scoped operator recovery through the same state owner; does not activate or pay a skill. */
     public static String adminState(ServerPlayer p,String path,String skill){
-        if(PathRegistry.activation(path,skill)==null)throw new IllegalArgumentException("Unknown activation");
         var spec=PathRegistry.activation(path,skill);
+        if(spec==null)throw new IllegalArgumentException("Unknown activation");
         if(!spec.exclusiveGroup().isEmpty())return get(p,path,skill).encode();
-        return ProgressionApi.mode(p,key(path,skill),"0/0");
+        return ProgressionApi.mode(p,key(path,skill),spec.selection(null).encode());
     }
     public static void adminReset(ServerPlayer p,String path,String skill,String expected){
         if(!adminState(p,path,skill).equals(expected))throw new IllegalStateException("Activation changed");
@@ -108,18 +109,22 @@ public final class SkillActivation {
                 stop(p,path.id(),skill.id());
     }
     private static void stop(ServerPlayer p,String path,String skill){
-        var before=get(p,path,skill);
-        if(before.until()==0)return;
         var spec=PathRegistry.activation(path,skill);
-        if(spec!=null&&!spec.exclusiveGroup().isEmpty())
-            ProgressionApi.setMode(p,groupKey(path,spec.exclusiveGroup()),"off");
-        else ProgressionApi.setMode(p,key(path,skill),before.stop().encode());
+        if(spec!=null&&!spec.exclusiveGroup().isEmpty()){
+            if(get(p,path,skill,spec).until()!=0)ProgressionApi.setMode(p,groupKey(path,spec.exclusiveGroup()),"off");
+            return;
+        }
+        // Only stop a saved activation. Never manufacture an opt-out during cleanup.
+        var key=key(path,skill);
+        var before=ActivationSpec.State.decode(ProgressionApi.mode(p,key,null));
+        if(before.until()!=0)ProgressionApi.setMode(p,key,before.stop().encode());
     }
     private static void reconcile(ServerPlayer p,boolean respawning){
         long at=now(p);
         for(var tree:PathRegistry.all().values())for(var skill:tree.skills()){
             var spec=PathRegistry.activation(tree.id(),skill.id());
-            if(spec==null)continue;
+            // Persistent attribute toggles never expire and need no session cleanup.
+            if(spec==null||spec.defaultOn())continue;
             var state=get(p,tree.id(),skill.id());
             if(state.until()==0)continue;
             boolean sessionBound=ActivationHooks.sessionBound(skill);

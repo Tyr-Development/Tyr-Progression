@@ -39,10 +39,13 @@ public final class ClothingApi {
             .anyMatch(ClothingPolicy::augmentationComponent);
         return ClothingPolicy.allows(true,false,stack.getMaxDamage()>0,enchanted,modified,augmented);
     }
+    static boolean blocksUnarmored(ItemStack stack){
+        return !stack.isEmpty()&&!isNonProtective(stack);
+    }
     /** Only standard armor slots are inspected, exactly as the former unarmored rules.
      * Empty-hand, Curios and explicitly empty-slot requirements remain separate. */
     public static boolean isUnarmored(LivingEntity entity){
-        for(ItemStack worn:entity.getArmorSlots())if(!worn.isEmpty()&&!isNonProtective(worn))return false;
+        for(ItemStack worn:entity.getArmorSlots())if(blocksUnarmored(worn))return false;
         return true;
     }
 }
