@@ -45,9 +45,9 @@ public final class VerifiedConsumptionXp {
             if(seen.size()>4096)seen.clear();
             seen.put(key,tick);
             PathDiscoveries progress=player.getData(ProgressionAttachments.PATH_DISCOVERIES.get());
-            if(!progress.contains(path,item)){
-                PathDiscoveries updated=progress.discover(path,item);
-                if(updated!=progress)player.setData(ProgressionAttachments.PATH_DISCOVERIES.get(),updated);
+            PathDiscoveries updated=progress.discover(path,item);
+            if(updated!=progress){
+                player.setData(ProgressionAttachments.PATH_DISCOVERIES.get(),updated);
                 String first=policy.discoveryReplay()?null:"first:"+UUID.nameUUIDFromBytes(
                     (path+"|"+item).getBytes(StandardCharsets.UTF_8));
                 awards.add(TrainingRewards.candidate(policy,"first_consumable",
