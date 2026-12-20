@@ -1,0 +1,57 @@
+{
+  "disciplines": [
+    {
+      "mod": "forbidden_arcanus",
+      "name": "Foundation Cultivation",
+      "independent": true,
+      "skills": [
+        {
+          "id": "draco_arcanus_foundation",
+          "title": "Draco Arcanus Body",
+          "description": "Offer a full Draco Arcanus set to raise your unarmored foundation from 20 to 30 armor. Only the strongest armor foundation applies.",
+          "requires_all": true,
+          "offers": [
+            {"target": "forbidden_arcanus:draco_arcanus_helmet"},
+            {"target": "forbidden_arcanus:draco_arcanus_chestplate"},
+            {"target": "forbidden_arcanus:draco_arcanus_leggings"},
+            {"target": "forbidden_arcanus:draco_arcanus_boots"}
+          ],
+          "effects": [
+            {"type": "attribute", "attribute": "minecraft:generic.armor", "per_rank": 10, "unarmored": true, "params": {"foundation": true}}
+          ]
+        },
+        {
+          "id": "tyr_foundation",
+          "title": "Tyr Body",
+          "description": "Offer a full Tyr set to raise your unarmored foundation from 20 to 37 armor. This replaces the Draco Arcanus bonus if learned.",
+          "requires_all": true,
+          "offers": [
+            {"target": "forbidden_arcanus:tyr_helmet"},
+            {"target": "forbidden_arcanus:tyr_chestplate"},
+            {"target": "forbidden_arcanus:tyr_leggings"},
+            {"target": "forbidden_arcanus:tyr_boots"}
+          ],
+          "effects": [
+            {"type": "attribute", "attribute": "minecraft:generic.armor", "per_rank": 17, "unarmored": true, "params": {"foundation": true}}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "rootsclassic",
+      "name": "Foundation Cultivation",
+      "independent": true,
+      "skills": [
+        {
+          "id": "engraved_foundation",
+          "title": "Engraved Fist",
+          "description": "Offer an Engraved Blade to raise the unarmed weapon foundation from 8 to 12 damage. Your mastered Classic strike reaches 24 before further bonuses.",
+          "offers": [{"target": "rootsclassic:engraved_blade"}],
+          "effects": [
+            {"type": "attribute", "attribute": "minecraft:generic.attack_damage", "per_rank": 4, "empty_hand": true, "unarmored": true, "params": {"foundation": true}}
+          ]
+        }
+      ]
+    }
+  ]
+}

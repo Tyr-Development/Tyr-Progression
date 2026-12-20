@@ -1,0 +1,243 @@
+{
+  "disciplines": [
+    {
+      "mod": "astralsorcery",
+      "name": "Astral Sorcery",
+      "skills": [
+        {
+          "id": "iridescent_sight",
+          "title": "Iridescent Sight",
+          "description": "Offer an Iridescent Crystal Pickaxe. Select this sense to find nearby ores within twelve blocks while unarmored and empty-handed.",
+          "offers": [{"target": "astralsorcery:iridescent_crystal_pickaxe"}],
+          "activation": {"mode": "toggle", "exclusive_group": "tyr_progression:ore_sense"},
+          "effects": [
+            {"type": "ore_sense", "target": "#c:ores", "per_rank": 12, "empty_hand": true, "unarmored": true}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "hexerei",
+      "name": "Hexerei",
+      "skills": [
+        {
+          "id": "witch_kinship",
+          "title": "Witch’s Kinship",
+          "description": "Offer a witch hat, robe and boots. While you are unarmored, witches recognize you as kin and stop targeting you.",
+          "requires_all": true,
+          "offers": [
+            {"target": "hexerei:witch_helmet"},
+            {"target": "hexerei:witch_chestplate"},
+            {"target": "hexerei:witch_boots"}
+          ],
+          "effects": [
+            {"type": "faction_neutrality", "target": "minecraft:witch", "unarmored": true}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "witchery",
+      "name": "Witchery",
+      "skills": [
+        {
+          "id": "arthana_palm",
+          "title": "Arthana Palm",
+          "description": "Offer an Arthana. Toggle its spectral harvest to give direct barehanded kills of undead the blade’s native chance to yield spectral dust.",
+          "offers": [{"target": "witchery:arthana"}],
+          "activation": {"mode": "toggle"},
+          "effects": [
+            {"type": "arthana_soul_harvest", "per_rank": 1, "params": {"attack_mode": "fist"}}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "forbidden_arcanus",
+      "name": "Forbidden & Arcanus",
+      "independent": true,
+      "skills": [
+        {
+          "id": "aureal_current",
+          "title": "Aureal Current",
+          "description": "Offer a Magic Wand, then a bottle of Aureal, to improve natural Aureal recovery while unarmored.",
+          "offers": [
+            {"target": "forbidden_arcanus:magic_wand"},
+            {"target": "forbidden_arcanus:aureal_bottle"}
+          ],
+          "inherit": "eternal_wellspring"
+        },
+        {
+          "id": "spectral_eye",
+          "title": "Spectral Eye",
+          "description": "Offer a Spectral Eye Amulet. Toggle Spectral Vision to see the outlines of creatures susceptible to it.",
+          "offers": [{"target": "forbidden_arcanus:spectral_eye_amulet"}],
+          "activation": {"mode": "toggle"},
+          "effects": [
+            {"type": "permanent_buff", "unarmored": true, "params": {"effect": "forbidden_arcanus:spectral_vision"}}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "theurgy",
+      "name": "Theurgy",
+      "independent": true,
+      "skills": [
+        {
+          "id": "iron_divination",
+          "title": "Iron Divination",
+          "description": "Offer a stone divination rod and an iron ore sample. Select this sense to locate iron ores within twelve blocks.",
+          "requires_all": true,
+          "offers": [{"target": "theurgy:divination_rod_t1"}, {"target": "#c:ores/iron"}],
+          "activation": {"mode": "toggle", "exclusive_group": "tyr_progression:ore_sense"},
+          "effects": [
+            {"type": "ore_sense", "target": "#c:ores/iron", "per_rank": 12, "unarmored": true, "empty_hand": true}
+          ]
+        },
+        {
+          "id": "gold_divination",
+          "title": "Gold Divination",
+          "description": "Offer an iron divination rod and a gold ore sample. Select this sense to locate gold ores within twelve blocks.",
+          "requires_all": true,
+          "offers": [{"target": "theurgy:divination_rod_t2"}, {"target": "#c:ores/gold"}],
+          "activation": {"mode": "toggle", "exclusive_group": "tyr_progression:ore_sense"},
+          "effects": [
+            {"type": "ore_sense", "target": "#c:ores/gold", "per_rank": 12, "unarmored": true, "empty_hand": true}
+          ]
+        },
+        {
+          "id": "diamond_divination",
+          "title": "Diamond Divination",
+          "description": "Offer an iron divination rod and a diamond ore sample. Select this sense to locate diamond ores within twelve blocks.",
+          "requires_all": true,
+          "offers": [{"target": "theurgy:divination_rod_t2"}, {"target": "#c:ores/diamond"}],
+          "activation": {"mode": "toggle", "exclusive_group": "tyr_progression:ore_sense"},
+          "effects": [
+            {"type": "ore_sense", "target": "#c:ores/diamond", "per_rank": 12, "unarmored": true, "empty_hand": true}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "rootsclassic",
+      "name": "Roots Classic",
+      "skills": [
+        {
+          "id": "terra_reservoir",
+          "title": "Terra Reservoir",
+          "description": "Offer a Crystal Staff to expand the Terra you can hold while unarmored.",
+          "offers": [{"target": "rootsclassic:crystal_staff"}],
+          "inherit": "boundless_reservoir"
+        },
+        {
+          "id": "terra_wellspring",
+          "title": "Terra Wellspring",
+          "description": "Offer a Runic Focus, then a Charged Runic Focus, to improve natural Terra recovery.",
+          "offers": [{"target": "rootsclassic:runic_focus"}, {"target": "rootsclassic:charged_runic_focus"}],
+          "inherit": "eternal_wellspring"
+        },
+        {
+          "id": "terra_thrift",
+          "title": "Terra Thrift",
+          "description": "Offer spell powder to spend less Terra when casting with a staff.",
+          "offers": [{"target": "rootsclassic:spell_powder"}],
+          "inherit": "perfect_efficiency"
+        },
+        {
+          "id": "sylvan_potency",
+          "title": "Sylvan Potency",
+          "description": "Offer the complete Sylvan set to strengthen staff spells while unarmored.",
+          "requires_all": true,
+          "offers": [
+            {"target": "rootsclassic:sylvan_hood"},
+            {"target": "rootsclassic:sylvan_robe"},
+            {"target": "rootsclassic:sylvan_tunic"},
+            {"target": "rootsclassic:sylvan_boots"}
+          ],
+          "inherit": "transcendent_potency"
+        },
+        {
+          "id": "wildwood_renewal",
+          "title": "Wildwood Renewal",
+          "description": "Offer the complete Wildwood set to recover 0.32 health per second while injured and unarmored.",
+          "requires_all": true,
+          "offers": [
+            {"target": "rootsclassic:wildwood_mask"},
+            {"target": "rootsclassic:wildwood_plate"},
+            {"target": "rootsclassic:wildwood_leggings"},
+            {"target": "rootsclassic:wildwood_boots"}
+          ],
+          "effects": [
+            {"type": "delayed_regeneration", "per_rank": 0.32, "unarmored": true, "params": {"interval_ticks": 20, "after_damage_ticks": 0}}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "psi",
+      "name": "Psi",
+      "skills": [
+        {
+          "id": "psi_reservoir",
+          "title": "Psionic Reservoir",
+          "description": "Offer a CAD, then basic, extended and ultradense CAD batteries to deepen your personal Psi reserve while unarmored.",
+          "offers": [
+            {"target": "psi:cad"},
+            {"target": "psi:cad_battery_basic"},
+            {"target": "psi:cad_battery_extended"},
+            {"target": "psi:cad_battery_ultradense"}
+          ],
+          "inherit": "boundless_reservoir"
+        },
+        {
+          "id": "psi_recovery",
+          "title": "Psionic Recovery",
+          "description": "Offer basic, overclocked and hyperclocked CAD cores to improve Psi recovery outside your casting delay.",
+          "offers": [
+            {"target": "psi:cad_core_basic"},
+            {"target": "psi:cad_core_overclocked"},
+            {"target": "psi:cad_core_hyperclocked"}
+          ],
+          "inherit": "eternal_wellspring"
+        }
+      ]
+    },
+    {
+      "mod": "hexcasting",
+      "name": "Hexcasting",
+      "skills": [
+        {
+          "id": "hex_staff",
+          "title": "Intrinsic Staff",
+          "description": "Offer a staff. Select this focus and right-click open air with an empty main hand to draw on the native grid. Sneak to reset. Casting consumes real Media.",
+          "offers": [{"target": "#hexcasting:staves"}],
+          "activation": {"mode": "toggle", "exclusive_group": "tyr_progression:intrinsic_focus"},
+          "effects": [
+            {"type": "path_power", "params": {"power": "monk/hex_staff"}, "empty_hand": true, "unarmored": true, "per_rank": 1}
+          ]
+        },
+        {
+          "id": "packaged_hex_timing",
+          "title": "Recurrent Patterns",
+          "description": "Offer a Cypher, Trinket and Artifact to shorten the cooldown of packaged hexes. You still supply Media and cast the stored patterns.",
+          "offers": [
+            {"target": "hexcasting:cypher"},
+            {"target": "hexcasting:trinket"},
+            {"target": "hexcasting:artifact"}
+          ],
+          "inherit": "arcane_mastery"
+        },
+        {
+          "id": "inner_phial",
+          "title": "Inner Phial",
+          "description": "Take in a phial’s capacity and remaining Media. Offering a larger one replaces both. Use Recharge on dropped Media with no rechargeable item in either hand.",
+          "offers": [{"target": "hexcasting:battery"}],
+          "effects": [
+            {"type": "path_power", "params": {"power": "monk/inner_phial"}, "unarmored": true, "per_rank": 1}
+          ]
+        }
+      ]
+    }
+  ]
+}

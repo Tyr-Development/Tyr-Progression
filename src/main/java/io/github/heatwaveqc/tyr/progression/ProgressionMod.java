@@ -44,6 +44,8 @@ public final class ProgressionMod {
         ProgressionAttachments.ATTACHMENTS.register(modBus);
         VirtualElytra.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.WallClimbing.register();
+        io.github.heatwaveqc.tyr.progression.runtime.ApothicTechniques.register();
+        io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.register();
         io.github.heatwaveqc.tyr.progression.runtime.HoverRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.AppearanceRuntime.register();
         HunterItems.ITEMS.register(modBus);

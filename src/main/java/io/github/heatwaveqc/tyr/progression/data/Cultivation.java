@@ -1,0 +1,220 @@
+package io.github.heatwaveqc.tyr.progression.data;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+
+/** Assembles the installed disciplines into the existing Monk Path before validation and publication. */
+public final class Cultivation {
+    private static final String ROOT = "tyr_progression:unlimited/";
+    private static final String GRADUATION = "tyr_progression:classic/unlimited_unlocked";
+    private static final String GRAND_MASTER = ROOT + "grand_master_of_flowers";
+    private static final Set<String> SHARED = Set.of("boundless_reservoir", "eternal_wellspring",
+            "transcendent_potency", "perfect_efficiency", "arcane_mastery");
+    private Cultivation() {}
+
+    /** No provider classes are linked. An operator may replace individual bundled modules by name. */
+    public static void assemble(JsonObject path, JsonArray modules, Path directory, Function<String,String> version)
+            throws IOException {
+        var skills = path.getAsJsonArray("skills");
+        var templates = new HashMap<String,JsonObject>();
+        for (var entry : skills) {
+            var skill = entry.getAsJsonObject();
+            String id = skill.get("id").getAsString();
+            if (id.startsWith(ROOT) && skill.get("base_cost").getAsInt() > 0) {
+                templates.put(id.substring(ROOT.length()), skill);
+                skill.addProperty("legacy_paid_skill", id);
+            }
+        }
+        if (version.apply("apotheosis") == null) {
+            skills.asList().removeIf(e -> e.getAsJsonObject().get("id").getAsString().startsWith(ROOT));
+            path.getAsJsonArray("milestones").asList().removeIf(e -> {
+                String id=e.getAsJsonObject().get("id").getAsString();
+                return id.startsWith(ROOT)||id.equals(GRADUATION);
+            });
+            path.remove("mastery_completion");
+            path.remove("advancement_criterion_grants");
+            return;
+        }
+        skills.asList().removeIf(e -> SHARED.stream().anyMatch(name ->
+                (ROOT + name).equals(e.getAsJsonObject().get("id").getAsString())));
+        var major = new ArrayList<List<String>>();
+        var names = new HashSet<String>();
+        var inherited = new HashSet<String>();
+        for (var module : modules) {
+            String name = module.getAsString();
+            if (!name.matches("[a-z0-9_-]+") || !names.add(name))
+                throw new IllegalArgumentException("Invalid or duplicate cultivation module " + name);
+            if (name.equals("ars") && !"5.14.0".equals(version.apply("ars_nouveau"))) continue;
+            var file = directory.resolve(name + ".json");
+            var bundled = "/config/tyr_progression/cultivation/" + name + ".json";
+            try (var input = Files.exists(file) ? Files.newInputStream(file) : Cultivation.class.getResourceAsStream(bundled)) {
+                if (input == null) throw new IOException("Missing cultivation module " + file);
+                var config = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
+                if (name.equals("realms") && (!config.has("realm_offerings") || config.getAsJsonArray("realm_offerings").size()!=5)
+                        || name.equals("practice") && !config.has("practice"))
+                    throw new IllegalArgumentException("Incomplete cultivation module " + name);
+                if (config.has("realm_offerings")) {
+                    path.add("realm_offerings", config.get("realm_offerings"));
+                    RealmOfferings.apply(path);
+                }
+                if (config.has("practice")) PracticeRanks.apply(path, config, version.apply("artifacts") != null);
+                if (config.has("disciplines")) for (var row : config.getAsJsonArray("disciplines"))
+                    discipline(path, row.getAsJsonObject(), templates, major, inherited, version);
+            }
+        }
+        if (!names.containsAll(Set.of("realms","practice")))
+            throw new IllegalArgumentException("Unlimited requires realm challenges and practice");
+        capstone(path, templates.get("grand_master_of_flowers"), major);
+        for (var skill : templates.values())
+            if (skills.contains(skill) && !skill.has("auto_achievements"))
+                throw new IllegalArgumentException("Unconverted paid skill " + skill.get("id"));
+    }
+
+    private static void discipline(JsonObject path, JsonObject row, Map<String,JsonObject> templates,
+            List<List<String>> major, Set<String> inherited, Function<String,String> version) {
+        String mod = row.get("mod").getAsString();
+        String installed=version.apply(mod);
+        if (installed == null) return;
+        // Only gate integrations with a specific native callback or item implementation.
+        boolean supported = switch (mod) {
+            case "witchery" -> io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.arthanaSupported(installed);
+            case "rootsclassic" -> installed.equals("1.21.1-1.5.10");
+            case "hexcasting" -> installed.equals("0.11.1-19+neoforge.1.21.1");
+            case "occultism" -> installed.equals("1.227.0");
+            case "botania" -> installed.equals("3.0.1");
+            case "apothic_enchanting" -> EnchantingProviderPolicy.techniques(version);
+            default -> true;
+        };
+        if (!supported) return;
+        String name = row.get("name").getAsString();
+        var required = new ArrayList<String>();
+        boolean independent = row.has("independent") && row.get("independent").getAsBoolean();
+        for (var entry : row.getAsJsonArray("skills")) {
+            var skill = entry.getAsJsonObject().deepCopy();
+            String namespace = skill.has("namespace") ? skill.remove("namespace").getAsString() : mod;
+            if (version.apply(namespace) == null) continue;
+            String id = ROOT + skill.get("id").getAsString();
+            skill.addProperty("id", id);
+            skill.addProperty("lane", name);
+            skill.addProperty("phase", "unlimited");
+            skill.addProperty("base_cost", 0);
+            var offers = skill.remove("offers").getAsJsonArray();
+            boolean all = skill.has("requires_all") && skill.remove("requires_all").getAsBoolean();
+            String previous = required.isEmpty() || independent ? GRADUATION : required.getFirst();
+            var receipts = new JsonArray();
+            int i = 0;
+            for (var price : offers) {
+                var criterion = price.getAsJsonObject();
+                if (!criterion.has("event")) criterion.addProperty("event", "offer_item");
+                if (!criterion.has("count")) criterion.addProperty("count", 1);
+                String receipt = id + "_" + (++i);
+                var deed = milestone(receipt, previous, skill.get("title").getAsString(), criterion);
+                var frontier = new JsonObject();
+                frontier.addProperty("type", "advancement");
+                frontier.addProperty("id", "apotheosis:progression/frontier");
+                deed.add("eligibility", frontier);
+                path.getAsJsonArray("milestones").add(deed);
+                if (!all || i == offers.size()) receipts.add(receipt);
+                previous = receipt;
+            }
+            if (receipts.isEmpty()) throw new IllegalArgumentException("Missing challenge for " + id);
+            skill.add("auto_achievements", receipts);
+            skill.addProperty("max_rank", receipts.size());
+            if (skill.has("inherit")) {
+                String key = skill.remove("inherit").getAsString();
+                if (!SHARED.contains(key) || !inherited.add(namespace + ":" + key))
+                    throw new IllegalArgumentException("Unknown or duplicate discipline benefit " + key);
+                var template = templates.get(key);
+                var effects = new JsonArray();
+                for (var item : template.getAsJsonArray("effects")) {
+                    var effect = item.getAsJsonObject().deepCopy();
+                    var target = effect.get(effect.has("attribute") ? "attribute" : "target");
+                    if (!target.getAsString().startsWith(namespace + ":")) continue;
+                    effect.addProperty("per_rank", effect.get("per_rank").getAsDouble() * .8);
+                    effects.add(effect);
+                }
+                if (effects.isEmpty()) throw new IllegalArgumentException("No native effect for " + id);
+                skill.add("effects", effects);
+                skill.add("legacy_paid_skill", template.get("id"));
+                skill.add("max_rank", template.get("max_rank"));
+            }
+            path.getAsJsonArray("skills").add(skill);
+            required.add(previous);
+        }
+        if (required.isEmpty()) return;
+        var lanes = path.getAsJsonArray("lane_order");
+        if (!lanes.contains(new com.google.gson.JsonPrimitive(name))) lanes.add(name);
+        if (row.has("major") && row.get("major").getAsBoolean()) major.add(List.copyOf(required));
+    }
+
+    private static JsonObject milestone(String id, String previous, String title, JsonObject criterion) {
+        var deed = new JsonObject();
+        deed.addProperty("id", id);
+        deed.addProperty("title", title);
+        deed.addProperty("strict_order", true);
+        var after = new JsonArray();
+        after.add(previous);
+        deed.add("after", after);
+        var criteria = new JsonArray();
+        criteria.add(criterion);
+        deed.add("criteria", criteria);
+        return deed;
+    }
+
+    private static void capstone(JsonObject path, JsonObject skill, List<List<String>> major) {
+        if (skill == null) return;
+        skill.remove("rank_purchase_when");
+        skill.remove("rank_invested_requirements");
+        skill.addProperty("base_cost", 0);
+        skill.addProperty("description", (major.size() < 4
+                ? "Complete every available major discipline and reach Pinnacle."
+                : "Complete any four major magic disciplines.") + " Gain free flight and emergency rescue.");
+        var receipts = new JsonArray();
+        receipts.add(GRAND_MASTER);
+        skill.add("auto_achievements", receipts);
+        var criterion = new JsonObject();
+        criterion.addProperty("event", "external");
+        criterion.addProperty("target", GRAND_MASTER);
+        path.getAsJsonArray("milestones").add(milestone(GRAND_MASTER, GRADUATION, "Grand Master of Flowers", criterion));
+        var groups = new JsonArray();
+        for (var discipline : major) {
+            var keys = new JsonArray();
+            discipline.forEach(keys::add);
+            groups.add(keys);
+        }
+        path.add("discipline_mastery", groups);
+    }
+
+    /** A completion is permanent even after reconfiguration. Only installed disciplines count toward a new one. */
+    public record Mastery(List<List<String>> groups) {
+        static Mastery read(JsonArray groups) {
+            var result = new ArrayList<List<String>>();
+            for (var group : groups) {
+                var ids = new ArrayList<String>();
+                group.getAsJsonArray().forEach(key -> ids.add(key.getAsString()));
+                result.add(List.copyOf(ids));
+            }
+            return new Mastery(List.copyOf(result));
+        }
+        public boolean meets(List<String> receipts, boolean pinnacle) {
+            if (groups.size() < 4 && !pinnacle) return false;
+            var done = new HashSet<>(receipts);
+            return groups.stream().filter(done::containsAll).count() >= Math.min(4, groups.size());
+        }
+        public String receipt() { return GRAND_MASTER; }
+    }
+}

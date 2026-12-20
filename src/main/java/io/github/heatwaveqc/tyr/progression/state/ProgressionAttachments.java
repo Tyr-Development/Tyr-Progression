@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.state;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -17,6 +18,9 @@ public final class ProgressionAttachments {
     public static final Supplier<AttachmentType<Modes>> PLAYER_MODES =
         ATTACHMENTS.register("player_modes", () -> AttachmentType.builder(Modes::empty)
             .serialize(Modes.CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<ItemStack>> INNER_PHIAL =
+        ATTACHMENTS.register("inner_phial", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
+            .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<Discoveries>> FOOD_HISTORY =
         ATTACHMENTS.register("food_history", () -> AttachmentType.builder(Discoveries::empty)
             .serialize(Discoveries.CODEC).copyOnDeath().build());

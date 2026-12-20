@@ -1,0 +1,24 @@
+{
+  "realm_offerings": [
+    {
+      "realm": "frontier", "name": "Complete Frontier", "item": "apotheosis:mysterious_scrap_metal", "count": 5,
+      "description": "Offer five Mysterious Scrap Metal in place of common equipment. You must also graduate from Newbie."
+    },
+    {
+      "realm": "ascent", "name": "Complete Ascent", "item": "apotheosis:timeworn_fabric", "count": 5,
+      "description": "After Frontier, offer five Timeworn Fabric in place of uncommon equipment. Defeat an Apothic Invader to complete Ascent."
+    },
+    {
+      "realm": "summit", "name": "Complete Summit", "item": "apotheosis:luminous_crystal_shard", "count": 5,
+      "description": "After Ascent, offer five Luminous Crystal Shards in place of rare equipment. Defeat the Wither to complete Summit."
+    },
+    {
+      "realm": "pinnacle", "name": "Complete Pinnacle", "item": "apotheosis:arcane_sands", "count": 5,
+      "description": "After Summit, offer five Arcane Sands in place of epic equipment. Defeat the Ender Dragon to complete Pinnacle."
+    },
+    {
+      "realm": "mythic", "name": "Mythic Mastery", "item": "apotheosis:godforged_pearl", "count": 5,
+      "description": "After Pinnacle, offer five Godforged Pearls to master Mythic equipment within that realm."
+    }
+  ]
+}

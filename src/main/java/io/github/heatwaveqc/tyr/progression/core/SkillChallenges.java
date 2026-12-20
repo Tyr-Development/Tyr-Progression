@@ -1,0 +1,96 @@
+package io.github.heatwaveqc.tyr.progression.core;
+
+import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.model.Definition.Milestone;
+import io.github.heatwaveqc.tyr.progression.state.Track;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Per-menu projection of unfinished rank deeds, including explicit, single-stack sacrifices. */
+public final class SkillChallenges {
+    private final Map<String,Milestone> deeds = new HashMap<>();
+    private final Set<String> done;
+    private final Set<String> bound = new HashSet<>();
+    private final Track state;
+
+    public SkillChallenges(Definition.Path path, Track state, Set<String> achievements, Collection<List<String>> bindings) {
+        this.state = state;
+        done = new HashSet<>(state.milestones());
+        done.addAll(achievements);
+        bindings.forEach(bound::addAll);
+        for (var deed : path.milestones()) deeds.put(deed.id(), deed);
+    }
+
+    public static boolean isOffering(String event) {
+        return event.equals("offer_item") || event.equals("offer_book");
+    }
+
+    /** A price is never a passive observation or a source of currency. */
+    public static void validate(Milestone deed) {
+        for (var cost : deed.criteria()) {
+            if (!isOffering(cost.event())) continue;
+            boolean book = cost.event().equals("offer_book");
+            if (deed.criteria().size() != 1 || deed.xp() != 0 || deed.points() != 0 || deed.fixedRewardXp() != 0
+                    || cost.selector().equals("*") || book && cost.selector().startsWith("#")
+                    || cost.count() < 1 || cost.count() > (book ? 255 : 99) || deed.id().length() > 128)
+                throw new IllegalArgumentException("Invalid offering challenge " + deed.id());
+        }
+    }
+
+    /** Follow unfinished prerequisite payments, e.g. each band of a two-band initiation.
+     * Never skip across an unfinished ordinary trial to consume a later payment. */
+    public Milestone next(List<String> ranks) {
+        for (String id : ranks) {
+            if (done.contains(id)) continue;
+            var deed = deeds.get(id);
+            if (deed == null) continue;
+            while (!done.containsAll(deed.after())) {
+                var parent = deed.after().stream().filter(key -> !done.contains(key)).findFirst().orElseThrow();
+                var earlier = deeds.get(parent);
+                if (earlier == null || bound.contains(parent) || !isOffering(earlier.criteria().getFirst().event())) break;
+                deed = earlier;
+            }
+            return deed;
+        }
+        return null;
+    }
+
+    public boolean payable(Milestone deed) {
+        return state.joined() && deed != null && isOffering(deed.criteria().getFirst().event())
+                && !done.contains(deed.id()) && done.containsAll(deed.after());
+    }
+
+    /** Item count or minimum stored enchantment level. A book always costs exactly one. */
+    public static int payment(Definition.Criterion cost, int heldCount, boolean itemMatches, int bookLevel) {
+        return switch (cost.event()) {
+            case "offer_item" -> itemMatches && heldCount >= cost.count() ? cost.count() : 0;
+            case "offer_book" -> heldCount > 0 && bookLevel >= cost.count() ? 1 : 0;
+            default -> 0;
+        };
+    }
+
+    public String describe(Milestone deed) {
+        for (String id : deed.after()) {
+            var prerequisite = deeds.get(id);
+            if (!done.contains(id) && prerequisite != null && !prerequisite.title().isBlank())
+                return "Requires " + prerequisite.title();
+        }
+        var first = deed.criteria().getFirst();
+        if (first.event().equals("offer_book"))
+            return "Main hand • Book level " + first.count() + "+ • " + first.selector();
+        if (first.event().equals("offer_item"))
+            return "Main hand • " + first.count() + " × " + first.selector();
+        String title = deed.title().isBlank() ? first.event().replace('_', ' ') + " " + first.selector() : deed.title();
+        for (int i = 0; i < deed.criteria().size(); i++) {
+            var criterion = deed.criteria().get(i);
+            int current = state.criterionCount(ProgressionMath.counterKey(deed.id(), i));
+            if (current < criterion.count())
+                return title + " (" + current + "/" + criterion.count() + ")";
+        }
+        return title;
+    }
+}

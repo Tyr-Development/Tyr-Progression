@@ -27,7 +27,7 @@ final class ReactiveNative {
     }
     static void heal(ServerPlayer p,LivingEntity target,float damage,String id,int rank,ReactivePolicy.Heal c){
         if(!ProcRuntime.roll(p,id,c.proc().cooldown(),c.proc().chance()))return;
-        double n=c.healing(rank,target.getMaxHealth(),damage);
+        double n=c.healing(rank,target.getMaxHealth(),damage,p.getMaxHealth());
         if(n>0)p.heal((float)n);
     }
     static void counter(ServerPlayer p,LivingEntity attacker,LivingDamageEvent.Post event,String id,int rank,ReactivePolicy.Counter c){

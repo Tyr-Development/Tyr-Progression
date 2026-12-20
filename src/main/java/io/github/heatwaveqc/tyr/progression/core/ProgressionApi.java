@@ -1,9 +1,14 @@
 package io.github.heatwaveqc.tyr.progression.core;
 
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
+import io.github.heatwaveqc.tyr.progression.data.ChannelConfig;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import io.github.heatwaveqc.tyr.progression.data.XpSourceRouting;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.runtime.SourceCooldownRuntime;
+import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.Discoveries;
 import io.github.heatwaveqc.tyr.progression.state.Modes;
@@ -196,6 +201,56 @@ public final class ProgressionApi {
         return true;
     }
 
+    /** The request identifies one displayed deed, never an item, level, price or reward.
+     * Re-resolve it against the live Path so a duplicate request cannot pay the next rank. */
+    public static boolean offer(ServerPlayer player, String pathId, String skillId, String deedId) {
+        if (!eligibleEarner(player)) return false;
+        var path = PathRegistry.get(pathId);
+        var skill = path == null ? null : path.skill(skillId);
+        if (skill == null || !PathRegistry.skillEligible(player, pathId, skillId)) return false;
+        var before = player.getData(ProgressionAttachments.LEDGER.get());
+        var state = track(player, pathId);
+        boolean phial = HexPhial.matches(pathId, skillId);
+        if (phial && HexPhial.REPLACE.equals(deedId)) {
+            if (!state.joined() || state.skillRank(skillId) < 1 || !HexPhial.bind(player)) return false;
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
+        var challenges = new SkillChallenges(path, state, before.economy().achievements(), PathRegistry.config().achievements().values());
+        var ranks = PathRegistry.config().achievements().getOrDefault(new ChannelConfig.SkillKey(pathId,skillId), List.of());
+        var deed = challenges.next(ranks);
+        if (!challenges.payable(deed) || !deed.id().equals(deedId)
+                || state.skillRank(skillId) >= skill.maxRank()
+                || !ProgressionMath.meetsPrerequisites(path, state, skill)
+                || !PathRegistry.milestoneEligible(player, pathId, deedId)) return false;
+
+        ItemStack hand = player.getMainHandItem();
+        var cost = deed.criteria().getFirst();
+        int level = 0;
+        if (cost.event().equals("offer_book") && hand.is(Items.ENCHANTED_BOOK)) {
+            for (var entry : hand.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
+                if (entry.getKey().unwrapKey().filter(key -> key.location().toString().equals(cost.selector())).isPresent())
+                    level = entry.getIntValue();
+            }
+        }
+        int count = SkillChallenges.payment(cost, hand.getCount(),
+                cost.event().equals("offer_item") && Selectors.item(cost.selector(), hand), level);
+        if (count == 0) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(challenges.describe(deed)), true);
+            return false;
+        }
+        // Prepare the immutable result before consuming. No callbacks or external rewards between writes.
+        var earned = before.get(pathId).withCounter(ProgressionMath.counterKey(deedId, 0), cost.count());
+        var next = before.with(pathId, ProgressionMath.completeMilestone(earned, deed))
+                .withEconomy(before.economy().withAchievement(deedId), PathRegistry.economyCatalog());
+        if (phial && (count != 1 || !HexPhial.bind(player))) return false;
+        hand.shrink(count);
+        player.setData(ProgressionAttachments.LEDGER.get(), next);
+        player.getInventory().setChanged();
+        return true;
+    }
+
     public static boolean respec(ServerPlayer player, String pathId) {
         Definition.Path path = PathRegistry.get(pathId);
         var channel=PathRegistry.channel(pathId);
@@ -366,7 +421,13 @@ public final class ProgressionApi {
             if (!state.joined()) continue;
 
             // Use the state at signal start: a single action cannot advance two strict steps.
+            // Only evaluate native predicates on reachable steps. A long ordered
+            // practice chain has just one unfinished step eligible at a time.
+            var completed = new java.util.HashSet<>(initial.milestones());
             var allowedMilestones=path.milestones().stream()
+                .filter(m -> !completed.contains(m.id()) && (!m.strictOrder() || completed.containsAll(m.after())))
+                // Even a replayed counter or a matching gameplay signal cannot settle a sacrifice.
+                .filter(m -> !SkillChallenges.isOffering(m.criteria().getFirst().event()))
                 .filter(m->eligibleMilestone.test(path,m)&&PathRegistry.milestoneEligible(player,path.id(),m.id()))
                 .map(Definition.Milestone::id).collect(java.util.stream.Collectors.toUnmodifiableSet());
             state = ProgressionMath.collectMilestoneCriteria(path,initial,signal,m->allowedMilestones.contains(m.id()));

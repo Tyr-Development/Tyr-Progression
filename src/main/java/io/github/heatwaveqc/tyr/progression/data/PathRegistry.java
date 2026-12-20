@@ -142,7 +142,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         static GateKey entry(String path){return new GateKey(path,"",-3);}
     }
     public record FoodRite(FoodRiteSpec spec,Condition<ServerPlayer> conditions){}
-    public record MasteryCompletion(String milestone,String event,Condition<ServerPlayer> condition){}
+    public record MasteryCompletion(String milestone,String event,Condition<ServerPlayer> condition,
+                                    Cultivation.Mastery disciplines){}
     public static NativePhysiologyPolicy.Rules nativeCompatibilityRules(){return snapshot().access().nativeCompatibility();}
     public static boolean canCoexist(String first,String second){
         var s=snapshot();return s.access().compatibility().canCoexist(s.paths(),first,second);
@@ -296,6 +297,15 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                         if(!base.has(field))base.add(field,new com.google.gson.JsonArray());
                         base.getAsJsonArray(field).addAll(row.getAsJsonArray(field));
                     }
+                    if(row.has("cultivation")){
+                        try {
+                            Cultivation.assemble(base, row.getAsJsonArray("cultivation"), directory.resolveSibling("cultivation"),
+                                    mod -> net.neoforged.fml.ModList.get().getModContainerById(mod)
+                                            .map(c -> c.getModInfo().getVersion().toString()).orElse(null));
+                        } catch(java.io.IOException ex) {
+                            throw new IllegalArgumentException("Cannot read cultivation data",ex);
+                        }
+                    }
                     merged.put(key,base);
                 } else if (merged.putIfAbsent(key, row) != null)
                     throw new IllegalArgumentException("Duplicate configured and datapack Path " + id);
@@ -412,7 +422,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                         &&m.criteria().getFirst().event().equals("external")&&m.criteria().getFirst().selector().equals(event)
                         &&m.criteria().getFirst().count()==1&&m.xp()==0&&m.points()==0&&m.fixedRewardXp()==0))
                         throw new IllegalArgumentException("Mastery completion must match a zero-reward external milestone");
-                    completions.put(path.id(),new MasteryCompletion(milestone,event,Eligibility.parse(completion.get("when"))));
+                    completions.put(path.id(),new MasteryCompletion(milestone,event,Eligibility.parse(completion.get("when")),
+                            raw.has("discipline_mastery") ? Cultivation.Mastery.read(raw.getAsJsonArray("discipline_mastery")) : null));
                 }
                 var timer=TimedEnrollment.parse(raw);
                 if(timer!=null)timed.put(path.id(),timer);

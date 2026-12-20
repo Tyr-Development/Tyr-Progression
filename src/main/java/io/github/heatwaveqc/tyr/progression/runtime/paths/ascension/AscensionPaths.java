@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.runtime.paths.ascension;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.ChannelEngine;
 import io.github.heatwaveqc.tyr.progression.core.IdentityRules;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.data.Eligibility;
@@ -215,9 +216,9 @@ public final class AscensionPaths {
             || learned.size() == 2 && PAIRS.stream().noneMatch(pair ->
                 learned.containsAll(List.of(pair.split("_"))) && pairMastered(track, pair)))
             return reject(p, "Master the foundation, all learned lineages and the current pair first.");
-        var monk = ProgressionApi.track(p, "tyr_progression:monk");
-        if (monk.joined() && PathRegistry.get("tyr_progression:monk").skills().stream()
-                .filter(s -> s.baseCost() > 0).mapToInt(s -> monk.skillRank(s.id())).sum() < 125)
+        var ledger = p.getData(ProgressionAttachments.LEDGER.get());
+        String monk = "tyr_progression:monk";
+        if (ledger.get(monk).joined() && ChannelEngine.investedRanks(ledger, monk, PathRegistry.config()) < 125)
             return reject(p, "Finish Classic Monk before evolving.");
         if (!IdentityRules.canAscend(p, target + "_dragon"))
             return reject(p, "This lineage conflicts with your existing forms or their acquisition order.");

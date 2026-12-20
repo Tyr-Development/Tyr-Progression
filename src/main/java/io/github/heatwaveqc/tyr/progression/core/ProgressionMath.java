@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.core;
 
+import io.github.heatwaveqc.tyr.progression.data.ArsThreadSlots;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.util.List;
@@ -45,20 +46,26 @@ public final class ProgressionMath {
             || investedRanks<skill.nextInvestedRequirement(owned))return old;
         if (!skill.autoRanks().isEmpty()) return old; // baseline grants are not purchased
         if (owned >= skill.maxRank() || old.points() < pointCost) return old;
-        if (owned == 0 && !skill.choiceGroup().isEmpty()) {
+        if (!meetsPrerequisites(spec, old, skill)) return old;
+        return old.withSkill(skillId, owned + 1, old.points() - pointCost);
+    }
+
+    /** Graph and choice requirements apply to explicit offerings as well as rank purchases. */
+    public static boolean meetsPrerequisites(Definition.Path spec, Track old, Definition.Skill skill) {
+        if (!ArsThreadSlots.canOffer(spec.id(), skill.id(), old)) return false;
+        if (old.skillRank(skill.id()) == 0 && !skill.choiceGroup().isEmpty()) {
             for (Definition.Skill other : spec.skills()) {
                 if (!other.id().equals(skill.id()) &&
                     skill.choiceGroup().equals(other.choiceGroup()) && old.skillRank(other.id()) > 0)
-                    return old;
+                    return false;
             }
         }
         for (String required : skill.requiresSkills()) {
-            if (old.skillRank(required) < 1) return old;
+            if (old.skillRank(required) < 1) return false;
         }
         if (!skill.requiresAnySkills().isEmpty() &&
-            skill.requiresAnySkills().stream().noneMatch(needed -> old.skillRank(needed) > 0)) return old;
-        if (!old.milestones().containsAll(skill.requiresMilestones())) return old;
-        return old.withSkill(skillId, owned + 1, old.points() - pointCost);
+            skill.requiresAnySkills().stream().noneMatch(needed -> old.skillRank(needed) > 0)) return false;
+        return old.milestones().containsAll(skill.requiresMilestones());
     }
 
     public static Track refundAll(Definition.Path spec, Track old) {
@@ -90,7 +97,7 @@ public final class ProgressionMath {
     public static Track projectCompletionAliases(Definition.Path path,Track raw) {
         Track result=raw;
         for(var milestone:path.milestones())
-            if(!raw.completed(milestone.id())&&milestone.completionAliases().stream().anyMatch(raw::completed))
+            if(!milestone.completionAliases().isEmpty()&&!raw.completed(milestone.id())&&milestone.completionAliases().stream().anyMatch(raw::completed))
                 result=result.complete(milestone.id());
         return result;
     }
@@ -100,7 +107,7 @@ public final class ProgressionMath {
     public static List<String> persistentMilestones(Definition.Path path,Track raw,Track projected) {
         var receipts=new java.util.ArrayList<>(projected.milestones());
         for(var milestone:path.milestones())
-            if(!raw.completed(milestone.id())&&milestone.completionAliases().stream().anyMatch(raw::completed))
+            if(!milestone.completionAliases().isEmpty()&&!raw.completed(milestone.id())&&milestone.completionAliases().stream().anyMatch(raw::completed))
                 receipts.remove(milestone.id());
         return List.copyOf(receipts);
     }
@@ -127,7 +134,7 @@ public final class ProgressionMath {
         if(!initial.joined())return initial;
         Track next=initial;
         for(var milestone:path.milestones()){
-            if(initial.completed(milestone.id())||!canCollectMilestone(milestone,initial)||!eligible.test(milestone))continue;
+            if(!eligible.test(milestone)||initial.completed(milestone.id())||!canCollectMilestone(milestone,initial))continue;
             for(int i=0;i<milestone.criteria().size();i++){
                 var criterion=milestone.criteria().get(i);
                 String key=counterKey(milestone.id(),i);

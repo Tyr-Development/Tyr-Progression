@@ -80,7 +80,7 @@ final class PathAssembly {
     }
 
     private static JsonObject assemble(String path, UnmodifiableConfig source, JsonObject catalog) {
-        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions", "profession", "harvest_families", "enrollment", "profile", "subscriptions", "extends_existing", "native_compatible_forms", "include_skills"));
+        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions", "profession", "harvest_families", "enrollment", "profile", "subscriptions", "extends_existing", "native_compatible_forms", "include_skills", "cultivation"));
         var result = source.contains("profile") ? lookup(catalog,"profiles",text(source,"profile")) : new JsonObject();
         if(Boolean.TRUE.equals(source.get("extends_existing")))result.addProperty("extends_existing",true);
         if(source.contains("subscriptions")){
@@ -97,6 +97,13 @@ final class PathAssembly {
             var forms=new JsonArray();
             for(String id:source.<List<String>>get("native_compatible_forms"))forms.add(id);
             result.add("native_compatible_forms",forms);
+        }
+        if(source.contains("cultivation")){
+            if(!path.equals("tyr_progression:monk") || !result.has("extends_existing"))
+                throw new IllegalArgumentException("Cultivation extends the Monk Path");
+            var modules=new JsonArray();
+            for(String key:source.<List<String>>get("cultivation"))modules.add(key);
+            result.add("cultivation",modules);
         }
         if(source.contains("include_skills")){
             if(!result.has("extends_existing"))throw new IllegalArgumentException("Missing base Path for include_skills");

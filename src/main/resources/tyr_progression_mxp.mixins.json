@@ -50,12 +50,15 @@
     "PsiLoopcastMixin",
     "AnsArsThriftMixin",
     "AnsIronThriftMixin",
+    "HexStaffGateMixin",
     "HexPaidMediaMixin",
     "HexPaymentPriceMixin",
     "HexInventoryPaymentMixin",
+    "HexPhialRechargeMixin",
     "HexPackagedPaymentMixin",
     "RootsTerraPaymentMixin",
     "RootsResourceRegenMixin",
+    "ArsThreadMixin",
     "ArsPersonalCapacityMixin",
     "EmberPersonalPaymentMixin",
     "EmberCuriosPaymentMixin",
@@ -300,6 +303,7 @@
     "defaultRequire": 0
   },
   "client": [
+    "HexStaffGridMixin",
     "IronSpellbookTooltipMixin"
   ]
 }

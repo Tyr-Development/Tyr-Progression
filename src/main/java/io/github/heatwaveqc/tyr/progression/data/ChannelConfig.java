@@ -22,9 +22,9 @@ public record ChannelConfig(Map<String,XpChannel> channels,Map<String,XpChannel>
         this(channels,paths,skills,achievements,masteryStages,Map.of());
     }
     public record SkillKey(String path,String skill) {}
-    public record Binding(XpChannel currency,XpChannel levelSystem,boolean permanent,XpChannel awardCurrency,int awardPoints,boolean masteryRank) {
+    public record Binding(XpChannel currency,XpChannel levelSystem,boolean permanent,XpChannel awardCurrency,int awardPoints,boolean masteryRank,String legacyPaidSkill) {
         public Binding(XpChannel currency,XpChannel levelSystem,boolean permanent,XpChannel awardCurrency,int awardPoints){
-            this(currency,levelSystem,permanent,awardCurrency,awardPoints,false);
+            this(currency,levelSystem,permanent,awardCurrency,awardPoints,false,"");
         }
         public Binding(XpChannel currency,XpChannel levelSystem){this(currency,levelSystem,false,null,0);}
     }
@@ -156,7 +156,8 @@ public record ChannelConfig(Map<String,XpChannel> channels,Map<String,XpChannel>
                 if(mastery && (!q.has("auto_achievements") || q.getAsJsonArray("auto_achievements").size()!=skill.maxRank()
                         || !currency.magic() || skill.baseCost()!=0))
                     throw new IllegalArgumentException("Mastery requires one automatic achievement per rank: "+id);
-                skills.put(new SkillKey(tree.id(),id),new Binding(currency,level,permanent,award,points,mastery));
+                skills.put(new SkillKey(tree.id(),id),new Binding(currency,level,permanent,award,points,mastery,
+                        q.has("legacy_paid_skill")?q.get("legacy_paid_skill").getAsString():""));
             }
         }
         return new ChannelConfig(systems,paths,skills,achievements,stages,sharedSources);

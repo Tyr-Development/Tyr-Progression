@@ -1,0 +1,570 @@
+{
+  "disciplines": [
+    {
+      "mod": "botania",
+      "name": "Botania",
+      "major": false,
+      "skills": [
+        {
+          "id": "manasteel_weave",
+          "title": "Manasteel Weave",
+          "description": "Offer the full Manasteel set. Spend 8% less mana on Botania tools while unarmored.",
+          "offers": [
+            {"target":"botania:manasteel_helmet"},
+            {"target":"botania:manasteel_chestplate"},
+            {"target":"botania:manasteel_leggings"},
+            {"target":"botania:manasteel_boots"}
+          ],
+          "effects": [
+            {
+              "type": "magic_cost_discount",
+              "per_rank": 0.08,
+              "unarmored": true,
+              "target": "botania:tool"
+            }
+          ],
+          "requires_all": true
+        },
+        {
+          "id": "terrasteel_weave",
+          "title": "Terrasteel Weave",
+          "description": "Offer the full Terrasteel set to raise the tool discount by 8 percentage points.",
+          "offers": [
+            {"target":"botania:terrasteel_helmet"},
+            {"target":"botania:terrasteel_chestplate"},
+            {"target":"botania:terrasteel_leggings"},
+            {"target":"botania:terrasteel_boots"}
+          ],
+          "effects": [
+            {
+              "type": "magic_cost_discount",
+              "per_rank": 0.08,
+              "unarmored": true,
+              "target": "botania:tool"
+            }
+          ],
+          "requires_all": true
+        },
+        {
+          "id": "manaweave",
+          "title": "Manaweave",
+          "description": "Offer the full Manaweave set for 16 more percentage points of tool thrift. All three sets together save up to 32%.",
+          "offers": [
+            {"target":"botania:manaweave_helmet"},
+            {"target":"botania:manaweave_chestplate"},
+            {"target":"botania:manaweave_leggings"},
+            {"target":"botania:manaweave_boots"}
+          ],
+          "effects": [
+            {
+              "type": "magic_cost_discount",
+              "per_rank": 0.16,
+              "unarmored": true,
+              "target": "botania:tool"
+            }
+          ],
+          "requires_all": true
+        }
+      ]
+    },
+    {
+      "mod": "mahoutsukai",
+      "name": "Mahou Tsukai",
+      "major": true,
+      "skills": [
+        {
+          "id": "mahou_reservoir",
+          "title": "Attuned Reservoir",
+          "description": "Internalize attuned gemstones to expand your native Mahou capacity. Native limits still apply.",
+          "offers": [
+            {"target":"mahoutsukai:attuned_diamond"},
+            {"target":"mahoutsukai:attuned_emerald"}
+          ],
+          "inherit": "boundless_reservoir"
+        },
+        {
+          "id": "mahou_wellspring",
+          "title": "Flowing Circuit",
+          "description": "Cultivate mana circuits to amplify positive Mahou recovery. Hunger, rest and ley lines still matter.",
+          "offers": [
+            {"target":"mahoutsukai:mana_circuit"},
+            {"target":"mahoutsukai:mana_circuit_magitech"}
+          ],
+          "inherit": "eternal_wellspring"
+        }
+      ]
+    },
+    {
+      "mod": "occultism",
+      "name": "Occultism",
+      "major": false,
+      "skills": [
+        {
+          "id": "fracture_soul",
+          "title": "Fracture Soul",
+          "description": "Channel Fracture Soul through direct fist kills. Occultism decides which souls may shatter and rolls the chance.",
+          "offers": [
+            {"target":"occultism:fracture_soul","count":1,"event":"offer_book"},
+            {"target":"occultism:fracture_soul","count":2,"event":"offer_book"},
+            {"target":"occultism:fracture_soul","count":3,"event":"offer_book"},
+            {"target":"occultism:fracture_soul","count":4,"event":"offer_book"},
+            {"target":"occultism:fracture_soul","count":5,"event":"offer_book"}
+          ],
+          "effects": [
+            {
+              "type": "fracture_soul",
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "evilcraft",
+      "name": "EvilCraft",
+      "major": false,
+      "skills": [
+        {
+          "id": "evilcraft_life_stealing",
+          "title": "Life Stealing",
+          "description": "Recover 8% of damage dealt with an empty hand, up to 100 HP per strike.",
+          "offers": [
+            {"target":"evilcraft:life_stealing","count":1,"event":"offer_book"}
+          ],
+          "effects": [
+            {
+              "type": "heal_on_hit",
+              "per_rank": 0.08,
+              "unarmored": true,
+              "empty_hand": true,
+              "damage_tag": "minecraft:player_attack",
+              "target": "*",
+              "params": {
+                "delivery": "melee",
+                "basis": "damage",
+                "max_heal": 100
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "ars_nouveau",
+      "name": "Ars Nouveau",
+      "major": true,
+      "skills": [
+        {
+          "id": "ars_reservoir",
+          "title": "Source Within",
+          "description": "Offer a novice spell book to open your mana reserve. Further offerings expand personal Ars mana.",
+          "offers": [
+            {"target":"ars_nouveau:novice_spell_book"},
+            {"target":"ars_nouveau:source_gem_block","count":4},
+            {"target":"ars_nouveau:wilden_tribute"}
+          ],
+          "inherit": "boundless_reservoir"
+        },
+        {
+          "id": "ars_wellspring",
+          "title": "Source Flow",
+          "description": "Use sourcelinks to cultivate greater natural mana recovery.",
+          "offers": [
+            {"target":"ars_nouveau:agronomic_sourcelink"},
+            {"target":"ars_nouveau:volcanic_sourcelink"},
+            {"target":"ars_nouveau:vitalic_sourcelink"}
+          ],
+          "inherit": "eternal_wellspring"
+        },
+        {
+          "id": "ars_potency",
+          "title": "Wilden Resonance",
+          "description": "Draw strength from the Wilden to increase Ars spell damage.",
+          "offers": [
+            {"target":"ars_nouveau:wilden_horn"},
+            {"target":"ars_nouveau:wilden_wing"},
+            {"target":"ars_nouveau:wilden_spike"},
+            {"target":"ars_nouveau:wilden_tribute"}
+          ],
+          "inherit": "transcendent_potency"
+        },
+        {
+          "id": "ars_conflux_mastery",
+          "title": "Conflux",
+          "description": "Weave elemental essences to improve Ars Conflux cast and cooldown times.",
+          "offers": [
+            {"target":"ars_nouveau:fire_essence","count":4},
+            {"target":"ars_nouveau:water_essence","count":4},
+            {"target":"ars_nouveau:earth_essence","count":4},
+            {"target":"ars_nouveau:air_essence","count":4}
+          ],
+          "inherit": "arcane_mastery",
+          "namespace": "ars_conflux"
+        }
+      ]
+    },
+    {
+      "mod": "irons_spellbooks",
+      "name": "Iron’s Spells",
+      "major": true,
+      "skills": [
+        {
+          "id": "iron_reservoir",
+          "title": "Graybeard’s Discipline",
+          "description": "Offer a Graybeard staff to cultivate a deeper mana reserve. Keep your physical spellbooks.",
+          "offers": [
+            {"target":"irons_spellbooks:graybeard_staff"},
+            {"target":"irons_spellbooks:mana_upgrade_orb"},
+            {"target":"irons_spellbooks:mana_upgrade_orb"}
+          ],
+          "inherit": "boundless_reservoir"
+        },
+        {
+          "id": "iron_wellspring",
+          "title": "Arcane Flow",
+          "description": "Raise personal mana regeneration with arcane essences, ingots and runes.",
+          "offers": [
+            {"target":"irons_spellbooks:arcane_essence","count":8},
+            {"target":"irons_spellbooks:arcane_ingot","count":4},
+            {"target":"irons_spellbooks:arcane_rune"}
+          ],
+          "inherit": "eternal_wellspring"
+        },
+        {
+          "id": "iron_potency",
+          "title": "Five Inks",
+          "description": "Each stronger ink increases your spell power across Iron’s schools.",
+          "offers": [
+            {"target":"irons_spellbooks:common_ink"},
+            {"target":"irons_spellbooks:uncommon_ink"},
+            {"target":"irons_spellbooks:rare_ink"},
+            {"target":"irons_spellbooks:epic_ink"},
+            {"target":"irons_spellbooks:legendary_ink"}
+          ],
+          "inherit": "transcendent_potency"
+        },
+        {
+          "id": "iron_mastery",
+          "title": "Quick Invocation",
+          "description": "Sacrifice cooldown orbs to improve cast and cooldown times.",
+          "offers": [
+            {"target":"irons_spellbooks:cooldown_upgrade_orb"},
+            {"target":"irons_spellbooks:cooldown_upgrade_orb"},
+            {"target":"irons_spellbooks:cooldown_upgrade_orb"}
+          ],
+          "inherit": "arcane_mastery"
+        },
+        {
+          "id": "iron_fire",
+          "title": "Fire Mastery",
+          "description": "Internalize a Fire upgrade orb to add 4% to Fire spell power.",
+          "offers": [
+            {"target":"irons_spellbooks:fire_upgrade_orb"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:fire_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.04,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_ice",
+          "title": "Ice Mastery",
+          "description": "Internalize an Ice upgrade orb to add 4% to Ice spell power.",
+          "offers": [
+            {"target":"irons_spellbooks:ice_upgrade_orb"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:ice_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.04,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_lightning",
+          "title": "Lightning Mastery",
+          "description": "Internalize a Lightning upgrade orb to add 4% to Lightning spell power.",
+          "offers": [
+            {"target":"irons_spellbooks:lightning_upgrade_orb"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:lightning_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.04,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_holy",
+          "title": "Holy Mastery",
+          "description": "Internalize a Holy upgrade orb to add 4% to Holy spell power.",
+          "offers": [
+            {"target":"irons_spellbooks:holy_upgrade_orb"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:holy_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.04,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_blood",
+          "title": "Blood Mastery",
+          "description": "Internalize a Blood upgrade orb to add 4% to Blood spell power.",
+          "offers": [
+            {"target":"irons_spellbooks:blood_upgrade_orb"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:blood_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.04,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_ender",
+          "title": "Ender Mastery",
+          "description": "Internalize an Ender upgrade orb to add 4% to Ender spell power.",
+          "offers": [
+            {"target":"irons_spellbooks:ender_upgrade_orb"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:ender_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.04,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_nature",
+          "title": "Nature Mastery",
+          "description": "Internalize a Nature upgrade orb to add 4% to Nature spell power.",
+          "offers": [
+            {"target":"irons_spellbooks:nature_upgrade_orb"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:nature_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.04,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_evocation",
+          "title": "Evocation Mastery",
+          "description": "Internalize an Evocation upgrade orb to add 4% to Evocation spell power.",
+          "offers": [
+            {"target":"irons_spellbooks:evocation_upgrade_orb"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:evocation_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.04,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "primalmagick",
+      "name": "Primal Magick",
+      "major": false,
+      "skills": [
+        {
+          "id": "primal_mastery",
+          "title": "Primal Rhythm",
+          "description": "Dedicate a mundane wand, then progressively stronger metals, to shorten spell cooldowns. Sources and research remain separate.",
+          "offers": [
+            {"target":"primalmagick:mundane_wand"},
+            {"target":"primalmagick:primalite_ingot"},
+            {"target":"primalmagick:hexium_ingot"},
+            {"target":"primalmagick:hallowsteel_ingot"}
+          ],
+          "inherit": "arcane_mastery"
+        }
+      ]
+    },
+    {
+      "mod": "malum",
+      "name": "Malum",
+      "major": true,
+      "skills": [
+        {
+          "id": "soul_stained_ward",
+          "title": "Soul-Stained Ward",
+          "description": "Each armor piece increases Soul Ward capacity by 2.4 and base recovery rate by 12%.",
+          "offers": [
+            {"target":"malum:soul_stained_steel_helmet"},
+            {"target":"malum:soul_stained_steel_chestplate"},
+            {"target":"malum:soul_stained_steel_leggings"},
+            {"target":"malum:soul_stained_steel_boots"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "malum:soul_ward_capacity",
+              "operation": "add_value",
+              "per_rank": 2.4,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "malum:soul_ward_recovery_rate",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.12,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "spirit_plunder",
+          "title": "Spirit Plunder",
+          "description": "Improve spirit spoils by one per book rank while unarmed. Spirit harvesting must still succeed.",
+          "offers": [
+            {"target":"malum:spirit_plunder","count":1,"event":"offer_book"},
+            {"target":"malum:spirit_plunder","count":2,"event":"offer_book"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "malum:spirit_spoils",
+              "operation": "add_value",
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "neovitae",
+      "name": "Neo Vitae",
+      "major": false,
+      "skills": [
+        {
+          "id": "vitae_thrift",
+          "title": "Sigil Discipline",
+          "description": "Each higher tier of Blood Orb reduces native sigil costs.",
+          "offers": [
+            {"target":"neovitae:blood_orb_weak"},
+            {"target":"neovitae:blood_orb_apprentice"},
+            {"target":"neovitae:blood_orb_magician"},
+            {"target":"neovitae:blood_orb_master"},
+            {"target":"neovitae:blood_orb_archmage"},
+            {"target":"neovitae:blood_orb_transcendent"}
+          ],
+          "inherit": "perfect_efficiency"
+        }
+      ]
+    },
+    {
+      "mod": "eidolon_repraised",
+      "name": "Eidolon",
+      "major": false,
+      "skills": [
+        {
+          "id": "bone_paladin",
+          "title": "Bone Paladin",
+          "description": "Internalize Bone Paladin armor to add 36 persistent soul health. Eidolon controls the native cap and recovery.",
+          "offers": [
+            {"target":"eidolon_repraised:bonelord_helm"},
+            {"target":"eidolon_repraised:bonelord_chestplate"},
+            {"target":"eidolon_repraised:bonelord_greaves"}
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "eidolon_repraised:persistent_soul_hearts",
+              "operation": "add_value",
+              "per_rank": 36,
+              "unarmored": true
+            }
+          ],
+          "requires_all": true
+        }
+      ]
+    },
+    {
+      "mod": "goety",
+      "name": "Goety",
+      "major": true,
+      "skills": [
+        {
+          "id": "goety_thrift",
+          "title": "Dark Initiation",
+          "description": "Offer a dark wand to temper soul energy costs, then strengthen the effect with specialized staves.",
+          "offers": [
+            {"target":"goety:dark_wand"},
+            {"target":"goety:necro_staff"},
+            {"target":"goety:nether_staff"},
+            {"target":"goety:void_staff"}
+          ],
+          "inherit": "perfect_efficiency"
+        },
+        {
+          "id": "goety_mastery",
+          "title": "Calling the Storm",
+          "description": "Internalize elemental staves to improve casting speed and cooldowns. Keep using native Foci.",
+          "offers": [
+            {"target":"goety:wind_staff"},
+            {"target":"goety:frost_staff"},
+            {"target":"goety:storm_staff"},
+            {"target":"goety:geo_staff"}
+          ],
+          "inherit": "arcane_mastery"
+        },
+        {
+          "id": "goety_potency",
+          "title": "Sovereign Focus",
+          "description": "Offer specialized staves for greater spell potency. Research and soul costs still apply.",
+          "offers": [
+            {"target":"goety:wild_staff"},
+            {"target":"goety:abyss_staff"},
+            {"target":"goety:ominous_staff"},
+            {"target":"goety:nameless_staff"}
+          ],
+          "inherit": "transcendent_potency"
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Read-only access to authoritative Progression lifecycle, no second graduation state. */
 public final class ApotheosisEncounterBridge {
-    private static final String CRITERION = "tmm_graduated";
     private static final ResourceLocation FRONTIER = ResourceLocation.parse("apotheosis:progression/frontier");
     private ApotheosisEncounterBridge() {}
     public static boolean graduated(ServerPlayer player) {
@@ -26,15 +25,9 @@ public final class ApotheosisEncounterBridge {
         WorldTier current = WorldTier.getTier(p);
         return mayActivate(p, current) ? current.ordinal() : 0;
     }
-    /** Backfill only the new criterion; never grant native gear criteria or promote a tier. */
+    /** NewbieMode owns graduation. Encounters can only demote a tier that is no longer eligible. */
     public static void reconcile(ServerPlayer p) {
-        var server = p.getServer();
-        if (server == null) return;
-        var a = server.getAdvancements().get(FRONTIER);
-        if (a != null && a.value().criteria().containsKey(CRITERION)) {
-            if (graduated(p)) p.getAdvancements().award(a, CRITERION);
-            else p.getAdvancements().revoke(a, CRITERION);
-        }
+        if (p.getServer() == null) return;
         if (!mayActivate(p, WorldTier.getTier(p))) WorldTier.setTier(p, WorldTier.HAVEN);
     }
 }

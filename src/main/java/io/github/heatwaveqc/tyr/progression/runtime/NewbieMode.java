@@ -28,6 +28,9 @@ public final class NewbieMode {
     public static final String NEWBIE = "newbie";
     public static final String REGULAR = "regular";
     public static final String TAG = "tmm_newbie";
+    private static final net.minecraft.resources.ResourceLocation FRONTIER =
+        net.minecraft.resources.ResourceLocation.parse("apotheosis:progression/frontier");
+    private static final String GRADUATION = "tmm_graduated";
     private static final Set<String> NEWBIE_ONLY_COMMANDS = Set.of(
         "home", "sethome", "delhome", "listhomes", "rtp", "back"
     );
@@ -96,14 +99,25 @@ public final class NewbieMode {
         Enrollment.clear(player);
         ProgressionApi.setMode(player, KEY, mode);
         reconcileBaselines(player);
-        syncTag(player);
+        syncProjections(player);
         VirtualElytra.reconcile(player,true);
         VisionRuntime.reconcile(player,true);
     }
 
-    private static void syncTag(ServerPlayer player) {
-        if (isNewbie(player)) player.addTag(TAG);
+    private static void syncProjections(ServerPlayer player) {
+        boolean newbie = isNewbie(player);
+        if (newbie) player.addTag(TAG);
         else player.removeTag(TAG);
+        // The optional pack criterion belongs to graduation, independent of Monk and encounter spawns.
+        // Login repairs existing saves. Only touch the explicitly authored impossible trigger.
+        var server = player.getServer();
+        if (server == null) return;
+        var holder = server.getAdvancements().get(FRONTIER);
+        if (holder == null) return;
+        var criterion = holder.value().criteria().get(GRADUATION);
+        if (criterion == null || criterion.trigger() != net.minecraft.advancements.CriteriaTriggers.IMPOSSIBLE) return;
+        if (newbie) player.getAdvancements().revoke(holder, GRADUATION);
+        else player.getAdvancements().award(holder, GRADUATION);
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -122,7 +136,7 @@ public final class NewbieMode {
         }
         reconcileBaselines(player);
         RegularHomePower.reconcileLogin(player);
-        syncTag(player);
+        syncProjections(player);
         VirtualElytra.reconcile(player,true);
     }
 
@@ -133,13 +147,13 @@ public final class NewbieMode {
         current.setData(ProgressionAttachments.PLAYER_MODES.get(),
             previous.getData(ProgressionAttachments.PLAYER_MODES.get()));
         reconcileBaselines(current);
-        syncTag(current);
+        syncProjections(current);
     }
 
     private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             reconcileBaselines(player);
-            syncTag(player);
+            syncProjections(player);
             VirtualElytra.reconcile(player,true);
         }
     }

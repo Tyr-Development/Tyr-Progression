@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.core.SkillChallenges;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -112,7 +113,10 @@ public final class PathJson {
                 JsonObject c = child.getAsJsonObject();
                 int n = number(c,"count",1);
                 if (n < 1 || n > 1000000) throw new IllegalArgumentException("Bad criterion count");
-                String kind=event(str(c,"event",""));
+                String kind=str(c,"event","");
+                if (SkillChallenges.isOffering(kind)) {
+                    if (c.has("count")) n = c.get("count").getAsBigDecimal().intValueExact();
+                } else event(kind);
                 String target=selector(str(c,"target",""));
                 if((kind.equals("animal_petted_unique")||kind.equals("arrow_dodged")||kind.equals("animal_bred"))&&n>256)
                     throw new IllegalArgumentException("Distinct trial count exceeds 256");
@@ -139,6 +143,7 @@ public final class PathJson {
             }
             milestones.add(new Definition.Milestone(mid,criteria,strings(j,"after"),xp,points,
                 str(j,"title",""),flag(j,"notify_progress"),fixedSystem,fixedAmount,strictFlag(j,"strict_order"),strings(j,"completion_aliases")));
+            SkillChallenges.validate(milestones.getLast());
         }
 
         List<Definition.Skill> skills = new ArrayList<>();
