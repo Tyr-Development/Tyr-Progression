@@ -10,6 +10,18 @@ This reference captures the bundled allocations at [6266d959](https://github.com
 
 **Newbie** has zero paid levels, introductory protections, limited travel, no MXP and no specialization entry. The personal Introduction checkmark graduates that player once. **Normie** has zero levels and is the graduated state without another specialization. Keep both out of the paid tree menu. **Core** opens after graduation, independent of identity and worth 100 ranks. The first spellbook slot comes with acquisition.
 
+### Dedicated Human
+
+**Core button · free, reversible · one choice, no paid ranks.** A graduated human with no transformation can switch this on. Classic Monk is a profession. Unlimited Monk counts as a transformation, so it prevents choosing Dedicated Human and cannot be unlocked or entered while dedicated.
+
+| State | Profession access | Transformation rule |
+|---|---|---|
+| Off | Two regular slots. A previously selected third profession stays owned and inactive. | Normal compatibility checks apply. |
+| On and human | A third compatible profession is available. | Block voluntary transformations, including native forms and Unlimited Monk. |
+| On with a forced transformation | Suspend the third profession. The other two still follow their own requirements. | Keep the selection on. Restore access when the player returns to human form. |
+
+The last profession acquired in the additional slot keeps that slot across saves. Show the suspended tree greyed out with instructions to return to human form or switch Dedicated Human back on. Suspend its powers, purchases, trials and event subscriptions. Preserve membership, ranks, history, allocated points and total MXP. A suspended profession still occupies its slot. Turning the button back on restores the same tree without enrollment or a second reward. Actually leaving releases its points under the ordinary departure rule.
+
 [Bundled allocation](https://github.com/Tyr-Development/Tyr-Progression/blob/6266d959e01af4982dfa633a3bd9916a25c9d63e/src/main/resources/data/tyr_progression/tyr_progression/paths/core.json)
 
 | Skill | Levels | Prerequisites | Effect |
