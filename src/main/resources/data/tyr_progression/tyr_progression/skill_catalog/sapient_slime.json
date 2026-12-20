@@ -1,0 +1,541 @@
+{
+  "profiles": {
+    "tyr_progression:sapient_slime": {
+      "entry_when": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/rite"
+      }
+    }
+  },
+  "rewards": {
+    "tyr_progression:sapient_slime/wild_healing": {
+      "event": "external",
+      "target": "tyr_progression:sapient_slime/wild_healing",
+      "base_mxp": 10
+    },
+    "tyr_progression:sapient_slime/first_family": {
+      "event": "external",
+      "target": "tyr_progression:sapient_slime/first_family",
+      "base_mxp": 100
+    },
+    "tyr_progression:sapient_slime/bounce_biome": {
+      "event": "external",
+      "target": "tyr_progression:sapient_slime/bounce_biome",
+      "base_mxp": 50
+    }
+  },
+  "abilities": {
+    "tyr_progression:sapient_slime/growth": {
+      "title": "Growth",
+      "description": "Double size and maximum HP each level → 2× then 4×. No free refill. Require room to expand.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/growth"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_multiplied_total",
+          "rank_values": [
+            1,
+            3
+          ]
+        }
+      ],
+      "rank_purchase_when": [
+        {
+          "label": "Absorb a wild slime and leave room to double your size.",
+          "when": {
+            "type": "flag",
+            "id": "tyr_progression:sapient_slime/growth_1"
+          }
+        },
+        {
+          "label": "Absorb 10 wild slimes and leave room to double your size.",
+          "when": {
+            "type": "flag",
+            "id": "tyr_progression:sapient_slime/growth_2"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/bounce": {
+      "title": "Bounce",
+      "description": "+0.2 block rebound height per level → +1.6 above ordinary bounce.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/bounce"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/springboard": {
+      "title": "Springboard",
+      "description": "+30% horizontal launch speed on rebound → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/springboard"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/gel_coat": {
+      "title": "Gel Coat",
+      "description": "+2 armor → +10.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/elastic_hide": {
+      "title": "Elastic Hide",
+      "description": "−10% projectile damage → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/elastic_hide"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/squeeze": {
+      "title": "Squeeze",
+      "description": "+30% movement speed while crawling → +150%. Normal clearance still required.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/squeeze"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/pseudopod": {
+      "title": "Pseudopod",
+      "description": "+0.5 block absorption reach → +2.5.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/pseudopod"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/cohesion": {
+      "title": "Cohesion",
+      "description": "+1 HP/s while fed and outside combat → 5, obey all closed lines.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/cohesion"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/slime_trail": {
+      "title": "Slime Trail",
+      "description": "+1 s Slowness I to a pursuing foe you land beside → 5 s, 10 s per foe.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/slime_trail"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/protective_gel": {
+      "title": "Protective Gel",
+      "description": "+2 absorption HP after a wild meal → 10 for 20 s, 30 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/protective_gel"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/siblings": {
+      "title": "Siblings",
+      "description": "+30% child attack damage → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/siblings"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/quicklings": {
+      "title": "Quicklings",
+      "description": "+20% child movement → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/quicklings"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/thick_skins": {
+      "title": "Thick Skins",
+      "description": "−8% child damage taken → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/thick_skins"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/crowd_control": {
+      "title": "Crowd Control",
+      "description": "+10 pp child knockback resistance → 50 pp.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/crowd_control"
+          }
+        }
+      ]
+    },
+    "tyr_progression:sapient_slime/sticky_feet": {
+      "title": "Sticky Feet",
+      "description": "+30% wall-climbing speed → +150%. Choosing Green grants wall grip and digestion of tagged plant slimes.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/sticky_feet"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/green"
+      }
+    },
+    "tyr_progression:sapient_slime/slingshot": {
+      "title": "Slingshot",
+      "description": "+40% rebound melee damage for 2 s → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/slingshot"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/green"
+      }
+    },
+    "tyr_progression:sapient_slime/vine_gel": {
+      "title": "Vine Gel",
+      "description": "−8% contact damage on moss or grass → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/vine_gel"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/green"
+      }
+    },
+    "tyr_progression:sapient_slime/seed_carrier": {
+      "title": "Seed Carrier",
+      "description": "+1 crop growth attempt on landing after falling 5 blocks → 5, every 10 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/seed_carrier"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/green"
+      }
+    },
+    "tyr_progression:sapient_slime/living_cushion": {
+      "title": "Living Cushion",
+      "description": "−15% fall damage to allies landing within 4 blocks → −75%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/living_cushion"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/green"
+      }
+    },
+    "tyr_progression:sapient_slime/moss_colony": {
+      "title": "Moss Colony",
+      "description": "Children on vegetation recover 1 HP per 5 s per level → 5 per pulse.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/moss_colony"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/green"
+      }
+    },
+    "tyr_progression:sapient_slime/molten_core": {
+      "title": "Molten Core",
+      "description": "+30% lava movement speed → +150%. Choosing Magma grants fire resistance and magma cube digestion.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/molten_core"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/magma"
+      }
+    },
+    "tyr_progression:sapient_slime/cinder_strike": {
+      "title": "Cinder Strike",
+      "description": "+2 s ignition per contact attack → 10 s, refresh only.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/cinder_strike"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/magma"
+      }
+    },
+    "tyr_progression:sapient_slime/volcanic_spring": {
+      "title": "Volcanic Spring",
+      "description": "+1 block leap height from lava → +5.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/volcanic_spring"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/magma"
+      }
+    },
+    "tyr_progression:sapient_slime/basalt_shell": {
+      "title": "Basalt Shell",
+      "description": "+2 toughness for 10 s after leaving lava → +10.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/basalt_shell"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/magma"
+      }
+    },
+    "tyr_progression:sapient_slime/furnace_brood": {
+      "title": "Furnace Brood",
+      "description": "+40% child damage to burning enemies → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/furnace_brood"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/magma"
+      }
+    },
+    "tyr_progression:sapient_slime/eruption": {
+      "title": "Eruption",
+      "description": "+2 damage to hostiles within 3 blocks on a lava leap landing → 10, 5 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/eruption"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/magma"
+      }
+    },
+    "tyr_progression:sapient_slime/circulation": {
+      "title": "Circulation",
+      "description": "+20% movement toward wounded prey within 12 blocks → +100%. Choosing Blood grants blood slime digestion and wound sense within 12 blocks.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/circulation"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/blood"
+      }
+    },
+    "tyr_progression:sapient_slime/siphon": {
+      "title": "Siphon",
+      "description": "Heal 1 HP per level on hostile melee kill → 5, subject to closed lines.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/siphon"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/blood"
+      }
+    },
+    "tyr_progression:sapient_slime/clot": {
+      "title": "Clot",
+      "description": "−8% physical damage for 5 s after splitting → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/clot"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/blood"
+      }
+    },
+    "tyr_progression:sapient_slime/hunting_scent": {
+      "title": "Hunting Scent",
+      "description": "+4 blocks to wound sense → 32.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/hunting_scent"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/blood"
+      }
+    },
+    "tyr_progression:sapient_slime/red_tide": {
+      "title": "Red Tide",
+      "description": "+40% child damage to wounded enemies → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/red_tide"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/blood"
+      }
+    },
+    "tyr_progression:sapient_slime/transfusion": {
+      "title": "Transfusion",
+      "description": "Share 10% of actual wild meal healing per level with nearby pets → 50% divided among them within 8 blocks.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "sapient_slime/transfusion"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:sapient_slime/blood"
+      }
+    }
+  }
+}

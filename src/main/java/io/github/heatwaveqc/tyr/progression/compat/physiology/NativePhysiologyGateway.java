@@ -8,6 +8,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.util.Map;
+import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,8 +36,15 @@ public final class NativePhysiologyGateway {
     }
 
     public static Decision mayJoin(ServerPlayer player, String requested, Rules rules) {
-        return NativePhysiologyPolicy.mayJoin(NewbieMode.isNewbie(player), requested,
-            NativePhysiologyObservations.observe(player), rules);
+        var forms=NativePhysiologyObservations.observe(player);
+        var result=NativePhysiologyPolicy.mayJoin(NewbieMode.isNewbie(player),requested,forms,rules);
+        if(result!=Decision.ALLOW)return result;
+        var access = PathRegistry.snapshot().access();
+        var professions = access.compatibility().professions();
+        if (professions.contains(requested) && !access.identities().permitsProfession(joinedPaths(player), professions, requested))
+            return Decision.DENY_INCOMPATIBLE;
+        return access.identities().join(player,requested,forms)
+            ? Decision.ALLOW : Decision.DENY_INCOMPATIBLE;
     }
 
     public static Decision mayAcquire(ServerPlayer player, Form form, Rules rules) {
@@ -50,7 +58,7 @@ public final class NativePhysiologyGateway {
     public static Decision mayAcquire(ServerPlayer player, Form form, Rules rules,
                                       NativePhysiologyPolicy.Snapshot observations) {
         if (observations.get(form) != NativePhysiologyPolicy.Presence.PRESENT
-                && DedicatedHuman.chosen(player))
+                && (DedicatedHuman.chosen(player)||!PathRegistry.snapshot().access().identities().acquire(player,observations,form)))
             return Decision.DENY_INCOMPATIBLE;
         var active = joinedPaths(player).stream().filter(path ->
             !DedicatedHuman.suspended(player,path))

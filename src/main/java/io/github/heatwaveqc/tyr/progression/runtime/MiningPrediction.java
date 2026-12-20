@@ -55,6 +55,10 @@ public final class MiningPrediction {
                     case "harvest_tier" -> rules.add(new Rule("tier",fx.selector(),"",Math.min(fx.tier(),a.rank()),fx.emptyHand(),fx.unarmored()));
                 }
             }
+            for (String key : List.of("black_sand", "root_splitter")) {
+                int rank = io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers.rank(player, "dragon/" + key);
+                if (rank > 0) rules.add(new Rule("claw_speed", "*", key, Math.min(5, rank), false, false));
+            }
             return MiningPredictionRules.encode(rules);
         }catch(IllegalArgumentException invalid){
             // Fail closed only for the prediction; the authoritative effects still work.
@@ -99,8 +103,13 @@ public final class MiningPrediction {
         boolean empty=player.getMainHandItem().isEmpty(),bare=ClothingApi.isUnarmored(player);
         double scale=MiningPredictionRules.scale(rules,s->Selectors.block(s,event.getState()),empty,bare);
         double flat=0;
+        int sand=0, roots=0;
         for(var rule:rules){
             if(!rule.eligible(empty,bare))continue;
+            if(rule.kind().equals("claw_speed")) {
+                if(rule.tool().equals("black_sand"))sand=(int)rule.amount();
+                else roots=(int)rule.amount();
+            }
             if(rule.kind().equals("held_speed")&&!event.isCanceled()&&event.getNewSpeed()>0
                 &&Selectors.block(rule.selector(),event.getState())&&heldMatches(player,event.getState(),rule))scale+=rule.amount();
             if(!rule.kind().equals("flat")||!Selectors.block(rule.selector(),event.getState()))continue;
@@ -113,6 +122,23 @@ public final class MiningPrediction {
             event.setNewSpeed((float)speed);
         }
         if(empty&&bare)applyFloor(event,rules);
+        clawSpeed(event,sand,roots);
+    }
+
+    /** Apply after native speed and Talons on both sides. This never raises a harvest tier. */
+    public static void clawSpeed(PlayerEvent.BreakSpeed event,int sand,int roots) {
+        var player=event.getEntity();
+        if((sand==0&&roots==0)||event.isCanceled()||event.getNewSpeed()<=0||player.isSpectator()
+                ||player.isCreative()||!player.getAbilities().mayBuild) return;
+        int bonus=player.isUnderWater()?sand:0;
+        if(roots>0 && event.getPosition().isPresent()
+                && (event.getState().is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+                || event.getState().is(net.minecraft.tags.BlockTags.BASE_STONE_NETHER))) {
+            var above=player.level().getBlockState(event.getPosition().get().above());
+            if(above.is(net.minecraft.tags.BlockTags.DIRT)||above.is(net.minecraft.tags.BlockTags.LOGS))bonus+=roots;
+        }
+        if(bonus>0&&io.github.heatwaveqc.tyr.progression.runtime.forms.DragonAttackContext.legalClawMining(player,event.getState()))
+            event.setNewSpeed(Math.min(100000f,event.getNewSpeed()*(1+.4f*bonus)));
     }
     public static boolean correctTool(Player player,BlockState state){
         if(!player.level().isClientSide())return false;

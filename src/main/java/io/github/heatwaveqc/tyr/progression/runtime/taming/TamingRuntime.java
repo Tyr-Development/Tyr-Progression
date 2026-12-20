@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.taming;
 
+import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -197,6 +198,17 @@ public final class TamingRuntime {
         }
         return NativeCompanionOwnership.owner(mob);
     }
+    /** Resolve the same live owner and conflicts as the companion bonus pipeline. */
+    public static ServerPlayer companionOwner(Mob mob){
+        return bonusOwner(mob,state(mob).orElse(null));
+    }
+    /** Native lethal callbacks may run after the victim is no longer alive. */
+    public static boolean belongsTo(Mob mob,ServerPlayer player){
+        return sameCompanionOwner(mob,player);
+    }
+    public static boolean waiting(Mob mob){
+        return state(mob).map(TamePolicy.State::waiting).orElse(false);
+    }
     private static boolean hasBonusModifier(Mob mob){
         for(var attr:List.of(Attributes.MAX_HEALTH,Attributes.ARMOR,Attributes.MOVEMENT_SPEED)){
             var instance=mob.getAttribute(attr);
@@ -269,7 +281,7 @@ public final class TamingRuntime {
         var s=state(mob).orElse(null);if(s==null)return;
         var p=owner(mob,s);var victim=event.getEntity();
         if(p==null||!MxpPlayerPolicy.eligible(p)||NewbieMode.isNewbie(p)||!(victim instanceof Mob)||!(victim instanceof Enemy)
-            ||victim==mob||victim.getType().is(EXCLUDED)||p.isAlliedTo(victim)||nativeOwner(victim)!=null
+            ||victim==mob||MartialPaths.alliedKill(p,victim)||victim.getType().is(EXCLUDED)||p.isAlliedTo(victim)||nativeOwner(victim)!=null
             ||victim instanceof Mob m&&hasCompanionReceipt(m))return;
         ProgressionApi.recordExternal(p,"tyr_progression:companion_kill");
     }

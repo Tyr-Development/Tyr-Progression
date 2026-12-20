@@ -1,0 +1,335 @@
+{
+  "conditions": {
+    "tyr_progression:ronin/entry": {
+      "type": "flag",
+      "id": "tyr_progression:ronin/entry"
+    }
+  },
+  "abilities": {
+    "tyr_progression:ronin/riposte": {
+      "title": "Riposte",
+      "description": "Open a two-second counter window on a hostile block.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/riposte"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/stillness": {
+      "title": "Stillness",
+      "description": "Receive a ready signal after three seconds standing still.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/stillness"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/listen_for_steel": {
+      "title": "Listen for Steel",
+      "description": "+1 block to the alert → 10. Attack reach stays unchanged.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/listen_for_steel"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/first_cut": {
+      "title": "First Cut",
+      "description": "+20% of normal sword damage on Iaijutsu → 250% total.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/first_cut"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/return_to_sheath": {
+      "title": "Return to Sheath",
+      "description": "−1 s Iaijutsu recovery → 7 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/return_to_sheath"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/passing_wind": {
+      "title": "Passing Wind",
+      "description": "+1 s of Speed I after a successful pass → 5 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/passing_wind"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/cut_the_string": {
+      "title": "Cut the String",
+      "description": "Ignore 8 pp of target armor on the draw → 40 pp.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/cut_the_string"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/sword_school": {
+      "title": "Sword School",
+      "description": "+20% fully charged sword damage against a single hostile with no other hostile within 5 blocks → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/sword_school"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/measure": {
+      "title": "Measure",
+      "description": "+20% sword attack speed while outnumbered within 5 blocks → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/measure"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/turn_the_edge": {
+      "title": "Turn the Edge",
+      "description": "−8% physical damage during the counter window → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/turn_the_edge"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/answer": {
+      "title": "Answer",
+      "description": "+30% sword damage to the attacker on your first counter → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/answer"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/quiet_mind": {
+      "title": "Quiet Mind",
+      "description": "+4 HP absorption on leaving Stillness → 20 for 8 s, 30 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/quiet_mind"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/road_dust": {
+      "title": "Road Dust",
+      "description": "+20% sprint speed on paths and roads → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/road_dust"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/light_pack": {
+      "title": "Light Pack",
+      "description": "−10% sprint exhaustion → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/light_pack"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/rain_cloak": {
+      "title": "Rain Cloak",
+      "description": "−8% projectile damage in rain or snow → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/rain_cloak"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/pilgrim": {
+      "title": "Pilgrim",
+      "description": "+1 HP per 10 s after 20 s walking without combat → 5 per pulse.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/pilgrim"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/roadside_inn": {
+      "title": "Roadside Inn",
+      "description": "+2 HP on drinking alcohol → 10, 60 s recovery. All drink costs and drawbacks stand.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/roadside_inn"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/oathkeeper": {
+      "title": "Oathkeeper",
+      "description": "+20% positive MXP from completed contracts → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/oathkeeper"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/sentinel": {
+      "title": "Sentinel",
+      "description": "+2 blocks to the 5-block range at which an ally under attack is highlighted → 15.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/sentinel"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/intercede": {
+      "title": "Intercede",
+      "description": "−8% damage dealt by a hostile you struck with a sword to nearby faction allies for 4 s → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/intercede"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/vendetta": {
+      "title": "Vendetta",
+      "description": "+40% sword damage for 6 s against a verified enemy that hurt an ally → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/vendetta"
+          }
+        }
+      ]
+    },
+    "tyr_progression:ronin/keep_the_peace": {
+      "title": "Keep the Peace",
+      "description": "−1 s from remaining draw recovery when you protect an ally by defeating its attacker → −5 s per distinct hostile.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ronin/keep_the_peace"
+          }
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:ronin/contract": {
+      "event": "external",
+      "target": "tyr_progression:ronin/contract",
+      "base_mxp": 150
+    },
+    "tyr_progression:ronin/quest": {
+      "event": "external",
+      "target": "tyr_progression:ronin/quest",
+      "base_mxp": 100
+    },
+    "tyr_progression:ronin/enemy": {
+      "event": "external",
+      "target": "tyr_progression:ronin/enemy",
+      "base_mxp": 25
+    }
+  },
+  "challenges": {
+    "tyr_progression:ronin/riposte": {
+      "title": "Block three hostile attacks in one fight.",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:ronin/riposte",
+          "count": 1
+        }
+      ]
+    },
+    "tyr_progression:ronin/stillness": {
+      "title": "Finish a vow without taking a hit.",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:ronin/stillness",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

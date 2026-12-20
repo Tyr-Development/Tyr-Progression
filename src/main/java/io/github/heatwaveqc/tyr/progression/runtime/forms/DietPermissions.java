@@ -17,8 +17,12 @@ public final class DietPermissions {
     private static boolean active(ServerPlayer player){
         return player.isAlive()&&!player.isCreative()&&!player.isSpectator()&&!NewbieMode.isNewbie(player);
     }
+    public static boolean alcohol(ItemStack stack){
+        return Selectors.item("#c:foods/alcohol",stack)||Selectors.item("#c:drinks/alcohol",stack);
+    }
     public static boolean permitsDrink(ServerPlayer player,ItemStack stack){
         if(!active(player)||stack.isEmpty())return false;
+        if(alcohol(stack))return true;
         for(var a:ActiveEffects.type(player,"diet_permission")){
             var fx=a.effect();
             if(DRINKS.contains(fx.params().get("category"))&&
@@ -33,7 +37,7 @@ public final class DietPermissions {
     }
     private static String selectors(ServerPlayer player){
         if(!active(player)||ProviderFlags.nativeDragon(player)!=io.github.heatwaveqc.tyr.progression.foundation.Condition.Result.PASS)return "";
-        var selectors=new TreeSet<String>();
+        var selectors=new TreeSet<String>(Set.of("#c:foods/alcohol","#c:drinks/alcohol"));
         for(var a:ActiveEffects.type(player,"diet_permission")){
             var fx=a.effect();if(fx.selector().length()<=128&&
                 DRINKS.contains(fx.params().get("category")))selectors.add(fx.selector());

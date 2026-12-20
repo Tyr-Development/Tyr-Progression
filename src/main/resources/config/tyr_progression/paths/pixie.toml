@@ -1,0 +1,174 @@
+native_compatible_forms = ["jawr_vampire"]
+id = "tyr_progression:pixie"
+title = "Pixie"
+description = "At night offer a feather, glowstone dust and honey bottle to a flowering azalea."
+enrollment = "manual"
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:pixie_rite"]
+subscriptions = ["tyr_progression:grove_pollinate", "tyr_progression:grove_magic_kill", "tyr_progression:grove_glimmer"]
+
+[[skills]]
+id = "little_wings"
+lane = "Gifts"
+ability = "tyr_progression:pixie/little_wings"
+levels = 1
+challenge = "tyr_progression:pixie/little_wings"
+
+[[skills]]
+id = "stone_tier"
+lane = "Gifts"
+ability = "tyr_progression:pixie/stone_tier"
+levels = 1
+challenge = "tyr_progression:pixie/stone_tier"
+
+[[skills]]
+id = "iron_tier"
+lane = "Gifts"
+ability = "tyr_progression:pixie/iron_tier"
+levels = 1
+challenge = "tyr_progression:pixie/iron_tier"
+
+[[skills]]
+id = "diamond_tier"
+lane = "Gifts"
+ability = "tyr_progression:pixie/diamond_tier"
+levels = 1
+challenge = "tyr_progression:pixie/diamond_tier"
+
+[[skills]]
+id = "dust_trail"
+lane = "Gifts"
+ability = "tyr_progression:pixie/dust_trail"
+levels = 1
+challenge = "tyr_progression:pixie/dust_trail"
+
+[[skills]]
+id = "tiny_spells"
+lane = "Magic"
+ability = "tyr_progression:pixie/tiny_spells"
+levels = 5
+
+[[skills]]
+id = "quick_spark"
+lane = "Magic"
+ability = "tyr_progression:pixie/quick_spark"
+levels = 5
+
+[[skills]]
+id = "starfire"
+lane = "Magic"
+ability = "tyr_progression:pixie/starfire"
+levels = 5
+requires = { quick_spark = 2 }
+
+[[skills]]
+id = "giant_killer"
+lane = "Magic"
+ability = "tyr_progression:pixie/giant_killer"
+levels = 5
+requires = { starfire = 2 }
+
+[[skills]]
+id = "glittering_reach"
+lane = "Magic"
+ability = "tyr_progression:pixie/glittering_reach"
+levels = 5
+requires = { starfire = 1 }
+
+[[skills]]
+id = "dart"
+lane = "Wings"
+ability = "tyr_progression:pixie/dart"
+levels = 5
+
+[[skills]]
+id = "needle_turn"
+lane = "Wings"
+ability = "tyr_progression:pixie/needle_turn"
+levels = 5
+requires = { dart = 2 }
+
+[[skills]]
+id = "blink_of_light"
+lane = "Wings"
+ability = "tyr_progression:pixie/blink_of_light"
+levels = 5
+requires = { dart = 2 }
+
+[[skills]]
+id = "slip_away"
+lane = "Wings"
+ability = "tyr_progression:pixie/slip_away"
+levels = 5
+requires = { blink_of_light = 2 }
+
+[[skills]]
+id = "thistledown"
+lane = "Wings"
+ability = "tyr_progression:pixie/thistledown"
+levels = 5
+
+[[skills]]
+id = "small_bites"
+lane = "Little things"
+ability = "tyr_progression:pixie/small_bites"
+levels = 5
+
+[[skills]]
+id = "glimmercraft"
+lane = "Little things"
+ability = "tyr_progression:pixie/glimmercraft"
+levels = 5
+
+[[skills]]
+id = "long_fingers"
+lane = "Little things"
+ability = "tyr_progression:pixie/long_fingers"
+levels = 5
+requires = { glimmercraft = 2 }
+
+[[skills]]
+id = "gem_dust"
+lane = "Little things"
+ability = "tyr_progression:pixie/gem_dust"
+levels = 5
+requires = { glimmercraft = 3, iron_tier = 1 }
+
+[[skills]]
+id = "pollen_basket"
+lane = "Little things"
+ability = "tyr_progression:pixie/pollen_basket"
+levels = 5
+
+[[skills]]
+id = "mending_dust"
+lane = "Companions"
+ability = "tyr_progression:pixie/mending_dust"
+levels = 5
+
+[[skills]]
+id = "blessing"
+lane = "Companions"
+ability = "tyr_progression:pixie/blessing"
+levels = 5
+requires = { mending_dust = 2 }
+
+[[skills]]
+id = "riding_wind"
+lane = "Companions"
+ability = "tyr_progression:pixie/riding_wind"
+levels = 5
+
+[[skills]]
+id = "safe_passenger"
+lane = "Companions"
+ability = "tyr_progression:pixie/safe_passenger"
+levels = 5
+requires = { riding_wind = 1 }
+
+[[skills]]
+id = "guiding_star"
+lane = "Companions"
+ability = "tyr_progression:pixie/guiding_star"
+levels = 5
+requires = { dust_trail = 1, mending_dust = 2 }

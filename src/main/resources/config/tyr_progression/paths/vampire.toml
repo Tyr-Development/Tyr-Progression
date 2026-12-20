@@ -1,0 +1,157 @@
+native_compatible_forms = ["jawr_vampire", "jawr_werewolf"]
+id = "tyr_progression:vampire"
+title = "Vampire"
+enrollment = "manual"
+description = "Acquire JAWR vampirism. After a cure, become a vampire again to restore your purchased skills."
+xp_channel = "tyr_progression:mxp"
+profile = "tyr_progression:vampire"
+subscriptions = ["tyr_progression:vampire/accepted_blood", "tyr_progression:vampire/donor_species", "tyr_progression:vampire/native_level"]
+
+[[skills]]
+id = "blood_trail"
+lane = "Deeds"
+ability = "tyr_progression:vampire/blood_trail"
+levels = 1
+challenge = "tyr_progression:vampire/blood_trail"
+
+[[skills]]
+id = "dusk_sense"
+lane = "Deeds"
+ability = "tyr_progression:vampire/dusk_sense"
+levels = 1
+challenge = "tyr_progression:vampire/dusk_sense"
+
+[[skills]]
+id = "efficient_feeding"
+lane = "Bloodcraft"
+ability = "tyr_progression:vampire/efficient_feeding"
+levels = 5
+
+[[skills]]
+id = "deep_reservoir"
+lane = "Bloodcraft"
+ability = "tyr_progression:vampire/deep_reservoir"
+levels = 5
+requires = { efficient_feeding = 2 }
+
+[[skills]]
+id = "blood_thrift"
+lane = "Bloodcraft"
+ability = "tyr_progression:vampire/blood_thrift"
+levels = 5
+requires = { efficient_feeding = 2 }
+
+[[skills]]
+id = "crimson_renewal"
+lane = "Bloodcraft"
+ability = "tyr_progression:vampire/crimson_renewal"
+levels = 5
+requires = { deep_reservoir = 1 }
+
+[[skills]]
+id = "measured_hunger"
+lane = "Bloodcraft"
+ability = "tyr_progression:vampire/measured_hunger"
+levels = 5
+requires = { blood_thrift = 3 }
+
+[[skills]]
+id = "fang_training"
+lane = "Predation"
+ability = "tyr_progression:vampire/fang_training"
+levels = 5
+requires = { blood_trail = 1 }
+
+[[skills]]
+id = "blood_duelist"
+lane = "Predation"
+ability = "tyr_progression:vampire/blood_duelist"
+levels = 5
+requires = { fang_training = 2 }
+
+[[skills]]
+id = "predatory_precision"
+lane = "Predation"
+ability = "tyr_progression:vampire/predatory_precision"
+levels = 5
+
+[[skills]]
+id = "long_scent"
+lane = "Predation"
+ability = "tyr_progression:vampire/long_scent"
+levels = 5
+requires = { blood_trail = 1 }
+
+[[skills]]
+id = "elder_presence"
+lane = "Predation"
+ability = "tyr_progression:vampire/elder_presence"
+levels = 5
+requires = { predatory_precision = 2 }
+
+[[skills]]
+id = "shadow_stalker"
+lane = "Nightstalker"
+ability = "tyr_progression:vampire/shadow_stalker"
+levels = 5
+
+[[skills]]
+id = "night_runner"
+lane = "Nightstalker"
+ability = "tyr_progression:vampire/night_runner"
+levels = 5
+requires = { shadow_stalker = 1 }
+
+[[skills]]
+id = "bat_mastery"
+lane = "Nightstalker"
+ability = "tyr_progression:vampire/bat_mastery"
+levels = 5
+
+[[skills]]
+id = "night_veil"
+lane = "Nightstalker"
+ability = "tyr_progression:vampire/night_veil"
+levels = 5
+requires = { shadow_stalker = 2 }
+
+[[skills]]
+id = "sunshroud"
+lane = "Nightstalker"
+ability = "tyr_progression:vampire/sunshroud"
+levels = 5
+requires = { dusk_sense = 1 }
+
+[[skills]]
+id = "pale_resilience"
+lane = "Undead constitution"
+ability = "tyr_progression:vampire/pale_resilience"
+levels = 5
+
+[[skills]]
+id = "bloodbound_vitality"
+lane = "Undead constitution"
+ability = "tyr_progression:vampire/bloodbound_vitality"
+levels = 5
+requires = { deep_reservoir = 2 }
+
+[[skills]]
+id = "sanguine_attunement"
+lane = "Undead constitution"
+ability = "tyr_progression:vampire/sanguine_attunement"
+levels = 5
+requires = { fang_training = 2 }
+
+[[skills]]
+id = "hematic_efficiency"
+lane = "Undead constitution"
+ability = "tyr_progression:vampire/hematic_efficiency"
+levels = 5
+requires = { blood_thrift = 2 }
+
+[[skills]]
+id = "midnight_invocation"
+lane = "Undead constitution"
+ability = "tyr_progression:vampire/midnight_invocation"
+levels = 5
+requires = { bat_mastery = 1, night_runner = 2 }

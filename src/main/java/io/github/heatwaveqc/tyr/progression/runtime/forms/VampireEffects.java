@@ -6,6 +6,7 @@ import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
+import io.github.heatwaveqc.tyr.progression.runtime.paths.night.NightPaths;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.ModList;
@@ -47,7 +48,16 @@ public final class VampireEffects {
     }
     public static void selfDebit(LivingEntity entity,int nominal,IntConsumer nativeDebit){
         if(!(entity instanceof ServerPlayer p)||!eligible(p)||nominal<=0){nativeDebit.accept(nominal);return;}
-        quoted(p,nominal,price(p,nominal),nativeDebit);
+        // Only these native self-debits can receive the active bat discount or
+        // trigger the extra heal. An extraction or ordinary activation cannot.
+        int price=NightPaths.upkeep(p,nominal,price(p,nominal));
+        int heal=NightPaths.measuredHunger(p);
+        Balance before=heal>0?read(p):null;
+        quoted(p,nominal,price,nativeDebit);
+        if(before!=null&&p.isAlive()){
+            Balance after=read(p);
+            if(after!=null&&before.max==after.max&&before.current-after.current==price)p.heal(heal);
+        }
     }
     public static int nominal(ServerPlayer p,int charged){
         Quote quote=QUOTE.get();
@@ -83,7 +93,7 @@ public final class VampireEffects {
         if(context==null||context.p!=p||context.victim!=victim||donor==null||context.donor.max!=donor.max||before==null){original.accept(amount);return;}
         int actualDonor=context.donor.current-donor.current;
         if(actualDonor<=0){original.accept(amount);return;}
-        applyFeedingGain(p,before,amount,actualDonor,original);
+        applyFeedingGain(p,victim,before,amount,actualDonor,original);
     }
     private static final ThreadLocal<Boolean> DRINKING=new ThreadLocal<>();
     private static boolean consumptiveCaller(){
@@ -103,22 +113,24 @@ public final class VampireEffects {
         Balance before=read(p);
         if(before==null){original.accept(amount);return;}
         DRINKING.set(true);
-        try{applyFeedingGain(p,before,amount,amount,original);}
+        try{applyFeedingGain(p,null,before,amount,amount,original);}
         finally{DRINKING.remove();}
     }
-    private static void applyFeedingGain(ServerPlayer p,Balance before,int amount,int sourceDebit,IntConsumer original){
+    private static void applyFeedingGain(ServerPlayer p,LivingEntity donor,Balance before,int amount,int sourceDebit,IntConsumer original){
         // General Wellspring and native feeding ranks share one existing bounded bonus.
         double fraction=rate(p,"jawr_feeding_bonus")+
             io.github.heatwaveqc.tyr.progression.runtime.MagicSkillRuntime.contribution(
                 p,"magic_resource_recovery","witchery:player_blood",1);
         original.accept(amount);
-        if(fraction<=0||!eligible(p))return;
+        if(!eligible(p))return;
         Balance after=read(p);
         if(after==null||after.max!=before.max)return;
         int gained=after.current-before.current;
         if(gained<=0||gained>amount)return;
-        int bonus=BloodSkillMath.feedingBonus(Math.min(sourceDebit,gained),after.max-after.current,fraction);
+        int accepted=Math.min(sourceDebit,gained);
+        int bonus=NightPaths.feedingBonus(p,accepted,after.max-after.current,fraction);
         if(bonus>0)original.accept(bonus);
+        NightPaths.acceptedFeed(p,donor,accepted);
     }
     public static double batDuration(net.minecraft.world.entity.player.Player p,double nativeTicks){
         if(!(p instanceof ServerPlayer server)||NativeFormConditions.jawrShape(server,"BAT")!=io.github.heatwaveqc.tyr.progression.foundation.Condition.Result.PASS)return nativeTicks;

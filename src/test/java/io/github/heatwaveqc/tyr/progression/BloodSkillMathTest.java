@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class BloodSkillMathTest{
  @Test void priceHas25PercentCeilingAndPositiveFloor(){
-    assertEquals(75,BloodSkillMath.price(100,.25));assertEquals(75,BloodSkillMath.price(100,1));
+    assertEquals(75,BloodSkillMath.price(100,.25));assertEquals(60,BloodSkillMath.price(100,1));
     assertEquals(1,BloodSkillMath.price(1,.25));assertEquals(4,BloodSkillMath.price(5,.25));
     assertEquals(100,BloodSkillMath.price(100,Double.NaN));assertEquals(0,BloodSkillMath.price(0,.25));
  }

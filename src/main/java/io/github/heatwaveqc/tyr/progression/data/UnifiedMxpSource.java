@@ -23,11 +23,24 @@ public record UnifiedMxpSource(String systemId,String category,String event,
            (oncePerTarget && !"advancement".equals(event)))
             throw new IllegalArgumentException("Unsafe shared XP source");
     }
+    /** Different subscriptions may filter the same advancement reward.
+     * Keep one price, destination and receipt policy across every filter. */
+    boolean sameReward(UnifiedMxpSource other) {
+        return equals(other) || event.equals("advancement") && event.equals(other.event)
+            && systemId.equals(other.systemId) && category.equals(other.category)
+            && nominal.compareTo(other.nominal)==0 && oncePerTarget==other.oncePerTarget;
+    }
+
     /** Bounded, deterministic receipt even for unusually long modded registry IDs. */
     public String firstCompletionKey(String path,String trustedTarget) {
         String scope=path+"|"+category+"|"+trustedTarget;
         return "first:"+java.util.UUID.nameUUIDFromBytes(
             scope.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+    /** A subscription change cannot create a second first. Preserve existing Monk saves. */
+    public String receipt(String target) {
+        String scope=category.equals("tyr_progression:monk_advancement")?"tyr_progression:monk":systemId;
+        return firstCompletionKey(scope,target);
     }
     public static List<UnifiedMxpSource> parse(JsonObject path,Map<String,XpChannel> systems) {
         if(!path.has("unified_mxp_sources"))return List.of();

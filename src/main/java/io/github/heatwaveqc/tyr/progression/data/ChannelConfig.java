@@ -51,6 +51,12 @@ public record ChannelConfig(Map<String,XpChannel> channels,Map<String,XpChannel>
         return false;
     }
 
+    public UnifiedMxpSource subscribed(String key,java.util.function.Predicate<String> eligible) {
+        for(var row:unifiedSources.entrySet())for(var event:row.getValue())
+            if(event.category().equals(key)&&eligible.test(row.getKey()))return event;
+        return null;
+    }
+
     public static Map<String,XpChannel> definitions(Map<String,JsonObject> raw,double growth){
         var result=new HashMap<String,XpChannel>();result.put(XpChannel.MXP,XpChannel.mxp(growth));
         for(var entry:raw.entrySet()){
@@ -86,6 +92,7 @@ public record ChannelConfig(Map<String,XpChannel> channels,Map<String,XpChannel>
         var achievements=new HashMap<SkillKey,List<String>>();
         var stages=new HashMap<String,MasteryStageProjection>();
         var sharedSources=new HashMap<String,List<UnifiedMxpSource>>();
+        var events=new HashMap<String,UnifiedMxpSource>();
         for(var sys:systems.values())if(!sys.earningPath().isEmpty()&&!trees.containsKey(sys.earningPath()))
             throw new IllegalArgumentException("Unknown required earning path "+sys.earningPath());
         for(var tree:trees.values()){
@@ -99,6 +106,11 @@ public record ChannelConfig(Map<String,XpChannel> channels,Map<String,XpChannel>
                     throw new IllegalArgumentException("Fixed milestone requires configured XP system");
             }
             var activities=UnifiedMxpSource.parse(j,systems);
+            for(var event:activities) {
+                var previous=events.putIfAbsent(event.category(),event);
+                if(previous!=null&&!previous.sameReward(event))
+                    throw new IllegalArgumentException("Conflicting definitions of shared reward "+event.category());
+            }
             if(!activities.isEmpty())sharedSources.put(tree.id(),activities);
             if(def.magic()&&tree.milestones().stream().anyMatch(m->m.xp()!=0||m.points()!=0))
                 throw new IllegalArgumentException("Direct milestone XP requires a native wallet");

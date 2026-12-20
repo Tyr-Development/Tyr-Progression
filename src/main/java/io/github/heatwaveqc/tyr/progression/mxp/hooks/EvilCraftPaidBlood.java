@@ -23,7 +23,7 @@ public final class EvilCraftPaidBlood {
     private static final ThreadLocal<Scope> ACTIVE=new ThreadLocal<>();
     private static final class Scope{boolean valid=true;}
     private EvilCraftPaidBlood(){}
-    private static boolean blood(FluidStack f){
+    public static boolean blood(FluidStack f){
         if(f==null||f.isEmpty())return false;
         var id=BuiltInRegistries.FLUID.getKey(f.getFluid());
         return id!=null&&("evilcraft:blood".equals(id.toString())||"evilcraft:flowing_blood".equals(id.toString()));

@@ -9,7 +9,7 @@ public final class BloodCapacityPolicy {
         boolean previouslyOwned=previousBase>0&&previousMax>previousBase;
         boolean ourMaximum=previouslyOwned&&maximum==previousMax;
         if(maximum!=nativeMax&&!ourMaximum)return null; // other mod/admin owns this cap
-        int target=(int)Math.min(Integer.MAX_VALUE,Math.floor(nativeMax*(1+Math.min(rate,1))));
+        int target=(int)Math.min(Integer.MAX_VALUE,Math.floor(nativeMax*(1+Math.min(rate,2))));
         if(target==maximum)return new Plan(maximum,current,target>nativeMax);
         // An upstream native level/relogin reset must never repeatedly refill the bonus.
         boolean nativeReset=previouslyOwned&&!ourMaximum;

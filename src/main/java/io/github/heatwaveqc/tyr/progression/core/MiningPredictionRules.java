@@ -36,6 +36,11 @@ public final class MiningPredictionRules {
                 throw new IllegalArgumentException("Invalid mining value");
             switch(kind){
                 case "speed","palm" -> {if(!tool.isEmpty())throw new IllegalArgumentException("Unexpected tool");}
+                case "claw_speed" -> {
+                    if (!selector.equals("*") || !Set.of("black_sand", "root_splitter").contains(tool)
+                            || amount < 1 || amount > 5 || amount != Math.floor(amount))
+                        throw new IllegalArgumentException("Invalid Dragon claw speed rule");
+                }
                 case "flat" -> {if(!SetHolder.FLAT_TOOLS.contains(tool)||amount<0)throw new IllegalArgumentException("Invalid flat mining rule");}
                 case "native" -> {if(!tool.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||tool.length()>256||amount!=0)
                     throw new IllegalArgumentException("Invalid native harvest tool");}

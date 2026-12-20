@@ -1,0 +1,295 @@
+{
+  "conditions": {
+    "tyr_progression:bare_zerker/entry": {
+      "type": "flag",
+      "id": "tyr_progression:bare_zerker/entry"
+    }
+  },
+  "abilities": {
+    "tyr_progression:bare_zerker/reckless_sword": {
+      "title": "Reckless Sword",
+      "description": "+20% direct sword damage → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/reckless_sword"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/cleaving_axe": {
+      "title": "Cleaving Axe",
+      "description": "+20% direct axe damage → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/cleaving_axe"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/battle_rhythm": {
+      "title": "Battle Rhythm",
+      "description": "+20% attack speed after three consecutive damaging hits within 6 s → +100% for 4 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/battle_rhythm"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/bloodied_drive": {
+      "title": "Bloodied Drive",
+      "description": "+30% movement speed for 5 s on a personal weapon kill → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/bloodied_drive"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/headsplitter": {
+      "title": "Headsplitter",
+      "description": "+30% axe damage above 50 Fury against armored foes → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/headsplitter"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/relentless_pursuit": {
+      "title": "Relentless Pursuit",
+      "description": "+20% sword lunge distance toward the last enemy struck within 3 s → +100% of a 1-block step. Stop at obstacles.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/relentless_pursuit"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/skin_hardened": {
+      "title": "Skin Hardened",
+      "description": "−5% direct physical damage while bare → −30%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/skin_hardened"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/regeneration_amplifier": {
+      "title": "Regeneration Amplifier",
+      "description": "On-hit Regeneration becomes II then III. Duration gain stays 1 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/regeneration_amplifier"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/resistance_amplifier": {
+      "title": "Resistance Amplifier",
+      "description": "On-hit Resistance becomes II then III. The triggering hit is unaffected.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/resistance_amplifier"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/no_armor_no_fear": {
+      "title": "No Armor No Fear",
+      "description": "+4 max HP → +20 bare.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/no_armor_no_fear"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/pain_into_purpose": {
+      "title": "Pain Into Purpose",
+      "description": "+20% sword and axe damage for 3 s after a hostile hit → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/pain_into_purpose"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/unbroken_stance": {
+      "title": "Unbroken Stance",
+      "description": "+15 pp knockback resistance for 4 s after being hit → 75 pp.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/unbroken_stance"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/red_cap_fortitude": {
+      "title": "Red Cap Fortitude",
+      "description": "+20% Red Cap duration → 120 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/red_cap_fortitude"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/woad_attunement": {
+      "title": "Woad Attunement",
+      "description": "+20% Woad duration → 10 min.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/woad_attunement"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/bloodmaster": {
+      "title": "Bloodmaster",
+      "description": "+20% personal paid Neo Vitae beneficial spell magnitude → +100%. Also improves Woad’s standalone armor by 1 per level.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/bloodmaster"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/hematurgy": {
+      "title": "Hematurgy",
+      "description": "+30% finite personal EvilCraft blood effect duration → +150%. Red Cap also grants 2 absorption HP per level → 10 once per dip.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/hematurgy"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/war_paint": {
+      "title": "War Paint",
+      "description": "While both are active, +1 HP on a hostile weapon kill → 5, 5 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/war_paint"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/antimagic_grit": {
+      "title": "Antimagic Grit",
+      "description": "−8% direct spell damage → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/antimagic_grit"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/spellbreaker": {
+      "title": "Spellbreaker",
+      "description": "+40% sword and axe damage against a casting foe → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/spellbreaker"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/hex_shatter": {
+      "title": "Hex Shatter",
+      "description": "−10% duration of finite harmful spell effects → −50%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/hex_shatter"
+          }
+        }
+      ]
+    },
+    "tyr_progression:bare_zerker/break_the_focus": {
+      "title": "Break the Focus",
+      "description": "+30% break speed on legal magical objects → +150%. Tier and loot gates stay.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "bare_zerker/break_the_focus"
+          }
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:bare_zerker/kill": {
+      "event": "external",
+      "target": "tyr_progression:bare_zerker/kill",
+      "base_mxp": 5
+    },
+    "tyr_progression:bare_zerker/magic_object": {
+      "event": "external",
+      "target": "tyr_progression:bare_zerker/magic_object",
+      "base_mxp": 100
+    }
+  }
+}

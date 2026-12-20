@@ -1,0 +1,158 @@
+native_compatible_forms = ["jawr_vampire", "jawr_werewolf"]
+id = "tyr_progression:werewolf"
+title = "Werewolf"
+enrollment = "manual"
+description = "Acquire JAWR lycanthropy. After a cure, become a werewolf again to restore your purchased skills."
+xp_channel = "tyr_progression:mxp"
+profile = "tyr_progression:werewolf"
+subscriptions = ["tyr_progression:werewolf/beast_kill", "tyr_progression:werewolf/hunted_species", "tyr_progression:werewolf/moon_phase"]
+
+[[skills]]
+id = "blood_scent"
+lane = "Deeds"
+ability = "tyr_progression:werewolf/blood_scent"
+levels = 1
+challenge = "tyr_progression:werewolf/blood_scent"
+
+[[skills]]
+id = "grove_howl"
+lane = "Deeds"
+ability = "tyr_progression:werewolf/grove_howl"
+levels = 1
+challenge = "tyr_progression:werewolf/grove_howl"
+
+[[skills]]
+id = "feral_vigor"
+lane = "Lupine vitality"
+ability = "tyr_progression:werewolf/feral_vigor"
+levels = 5
+
+[[skills]]
+id = "regenerative_flesh"
+lane = "Lupine vitality"
+ability = "tyr_progression:werewolf/regenerative_flesh"
+levels = 5
+requires = { feral_vigor = 2 }
+
+[[skills]]
+id = "unbreakable_beast"
+lane = "Lupine vitality"
+ability = "tyr_progression:werewolf/unbreakable_beast"
+levels = 5
+requires = { feral_vigor = 3 }
+
+[[skills]]
+id = "bloodlust_recovery"
+lane = "Lupine vitality"
+ability = "tyr_progression:werewolf/bloodlust_recovery"
+levels = 5
+requires = { regenerative_flesh = 2 }
+
+[[skills]]
+id = "tempered_against_silver"
+lane = "Lupine vitality"
+ability = "tyr_progression:werewolf/tempered_against_silver"
+levels = 5
+requires = { unbreakable_beast = 2 }
+
+[[skills]]
+id = "rending_claws"
+lane = "Feral might"
+ability = "tyr_progression:werewolf/rending_claws"
+levels = 5
+
+[[skills]]
+id = "savage_momentum"
+lane = "Feral might"
+ability = "tyr_progression:werewolf/savage_momentum"
+levels = 5
+requires = { rending_claws = 2 }
+
+[[skills]]
+id = "bite_techniques"
+lane = "Feral might"
+ability = "tyr_progression:werewolf/bite_techniques"
+levels = 5
+requires = { rending_claws = 1 }
+
+[[skills]]
+id = "primal_fury"
+lane = "Feral might"
+ability = "tyr_progression:werewolf/primal_fury"
+levels = 5
+requires = { feral_vigor = 2 }
+
+[[skills]]
+id = "predators_focus"
+lane = "Feral might"
+ability = "tyr_progression:werewolf/predators_focus"
+levels = 5
+requires = { blood_scent = 1 }
+
+[[skills]]
+id = "predators_stride"
+lane = "Moonrunner"
+ability = "tyr_progression:werewolf/predators_stride"
+levels = 5
+
+[[skills]]
+id = "pouncing_leap"
+lane = "Moonrunner"
+ability = "tyr_progression:werewolf/pouncing_leap"
+levels = 5
+requires = { predators_stride = 1 }
+
+[[skills]]
+id = "lunar_chase"
+lane = "Moonrunner"
+ability = "tyr_progression:werewolf/lunar_chase"
+levels = 5
+requires = { blood_scent = 1, predators_stride = 2 }
+
+[[skills]]
+id = "feral_excavation"
+lane = "Moonrunner"
+ability = "tyr_progression:werewolf/feral_excavation"
+levels = 5
+requires = { rending_claws = 1 }
+
+[[skills]]
+id = "arrow_awareness"
+lane = "Moonrunner"
+ability = "tyr_progression:werewolf/arrow_awareness"
+levels = 5
+requires = { pouncing_leap = 2 }
+
+[[skills]]
+id = "wild_attunement"
+lane = "Wild communion"
+ability = "tyr_progression:werewolf/wild_attunement"
+levels = 5
+
+[[skills]]
+id = "rootsong"
+lane = "Wild communion"
+ability = "tyr_progression:werewolf/rootsong"
+levels = 5
+requires = { wild_attunement = 2 }
+
+[[skills]]
+id = "grove_chorus"
+lane = "Wild communion"
+ability = "tyr_progression:werewolf/grove_chorus"
+levels = 5
+requires = { grove_howl = 1 }
+
+[[skills]]
+id = "pack_moon"
+lane = "Wild communion"
+ability = "tyr_progression:werewolf/pack_moon"
+levels = 5
+requires = { grove_howl = 1, wild_attunement = 1 }
+
+[[skills]]
+id = "moonlit_renewal"
+lane = "Wild communion"
+ability = "tyr_progression:werewolf/moonlit_renewal"
+levels = 5
+requires = { rootsong = 2, lunar_chase = 1 }

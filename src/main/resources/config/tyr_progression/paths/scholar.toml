@@ -1,15 +1,21 @@
-# Opt-in pilot. Copy into the server's config/tyr_progression/paths/ for a test world.
-# Short names are local to this Path. The catalog supplies the ability and challenge IDs.
+native_compatible_forms = ["jawr_vampire", "jawr_werewolf", "goety_lich", "forbidden_magic_lich", "cave_dragon", "forest_dragon", "sea_dragon"]
 id = "tyr_progression:scholar"
 title = "Scholar"
 profession = true
-description = "Fieldcraft and Collections pilot. Operator enrollment only."
+enrollment = "manual"
+description = "Earn Local Brewery and Enchanter and finish 15 excavations. Study lost sites, finds and enchantments."
 xp_channel = "tyr_progression:mxp"
+subscriptions = [
+    "tyr_progression:scholar/excavation",
+    "tyr_progression:scholar/container",
+    "tyr_progression:scholar/structure",
+    "tyr_progression:scholar/enchantment",
+    "tyr_progression:scholar/observation",
+    "tyr_progression:scholar/theory",
+    "tyr_progression:scholar/chapter"
+]
 # All are required at enrollment. Core counts completed brushings before enrollment.
 entry_conditions = ["tyr_progression:local_brewery", "tyr_progression:enchanter", "tyr_progression:field_archaeology"]
-# Test with Classic Monk and Hunter. Other hybrids need ordered compatibility.
-incompatible_paths = ["tyr_progression:dragon",
-                      "tyr_progression:lich", "tyr_progression:gilded", "tyr_progression:sexy_demon"]
 
 [[skills]]
 id = "soft_shoes"
@@ -34,5 +40,143 @@ levels = 5
 id = "eyes_adjusted"
 lane = "Fieldcraft"
 ability = "tyr_progression:darkness_immunity"
-challenge = "tyr_progression:outlast_darkness"
+challenge = "tyr_progression:scholar/outlast_darkness_naturally"
 levels = 1
+
+[[skills]]
+id = "field_notes"
+lane = "Fieldcraft"
+ability = "tyr_progression:scholar/field_notes"
+levels = 1
+challenge = "tyr_progression:scholar/field_notes"
+
+[[skills]]
+id = "expanded_finds"
+lane = "Excavation"
+ability = "tyr_progression:scholar/expanded_finds"
+levels = 1
+challenge = "tyr_progression:scholar/expanded_finds"
+
+[[skills]]
+id = "night_vision"
+lane = "Fieldcraft"
+ability = "tyr_progression:scholar/night_vision"
+levels = 1
+challenge = "tyr_progression:scholar/night_vision"
+
+[[skills]]
+id = "steady_brush"
+lane = "Excavation"
+ability = "tyr_progression:scholar/steady_brush"
+levels = 5
+
+[[skills]]
+id = "expanded_catalogue"
+lane = "Excavation"
+ability = "tyr_progression:scholar/expanded_catalogue"
+levels = 5
+requires = { expanded_finds = 1 }
+
+[[skills]]
+id = "treasure_in_the_sands"
+lane = "Excavation"
+ability = "tyr_progression:scholar/treasure_in_the_sands"
+levels = 5
+requires = { steady_brush = 2 }
+
+[[skills]]
+id = "fine_sieve"
+lane = "Excavation"
+ability = "tyr_progression:scholar/fine_sieve"
+levels = 5
+requires = { expanded_catalogue = 2 }
+
+[[skills]]
+id = "prospectors_eye"
+lane = "Excavation"
+ability = "tyr_progression:scholar/prospectors_eye"
+levels = 5
+requires = { steady_brush = 3 }
+
+[[skills]]
+id = "silent_dig"
+lane = "Fieldcraft"
+ability = "tyr_progression:scholar/silent_dig"
+levels = 5
+requires = { soft_shoes = 1 }
+
+[[skills]]
+id = "exit_strategy"
+lane = "Fieldcraft"
+ability = "tyr_progression:scholar/exit_strategy"
+levels = 5
+requires = { low_profile = 2 }
+
+[[skills]]
+id = "surveyor"
+lane = "Fieldcraft"
+ability = "tyr_progression:scholar/surveyor"
+levels = 5
+requires = { field_notes = 1 }
+
+[[skills]]
+id = "provenance"
+lane = "Collections"
+ability = "tyr_progression:scholar/provenance"
+levels = 5
+requires = { lucky_find = 2 }
+
+[[skills]]
+id = "cartographer"
+lane = "Collections"
+ability = "tyr_progression:scholar/cartographer"
+levels = 5
+requires = { field_notes = 1 }
+
+[[skills]]
+id = "deep_pockets"
+lane = "Collections"
+ability = "tyr_progression:scholar/deep_pockets"
+levels = 5
+requires = { cartographer = 1 }
+
+[[skills]]
+id = "salvage"
+lane = "Collections"
+ability = "tyr_progression:scholar/salvage"
+levels = 5
+requires = { steady_brush = 1 }
+
+[[skills]]
+id = "marginalia"
+lane = "Study"
+ability = "tyr_progression:scholar/marginalia"
+levels = 5
+
+[[skills]]
+id = "close_reading"
+lane = "Study"
+ability = "tyr_progression:scholar/close_reading"
+levels = 5
+requires = { marginalia = 2 }
+
+[[skills]]
+id = "restoration"
+lane = "Study"
+ability = "tyr_progression:scholar/restoration"
+levels = 5
+requires = { marginalia = 1 }
+
+[[skills]]
+id = "archivist"
+lane = "Study"
+ability = "tyr_progression:scholar/archivist"
+levels = 5
+requires = { cartographer = 2 }
+
+[[skills]]
+id = "comparative_magic"
+lane = "Study"
+ability = "tyr_progression:scholar/comparative_magic"
+levels = 5
+requires = { marginalia = 3, expanded_catalogue = 1 }

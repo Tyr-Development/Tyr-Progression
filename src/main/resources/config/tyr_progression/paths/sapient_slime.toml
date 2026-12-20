@@ -1,0 +1,219 @@
+native_compatible_forms = ["goety_lich", "forbidden_magic_lich", "cave_dragon", "forest_dragon", "sea_dragon"]
+id = "tyr_progression:sapient_slime"
+title = "Sapient Slime"
+description = "At a cauldron, treat a Potion of Oozing with a slimeball in your off hand, then drink. Absorb wild slimes to repair split lines. At 20 common ranks feed on moss, beside lava or beside redstone dust."
+enrollment = "admin"
+xp_channel = "tyr_progression:mxp"
+profile = "tyr_progression:sapient_slime"
+subscriptions = ["tyr_progression:sapient_slime/wild_healing", "tyr_progression:sapient_slime/first_family", "tyr_progression:sapient_slime/bounce_biome"]
+
+[[skills]]
+id = "growth"
+lane = "Body"
+ability = "tyr_progression:sapient_slime/growth"
+levels = 2
+
+[[skills]]
+id = "bounce"
+lane = "Body"
+ability = "tyr_progression:sapient_slime/bounce"
+levels = 8
+
+[[skills]]
+id = "springboard"
+lane = "Body"
+ability = "tyr_progression:sapient_slime/springboard"
+levels = 5
+requires = { bounce = 2 }
+
+[[skills]]
+id = "gel_coat"
+lane = "Body"
+ability = "tyr_progression:sapient_slime/gel_coat"
+levels = 5
+
+[[skills]]
+id = "elastic_hide"
+lane = "Body"
+ability = "tyr_progression:sapient_slime/elastic_hide"
+levels = 5
+requires = { gel_coat = 2 }
+
+[[skills]]
+id = "squeeze"
+lane = "Body"
+ability = "tyr_progression:sapient_slime/squeeze"
+levels = 5
+requires = { bounce = 3 }
+
+[[skills]]
+id = "pseudopod"
+lane = "Body"
+ability = "tyr_progression:sapient_slime/pseudopod"
+levels = 5
+
+[[skills]]
+id = "cohesion"
+lane = "Colony"
+ability = "tyr_progression:sapient_slime/cohesion"
+levels = 5
+
+[[skills]]
+id = "slime_trail"
+lane = "Colony"
+ability = "tyr_progression:sapient_slime/slime_trail"
+levels = 5
+requires = { springboard = 1 }
+
+[[skills]]
+id = "protective_gel"
+lane = "Colony"
+ability = "tyr_progression:sapient_slime/protective_gel"
+levels = 5
+requires = { pseudopod = 2 }
+
+[[skills]]
+id = "siblings"
+lane = "Colony"
+ability = "tyr_progression:sapient_slime/siblings"
+levels = 5
+
+[[skills]]
+id = "quicklings"
+lane = "Colony"
+ability = "tyr_progression:sapient_slime/quicklings"
+levels = 5
+requires = { siblings = 1 }
+
+[[skills]]
+id = "thick_skins"
+lane = "Colony"
+ability = "tyr_progression:sapient_slime/thick_skins"
+levels = 5
+requires = { siblings = 2 }
+
+[[skills]]
+id = "crowd_control"
+lane = "Colony"
+ability = "tyr_progression:sapient_slime/crowd_control"
+levels = 5
+requires = { thick_skins = 2 }
+
+[[skills]]
+id = "sticky_feet"
+lane = "Green"
+ability = "tyr_progression:sapient_slime/sticky_feet"
+levels = 5
+
+[[skills]]
+id = "slingshot"
+lane = "Green"
+ability = "tyr_progression:sapient_slime/slingshot"
+levels = 5
+
+[[skills]]
+id = "vine_gel"
+lane = "Green"
+ability = "tyr_progression:sapient_slime/vine_gel"
+levels = 5
+requires = { sticky_feet = 1 }
+
+[[skills]]
+id = "seed_carrier"
+lane = "Green"
+ability = "tyr_progression:sapient_slime/seed_carrier"
+levels = 5
+
+[[skills]]
+id = "living_cushion"
+lane = "Green"
+ability = "tyr_progression:sapient_slime/living_cushion"
+levels = 5
+requires = { vine_gel = 2 }
+
+[[skills]]
+id = "moss_colony"
+lane = "Green"
+ability = "tyr_progression:sapient_slime/moss_colony"
+levels = 5
+requires = { seed_carrier = 2 }
+
+[[skills]]
+id = "molten_core"
+lane = "Magma"
+ability = "tyr_progression:sapient_slime/molten_core"
+levels = 5
+
+[[skills]]
+id = "cinder_strike"
+lane = "Magma"
+ability = "tyr_progression:sapient_slime/cinder_strike"
+levels = 5
+
+[[skills]]
+id = "volcanic_spring"
+lane = "Magma"
+ability = "tyr_progression:sapient_slime/volcanic_spring"
+levels = 5
+requires = { molten_core = 1 }
+
+[[skills]]
+id = "basalt_shell"
+lane = "Magma"
+ability = "tyr_progression:sapient_slime/basalt_shell"
+levels = 5
+requires = { molten_core = 2 }
+
+[[skills]]
+id = "furnace_brood"
+lane = "Magma"
+ability = "tyr_progression:sapient_slime/furnace_brood"
+levels = 5
+requires = { cinder_strike = 2 }
+
+[[skills]]
+id = "eruption"
+lane = "Magma"
+ability = "tyr_progression:sapient_slime/eruption"
+levels = 5
+requires = { volcanic_spring = 2 }
+
+[[skills]]
+id = "circulation"
+lane = "Blood"
+ability = "tyr_progression:sapient_slime/circulation"
+levels = 5
+
+[[skills]]
+id = "siphon"
+lane = "Blood"
+ability = "tyr_progression:sapient_slime/siphon"
+levels = 5
+
+[[skills]]
+id = "clot"
+lane = "Blood"
+ability = "tyr_progression:sapient_slime/clot"
+levels = 5
+requires = { siphon = 1 }
+
+[[skills]]
+id = "hunting_scent"
+lane = "Blood"
+ability = "tyr_progression:sapient_slime/hunting_scent"
+levels = 5
+requires = { circulation = 1 }
+
+[[skills]]
+id = "red_tide"
+lane = "Blood"
+ability = "tyr_progression:sapient_slime/red_tide"
+levels = 5
+requires = { hunting_scent = 2 }
+
+[[skills]]
+id = "transfusion"
+lane = "Blood"
+ability = "tyr_progression:sapient_slime/transfusion"
+levels = 5
+requires = { clot = 2 }

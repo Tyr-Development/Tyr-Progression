@@ -67,6 +67,15 @@ class DedicatedHumanTest {
             assertEquals(7,THREE.get(C).criterionCount("test:trial"));
         }
     }
+    @Test void replacingPrimarySlotsCannotSmuggleAnIncompatibleProfessionThroughSuspension() {
+        var policy=new IdentityRules(Set.of("monk","hunter","scholar","ronin","gilded"),
+            Set.of(Set.of("monk","hunter","scholar"), Set.of("hunter","ronin")));
+        var jobs=Set.of(A,B,C,"tyr_progression:ronin");
+        var reserved=Set.of(A,B);
+        assertTrue(policy.permitsProfession(reserved,jobs,C));
+        assertFalse(policy.permitsProfession(reserved,jobs,"tyr_progression:ronin"));
+        assertTrue(policy.permitsProfession(reserved,jobs,FORM));
+    }
     @Test void actualDepartureAllowsADifferentThirdButSwitchingOffDoesNot() {
         var saved=afterChange(ON,THREE,JOBS,C);
         var off=choose(saved,false);

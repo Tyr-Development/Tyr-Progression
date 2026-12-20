@@ -13,11 +13,13 @@ import net.minecraft.world.item.enchantment.Enchantments;
 public final class OwnedWear {
     private OwnedWear(){}
     public static int filter(ServerPlayer p,ServerLevel level,ItemStack stack,int damage){
-        if(p==null||damage<=0||damage>4096||!p.isAlive()||p.isCreative()||p.isSpectator()||NewbieMode.isNewbie(p)||!stack.isDamageableItem())return damage;
+        if(p==null||damage<=0||!p.isAlive()||p.isCreative()||p.isSpectator()||NewbieMode.isNewbie(p)||!stack.isDamageableItem())return damage;
         boolean main=p.getMainHandItem()==stack,off=p.getOffhandItem()==stack;
         boolean armor=p.getItemBySlot(EquipmentSlot.HEAD)==stack||p.getItemBySlot(EquipmentSlot.CHEST)==stack
             ||p.getItemBySlot(EquipmentSlot.LEGS)==stack||p.getItemBySlot(EquipmentSlot.FEET)==stack;
         if(!main&&!off&&!armor)return damage;
+        if(armor&&io.github.heatwaveqc.tyr.progression.runtime.paths.grove.Absorption.bound(p,stack,true))return 0;
+        if(damage>4096)return damage;
         double sum=0;int cap=0;
         for(var a:ActiveEffects.type(p,"virtual_unbreaking")){
             var fx=a.effect();if(!Selectors.item(fx.selector(),stack))continue;

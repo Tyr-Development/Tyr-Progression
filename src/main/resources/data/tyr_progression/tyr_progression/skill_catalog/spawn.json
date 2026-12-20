@@ -1,0 +1,494 @@
+{
+  "profiles": {
+    "tyr_progression:spawn": {
+      "entry_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/rite"
+      }
+    }
+  },
+  "rewards": {
+    "tyr_progression:spawn/discovery": {
+      "event": "external",
+      "target": "tyr_progression:spawn/discovery",
+      "base_mxp": 150
+    },
+    "tyr_progression:spawn/sculk": {
+      "event": "external",
+      "target": "tyr_progression:spawn/sculk",
+      "base_mxp": 25
+    },
+    "tyr_progression:spawn/trial": {
+      "event": "external",
+      "target": "tyr_progression:spawn/trial",
+      "base_mxp": 100
+    }
+  },
+  "abilities": {
+    "tyr_progression:spawn/dense_flesh": {
+      "title": "Dense Flesh",
+      "description": "+4 max HP → +20.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 4
+        }
+      ]
+    },
+    "tyr_progression:spawn/carapace": {
+      "title": "Carapace",
+      "description": "+2 natural armor → +10.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    "tyr_progression:spawn/repair_tissue": {
+      "title": "Repair Tissue",
+      "description": "+0.4 HP/s after 6 s unharmed → 2 HP/s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/repair_tissue"
+          }
+        }
+      ]
+    },
+    "tyr_progression:spawn/redundant_hearts": {
+      "title": "Redundant Hearts",
+      "description": "−8% physical damage below 25% HP → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/redundant_hearts"
+          }
+        }
+      ]
+    },
+    "tyr_progression:spawn/anchor_muscles": {
+      "title": "Anchor Muscles",
+      "description": "+12 pp knockback resistance → 60 pp.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.knockback_resistance",
+          "operation": "add_value",
+          "per_rank": 0.12
+        }
+      ]
+    },
+    "tyr_progression:spawn/cartilage": {
+      "title": "Cartilage",
+      "description": "+2 armor toughness → +10.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    "tyr_progression:spawn/long_stride": {
+      "title": "Long Stride",
+      "description": "+20% sprint speed → +100%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/long_stride"
+          }
+        }
+      ]
+    },
+    "tyr_progression:spawn/spinal_spring": {
+      "title": "Spinal Spring",
+      "description": "+0.5 block jump height → +2.5.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/spinal_spring"
+          }
+        }
+      ]
+    },
+    "tyr_progression:spawn/filtering_liver": {
+      "title": "Filtering Liver",
+      "description": "−10% duration of finite poisons and nausea → −50%.",
+      "effects": [
+        {
+          "type": "status_duration_reduction",
+          "target": "minecraft:poison",
+          "per_rank": 0.1
+        },
+        {
+          "type": "status_duration_reduction",
+          "target": "minecraft:nausea",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    "tyr_progression:spawn/nerve_sheath": {
+      "title": "Nerve Sheath",
+      "description": "−8% direct magic damage → −40%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/nerve_sheath"
+          }
+        }
+      ]
+    },
+    "tyr_progression:spawn/mantle": {
+      "title": "Mantle",
+      "description": "Cephalid · catch a squid’s ink drop. Wrap a hostile within 4 blocks for 2 s, slowing by 30%. Deal +1 constriction damage per level → 10, 12 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/mantle"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/mantle"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/mantle"
+      }
+    },
+    "tyr_progression:spawn/resonant_ganglion": {
+      "title": "Resonant Ganglion",
+      "description": "Cephalid · survive a shrieker. Emit a 5-block cone every 15 s. Daze ordinary foes with Weakness I for 2 s plus 1 s per level → 12 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/resonant_ganglion"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/resonant_ganglion"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/resonant_ganglion"
+      }
+    },
+    "tyr_progression:spawn/jet_sacs": {
+      "title": "Jet Sacs",
+      "description": "Deep One · swim 500 blocks. Jet forward underwater 4 blocks plus 1 per level → 14, 6 s recovery. Stop at collision.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/jet_sacs"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/jet_sacs"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/jet_sacs"
+      }
+    },
+    "tyr_progression:spawn/jaw_hinge": {
+      "title": "Jaw Hinge",
+      "description": "Deep One · defeat a drowned underwater. After swimming 5 blocks, bite for 4 damage plus 2 per level → 24 once per 5 s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/jaw_hinge"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/jaw_hinge"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/jaw_hinge"
+      }
+    },
+    "tyr_progression:spawn/piston_limb": {
+      "title": "Piston Limb",
+      "description": "Shoggoth · break obsidian. Slam within 3 blocks for 4 damage plus 2 per level → 24 every 8 s. No terrain damage.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/piston_limb"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/piston_limb"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/piston_limb"
+      }
+    },
+    "tyr_progression:spawn/gel_bladder": {
+      "title": "Gel Bladder",
+      "description": "Shoggoth · survive a 12-block fall. Brace for 3 s every 20 s. Absorb 4 HP plus 2 per level → 24 until brace ends.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/gel_bladder"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/gel_bladder"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/gel_bladder"
+      }
+    },
+    "tyr_progression:spawn/sail_wings": {
+      "title": "Sail Wings",
+      "description": "Mi-Go · reach an exposed peak above Y 180. Deploy a controlled glide. Add 20% horizontal glide speed per level → +200%, no powered ascent.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/sail_wings"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/sail_wings"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/sail_wings"
+      }
+    },
+    "tyr_progression:spawn/spore_gland": {
+      "title": "Spore Gland",
+      "description": "Mi-Go · grow a giant mushroom. Exhale a 3-block cloud for 5 s every 20 s. Hostiles inside take 1 damage plus 0.5 per level each second → 6/s.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/spore_gland"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/spore_gland"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/spore_gland"
+      }
+    },
+    "tyr_progression:spawn/tendrils": {
+      "title": "Tendrils",
+      "description": "Cephalid · catch a fish. Extend empty-hand block reach by 0.5 plus 0.25 block per level → +3, subject to permission.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/tendrils"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/tendrils"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/tendrils"
+      }
+    },
+    "tyr_progression:spawn/ink_sac": {
+      "title": "Ink Sac",
+      "description": "Cephalid · obtain glow ink. Release ink after a projectile hit, reducing ordinary mob acquisition range by 30% for 2 s plus 1 s per level → 12 s, 30 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/ink_sac"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/ink_sac"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/ink_sac"
+      }
+    },
+    "tyr_progression:spawn/gill_fans": {
+      "title": "Gill Fans",
+      "description": "Deep One · surface after 12 s submerged. Breathe underwater and gain +20% swim acceleration per level → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/gill_fans"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/gill_fans"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/gill_fans"
+      }
+    },
+    "tyr_progression:spawn/pressure_ear": {
+      "title": "Pressure Ear",
+      "description": "Deep One · reach ocean floor below Y 35. Detect moving aquatic hostiles within 6 blocks plus 2 per level → 26. Direction only.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/pressure_ear"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/pressure_ear"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/pressure_ear"
+      }
+    },
+    "tyr_progression:spawn/sole_pads": {
+      "title": "Sole Pads",
+      "description": "Shoggoth · land on slime. Cling to walls and climb at +20% per level → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/sole_pads"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/sole_pads"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/sole_pads"
+      }
+    },
+    "tyr_progression:spawn/elastic_neck": {
+      "title": "Elastic Neck",
+      "description": "Shoggoth · crawl through a 10-block tunnel. Look freely while crawling and gain +20% crawling speed per level → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/elastic_neck"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/elastic_neck"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/elastic_neck"
+      }
+    },
+    "tyr_progression:spawn/spore_eyes": {
+      "title": "Spore Eyes",
+      "description": "Mi-Go · visit a mushroom field or warped forest. See nearby exposed living targets in fog or darkness within 4 blocks plus 2 per level → 24.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/spore_eyes"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/spore_eyes"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/spore_eyes"
+      }
+    },
+    "tyr_progression:spawn/chitin_quills": {
+      "title": "Chitin Quills",
+      "description": "Mi-Go · defeat a spider in darkness. Return 1 contact damage plus 1 per level → 11, once per attacking creature per second. No recursive reflections.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "spawn/chitin_quills"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/chitin_quills"
+      },
+      "purchase_when": {
+        "type": "flag",
+        "id": "tyr_progression:spawn/train/chitin_quills"
+      }
+    }
+  }
+}

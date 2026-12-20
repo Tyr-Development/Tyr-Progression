@@ -1,0 +1,3 @@
+# Select existing skills by their stable save IDs. The datapack supplies effects, deeds and rites.
+id = "tyr_progression:normie"
+extends_existing = true

@@ -1,0 +1,333 @@
+{
+  "abilities": {
+    "tyr_progression:scholar/field_notes": {
+      "title": "Field Notes",
+      "description": "Brush a ruin to see the bearing to the last recorded structure. Sneak and use an empty hand to cycle saved bearings.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/field_notes"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/expanded_finds": {
+      "title": "Expanded Finds",
+      "description": "Brush up a pottery sherd to unlock supplementary finds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/expanded_finds"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/night_vision": {
+      "title": "Night Vision",
+      "description": "Chart a structure at night to unlock toggleable night vision.",
+      "effects": [
+        {
+          "type": "enhanced_night_vision",
+          "per_rank": 1,
+          "params": {
+            "default_enabled": true
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/steady_brush": {
+      "title": "Steady Brush",
+      "description": "+30% brushing progress per stroke → +150%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/steady_brush"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/expanded_catalogue": {
+      "title": "Expanded Catalogue",
+      "description": "+10 pp chance of one supplementary find → 50%. Roll once per site block.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/expanded_catalogue"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/treasure_in_the_sands": {
+      "title": "Treasure in the Sands",
+      "description": "+20% treasure chance or weight per rank. Without a provider, improve the 10% chance of an uncommon find when brushing.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/treasure_in_the_sands"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/fine_sieve": {
+      "title": "Fine Sieve",
+      "description": "+40% decorative sherd weight in the supplementary pool → +200%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/fine_sieve"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/prospectors_eye": {
+      "title": "Prospector’s Eye",
+      "description": "+2 blocks to the 4-block highlight range for exposed suspicious blocks → 14 while holding a brush.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/prospectors_eye"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/silent_dig": {
+      "title": "Silent Dig",
+      "description": "−10% detection range for footstep and brush vibrations you emit → −50%, based on each sensor’s native range. Existing alarms remain.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/silent_dig"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/exit_strategy": {
+      "title": "Exit Strategy",
+      "description": "+30% running speed for 6 s after a new hostile targets you → +150%, 30 s recovery.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/exit_strategy"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/surveyor": {
+      "title": "Surveyor",
+      "description": "Hold a map to highlight already recorded sites within 48 blocks +24 per level → 168. The last bearing still works anywhere in its dimension.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/surveyor"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/provenance": {
+      "title": "Provenance",
+      "description": "Gain 1 vanilla XP per experience level actually spent on a table enchantment per rank → 5 XP per paid level after payment.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/provenance"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/cartographer": {
+      "title": "Cartographer",
+      "description": "+1 saved field bearing beyond the initial one → 6. Choose one to follow.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/cartographer"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/deep_pockets": {
+      "title": "Deep Pockets",
+      "description": "+1 block to ordinary pickup radius for your own brushed drops → +5.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/deep_pockets"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/salvage": {
+      "title": "Salvage",
+      "description": "+15 pp to ignore one real brush wear event → 75%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/salvage"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/marginalia": {
+      "title": "Marginalia",
+      "description": "+20% effective enchanting power from valid nearby shelves → +100%, table limits stand.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/marginalia"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/close_reading": {
+      "title": "Close Reading",
+      "description": "At an enchanting table, add one stored offer preview per level → 5. Each shows the actual clue and cost for a different item at the current seed. Enchanting invalidates all previews.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/close_reading"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/restoration": {
+      "title": "Restoration",
+      "description": "+30% repair from materials at an anvil → +150%, capped at missing durability.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/restoration"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/archivist": {
+      "title": "Archivist",
+      "description": "+20% MXP on first personal structure discoveries → +100%, applied once.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/archivist"
+          }
+        }
+      ]
+    },
+    "tyr_progression:scholar/comparative_magic": {
+      "title": "Comparative Magic",
+      "description": "+20% potency for 60 s after a fresh discovery → +100% to personal spells or self-applied finite potion duration. Refresh only.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "scholar/comparative_magic"
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:scholar/outlast_darkness_naturally": [
+      {
+        "event": "external",
+        "target": "tyr_progression:scholar/survived_darkness",
+        "count": 1
+      }
+    ],
+    "tyr_progression:scholar/field_notes": [
+      {
+        "event": "external",
+        "target": "tyr_progression:scholar/ruin",
+        "count": 1
+      }
+    ],
+    "tyr_progression:scholar/expanded_finds": [
+      {
+        "event": "external",
+        "target": "tyr_progression:scholar/sherd",
+        "count": 1
+      }
+    ],
+    "tyr_progression:scholar/night_vision": [
+      {
+        "event": "external",
+        "target": "tyr_progression:scholar/night_survey",
+        "count": 1
+      }
+    ]
+  },
+  "rewards": {
+    "tyr_progression:scholar/excavation": {
+      "event": "external",
+      "target": "tyr_progression:brush_completed",
+      "base_mxp": 100
+    },
+    "tyr_progression:scholar/container": {
+      "event": "external",
+      "target": "tyr_progression:scholar/container",
+      "base_mxp": 100
+    },
+    "tyr_progression:scholar/structure": {
+      "event": "external",
+      "target": "tyr_progression:scholar/structure",
+      "base_mxp": 250
+    },
+    "tyr_progression:scholar/enchantment": {
+      "event": "external",
+      "target": "tyr_progression:scholar/enchantment",
+      "base_mxp": 25
+    },
+    "tyr_progression:scholar/observation": {
+      "event": "external",
+      "target": "tyr_progression:scholar/observation",
+      "base_mxp": 25
+    },
+    "tyr_progression:scholar/theory": {
+      "event": "external",
+      "target": "tyr_progression:scholar/theory",
+      "base_mxp": 100
+    },
+    "tyr_progression:scholar/chapter": {
+      "event": "advancement",
+      "source": "tyr_progression:monk_advancement",
+      "target": "#tyr_progression:research_chapters",
+      "once_per_target": true,
+      "base_mxp": 100
+    }
+  }
+}

@@ -1,0 +1,194 @@
+native_compatible_forms = ["jawr_vampire", "forest_dragon"]
+id = "tyr_progression:hearth_fae"
+title = "Hearth Fae"
+description = "Place a cake beside a lit campfire surrounded by four planted flowers. Offer a honey bottle to dedicate the fire."
+enrollment = "manual"
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:hearth_fae_rite"]
+subscriptions = ["tyr_progression:grove_offspring", "tyr_progression:grove_hand_harvest", "tyr_progression:grove_fish", "tyr_progression:grove_dish"]
+
+[[skills]]
+id = "hearth_magic"
+lane = "Gifts"
+ability = "tyr_progression:hearth_fae/hearth_magic"
+levels = 1
+challenge = "tyr_progression:hearth_fae/hearth_magic"
+
+[[skills]]
+id = "hurry_home"
+lane = "Gifts"
+ability = "tyr_progression:hearth_fae/hurry_home"
+levels = 1
+challenge = "tyr_progression:hearth_fae/hurry_home"
+
+[[skills]]
+id = "blessing"
+lane = "Gifts"
+ability = "tyr_progression:hearth_fae/blessing"
+levels = 1
+challenge = "tyr_progression:hearth_fae/blessing"
+
+[[skills]]
+id = "purify"
+lane = "Gifts"
+ability = "tyr_progression:hearth_fae/purify"
+levels = 1
+challenge = "tyr_progression:hearth_fae/purify"
+
+[[skills]]
+id = "flight_i"
+lane = "Gifts"
+ability = "tyr_progression:hearth_fae/flight_i"
+levels = 1
+challenge = "tyr_progression:hearth_fae/flight_i"
+
+[[skills]]
+id = "flight_ii"
+lane = "Gifts"
+ability = "tyr_progression:hearth_fae/flight_ii"
+levels = 1
+challenge = "tyr_progression:hearth_fae/flight_ii"
+
+[[skills]]
+id = "flight_iii"
+lane = "Gifts"
+ability = "tyr_progression:hearth_fae/flight_iii"
+levels = 1
+challenge = "tyr_progression:hearth_fae/flight_iii"
+
+[[skills]]
+id = "flight_iv"
+lane = "Gifts"
+ability = "tyr_progression:hearth_fae/flight_iv"
+levels = 1
+challenge = "tyr_progression:hearth_fae/flight_iv"
+
+[[skills]]
+id = "banked_embers"
+lane = "Natural magic"
+ability = "tyr_progression:hearth_fae/banked_embers"
+levels = 5
+
+[[skills]]
+id = "kindle"
+lane = "Natural magic"
+ability = "tyr_progression:hearth_fae/kindle"
+levels = 5
+
+[[skills]]
+id = "economy_of_grace"
+lane = "Natural magic"
+ability = "tyr_progression:hearth_fae/economy_of_grace"
+levels = 5
+requires = { kindle = 2 }
+
+[[skills]]
+id = "potent_touch"
+lane = "Natural magic"
+ability = "tyr_progression:hearth_fae/potent_touch"
+levels = 5
+
+[[skills]]
+id = "purifying_touch"
+lane = "Natural magic"
+ability = "tyr_progression:hearth_fae/purifying_touch"
+levels = 5
+requires = { purify = 1 }
+
+[[skills]]
+id = "verdant_presence"
+lane = "Green thumb"
+ability = "tyr_progression:hearth_fae/verdant_presence"
+levels = 5
+
+[[skills]]
+id = "bountiful_harvest"
+lane = "Green thumb"
+ability = "tyr_progression:hearth_fae/bountiful_harvest"
+levels = 5
+requires = { verdant_presence = 2 }
+
+[[skills]]
+id = "green_magic"
+lane = "Green thumb"
+ability = "tyr_progression:hearth_fae/green_magic"
+levels = 5
+requires = { verdant_presence = 1 }
+
+[[skills]]
+id = "animal_husbandry"
+lane = "Green thumb"
+ability = "tyr_progression:hearth_fae/animal_husbandry"
+levels = 5
+
+[[skills]]
+id = "garden_helpers"
+lane = "Green thumb"
+ability = "tyr_progression:hearth_fae/garden_helpers"
+levels = 5
+requires = { animal_husbandry = 2 }
+
+[[skills]]
+id = "sacred_ground"
+lane = "Sanctuary"
+ability = "tyr_progression:hearth_fae/sacred_ground"
+levels = 5
+
+[[skills]]
+id = "everlasting_hearth"
+lane = "Sanctuary"
+ability = "tyr_progression:hearth_fae/everlasting_hearth"
+levels = 5
+
+[[skills]]
+id = "welcoming_hearth"
+lane = "Sanctuary"
+ability = "tyr_progression:hearth_fae/welcoming_hearth"
+levels = 5
+requires = { sacred_ground = 1 }
+
+[[skills]]
+id = "greater_sanctuary"
+lane = "Sanctuary"
+ability = "tyr_progression:hearth_fae/greater_sanctuary"
+levels = 5
+requires = { welcoming_hearth = 2 }
+
+[[skills]]
+id = "long_blessing"
+lane = "Sanctuary"
+ability = "tyr_progression:hearth_fae/long_blessing"
+levels = 5
+requires = { blessing = 1 }
+
+[[skills]]
+id = "windborne"
+lane = "Fey heritage"
+ability = "tyr_progression:hearth_fae/windborne"
+levels = 5
+requires = { flight_i = 1 }
+
+[[skills]]
+id = "fairy_footsteps"
+lane = "Fey heritage"
+ability = "tyr_progression:hearth_fae/fairy_footsteps"
+levels = 5
+
+[[skills]]
+id = "good_fortune"
+lane = "Fey heritage"
+ability = "tyr_progression:hearth_fae/good_fortune"
+levels = 5
+
+[[skills]]
+id = "flower_rest"
+lane = "Fey heritage"
+ability = "tyr_progression:hearth_fae/flower_rest"
+levels = 5
+
+[[skills]]
+id = "homecoming"
+lane = "Fey heritage"
+ability = "tyr_progression:hearth_fae/homecoming"
+levels = 5
+requires = { hurry_home = 1, greater_sanctuary = 2 }

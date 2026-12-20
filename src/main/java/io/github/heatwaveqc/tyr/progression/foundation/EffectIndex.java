@@ -44,6 +44,8 @@ public final class EffectIndex {
                 var candidate=new Candidate(skill,effect,i,path.id().replace(':','/')+"/"+skill.id().replace(':','/')+"/"+i);
                 candidates.add(candidate);
                 perType.computeIfAbsent(effect.type(),k->new ArrayList<>()).add(candidate);
+                if(effect.type().equals("path_power"))
+                    perType.computeIfAbsent("path_power/"+effect.params().get("power"),k->new ArrayList<>()).add(candidate);
                 for(String route:routesOfType.apply(effect.type()))
                     perRoute.computeIfAbsent(route,k->new ArrayList<>()).add(candidate);
             }

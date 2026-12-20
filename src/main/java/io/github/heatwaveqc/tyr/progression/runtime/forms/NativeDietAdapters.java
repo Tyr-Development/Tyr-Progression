@@ -42,7 +42,10 @@ public final class NativeDietAdapters {
                 .filter(c -> NativeProviderVersions.dragon(c.getModInfo().getVersion().toString()))
                 .isPresent()) {
             String dragon = DragonDietHook.dragonProfile(player);
-            if (dragon != null) profiles.add(dragon);
+            if (dragon != null) {
+                profiles.add(dragon);
+                io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths.addAffinities(player, profiles);
+            }
         }
         return Set.copyOf(profiles);
     }
@@ -56,6 +59,12 @@ public final class NativeDietAdapters {
     public static FoodDecisionResolver.Decision decide(ServerPlayer player, ItemStack stack) {
         if (!server(player) || stack == null || stack.isEmpty())
             return FoodDecisionResolver.Decision.nativeResult();
+        if(FoodPolicyRegistry.universallyPermitted(stack)||DietPermissions.alcohol(stack))
+            return FoodDecisionResolver.Decision.permitNative();
+        if((stack.has(DataComponents.FOOD)||FoodPolicyRegistry.customUse(stack))
+                &&stack.getUseAnimation()!=net.minecraft.world.item.UseAnim.DRINK
+                &&io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers.active(player,"tyr_progression:sapient_slime"))
+            return FoodDecisionResolver.Decision.deny();
         // Gilded's existing gate also covers provider-supplied food properties
         // on items with no default FOOD component. Strict/affinity rules
         // intentionally apply only to component-backed food.
@@ -90,6 +99,9 @@ public final class NativeDietAdapters {
                 || stack.getUseAnimation() != net.minecraft.world.item.UseAnim.DRINK)
             return false;
         var decision = decide(player, stack);
+        if (decision.outcome() == FoodDecisionResolver.Outcome.PERMIT_NATIVE
+                && io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths.lineages(player).size() == 3)
+            return false;
         boolean eligible = DietPermissions.dragonDrink(player,stack)
             || JawrFormState.present(player,"vampire")
                && DietPermissions.permitsDrink(player,stack)

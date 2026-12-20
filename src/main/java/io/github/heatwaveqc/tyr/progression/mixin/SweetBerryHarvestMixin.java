@@ -19,6 +19,9 @@ public abstract class SweetBerryHarvestMixin {
     @ModifyExpressionValue(method="useWithoutItem",at=@At(value="NEW",
         target="(Lnet/minecraft/world/level/ItemLike;I)Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack tyr$matureFruit(ItemStack stack,BlockState state,Level world,BlockPos pos,Player player,BlockHitResult hit){
-        return player instanceof ServerPlayer p&&p.level()==world?UtilityEffects.pickedProduce(p,state,stack):stack;
+        if (!(player instanceof ServerPlayer p) || p.level()!=world) return stack;
+        var fruit=UtilityEffects.pickedProduce(p,state,stack);
+        return state.getValue(SweetBerryBushBlock.AGE)==SweetBerryBushBlock.MAX_AGE
+                ? io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.Garden.fruit(p,pos,fruit) : fruit;
     }
 }

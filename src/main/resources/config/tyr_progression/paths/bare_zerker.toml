@@ -1,0 +1,149 @@
+native_compatible_forms = ["jawr_vampire", "jawr_werewolf"]
+id = "tyr_progression:bare_zerker"
+title = "Bare Zerker"
+profession = true
+enrollment = "manual"
+description = "Defeat five hostiles in one night by sword or axe with no armor, shield or spells, then use blue dye as Woad."
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:bare_zerker/entry"]
+subscriptions = ["tyr_progression:bare_zerker/kill", "tyr_progression:bare_zerker/magic_object"]
+
+[[skills]]
+id = "reckless_sword"
+lane = "Fury combat"
+ability = "tyr_progression:bare_zerker/reckless_sword"
+levels = 5
+
+[[skills]]
+id = "cleaving_axe"
+lane = "Fury combat"
+ability = "tyr_progression:bare_zerker/cleaving_axe"
+levels = 5
+
+[[skills]]
+id = "battle_rhythm"
+lane = "Fury combat"
+ability = "tyr_progression:bare_zerker/battle_rhythm"
+levels = 5
+requires_any = { reckless_sword = 2, cleaving_axe = 2 }
+
+[[skills]]
+id = "bloodied_drive"
+lane = "Fury combat"
+ability = "tyr_progression:bare_zerker/bloodied_drive"
+levels = 5
+requires = { battle_rhythm = 2 }
+
+[[skills]]
+id = "headsplitter"
+lane = "Fury combat"
+ability = "tyr_progression:bare_zerker/headsplitter"
+levels = 5
+requires = { cleaving_axe = 3 }
+
+[[skills]]
+id = "relentless_pursuit"
+lane = "Fury combat"
+ability = "tyr_progression:bare_zerker/relentless_pursuit"
+levels = 5
+requires = { reckless_sword = 3 }
+
+[[skills]]
+id = "skin_hardened"
+lane = "Endurance"
+ability = "tyr_progression:bare_zerker/skin_hardened"
+levels = 6
+
+[[skills]]
+id = "regeneration_amplifier"
+lane = "Endurance"
+ability = "tyr_progression:bare_zerker/regeneration_amplifier"
+levels = 2
+requires = { skin_hardened = 2 }
+
+[[skills]]
+id = "resistance_amplifier"
+lane = "Endurance"
+ability = "tyr_progression:bare_zerker/resistance_amplifier"
+levels = 2
+requires = { skin_hardened = 3 }
+
+[[skills]]
+id = "no_armor_no_fear"
+lane = "Endurance"
+ability = "tyr_progression:bare_zerker/no_armor_no_fear"
+levels = 5
+
+[[skills]]
+id = "pain_into_purpose"
+lane = "Endurance"
+ability = "tyr_progression:bare_zerker/pain_into_purpose"
+levels = 5
+requires = { no_armor_no_fear = 2 }
+
+[[skills]]
+id = "unbroken_stance"
+lane = "Endurance"
+ability = "tyr_progression:bare_zerker/unbroken_stance"
+levels = 5
+requires = { skin_hardened = 1 }
+
+[[skills]]
+id = "red_cap_fortitude"
+lane = "Blood and woad"
+ability = "tyr_progression:bare_zerker/red_cap_fortitude"
+levels = 5
+
+[[skills]]
+id = "woad_attunement"
+lane = "Blood and woad"
+ability = "tyr_progression:bare_zerker/woad_attunement"
+levels = 5
+
+[[skills]]
+id = "bloodmaster"
+lane = "Blood and woad"
+ability = "tyr_progression:bare_zerker/bloodmaster"
+levels = 5
+requires = { woad_attunement = 2 }
+
+[[skills]]
+id = "hematurgy"
+lane = "Blood and woad"
+ability = "tyr_progression:bare_zerker/hematurgy"
+levels = 5
+requires = { red_cap_fortitude = 2 }
+
+[[skills]]
+id = "war_paint"
+lane = "Blood and woad"
+ability = "tyr_progression:bare_zerker/war_paint"
+levels = 5
+requires = { woad_attunement = 3, red_cap_fortitude = 2 }
+
+[[skills]]
+id = "antimagic_grit"
+lane = "Magebreaker"
+ability = "tyr_progression:bare_zerker/antimagic_grit"
+levels = 5
+
+[[skills]]
+id = "spellbreaker"
+lane = "Magebreaker"
+ability = "tyr_progression:bare_zerker/spellbreaker"
+levels = 5
+requires = { antimagic_grit = 1 }
+
+[[skills]]
+id = "hex_shatter"
+lane = "Magebreaker"
+ability = "tyr_progression:bare_zerker/hex_shatter"
+levels = 5
+requires = { antimagic_grit = 2 }
+
+[[skills]]
+id = "break_the_focus"
+lane = "Magebreaker"
+ability = "tyr_progression:bare_zerker/break_the_focus"
+levels = 5
+requires = { spellbreaker = 2 }

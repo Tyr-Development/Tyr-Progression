@@ -80,6 +80,12 @@ public final class ProgressionMod {
             e.addListener(new MagicAffinityRegistry());
         });
         io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags.register();
+        io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.DomesticPaths.register();
+        io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.register();
+        io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GrovePaths.register();
+        io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.register();
+        io.github.heatwaveqc.tyr.progression.runtime.paths.night.NightPaths.register();
+        io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths.register();
         // Single server-authoritative Path admission gate. The native provider
         // setter hooks will use this same registry at the one-JAR cutover.
         io.github.heatwaveqc.tyr.progression.core.ProgressionApi.registerJoinVeto(

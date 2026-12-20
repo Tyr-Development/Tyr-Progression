@@ -23,7 +23,7 @@ class PathAssemblyTest {
     }
 
     static String template() throws IOException {
-        return resource("/config/tyr_progression/paths/scholar.toml");
+        return resource("/authoring/pilot.toml");
     }
 
     static JsonObject catalog() throws IOException {
