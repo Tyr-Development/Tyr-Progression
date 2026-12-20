@@ -1,6 +1,6 @@
 # Unlimited Monk playtest
 
-After Classic graduation, open Monk and choose an Unlimited discipline. Each skill shows the next deed or sacrifice. For an offering, hold the exact stack or enchanted book in the main hand and choose Offer. Each book buys one step and consumes the entire book, including any other enchantments. A stale click cannot buy the following rank. The server checks the held item and current objective again.
+After Classic graduation, open Monk and choose an Unlimited discipline. Each skill shows the next deed or sacrifice. For an offering, hold the exact stack or enchanted book in the main hand and choose **Sacrifice**. Each book unlocks one step and consumes the entire book, including any other enchantments. A stale click cannot buy the following rank. The server checks the held item and current objective again.
 
 Unlimited requires Apotheosis. Native realm advancements gate practice. Frontier also opens the individual mod disciplines. The five offerings cost five matching salvage items apiece. The first four replace only the equipment criterion in packs with the Monk advancement alternatives. The player still needs Newbie graduation, an Invader, the Wither and the Ender Dragon respectively. Mythic is a milestone within Pinnacle.
 
