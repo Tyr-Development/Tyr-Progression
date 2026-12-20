@@ -160,33 +160,39 @@ public final class ResourceShieldRuntime {
             ResourceShieldPolicy.normalized(current.maximum(),current.reference())*o.fraction());
     }
     private static void tick(PlayerTickEvent.Post e){
-        if(!(e.getEntity() instanceof ServerPlayer p)||p.tickCount%10!=0||!eligible(p))return;
+        if(e.getEntity() instanceof ServerPlayer p&&p.tickCount%10==0)
+            PathResources.shield(p,eligible(p)?update(p):0);
+    }
+    /** Project the same charge we settle, without a second ownership or mana lookup. */
+    private static float update(ServerPlayer p){
         var owned=owned(p);
-        if(owned.isEmpty()){CACHE.remove(p);return;}
+        if(owned.isEmpty()){CACHE.remove(p);return 0;}
         var o=owned.get();var selected=payer(p,o,true);
-        if(selected.isEmpty())return;
+        if(selected.isEmpty())return 0;
         var current=PersonalManaRegistry.current(p,selected.get());
-        if(current.isEmpty())return;
+        if(current.isEmpty())return 0;
         double cap=capacity(o,selected.get(),current.get());
         var old=state(p,o.path().id());long now=now(p);
         double charge=ResourceShieldPolicy.clamp(old.charge(),cap);
-        if(!enabled(p,o)||charge>=cap){
-            save(p,o.path().id(),new State(charge,0,old.damage(),old.recharge()));return;
+        boolean active=enabled(p,o);
+        if(!active||charge>=cap){
+            save(p,o.path().id(),new State(charge,0,old.damage(),old.recharge()));
+        }else if(!ResourceShieldPolicy.rechargeDue(now,old.damage(),old.recharge(),o.delay(),20)){
+            save(p,o.path().id(),new State(charge,old.carry(),old.damage(),old.recharge()));
+        }else{
+            var s=current.get();
+            var request=ResourceShieldPolicy.request(charge,cap,o.rate(),s.current(),s.reference(),s.quantum(),old.carry());
+            // Stamp even failed attempts: no retry burst or double-debit same tick.
+            save(p,o.path().id(),new State(charge,request.carry(),old.damage(),now));
+            if(request.nativeAmount()>0){
+                var payment=PersonalManaRegistry.pay(p,selected.get(),request.nativeAmount());
+                if(payment.isPresent()){
+                    charge=ResourceShieldPolicy.clamp(charge+payment.get().settlement().shieldCredit(),cap);
+                    save(p,o.path().id(),new State(charge,request.carry(),old.damage(),now));
+                }
+            }
         }
-        if(!ResourceShieldPolicy.rechargeDue(now,old.damage(),old.recharge(),o.delay(),20)){
-            save(p,o.path().id(),new State(charge,old.carry(),old.damage(),old.recharge()));return;
-        }
-        var s=current.get();
-        var request=ResourceShieldPolicy.request(charge,cap,o.rate(),s.current(),s.reference(),s.quantum(),old.carry());
-        // Stamp even failed attempts: no retry burst or double-debit same tick.
-        save(p,o.path().id(),new State(charge,request.carry(),old.damage(),now));
-        if(request.nativeAmount()<=0)return;
-        var payment=PersonalManaRegistry.pay(p,selected.get(),request.nativeAmount());
-        if(payment.isPresent()){
-            var paid=payment.get().settlement();
-            save(p,o.path().id(),new State(ResourceShieldPolicy.clamp(charge+paid.shieldCredit(),cap),
-                request.carry(),old.damage(),now));
-        }
+        return active?ResourceShieldPolicy.fraction(charge,cap):0;
     }
     private static void damage(LivingDamageEvent.Pre e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!eligible(p)||!Float.isFinite(e.getNewDamage())||e.getNewDamage()<=0)return;
@@ -202,6 +208,7 @@ public final class ResourceShieldRuntime {
         var hit=ResourceShieldPolicy.damage(old.charge(),cap,e.getNewDamage());
         save(p,o.path().id(),new State(hit.charge(),0,now,old.recharge()));
         e.setNewDamage((float)hit.remaining());
+        PathResources.shield(p,ResourceShieldPolicy.fraction(hit.charge(),cap));
     }
     /** Server-only projection for future menu/HUD synchronization. */
     public static View view(ServerPlayer p){

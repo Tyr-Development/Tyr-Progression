@@ -15,7 +15,9 @@ import java.util.*;
 /** Only trusted committed server operations can change a personal meter. */
 public final class PathResources {
     private PathResources(){}
-    private static final Map<UUID,List<PathResourceNetwork.Meter>> LAST=new HashMap<>();
+    /** Last personal snapshot. The shield never consumes a configurable meter slot. */
+    private record Hud(List<PathResourceNetwork.Meter> meters,float shield){}
+    private static final Map<UUID,Hud> LAST=new HashMap<>();
     public static void register(){
         NeoForge.EVENT_BUS.addListener(PathResources::tick);
         NeoForge.EVENT_BUS.addListener(PathResources::clonePlayer);
@@ -106,7 +108,8 @@ public final class PathResources {
     private static void tick(PlayerTickEvent.Post event){
         if(!(event.getEntity() instanceof ServerPlayer p))return;
         if(ResourceCatalog.current().isEmpty()){
-            if(LAST.containsKey(p.getUUID()))sync(p,false);
+            var last=LAST.get(p.getUUID());
+            if(last!=null&&!last.meters().isEmpty())sync(p,false);
             return;
         }
         if(actor(p)){
@@ -133,10 +136,20 @@ public final class PathResources {
             meters.add(new PathResourceNetwork.Meter(s.title(),value(p,s),capacity(p,s),s.color(),s.divisor()));
             if(meters.size()==PathResourceNetwork.MAX_METERS)break;
         }
-        var next=List.copyOf(meters);
-        var previous=LAST.put(p.getUUID(),next);
-        if(force||!next.equals(previous)||(!next.isEmpty()&&p.tickCount%20==0))
-            PathResourceNetwork.send(p,next);
+        var last=LAST.get(p.getUUID());
+        var next=new Hud(List.copyOf(meters),last==null?0:last.shield());
+        // While visible, the shield refreshes the whole snapshot after recharge settles.
+        if(force||!next.equals(last)||(!meters.isEmpty()&&next.shield()==0&&p.tickCount%20==0))
+            send(p,next);
+    }
+    static void shield(ServerPlayer p,float fraction){
+        var last=LAST.get(p.getUUID());
+        if(last!=null&&(last.shield()!=fraction||fraction>0&&p.tickCount%20==0))
+            send(p,new Hud(last.meters(),fraction));
+    }
+    private static void send(ServerPlayer p,Hud hud){
+        LAST.put(p.getUUID(),hud);
+        PathResourceNetwork.send(p,hud.meters(),hud.shield());
     }
     private static void clonePlayer(PlayerEvent.Clone event){
         if(!(event.getEntity() instanceof ServerPlayer p)||!(event.getOriginal() instanceof ServerPlayer old))return;
@@ -151,6 +164,11 @@ public final class PathResources {
     }
     private static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)sync(p,true);}
     private static void respawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p)sync(p,true);}
-    private static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){if(e.getEntity() instanceof ServerPlayer p)sync(p,true);}
+    private static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){
+        if(e.getEntity() instanceof ServerPlayer p){
+            LAST.remove(p.getUUID());
+            sync(p,true);
+        }
+    }
     private static void logout(PlayerEvent.PlayerLoggedOutEvent e){LAST.remove(e.getEntity().getUUID());}
 }

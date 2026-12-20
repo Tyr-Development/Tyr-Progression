@@ -25,19 +25,20 @@ public final class PathResourceNetwork {
                 ||!ResourcePolicy.validDivisor(divisor))throw new IllegalArgumentException("Invalid meter");
         }
     }
-    public record State(String json) implements CustomPacketPayload{
+    private static final Gson GSON=new Gson();
+    public record State(String json,float shield) implements CustomPacketPayload{
         public static final Type<State> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID,"path_resources"));
         public static final StreamCodec<RegistryFriendlyByteBuf,State> CODEC=
-            StreamCodec.composite(ByteBufCodecs.stringUtf8(8192),State::json,State::new);
+            StreamCodec.composite(ByteBufCodecs.stringUtf8(8192),State::json,ByteBufCodecs.FLOAT,State::shield,State::new);
         @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     public static void register(RegisterPayloadHandlersEvent event){
-        event.registrar("1").playToClient(State.TYPE,State.CODEC,(payload,context)->
-            context.enqueueWork(()->PathResourceHud.accept(decode(payload.json()))));
+        event.registrar("2").playToClient(State.TYPE,State.CODEC,(payload,context)->
+            context.enqueueWork(()->PathResourceHud.accept(decode(payload.json()),payload.shield())));
     }
-    public static void send(ServerPlayer player,List<Meter> meters){
+    public static void send(ServerPlayer player,List<Meter> meters,float shield){
         if(meters.size()>MAX_METERS)throw new IllegalArgumentException("Too many HUD meters");
-        PacketDistributor.sendToPlayer(player,new State(new Gson().toJson(meters)));
+        PacketDistributor.sendToPlayer(player,new State(GSON.toJson(meters),shield));
     }
     public static List<Meter> decode(String json){
         try{
