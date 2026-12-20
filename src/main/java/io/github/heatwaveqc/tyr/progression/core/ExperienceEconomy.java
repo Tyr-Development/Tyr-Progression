@@ -376,7 +376,7 @@ public final class ExperienceEconomy {
      * FORFEIT: paid ranks vanish and their XP-equivalent is destroyed.
      *
      * With wipeUnallocated, preexisting free points/fraction vanish; explicit
-     * REFUND points remain available. TMM uses FORFEIT + wipeUnallocated.
+     * REFUND points remain available. The bundled preset preserves all earned MXP.
      */
     public static Ledger transition(Ledger source, Map<String, SystemSpec> systems,
                                     Set<String> departedPaths, Map<PathSystem, DeparturePolicy> overrides,

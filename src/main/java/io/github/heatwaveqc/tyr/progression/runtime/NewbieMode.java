@@ -89,8 +89,7 @@ public final class NewbieMode {
     public static void set(ServerPlayer player, String mode) {
         if (!NEWBIE.equals(mode) && !REGULAR.equals(mode))
             throw new IllegalArgumentException("Unrecognized player mode: " + mode);
-        // One-way graduation for players; an operator restoring Newbie is a
-        // real Path change with full invested/unallocated XP forfeiture.
+        // Restoring Newbie clears active Paths, including Core, under the configured policy.
         if (NEWBIE.equals(mode) && !isNewbie(player))
             ProgressionApi.forfeitAllPathsForNewbie(player);
         // No unfinished initiation may cross a trusted stage transition, even in the same tick.
