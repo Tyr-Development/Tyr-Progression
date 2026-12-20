@@ -5,6 +5,21 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class SoulHarvestPolicyTest {
+    @Test void onlyTheAuditedArthanaCanSupplyDustOnAToggledFistKill(){
+        assertTrue(SoulHarvestPolicy.arthanaSupported("0.5.42"));
+        assertTrue(SoulHarvestPolicy.arthanaSupported("0.5.42+mc1.21.1"));
+        assertFalse(SoulHarvestPolicy.arthanaSupported("0.5.39"));
+        assertFalse(SoulHarvestPolicy.arthanaSupported(null));
+        String base="""
+            {"schema":1,"rank_xp":[0,10],"skills":[{"id":"test:arthana","activation":{"mode":"toggle"},
+            "effects":[{"type":"arthana_soul_harvest","per_rank":1,"params":{"attack_mode":"fist"}}]}]}
+            """;
+        java.util.function.Consumer<String> parse=raw->TestPaths.read("test:harvest",
+            com.google.gson.JsonParser.parseString(raw).getAsJsonObject());
+        assertDoesNotThrow(()->parse.accept(base));
+        assertThrows(IllegalArgumentException.class,()->parse.accept(base.replace("\"activation\":{\"mode\":\"toggle\"},","")));
+        assertThrows(IllegalArgumentException.class,()->parse.accept(base.replace("\"fist\"","\"spell\",\"spells\":\"goety:killing_focus\"")));
+    }
     @Test void collectionRequiresAllNineAtFiveEach(){
         var counts=new HashMap<String,Integer>();
         assertEquals(9,SoulHarvestPolicy.SPIRITS.size());

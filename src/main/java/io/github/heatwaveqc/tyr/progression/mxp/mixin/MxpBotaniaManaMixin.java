@@ -1,6 +1,8 @@
 package io.github.heatwaveqc.tyr.progression.mxp.mixin;
 
+import io.github.heatwaveqc.tyr.progression.mxp.hooks.MagicCostPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPortableManaHook;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,6 +19,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "velrondevs.botania.common.impl.mana.ManaItemHandlerImpl", remap = false)
 public abstract class MxpBotaniaManaMixin {
+    // The same native quote serves simulation, exact payment and invocation counts.
+    // Keep native discounts, positive costs and non-tool mana transfers intact.
+    @Inject(method="discountManaForTool", at=@At("RETURN"), cancellable=true, remap=false, require=0)
+    private void tyr$toolThrift(ItemStack tool, Player player, int amount, CallbackInfoReturnable<Integer> cir) {
+        if (player instanceof ServerPlayer actor && cir.getReturnValueI() > 0) {
+            int quote = cir.getReturnValueI();
+            int adjusted = MagicCostPolicy.quote(actor, "botania:tool", quote);
+            if (adjusted != quote) cir.setReturnValue(adjusted);
+        }
+    }
+
     @Inject(method = "requestMana", at = @At("HEAD"), remap = false, require = 0)
     private void tmm$beforeRequest(ItemStack requester, Player player, int amount,
                                     boolean remove, CallbackInfoReturnable<Integer> cir) {

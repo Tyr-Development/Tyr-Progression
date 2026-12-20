@@ -7,6 +7,8 @@ import io.github.heatwaveqc.tyr.progression.foundation.NativeAttackScope;
 import io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,12 +17,13 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.fml.ModList;
 import java.util.HashMap;
 import java.util.function.Supplier;
 
-/** Native-only authorization, not a loot generator, weapon substitution or damage-type rewrite. */
+/** Authorize existing native soul-harvest mechanics without changing the attacker's equipment. */
 public final class SoulHarvestRuntime {
     private SoulHarvestRuntime(){}
     private static final NativeAttackScope ATTACK=new NativeAttackScope();
@@ -49,6 +52,19 @@ public final class SoulHarvestRuntime {
         boolean fist=Selectors.directFist(p,source);
         String spell=ATTACK.kind(p,victim,source);
         return ActiveEffects.type(p,type).stream().anyMatch(a->a.rank()>0&&SoulHarvestPolicy.matches(a.effect().params(),fist,spell));
+    }
+    /** Once per death, outside loot-table rerolls. The native item owns the roll and drop.
+     * Never invoke its separate chicken attack or its equipped-weapon head modifiers. */
+    static void arthana(LivingDropsEvent event){
+        var victim=event.getEntity();
+        if(event.isCanceled()||!(event.getSource().getEntity() instanceof ServerPlayer player)
+            ||!victim.isDeadOrDying()||!victim.getType().is(EntityTypeTags.UNDEAD)
+            ||victim instanceof net.minecraft.world.entity.animal.Chicken
+            ||!allowed(SoulHarvestPolicy.ARTHANA,victim,event.getSource()))return;
+        if(ModList.get().getModContainerById("witchery")
+            .filter(mod->SoulHarvestPolicy.arthanaSupported(mod.getModInfo().getVersion().toString())).isEmpty())return;
+        BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("witchery:arthana"))
+            .ifPresent(item->item.hurtEnemy(new ItemStack(item),victim,player));
     }
     public static boolean goetyHurt(Object spell,LivingEntity caster,ServerLevel level,ItemStack wand,
                                     LivingEntity victim,DamageSource source,Supplier<Boolean> original){

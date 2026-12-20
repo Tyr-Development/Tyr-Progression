@@ -42,6 +42,10 @@ public final class AbilityNetwork {
                 long old = LAST.getOrDefault(player.getUUID(),Long.MIN_VALUE);
                 if (old != Long.MIN_VALUE && now >= old && now - old < 2) return;
                 LAST.put(player.getUUID(),now);
+                if (action.equals("hex_staff")) {
+                    io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.open(player);
+                    return;
+                }
                 if (action.equals("hearth_jump")) {
                     io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GrovePaths.jump(player);
                     return;

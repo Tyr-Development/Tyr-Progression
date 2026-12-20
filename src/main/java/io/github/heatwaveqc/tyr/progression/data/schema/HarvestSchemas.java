@@ -12,6 +12,10 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class HarvestSchemas {
     private HarvestSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(false,false,fx->{
+            if(!fx.emptyHand() || !fx.unarmored() || !fx.weapon().isEmpty() || fx.amountPerRank()!=1)
+                throw new IllegalArgumentException("Fracture Soul requires one native level per unarmored fist rank");
+        },"fracture_soul");
         catalog.add(true,false,CapabilityContext.FORM_MINING,fx->{
             bounded(fx.amountPerRank(),0,1000);
             if(!fx.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||!fx.attribute().isEmpty()||!fx.damageTag().isEmpty()||fx.params().containsKey("trial_milestone"))
@@ -100,6 +104,13 @@ final class HarvestSchemas {
         },"harvest_yield");
         catalog.add(true,true,CapabilityContext.FORM_MINING,HarvestSchemas::virtualEnchantment,"virtual_fortune");
         catalog.add(true,true,HarvestSchemas::virtualEnchantment,"virtual_looting");
+        catalog.add(false,false,fx->{
+            if(!fx.emptyHand()||!fx.unarmored()||fx.amountPerRank()!=1
+                ||!fx.damageTag().isEmpty()||!fx.attribute().isEmpty()
+                ||!Set.of("apothic_enchanting:boon_of_the_earth","apothic_enchanting:stable_footing",
+                    "apothic_enchanting:knowledge_of_the_ages","apothic_enchanting:scavenger").contains(fx.selector()))
+                throw new IllegalArgumentException("Expected one level of a supported barehand Apothic technique");
+        },"apothic_enchantment");
     }
     private static void virtualEnchantment(io.github.heatwaveqc.tyr.progression.model.Definition.Effect fx){
             var p=fx.params();double a=fx.amountPerRank();String type=fx.type();

@@ -1,0 +1,139 @@
+{
+  "disciplines": [
+    {
+      "mod": "apothic_enchanting",
+      "name": "Apothic Enchanting",
+      "independent": true,
+      "major": false,
+      "skills": [
+        {
+          "id": "boon_of_the_earth",
+          "title": "Boon Of The Earth",
+          "description": "Channel ore finds through your barehanded pickaxe.",
+          "offers": [
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:boon_of_the_earth",
+              "count": 1
+            },
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:boon_of_the_earth",
+              "count": 2
+            },
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:boon_of_the_earth",
+              "count": 3
+            },
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:boon_of_the_earth",
+              "count": 4
+            },
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:boon_of_the_earth",
+              "count": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:boon_of_the_earth",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "stable_footing",
+          "title": "Stable Footing",
+          "description": "Mine at ground speed while airborne. Water penalties remain separate.",
+          "offers": [
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:stable_footing",
+              "count": 1
+            }
+          ],
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:stable_footing",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "knowledge_of_the_ages",
+          "title": "Knowledge Of The Ages",
+          "description": "Toggle conversion of eligible unarmed drops into vanilla experience.",
+          "offers": [
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:knowledge_of_the_ages",
+              "count": 1
+            },
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:knowledge_of_the_ages",
+              "count": 2
+            },
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:knowledge_of_the_ages",
+              "count": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:knowledge_of_the_ages",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "scavenger",
+          "title": "Scavenger",
+          "description": "Apply native Scavenger to an eligible barehanded kill.",
+          "offers": [
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:scavenger",
+              "count": 1
+            },
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:scavenger",
+              "count": 2
+            },
+            {
+              "event": "offer_book",
+              "target": "apothic_enchanting:scavenger",
+              "count": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:scavenger",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

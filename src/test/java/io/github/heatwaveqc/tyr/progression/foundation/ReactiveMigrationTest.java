@@ -37,6 +37,18 @@ class ReactiveMigrationTest {
         assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"heal_on_kill\",\"params\":{\"basis\":\"damage\"}}"));
         assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"heal_on_hit\",\"per_rank\":1.01}"));
     }
+    @Test void ownerHealthUsesPlayerPoolWithOptionalAbsoluteCap(){
+        var kill=ReactivePolicy.Heal.decode(parse("""
+            {"type":"heal_on_kill","per_rank":0.25,"params":{"basis":"owner_health"}}
+            """),true);
+        assertEquals(400,kill.healing(2,10,0,800));
+        assertEquals(10,kill.healing(1,4000,0,40));
+        assertEquals(0,kill.healing(2,4000,0));
+        var capped=ReactivePolicy.Heal.decode(parse("""
+            {"type":"heal_on_kill","per_rank":0.25,"params":{"basis":"owner_health","max_heal":30}}
+            """),true);
+        assertEquals(30,capped.healing(2,10,0,800));
+    }
     @Test void counterKeepsHistoricalCooldownDefaultAndDamageCap(){
         var c=ReactivePolicy.Counter.decode(parse("{\"type\":\"counter_attack\",\"per_rank\":20}"));
         assertEquals(0,c.proc().cooldown().ticks());assertEquals(20f,c.damage(2));

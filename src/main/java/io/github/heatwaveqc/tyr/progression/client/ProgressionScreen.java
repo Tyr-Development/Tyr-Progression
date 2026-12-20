@@ -76,7 +76,7 @@ public final class ProgressionScreen extends Screen {
     private static boolean unlimited(JsonObject node){return node.has("phase")&&node.get("phase").getAsString().equals("unlimited");}
     private boolean visiblePhase(JsonObject node){return !phased()||unlimited(node)==unlimitedView;}
     private boolean railReward(JsonObject node){
-        if(challengeLanes.isEmpty()||!reward(node)||node.has("activation_mode")||node.get("maximum").getAsInt()!=1)return false;
+        if(node.has("offer")||challengeLanes.isEmpty()||!reward(node)||node.has("activation_mode")||node.get("maximum").getAsInt()!=1)return false;
         var achievements=strings(node,"auto_achievements");
         if(achievements.size()!=1)return false;
         return visibleChallenge(achievements.getFirst())!=null;
@@ -125,6 +125,8 @@ public final class ProgressionScreen extends Screen {
     private static boolean toggle(JsonObject n){return n.has("activation_mode")&&n.get("activation_mode").getAsString().equals("toggle")&&n.get("owned").getAsInt()>0;}
     private static boolean mastered(JsonObject n){return n.get("owned").getAsInt()>=n.get("maximum").getAsInt();}
     private static String rewardStatus(JsonObject node,boolean detail){
+        if (!mastered(node) && node.get("maximum").getAsInt() > 1)
+            return node.get("owned").getAsInt()+"/"+node.get("maximum").getAsInt();
         if(!mastered(node))return detail?"Challenge reward":"Challenge";
         if(!node.get("eligible").getAsBoolean())return "Inactive";
         return detail?"Challenge earned":"Earned";
@@ -258,6 +260,10 @@ public final class ProgressionScreen extends Screen {
                 return;
             }
             JsonObject n=nodes.get(selection);
+            if (n != null && n.has("offer")) {
+                PacketDistributor.sendToServer(new ProgressionMenuNetwork.Mutate(pathId,"offer",selection,n.get("offer").getAsString()));
+                return;
+            }
             if(n!=null&&selectedBuyable(n)){
                 if(n.has("external_reward") && n.get("external_reward").getAsBoolean())
                     PacketDistributor.sendToServer(new ProgressionMenuNetwork.Mutate(pathId,"external_buy",selection,selectedCurrency(n)));
@@ -383,8 +389,11 @@ public final class ProgressionScreen extends Screen {
         if(nextPath!=null)nextPath.visible=paths.size()>1;
         if(purchase!=null){
             boolean trial=ordeal(challenge);
-            purchase.active=trial||selectedBuyable(chosen)&&!choiceNodes.containsKey(selection);
-            purchase.setMessage(Component.literal(trial?(data.get("ordeal_active").getAsBoolean()?"Abort ordeal":"Start ordeal"):"Learn rank"));
+            boolean offer = chosen != null && chosen.has("offer");
+            purchase.active=trial || (offer || selectedBuyable(chosen)) && !choiceNodes.containsKey(selection);
+            String action = offer ? "Sacrifice" : chosen != null && reward(chosen) ? "Challenge" : "Learn rank";
+            if (trial) action = data.get("ordeal_active").getAsBoolean() ? "Abort ordeal" : "Start ordeal";
+            purchase.setMessage(Component.literal(action));
         }
         if(currencyButton!=null){
             currencyButton.visible=chosen!=null&&purchaseSources(chosen).size()>1&&width>=450;
@@ -454,7 +463,7 @@ public final class ProgressionScreen extends Screen {
                     line(g,"Choose ("+choices.size()+")",x+4,y+23,NODE_W-8,a);continue;
                 }
                 int rank=n.get("owned").getAsInt(),max=n.get("maximum").getAsInt();
-                var state=SkillPresentation.state(rank,max,n.get("buyable").getAsBoolean());
+                var state=SkillPresentation.state(rank,max,n.has("offer")||n.get("buyable").getAsBoolean());
                 int a=state.accent,border=row.getKey().equals(selection)?0xFFF4F0E7:a;
                 g.fill(x,y,x+NODE_W,y+NODE_H,border);g.fill(x+1,y+1,x+NODE_W-1,y+NODE_H-1,state.fill);
                 String name=title(n,row.getKey());
@@ -473,7 +482,7 @@ public final class ProgressionScreen extends Screen {
                     int thumb=on?sx+11:sx+2;
                     g.fill(thumb,sy+2,thumb+7,sy+8,0xFFF2F0F5);
                 }
-                if(!reward(n)&&max>0){
+                if(max>1||!reward(n)){
                     g.fill(x+4,y+31,x+NODE_W-4,y+33,0xFF171720);
                     int progress=(int)((long)(NODE_W-8)*Math.min(rank,max)/max);
                     if(progress>0)g.fill(x+4,y+31,x+4+progress,y+33,a);
@@ -499,7 +508,7 @@ public final class ProgressionScreen extends Screen {
                 }
                 if(!mastered(chosen)&&chosen.has("required_invested_ranks"))detail+=" | Path ranks "+chosen.get("invested_ranks").getAsLong()+"/"+chosen.get("required_invested_ranks").getAsInt();
                 line(g,title(chosen,selection)+" | "+detail,12,y,width-24,0xFFF0D997);
-                line(g,chosen.has("description")?chosen.get("description").getAsString():"",12,y+11,width-24,0xFFD0CCDD);
+                line(g,chosen.has("objective")?chosen.get("objective").getAsString():chosen.has("description")?chosen.get("description").getAsString():"",12,y+11,width-24,0xFFD0CCDD);
             }
             if(!railsOnly()&&!inspectorOpen&&choiceGroup.isEmpty()&&inside(mx,my)){
                 double gx=(mx-originX())/zoom(),gy=(my-originY())/zoom();int ox=0,oy=0;
@@ -512,6 +521,11 @@ public final class ProgressionScreen extends Screen {
                         if(n.has("activation_mode"))tooltip.add(Component.literal("Key: "+SkillKeybindings.label(pathId,row.getKey())+
                             (NativeSkillKeys.has(pathId,row.getKey())?" (Controls)":" (Progression)")));
                         if(n.has("lane")&&!n.get("lane").getAsString().isBlank())tooltip.add(Component.literal(n.get("lane").getAsString()));
+                        if(n.has("objective")){
+                            var objective = new ArrayList<String>();
+                            wrapInspector(objective,n.get("objective").getAsString(),220);
+                            for(var line:objective)tooltip.add(Component.literal(line));
+                        }
                         if(n.has("description")&&!n.get("description").getAsString().isBlank()){
                             for(String wordLine:n.get("description").getAsString().split("\\n")){
                                 String remaining=wordLine;
@@ -578,6 +592,7 @@ public final class ProgressionScreen extends Screen {
         }else if(n!=null){
             wrapInspector(lines,title(n,selection)+" · "+lane(n),w);
             lines.add("Rank "+n.get("owned").getAsInt()+" / "+n.get("maximum").getAsInt());
+            if(n.has("objective"))wrapInspector(lines,n.get("objective").getAsString(),w);
             if(n.has("description"))wrapInspector(lines,n.get("description").getAsString(),w);
             lines.add("");
             if(n.has("effect_preview")){

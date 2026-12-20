@@ -48,18 +48,35 @@ public final class ChannelEngine {
             for(int at:skill.autoRanks())if(stage>=at)earned++;
             if(earned>0)ranks.put(skill.id(),earned);else ranks.remove(skill.id());
         }
+        var completed = new java.util.LinkedHashSet<>(raw.milestones());
+        var paid = new HashMap<String,Integer>();
+        for (var contribution : ledger.economy().paidRanks())
+            if (contribution.path().equals(path.id())) paid.merge(contribution.skill(),1,Integer::sum);
         for(var skill:path.skills()){
-            var keys=config.achievements().get(new ChannelConfig.SkillKey(path.id(),skill.id()));
+            var keyId=new ChannelConfig.SkillKey(path.id(),skill.id());
+            var keys=config.achievements().get(keyId);
             if(keys==null)continue;
+            var binding=config.skills().get(keyId);
+            boolean migrated=binding!=null&&!binding.legacyPaidSkill().isEmpty();
+            int committed=migrated?paid.getOrDefault(binding.legacyPaidSkill(),0):0;
+            // A legacy holder resumes at the next unpaid step. Projected receipts are
+            // separate from permanent, independently earned challenge history.
+            int covered=Math.min(keys.size(),committed*keys.size()/skill.maxRank());
+            for(int index=0;index<covered;index++)completed.add(keys.get(index));
             int earned=0;
             for(String key:keys)
-                if(ledger.economy().achievements().contains(key)||raw.milestones().contains(key))
+                if(ledger.economy().achievements().contains(key)||completed.contains(key))
                     earned++;
+            // A migrated training row retains committed ranks. Split provider rows
+            // keep their original units and distribute them over the authored trials.
+            if(migrated){
+                earned=Math.max(committed,earned*skill.maxRank()/keys.size());
+            }
             if(earned>0)ranks.put(skill.id(),Math.min(earned,skill.maxRank()));
             else ranks.remove(skill.id());
         }
         return new Track(true,w==null?0:w.xp(),masteryStage,w==null?0:w.points(),
-                ranks,raw.milestones(),raw.counters());
+                ranks,completed.size()==raw.milestones().size()?raw.milestones():List.copyOf(completed),raw.counters());
     }
     public static Ledger initialize(Ledger ledger,XpChannel system){
         return initialize(ledger,system,ExperienceEconomyRuntime.current());
@@ -107,8 +124,23 @@ public final class ChannelEngine {
             if(!skill.autoRanks().isEmpty()
                 || config.achievements().containsKey(new ChannelConfig.SkillKey(path.id(),skill.id())))
                 skills.remove(skill.id());
-        return ledger.with(path.id(),new Track(after.joined(),0,0,0,skills,
-                ProgressionMath.persistentMilestones(path,ledger.get(path.id()),after),after.counters()));
+        var stored=ledger.get(path.id());
+        var milestones=ProgressionMath.persistentMilestones(path,stored,after);
+        if(!ledger.economy().paidRanks().isEmpty()){
+            var projected=new HashSet<String>();
+            for(var skill:path.skills()){
+                var key=new ChannelConfig.SkillKey(path.id(),skill.id());
+                var binding=config.skills().get(key);
+                if(binding==null||binding.legacyPaidSkill().isEmpty())continue;
+                var keys=config.achievements().get(key);
+                int paid=ExperienceEconomy.effectiveRank(ledger.economy(),path.id(),binding.legacyPaidSkill());
+                int covered=Math.min(keys.size(),paid*keys.size()/skill.maxRank());
+                projected.addAll(keys.subList(0,covered));
+            }
+            projected.removeAll(stored.milestones());
+            if(!projected.isEmpty())milestones=milestones.stream().filter(id->!projected.contains(id)).toList();
+        }
+        return ledger.with(path.id(),new Track(after.joined(),0,0,0,skills,milestones,after.counters()));
     }
     /** Count current paid ranks in this Path, never projected automatic ranks or available XP. */
     public static long investedRanks(Ledger ledger,String path,ChannelConfig config){

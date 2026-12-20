@@ -56,6 +56,15 @@ public final class ClientKeys {
         private Game() {}
         private static net.minecraft.client.player.LocalPlayer lastPlayer;
         private static boolean nativeTaming;
+        @SubscribeEvent public static void drawHex(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+            if (!event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+            var mc = Minecraft.getInstance();
+            if (mc.screen != null || mc.hitResult == null || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.MISS
+                    || !io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.selected(mc.player)) return;
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            PacketDistributor.sendToServer(new AbilityNetwork.Action("hex_staff"));
+        }
         @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player == null) { lastPlayer=null; NativeSkillKeys.tick(false); return; }

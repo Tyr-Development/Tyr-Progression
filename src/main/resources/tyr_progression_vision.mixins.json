@@ -12,6 +12,7 @@
   },
   "mixins": [
     "OccultismOtherworldHarvestMixin",
+    "OccultismFractureSoulMixin",
     "TreeChopFellLootMixin"
   ]
 }

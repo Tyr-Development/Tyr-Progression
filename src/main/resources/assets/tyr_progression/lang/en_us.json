@@ -1,5 +1,10 @@
 {
   "itemGroup.tyr_progression.items": "Tyr Progression",
+  "advancements.apotheosis.progression.frontier.criteria.tmm_graduated": "Graduate from Newbie",
+  "advancements.apotheosis.progression.frontier.criteria.tyr_progression_monk_mastery": "Complete the Monk's Frontier offering",
+  "advancements.apotheosis.progression.ascent.criteria.tyr_progression_monk_mastery": "Complete the Monk's Ascent offering",
+  "advancements.apotheosis.progression.summit.criteria.tyr_progression_monk_mastery": "Complete the Monk's Summit offering",
+  "advancements.apotheosis.progression.pinnacle.criteria.tyr_progression_monk_mastery": "Complete the Monk's Pinnacle offering",
   "key.categories.tyr_progression": "Tyr Progression",
   "key.tyr_progression.blink": "Blink",
   "key.tyr_progression.armor": "Toggle Monk Armor Lock",

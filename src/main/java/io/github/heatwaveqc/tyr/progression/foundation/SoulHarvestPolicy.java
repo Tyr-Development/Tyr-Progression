@@ -8,6 +8,11 @@ import java.util.Set;
 public final class SoulHarvestPolicy {
     private SoulHarvestPolicy(){}
     public static final String MALUM="malum_soul_harvest", EIDOLON="eidolon_soul_harvest";
+    public static final String ARTHANA="arthana_soul_harvest";
+    /** This release handles spectral dust in the item's lethal hit callback. */
+    public static boolean arthanaSupported(String version){
+        return "0.5.42".equals(version)||"0.5.42+mc1.21.1".equals(version);
+    }
     public static final String SERVANT="lich_servant_soul_harvest";
     /** Separate automatic, ranked entitlement; native player fist/spell rules remain boolean. */
     public static void validateServant(Definition.Effect e){
@@ -46,6 +51,8 @@ public final class SoulHarvestPolicy {
             !Set.of("attack_mode","spells").containsAll(p.keySet()))
             throw new IllegalArgumentException("Soul harvesting is a boolean native entitlement");
         String mode=p.get("attack_mode");
+        if(ARTHANA.equals(e.type())&&!"fist".equals(mode))
+            throw new IllegalArgumentException("An intrinsic Arthana requires a direct fist kill");
         var spells=spells(p);
         if(!("fist".equals(mode)&&spells.isEmpty()||"spell".equals(mode)&&!spells.isEmpty()))
             throw new IllegalArgumentException("Soul harvest needs exact fists or a verified spell allowlist");

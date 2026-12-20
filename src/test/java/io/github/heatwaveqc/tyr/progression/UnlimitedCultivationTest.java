@@ -1,0 +1,119 @@
+package io.github.heatwaveqc.tyr.progression;
+
+import com.google.gson.*;
+import io.github.heatwaveqc.tyr.progression.core.ChannelEngine;
+import io.github.heatwaveqc.tyr.progression.core.ExperienceEconomy;
+import io.github.heatwaveqc.tyr.progression.data.*;
+import io.github.heatwaveqc.tyr.progression.model.XpChannel;
+import io.github.heatwaveqc.tyr.progression.state.Ledger;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.function.Function;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Exercise the fully assembled graph, including the same harvest, achievement and payment projections as reload. */
+class UnlimitedCultivationTest {
+    static final String MONK="tyr_progression:monk", ROOT="tyr_progression:unlimited/";
+    @TempDir Path directory;
+
+    private static JsonObject read(String file) throws Exception {
+        return JsonParser.parseString(Files.readString(TestFiles.processed("data/tyr_progression/tyr_progression/"+file))).getAsJsonObject();
+    }
+
+    private JsonObject assembled(Function<String,String> mods) throws Exception {
+        var raw=read("paths/monk.json");
+        var modules=new JsonArray();
+        List.of("realms","practice","enchantments","early","late").forEach(modules::add);
+        Cultivation.assemble(raw,modules,directory,mods);
+        return HarvestGeneration.expand(MONK,raw,(i,b)->ClassicMonkCandidateTest.vanillaSurvey()).path();
+    }
+
+    static String installed(String mod){
+        return switch(mod){
+            case "apotheosis" -> "8.9.0";
+            case "apothic_enchanting" -> "1.6.4";
+            case "rootsclassic" -> "1.21.1-1.5.10";
+            case "witchery" -> "0.5.42";
+            case "botania" -> "3.0.1";
+            case "hexcasting" -> "0.11.1-19+neoforge.1.21.1";
+            case "occultism" -> "1.227.0";
+            default -> "1";
+        };
+    }
+
+    @Test void allChallengesAreBoundAndReachableWithoutSpending() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var systems=ChannelConfig.definitions(Map.of(),1.02);
+        var path=PathJson.read(MONK,ChannelConfig.treeInput(raw,systems));
+        ChallengeHudSpec.parse(raw,path);
+        ObservedTrialSpec.parse(raw,path);
+        PresentationSpec.parse(raw);
+        for(var skill:raw.getAsJsonArray("skills")){
+            PresentationSpec.parse(skill.getAsJsonObject());
+            ActivationSpec.read(skill.getAsJsonObject());
+        }
+        var config=ChannelConfig.bind(systems,Map.of(MONK,path),Map.of(MONK,raw));
+        var economy=ExperienceEconomyConfig.read(read("economy.json"));
+        var start=ChannelEngine.join(Ledger.empty(),path,systems.get(XpChannel.MXP),economy);
+        var all=start.get(MONK);
+        for(var deed:path.milestones())all=all.complete(deed.id());
+        var full=ChannelEngine.view(start.with(MONK,all),path,config,economy);
+        var empty=ChannelEngine.view(start,path,config,economy);
+        int skills=0,levels=0;
+        for(var skill:path.skills()){
+            if(!skill.id().startsWith(ROOT))continue;
+            skills++;
+            levels+=skill.maxRank();
+            assertEquals(0,skill.baseCost(),skill.id());
+            assertEquals(0,empty.skillRank(skill.id()),skill.id());
+            assertEquals(skill.maxRank(),full.skillRank(skill.id()),skill.id());
+            assertTrue(config.achievements().containsKey(new ChannelConfig.SkillKey(MONK,skill.id())));
+            assertSame(start,ChannelEngine.buy(start,path,config,skill.id(),economy));
+            assertSame(start,ChannelEngine.buy(start,path,config,skill.id(),XpChannel.MXP,economy));
+        }
+        assertTrue(skills>100 && levels>710);
+        assertEquals(5,full.skillRank(ROOT+"boon_of_the_earth"));
+        assertEquals(1,full.skillRank(ROOT+"stable_footing"));
+        assertEquals(3,full.skillRank(ROOT+"knowledge_of_the_ages"));
+        assertEquals(3,full.skillRank(ROOT+"scavenger"));
+        assertTrue(start.economy().paidRanks().isEmpty());
+        var old=new ExperienceEconomy.PaidRank(MONK,ROOT+"adamantine_palm",XpChannel.MXP,1);
+        var state=new ExperienceEconomy.Ledger(Map.of(),List.of(old,old),Set.of(),Set.of(),Set.of());
+        var legacy=start.withEconomy(state,economy);
+        var view=ChannelEngine.view(legacy,path,config,economy);
+        assertEquals(2,view.skillRank(old.skill()));
+        assertTrue(view.completed(ROOT+"practice/adamantine_palm/2"));
+        assertFalse(view.completed(ROOT+"practice/adamantine_palm/3"));
+        var saved=ChannelEngine.ownership(legacy,path,view,config);
+        assertEquals(start.get(MONK).milestones(),saved.get(MONK).milestones());
+        assertEquals(state.paidRanks(),saved.economy().paidRanks());
+        assertEquals(2,ChannelEngine.view(saved,path,config,economy).skillRank(old.skill()));
+    }
+
+    @Test void absentProvidersCannotLeaveOrphanedSkillsOrAdvancedChallenges() throws Exception {
+        var solo=assembled(mod->null);
+        var classic=TestPaths.read(MONK,solo);
+        assertNull(classic.skill(ROOT+"adamantine_palm"));
+        assertFalse(solo.has("mastery_completion"));
+        assertTrue(classic.milestones().stream().noneMatch(m->m.id().startsWith(ROOT)));
+        ChallengeHudSpec.parse(solo,classic);
+        ObservedTrialSpec.parse(solo,classic);
+        var minimal=TestPaths.read(MONK,assembled(mod->mod.equals("apotheosis")?"8.9.0":null));
+        assertNotNull(minimal.skill(ROOT+"adamantine_palm"));
+        assertNull(minimal.skill(ROOT+"boon_of_the_earth"));
+        assertNull(minimal.skill(ROOT+"ars_reservoir"));
+    }
+
+    @Test void masteryCountsOnlyWholeDisciplinesAndHasASmallRosterFallback(){
+        var small=new Cultivation.Mastery(List.of(List.of("A","B")));
+        assertFalse(small.meets(List.of("A"),true));
+        assertFalse(small.meets(List.of("A","B"),false));
+        assertTrue(small.meets(List.of("A","B"),true));
+        var many=new Cultivation.Mastery(List.of(List.of("A","B"),List.of("C"),List.of("D"),List.of("E"),List.of("F")));
+        assertFalse(many.meets(List.of("A","C","D","E"),true));
+        assertTrue(many.meets(List.of("C","D","E","F"),false));
+    }
+}

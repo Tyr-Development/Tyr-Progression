@@ -200,6 +200,15 @@ public final class NativeHarvest {
             &&scope.fortuneMaterialized&&virtualContext(player,
                 context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL));
     }
+    /** Only Apothic's Boon handler sees this substitution. All other BlockDropsEvent
+     * listeners still observe the original fist for claims, training and XP. */
+    public static ItemStack boonTool(ItemStack real,net.neoforged.neoforge.event.level.BlockDropsEvent event){
+        var scope=SCOPE.get();
+        if(!real.isEmpty()||!(event.getBreaker() instanceof ServerPlayer p)
+            ||!exactScope(scope,p,event.getLevel(),event.getPos())||!scope.barehand
+            ||!scope.virtual.is(net.minecraft.tags.ItemTags.PICKAXES))return real;
+        return scope.virtual;
+    }
     /** Preserve the normal empty-hand event tool, including training and claim listeners. */
     static boolean silkDrops(ServerPlayer p,net.neoforged.neoforge.event.level.BlockDropsEvent event){
         var scope=SCOPE.get();
@@ -225,6 +234,7 @@ public final class NativeHarvest {
         if(!silk&&TreasureRuntime.unlocked(player)
             &&"silk".equals(ModeRuntime.value(player,"treasure")))return real;
         var material=materialTool(player,state);
+        if(!material.isEmpty())ApothicTechniques.enchantPickaxe(player,material);
         if(silk){
             // Silk has precedence over the shear form; prefer an earned correct tool.
             // No fallback can grant a missing harvest permission.

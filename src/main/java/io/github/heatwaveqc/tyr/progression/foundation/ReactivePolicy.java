@@ -35,23 +35,33 @@ public final class ReactivePolicy {
             return EffectMath.crossesBelow(before,after,threshold);
         }
     }
-    public enum Basis { FLAT,TARGET_HEALTH,DAMAGE }
+    public enum Basis { FLAT,TARGET_HEALTH,OWNER_HEALTH,DAMAGE }
     public record Heal(double perRank,ProcPolicy proc,Basis basis,double maxHeal){
         public static Heal decode(Definition.Effect e,boolean kill){
             String value=e.params().getOrDefault("basis",kill?"target_health":"damage");
             Basis basis=switch(value){
                 case "flat"->Basis.FLAT;
                 case "target_health"->Basis.TARGET_HEALTH;
+                case "owner_health"->Basis.OWNER_HEALTH;
                 case "damage"->Basis.DAMAGE;
                 default->throw new IllegalArgumentException("Invalid healing basis");
             };
             if(kill&&basis==Basis.DAMAGE)throw new IllegalArgumentException("Kill event has no final damage amount");
-            return new Heal(bounded(e,basis==Basis.FLAT?100:1,true),ProcPolicy.decode(e.params()),basis,
-                ParameterValues.number(e.params(),"max_heal",20,.01,100));
+            // Owner percentages are bounded by the actual health pool, even on high-health builds.
+            double cap=basis==Basis.OWNER_HEALTH&&!e.params().containsKey("max_heal")
+                ? Double.MAX_VALUE : ParameterValues.number(e.params(),"max_heal",20,.01,100);
+            return new Heal(bounded(e,basis==Basis.FLAT?100:1,true),ProcPolicy.decode(e.params()),basis,cap);
         }
         public double healing(int rank,double targetMax,float damage){
-            return basis==Basis.FLAT?EffectMath.scaled(perRank,rank,maxHeal):
-                EffectMath.heal(perRank,rank,basis==Basis.DAMAGE?damage:targetMax,maxHeal);
+            return healing(rank,targetMax,damage,0);
+        }
+        public double healing(int rank,double targetMax,float damage,double ownerMax){
+            return switch (basis) {
+                case FLAT -> EffectMath.scaled(perRank,rank,maxHeal);
+                case TARGET_HEALTH -> EffectMath.heal(perRank,rank,targetMax,maxHeal);
+                case OWNER_HEALTH -> EffectMath.heal(perRank,rank,ownerMax,maxHeal);
+                case DAMAGE -> EffectMath.heal(perRank,rank,damage,maxHeal);
+            };
         }
     }
     public record Counter(double perRank,ProcPolicy proc,double maxDamage){

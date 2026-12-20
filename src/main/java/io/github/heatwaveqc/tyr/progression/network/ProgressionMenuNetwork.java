@@ -5,12 +5,15 @@ import com.google.gson.JsonObject;
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.client.ProgressionScreen;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.SkillChallenges;
+import io.github.heatwaveqc.tyr.progression.data.ChannelConfig;
 import io.github.heatwaveqc.tyr.progression.core.DedicatedHuman;
 import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
+import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -28,7 +31,7 @@ import java.util.UUID;
 /**
  * Server-authoritative graphical progression screen. The client receives a
  * read-only, bounded projection of the REAL loaded server path + player ledger;
- * it may only request a validated purchase or refund via the existing API.
+ * it may only request validated actions such as purchases and challenge offerings.
  * Neither XP, skill ownership, costs nor ranks arrive from the client.
  */
 public final class ProgressionMenuNetwork {
@@ -85,6 +88,8 @@ public final class ProgressionMenuNetwork {
                         boolean changed = switch (payload.action()) {
                             case "buy" -> validId(payload.skill()) && validId(payload.currency())
                                     && ProgressionApi.buy(player, payload.path(), payload.skill(),payload.currency());
+                            case "offer" -> validId(payload.skill()) && validId(payload.currency())
+                                    && ProgressionApi.offer(player, payload.path(), payload.skill(), payload.currency());
                             case "choose" -> validId(payload.skill()) && validId(payload.currency())
                                     && choose(player,payload.path(),payload.skill(),payload.currency());
                             case "external_buy" -> "tyr_progression:core".equals(payload.path())
@@ -96,7 +101,7 @@ public final class ProgressionMenuNetwork {
                             case "activate","activate_key" -> validId(payload.skill()) && io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.request(player,payload.path(),payload.skill());
                             default -> false;
                         };
-                        if (changed && (payload.action().startsWith("human_") || "buy".equals(payload.action()) || "choose".equals(payload.action()) || "respec".equals(payload.action()))) {
+                        if (changed && (payload.action().startsWith("human_") || "offer".equals(payload.action()) || "buy".equals(payload.action()) || "choose".equals(payload.action()) || "respec".equals(payload.action()))) {
                             io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime.reconcile(player);
                             io.github.heatwaveqc.tyr.progression.runtime.VirtualElytra.reconcile(player,true);
                         }
@@ -242,7 +247,6 @@ public final class ProgressionMenuNetwork {
                 .getOrDefault(id,java.math.BigDecimal.ZERO));wallets.add(row);
         }
         json.add("wallets",wallets);
-        json.add("completed_milestones", strings(state.milestones()));
         var completion=PathRegistry.masteryCompletions().get(pathId);
         if(completion!=null){
             json.addProperty("phase_gate",completion.milestone());
@@ -267,6 +271,13 @@ public final class ProgressionMenuNetwork {
             json.add("next_challenge",challenge);
         }
         long invested=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.investedRanks(ledger,pathId,PathRegistry.config());
+        // Send the next objective and links used by the HUD, never hundreds of historical deed IDs.
+        var displayed = new java.util.HashSet<String>();
+        if (upcoming != null) displayed.add(upcoming.milestoneId());
+        for (var lane : json.getAsJsonArray("challenge_lanes"))
+            for (var row : lane.getAsJsonObject().getAsJsonArray("entries"))
+                displayed.add(row.getAsJsonObject().get("id").getAsString());
+        var challenges = new SkillChallenges(path, state, ledger.economy().achievements(), PathRegistry.config().achievements().values());
         JsonArray skills = new JsonArray();
         for (Definition.Skill skill : path.skills()) {
             JsonObject item = new JsonObject();
@@ -276,7 +287,24 @@ public final class ProgressionMenuNetwork {
             item.addProperty("title",present.title());item.addProperty("description",present.description());item.addProperty("lane",present.lane());
             item.addProperty("phase",present.phase());
             item.addProperty("presentation_role",present.role());
-            item.add("auto_achievements",strings(PathRegistry.config().achievements().getOrDefault(new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id()),java.util.List.of())));
+            var key = new ChannelConfig.SkillKey(pathId, skill.id());
+            var achievements = PathRegistry.config().achievements().getOrDefault(key, java.util.List.of());
+            boolean automatic = !skill.autoRanks().isEmpty() || !achievements.isEmpty();
+            item.add("auto_achievements", strings(achievements.stream().filter(displayed::contains).toList()));
+            boolean eligible = PathRegistry.skillEligible(player, pathId, skill.id());
+            var deed = owned < skill.maxRank() ? challenges.next(achievements) : null;
+            if (deed != null) {
+                item.addProperty("objective", challenges.describe(deed));
+                if (eligible && challenges.payable(deed) && ProgressionMath.meetsPrerequisites(path, state, skill)
+                        && PathRegistry.milestoneEligible(player, pathId, deed.id()))
+                    item.addProperty("offer", deed.id());
+            }
+            if (owned > 0 && eligible && state.joined() && HexPhial.matches(pathId, skill.id())) {
+                boolean replacing = HexPhial.canBind(player);
+                item.addProperty("objective", HexPhial.status(player)
+                    + (replacing ? " — Offer the larger Phial to replace both charge and capacity." : ""));
+                if (replacing) item.addProperty("offer", HexPhial.REPLACE);
+            }
             item.addProperty("owned", owned);
             item.addProperty("maximum", skill.maxRank());
             item.addProperty("required_rank", skill.nextRequiredRank(owned));
@@ -284,21 +312,23 @@ public final class ProgressionMenuNetwork {
                 item.addProperty("required_invested_ranks",skill.nextInvestedRequirement(owned));
                 item.addProperty("invested_ranks",invested);
             }
-            if(owned<skill.maxRank()){
+            if(!automatic&&owned<skill.maxRank()){
                 var rankGate=PathRegistry.nextRankPurchaseGate(player,pathId,skill.id());
                 if(rankGate!=null){
                     item.addProperty("rank_purchase_requirement",rankGate.label());
                     item.addProperty("rank_purchase_requirement_met",rankGate.condition().test(player));
                 }
             }
-            item.addProperty("eligible",PathRegistry.skillEligible(player,pathId,skill.id()));
-            item.addProperty("auto", !skill.autoRanks().isEmpty() || !PathRegistry.config().achievements().getOrDefault(new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id()),java.util.List.of()).isEmpty());
-            var binding=PathRegistry.config().skills().get(new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id()));
-            item.addProperty("currency",binding.currency().id());
-            item.addProperty("permanent",binding.permanent());
-            item.addProperty("point_name",binding.currency().pointName());
-            item.addProperty("level_system",binding.levelSystem().name());
-            item.addProperty("price", binding.currency().magic()?1:skill.price(owned));
+            item.addProperty("eligible", eligible);
+            item.addProperty("auto", automatic);
+            var binding=PathRegistry.config().skills().get(key);
+            if (!automatic) {
+                item.addProperty("currency",binding.currency().id());
+                item.addProperty("permanent",binding.permanent());
+                item.addProperty("point_name",binding.currency().pointName());
+                item.addProperty("level_system",binding.levelSystem().name());
+            }
+            item.addProperty("price", automatic?0:binding.currency().magic()?1:skill.price(owned));
             var activation=PathRegistry.activation(pathId,skill.id());
             if(activation!=null){
                 item.addProperty("activation_mode",activation.mode());
@@ -307,11 +337,12 @@ public final class ProgressionMenuNetwork {
                 item.addProperty("activation_remaining",io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.remaining(player,pathId,skill.id()));
             }
             item.addProperty("choice_group", skill.choiceGroup());
-            item.addProperty("buyable", ProgressionApi.canBuy(player,pathId,skill.id()));
+            boolean buyable = !automatic && ProgressionApi.canBuy(player,pathId,skill.id());
+            item.addProperty("buyable", buyable);
             JsonArray purchaseSources=new JsonArray();
             var rule=catalog.skills().get(
                 new io.github.heatwaveqc.tyr.progression.data.ExperienceEconomyConfig.SkillKey(pathId,skill.id()));
-            if(rule!=null){
+            if(!automatic&&rule!=null){
                 for(var source:rule.sources()){
                     JsonObject choice=new JsonObject();
                     choice.addProperty("system",source.system());
@@ -324,13 +355,13 @@ public final class ProgressionMenuNetwork {
                         player,pathId,skill.id(),source.system()));
                     purchaseSources.add(choice);
                 }
-            } else {
+            } else if (!automatic) {
                 JsonObject choice=new JsonObject();
                 choice.addProperty("system",binding.currency().id());
                 choice.addProperty("max_ranks",skill.maxRank());
                 choice.addProperty("owned",owned);
                 choice.addProperty("price",binding.currency().magic()?1:skill.price(owned));
-                choice.addProperty("buyable",ProgressionApi.canBuy(player,pathId,skill.id()));
+                choice.addProperty("buyable",buyable);
                 purchaseSources.add(choice);
             }
             item.add("purchase_sources",purchaseSources);

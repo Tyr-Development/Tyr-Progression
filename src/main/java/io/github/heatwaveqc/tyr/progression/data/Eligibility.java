@@ -134,6 +134,21 @@ public final class Eligibility {
                     Condition.Result.UNAVAILABLE;
             }
             case "advancement" -> PlayerConditions.advancement(ResourceLocation.parse(node.get("id").getAsString()));
+            case "missing_criterion" -> {
+                var id=ResourceLocation.parse(node.get("id").getAsString());
+                String key=node.get("criterion").getAsString();
+                yield player -> {
+                    // No payment for an absent overlay, an existing receipt, or a completed native route.
+                    var holder=player.getServer().getAdvancements().get(id);
+                    if(holder==null)return Condition.Result.UNAVAILABLE;
+                    var criterion=holder.value().criteria().get(key);
+                    if(criterion==null||criterion.trigger()!=net.minecraft.advancements.CriteriaTriggers.IMPOSSIBLE)
+                        return Condition.Result.UNAVAILABLE;
+                    var progress=player.getAdvancements().getOrStartProgress(holder);
+                    var receipt=progress.getCriterion(key);
+                    return !progress.isDone()&&receipt!=null&&!receipt.isDone()?Condition.Result.PASS:Condition.Result.FAIL;
+                };
+            }
             case "effect" -> PlayerConditions.effect(ResourceLocation.parse(node.get("id").getAsString()),
                     node.has("min_amplifier")?node.get("min_amplifier").getAsInt():0);
             case "attribute" -> PlayerConditions.attribute(ResourceLocation.parse(node.get("id").getAsString()),

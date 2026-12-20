@@ -22,7 +22,10 @@ public record ChannelConfig(Map<String,XpChannel> channels,Map<String,XpChannel>
         this(channels,paths,skills,achievements,masteryStages,Map.of());
     }
     public record SkillKey(String path,String skill) {}
-    public record Binding(XpChannel currency,XpChannel levelSystem,boolean permanent,XpChannel awardCurrency,int awardPoints) {
+    public record Binding(XpChannel currency,XpChannel levelSystem,boolean permanent,XpChannel awardCurrency,int awardPoints,String legacyPaidSkill) {
+        public Binding(XpChannel currency,XpChannel levelSystem,boolean permanent,XpChannel awardCurrency,int awardPoints){
+            this(currency,levelSystem,permanent,awardCurrency,awardPoints,"");
+        }
         public Binding(XpChannel currency,XpChannel levelSystem){this(currency,levelSystem,false,null,0);}
     }
     public static ChannelConfig empty(){return new ChannelConfig(Map.of(),Map.of(),Map.of());}
@@ -149,7 +152,8 @@ public record ChannelConfig(Map<String,XpChannel> channels,Map<String,XpChannel>
                     for(int rank=0;rank<skill.maxRank();rank++)if(skill.price(rank)<=0)
                         throw new IllegalArgumentException("Rank point award cannot be free");
                 }
-                skills.put(new SkillKey(tree.id(),id),new Binding(currency,level,permanent,award,points));
+                skills.put(new SkillKey(tree.id(),id),new Binding(currency,level,permanent,award,points,
+                        q.has("legacy_paid_skill")?q.get("legacy_paid_skill").getAsString():""));
             }
         }
         return new ChannelConfig(systems,paths,skills,achievements,stages,sharedSources);
