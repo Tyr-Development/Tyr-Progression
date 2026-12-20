@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:witch",
+    "minecraft:evoker",
+    "minecraft:vex",
+    "minecraft:blaze",
+    "minecraft:enderman",
+    "minecraft:guardian",
+    "minecraft:elder_guardian",
+    "minecraft:wither",
+    {
+      "id": "ars_nouveau:wilden_guardian",
+      "required": false
+    }
+  ]
+}

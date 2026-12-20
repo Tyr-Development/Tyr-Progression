@@ -70,6 +70,7 @@ public final class PsiCastHooks {
         ACTIVE.remove();
         if(!supported()||!MxpPlayerPolicy.eligible(p.player)||p.tick!=p.player.server.overworld().getGameTime()||!PaymentReceiptPolicy.fullyFunded(p.debit,p.price))return;
         double pool=MxpSourceConfig.PSI_INITIAL_POOL.get();
+        io.github.heatwaveqc.tyr.progression.runtime.MonkTraining.cast(p.player,p.debit);
         if(pool>0)MagicAffinityReceipts.resource(p.player,"psi:cad_cast",p.tx,p.nominal,pool,p.debit,
                 io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.of("psi",io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence.PAID_EFFECT_RETURN));
     }
@@ -107,6 +108,7 @@ public final class PsiCastHooks {
             !supported()||!MxpPlayerPolicy.eligible(p.player)||p.tick!=p.player.server.overworld().getGameTime()||
             !PaymentReceiptPolicy.fullyFunded(p.debit,p.price))return;
         double pool=MxpSourceConfig.PSI_INITIAL_POOL.get();
+        io.github.heatwaveqc.tyr.progression.runtime.MonkTraining.cast(p.player,p.debit);
         if(pool>0){
             try{MagicAffinityReceipts.resource(p.player,"psi:cad_cast",p.tx,p.nominal,pool,p.debit,
                 io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.of("psi",io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence.PAID_EFFECT_RETURN));}

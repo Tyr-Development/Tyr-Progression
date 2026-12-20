@@ -1,0 +1,51 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:vindicator",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "minecraft:piglin",
+    "minecraft:piglin_brute",
+    "minecraft:ravager",
+    "minecraft:warden",
+    "minecraft:pillager",
+    "minecraft:blaze",
+    "minecraft:guardian",
+    "minecraft:elder_guardian",
+    "minecraft:shulker",
+    "minecraft:breeze",
+    "minecraft:evoker",
+    {
+      "id": "goety:hostile_skeleton_pillager",
+      "required": false
+    },
+    {
+      "id": "eidolon_repraised:giant_skeleton",
+      "required": false
+    },
+    "minecraft:creeper",
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    "minecraft:slime",
+    "minecraft:magma_cube",
+    "minecraft:witch",
+    "minecraft:enderman",
+    "minecraft:endermite",
+    "minecraft:silverfish",
+    "minecraft:ghast",
+    "minecraft:vex",
+    "minecraft:ender_dragon",
+    {
+      "id": "creeperoverhaul:desert_creeper",
+      "required": false
+    },
+    {
+      "id": "goety:bone_spider",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:nightfall_spider",
+      "required": false
+    }
+  ]
+}

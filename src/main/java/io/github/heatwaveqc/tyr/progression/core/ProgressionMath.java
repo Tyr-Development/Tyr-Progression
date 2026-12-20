@@ -36,7 +36,7 @@ public final class ProgressionMath {
         return buy(spec,old,skillId,pointCost,0);
     }
 
-    /** Invested rank count is derived from authoritative purchase receipts by the caller. */
+    /** Path ranks come from server purchases and explicitly configured mastery receipts. */
     public static Track buy(Definition.Path spec, Track old, String skillId, int pointCost,long investedRanks) {
         Definition.Skill skill = spec.skill(skillId);
         if (!old.joined() || skill == null || pointCost < 0) return old;
@@ -139,7 +139,7 @@ public final class ProgressionMath {
                     if(next.criterionCount(distinct)>0)continue;
                     next=next.withCounter(distinct,1);
                 }
-                next=recordCriterion(next,key,1);
+                next=recordCriterion(next,key,Math.min(signal.units(),criterion.count()-next.criterionCount(key)));
             }
         }
         return next;

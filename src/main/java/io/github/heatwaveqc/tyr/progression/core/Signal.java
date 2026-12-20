@@ -3,7 +3,12 @@ package io.github.heatwaveqc.tyr.progression.core;
 import java.util.Set;
 
 /** Exact event identity + server-resolved tag membership, never client-provided. */
-public record Signal(String event, String target, Set<String> tags, java.util.UUID subject) {
+public record Signal(String event, String target, Set<String> tags, java.util.UUID subject, int units) {
+    public Signal(String event,String target,Set<String> tags,java.util.UUID subject){this(event,target,tags,subject,1);}
+    public static Signal training(String id,int amount){
+        if(amount<=0)throw new IllegalArgumentException("Training requires positive units");
+        return new Signal("external","tyr_progression:practice/"+id,Set.of(),null,amount);
+    }
     public Signal(String event,String target,Set<String> tags){this(event,target,tags,null);}
     public Signal { tags = Set.copyOf(tags); }
     public static Signal external(String id) { return new Signal("external",id,Set.of()); }

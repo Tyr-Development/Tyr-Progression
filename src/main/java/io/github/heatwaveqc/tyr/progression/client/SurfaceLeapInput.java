@@ -12,12 +12,18 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Observe the existing jump key, not a second keybind or client-side grant. */
+/** Send intent for native jump and empty attack inputs. The server resolves actual movement. */
 @EventBusSubscriber(modid=ProgressionMod.MOD_ID,value=Dist.CLIENT)
 public final class SurfaceLeapInput {
     private SurfaceLeapInput(){}
     private static LocalPlayer previous;
     private static boolean held;
+    // Entity and block attacks already reach the server. Only an empty click needs a request.
+    @SubscribeEvent public static void miss(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickEmpty event){
+        var p=event.getEntity();
+        if(!p.onGround() && p.getMainHandItem().isEmpty())
+            PacketDistributor.sendToServer(new AbilityNetwork.Action("flying_kick"));
+    }
     @SubscribeEvent public static void tick(ClientTickEvent.Pre event){
         var mc=Minecraft.getInstance();
         var p=mc.player;

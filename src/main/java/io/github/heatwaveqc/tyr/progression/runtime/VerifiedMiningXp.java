@@ -24,8 +24,7 @@ public final class VerifiedMiningXp {
 
     public static boolean participates(ServerPlayer player) {
         for(String path:PathRegistry.trainingXp().keySet())
-            if(TrainingRewards.eligible(player,path)
-                    && PathRegistry.trainingXp().get(path).hardness().signum()>0)return true;
+            if(TrainingRewards.eligible(player,path))return true;
         return false;
     }
     public static void beforeBreak(BlockEvent.BreakEvent event){
@@ -75,6 +74,7 @@ public final class VerifiedMiningXp {
                 level.dimension().location().toString(),pos.asLong(),originalTick))return;
         ProgressionApi.record(player,Selectors.blockBreak(state));
         ProgressionApi.record(player,Selectors.barehandBlockBreak(state));
+        if(player.isUnderWater())MonkTraining.event(player,"underwater");
         TrainingRewards.mining(player,hardness,multiplier);
     }
     public static void tick(ServerPlayer player){

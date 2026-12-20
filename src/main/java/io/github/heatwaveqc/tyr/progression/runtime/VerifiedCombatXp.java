@@ -106,6 +106,8 @@ public final class VerifiedCombatXp {
         CombatProof current=victim.getData(ProgressionAttachments.COMBAT_PROOF.get());
         String owner=barehandOwner(victim,damage);
         boolean full=first.health()>=first.max()-0.0001d;
+        if(damage.getEntity() instanceof ServerPlayer p && MonkTraining.magic(damage,p,victim))
+            MonkTraining.units(p,"magic_damage",first.health()-Math.max(0,victim.getHealth()));
         recordWeight(victim,first,full);
         var next=current.hit(full,!owner.isEmpty()&&owner.equals(first.attacker()),
             owner,first.tick(),first.max(),window());
@@ -157,6 +159,8 @@ public final class VerifiedCombatXp {
         double baseline=proof.baselineMaxHp()>0?proof.baselineMaxHp():victim.getMaxHealth();
         boolean directFistFinisher=credited.getUUID().toString()
             .equals(barehandOwner(victim,event.getSource()));
+        if(directFistFinisher)FlyingKick.killed(credited,victim,event.getSource());
+        if(MonkTraining.magic(event.getSource(),credited,victim))MonkTraining.event(credited,"magic_kill");
         long now=victim.level().getGameTime();
         // A finishing punch after magical/indirect damage must not multiply the
         // full kill payout. Use observed committed hits and their actual gear.
