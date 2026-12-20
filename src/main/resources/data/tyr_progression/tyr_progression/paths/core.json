@@ -4,6 +4,19 @@
   "xp_channel": "tyr_progression:mxp",
   "milestones": [
     {
+      "id": "tyr_progression:field_archaeology",
+      "title": "Field Archaeology",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:brush_completed",
+          "count": 15
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
       "id": "tyr_progression:first_spellbook",
       "criteria": [
         {

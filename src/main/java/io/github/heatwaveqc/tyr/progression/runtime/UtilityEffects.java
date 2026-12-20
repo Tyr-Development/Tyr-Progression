@@ -1,8 +1,10 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
+import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.UtilityMath;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.Signal;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -100,6 +102,21 @@ public final class UtilityEffects {
         int extra=UtilityMath.bonus(event.getAmount(),rate,p.getRandom().nextDouble(),1000000);
         if(extra>0)event.setAmount((int)Math.min(Integer.MAX_VALUE,(long)event.getAmount()+extra));
     }
+    /** A timed effect ran out on a living player. Cleansing and removal are different events. */
+    public static void expired(MobEffectEvent.Expired event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) return;
+        var targets = PathRegistry.snapshot().content().expirationTargets();
+        var instance = event.getEffectInstance();
+        if (targets.isEmpty() || instance == null || !usable(player)) return;
+        var effect = instance.getEffect();
+        effect.unwrapKey().ifPresent(key -> {
+            var signal = new Signal("effect_expired", key.location().toString(),
+                effect.tags().map(tag -> tag.location().toString()).collect(java.util.stream.Collectors.toSet()));
+            if (targets.stream().anyMatch(target -> signal.matches("effect_expired", target)))
+                ProgressionApi.record(player, signal);
+        });
+    }
+
     public static void immunity(MobEffectEvent.Applicable event){
         if(!(event.getEntity() instanceof ServerPlayer p)||!usable(p))return;
         var instance=event.getEffectInstance();if(instance==null)return;
