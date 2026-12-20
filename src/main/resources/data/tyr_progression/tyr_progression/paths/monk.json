@@ -1363,6 +1363,7 @@
     {
       "id": "tyr_progression:classic/forceful_palm",
       "title": "Forceful Palm",
+      "activation": {"mode": "toggle", "default_on": true},
       "lane": "Martial Arts",
       "description": "Increase native barehand attack knockback by one per rank.",
       "max_rank": 2,

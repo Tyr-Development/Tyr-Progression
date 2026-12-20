@@ -30,6 +30,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class ProgressionEvents {
     private ProgressionEvents() {}
     public static void register() {
+        ActivationHooks.register("attribute",new io.github.heatwaveqc.tyr.progression.foundation.ActivationLifecycle.Hooks<ServerPlayer>(){
+            public void changed(ServerPlayer player){AttributeRuntime.reconcile(player);}
+        });
         TreeChopXpBridge.register();
         HarvestWithEaseBridge.register();
         SurfaceLeap.register();
@@ -238,6 +241,13 @@ public final class ProgressionEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             EffectHandlers.equipmentChange(player,event);
             io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.reconcile(player);
+            // Refresh conditional modifiers at the equipment boundary, not on durability changes.
+            boolean changed=switch(event.getSlot()){
+                case MAINHAND -> event.getFrom().isEmpty()!=event.getTo().isEmpty();
+                case HEAD,CHEST,LEGS,FEET -> ClothingApi.blocksUnarmored(event.getFrom())!=ClothingApi.blocksUnarmored(event.getTo());
+                default -> false;
+            };
+            if(changed)AttributeRuntime.reconcile(player);
         }
     }
     private static void targetChange(LivingChangeTargetEvent event) {
