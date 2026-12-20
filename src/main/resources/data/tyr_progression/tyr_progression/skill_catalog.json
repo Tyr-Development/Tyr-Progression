@@ -1,0 +1,65 @@
+{
+  "abilities": {
+    "tyr_progression:sneak_speed": {
+      "title": "Soft Shoes",
+      "description": "Gain 20% of ordinary sneaking speed per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:player.sneaking_speed",
+          "operation": "add_value",
+          "per_rank": 0.06
+        }
+      ]
+    },
+    "tyr_progression:sneak_detection": {
+      "title": "Low Profile",
+      "description": "Reduce initial detection range by 8% per rank against eligible hostiles while crouching.",
+      "effects": [
+        {
+          "type": "detection_range",
+          "target": "#tyr_progression:monk_training_hostiles",
+          "per_rank": 0.08,
+          "params": {
+            "native_range": true,
+            "sneak_only": true
+          }
+        }
+      ]
+    },
+    "tyr_progression:luck": {
+      "title": "Lucky Find",
+      "description": "Gain 1 Luck per rank for loot contexts that use Luck.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.luck",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    "tyr_progression:darkness_immunity": {
+      "title": "Eyes Adjusted",
+      "description": "Survive until Darkness expires to become immune to future Darkness.",
+      "effects": [
+        {
+          "type": "status_immunity",
+          "params": {
+            "effect": "minecraft:darkness",
+            "harmful_only": true
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:outlast_darkness": [
+      {
+        "event": "effect_expired",
+        "target": "minecraft:darkness",
+        "count": 1
+      }
+    ]
+  }
+}
