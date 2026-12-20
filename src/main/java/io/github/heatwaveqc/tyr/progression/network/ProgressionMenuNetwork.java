@@ -9,8 +9,10 @@ import io.github.heatwaveqc.tyr.progression.core.DedicatedHuman;
 import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
+import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
+import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -63,6 +65,7 @@ public final class ProgressionMenuNetwork {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    // Admin refreshes only target players who have opened a menu this session.
     private static final Map<UUID,String> LAST_VIEW = new HashMap<>();
     private static final Map<UUID, Long> LAST_MUTATION = new HashMap<>();
 
@@ -70,7 +73,7 @@ public final class ProgressionMenuNetwork {
         event.registrar("1")
                 .playToServer(Request.TYPE, Request.CODEC, (payload, context) -> {
                     if (!(context.player() instanceof ServerPlayer player)) return;
-                    context.enqueueWork(() -> send(player, payload.path()));
+                    context.enqueueWork(() -> send(player, payload.path(), true));
                 })
                 .playToServer(Mutate.TYPE, Mutate.CODEC, (payload, context) -> {
                     if (!(context.player() instanceof ServerPlayer player)) return;
@@ -108,7 +111,7 @@ public final class ProgressionMenuNetwork {
                         }
                         // A rejected mutation also receives a fresh projection
                         // to explain the real server-side prerequisite.
-                        send(player, payload.path());
+                        send(player, payload.path(), false);
                     });
                 })
                 .playToClient(Snapshot.TYPE, Snapshot.CODEC, (payload, context) ->
@@ -144,10 +147,11 @@ public final class ProgressionMenuNetwork {
         menu.addProperty("ordeal_active",mode.equals("active"));
     }
 
-    private static void send(ServerPlayer player, String pathId) {
+    private static void send(ServerPlayer player, String pathId, boolean browsing) {
         var activePaths=BaselinePaths.visibleSkillTrees(PathRegistry.all().keySet(),
             id->ProgressionApi.track(player,id).joined(),id->true);
-        pathId=io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.activePath(activePaths,pathId);
+        var preference=ProgressionAttachments.LAST_SKILL_TREE.get();
+        pathId=SkillPresentation.activePath(activePaths,pathId,player.getData(preference));
         if(pathId.isEmpty()){
             LAST_VIEW.put(player.getUUID(),"");
             var empty=new JsonObject();
@@ -160,7 +164,6 @@ public final class ProgressionMenuNetwork {
         if (!validId(pathId)) return;
         Definition.Path path = PathRegistry.get(pathId);
         if (path == null) return;
-        LAST_VIEW.put(player.getUUID(),pathId);
         Track state = ProgressionApi.track(player, pathId);
         JsonObject json = new JsonObject();
         json.addProperty("path", pathId);
@@ -189,7 +192,7 @@ public final class ProgressionMenuNetwork {
                 default -> "Restore this Path’s eligibility to resume your saved skills.";
             }:restore);
         }
-        var ledger=player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get());
+        var ledger=player.getData(ProgressionAttachments.LEDGER.get());
         var catalog=PathRegistry.economyCatalog();
         var spec=channel==null?null:catalog.systems().get(channel.id());
         long level=spec==null?state.rank():
@@ -368,11 +371,13 @@ public final class ProgressionMenuNetwork {
         }
         if(payload.length()>262144){ProgressionMod.LOGGER.warn("Tree snapshot too large: {}",pathId);return;}
         PacketDistributor.sendToPlayer(player, new Snapshot(payload));
+        LAST_VIEW.put(player.getUUID(),pathId);
+        if(browsing)player.setData(preference,pathId);
     }
 
     public static void refresh(ServerPlayer player) {
         var path=LAST_VIEW.get(player.getUUID());
-        if(path!=null)send(player,path);
+        if(path!=null)send(player,path,false);
     }
 
     public static void forget(ServerPlayer player) {
