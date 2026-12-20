@@ -5,6 +5,8 @@ import io.github.heatwaveqc.tyr.library.condition.NativeSelectors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.Set;
@@ -54,10 +56,10 @@ public final class Selectors {
         Signal original = blockBreak(state);
         return new Signal("barehand_block_break",original.target(),original.tags());
     }
-    /** Credited direct empty-hand melee kill. */
-    public static Signal unarmedKill(LivingEntity target) {
-        Signal original = kill(target);
-        return new Signal("unarmed_kill",original.target(),original.tags());
+    /** Player attribution alone also matches secondary damage such as Elemental Chain. */
+    static boolean directFist(ServerPlayer player,DamageSource source) {
+        return source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity()==player
+            && source.getDirectEntity()==player && player.getMainHandItem().isEmpty();
     }
     public static Signal itemAction(String event, ItemStack stack) {
         Set<String> tags = stack.getTags().map(tag -> tag.location().toString())
