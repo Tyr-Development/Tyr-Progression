@@ -83,6 +83,18 @@ class ResourceShieldPolicyTest {
         }
         assertEquals(0,ResourceShieldPolicy.boundedDebit(1,2,true));
     }
+    @Test void overlayTracksTheSettledShareAcrossRanks() {
+        var iron=pool("iron",600,100);
+        for(int rank=1;rank<=8;rank++){
+            double cap=ResourceShieldPolicy.capacity(iron,.125*rank);
+            assertEquals(0f,ResourceShieldPolicy.fraction(0,cap));
+            assertEquals(1f,ResourceShieldPolicy.fraction(cap,cap));
+            var hit=ResourceShieldPolicy.damage(cap,cap,cap/2);
+            assertEquals(.5f,ResourceShieldPolicy.fraction(hit.charge(),cap));
+            assertEquals(1f,ResourceShieldPolicy.fraction(hit.charge(),cap/4));
+        }
+        assertEquals(0f,ResourceShieldPolicy.fraction(10,0));
+    }
     @Test void capRanksSpilloverAndDelay() {
         var iron=pool("iron",600,100);
         assertEquals(75,ResourceShieldPolicy.capacity(iron,.125),1e-8);

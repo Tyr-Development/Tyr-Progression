@@ -67,6 +67,10 @@ public final class ResourceShieldPolicy {
         if(!nonnegative(charge)||!nonnegative(cap))return 0;
         return Math.min(charge,cap);
     }
+    /** Fraction of the current shield only, independent of the player's health. */
+    public static float fraction(double charge,double cap) {
+        return positive(cap) ? (float)(clamp(charge,cap)/cap) : 0;
+    }
     public record Damage(double charge,double remaining,double absorbed){}
     public static Damage damage(double charge,double cap,double damage) {
         double available=clamp(charge,cap);
