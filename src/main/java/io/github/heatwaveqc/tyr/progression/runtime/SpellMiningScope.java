@@ -15,7 +15,7 @@ import java.util.function.BooleanSupplier;
 public final class SpellMiningScope {
     private SpellMiningScope(){}
     private record Receipt(BlockEvent.BreakEvent event,BlockState original,double hardness,long tick){}
-    private record Frame(ServerLevel level,ServerPlayer owner,BlockPos pos,boolean hammer,
+    private record Frame(ServerLevel level,ServerPlayer owner,BlockPos pos,boolean hammer,boolean unarmed,
                          Map<Long,Receipt> receipts,Frame parent){}
     private static final ThreadLocal<Frame> CURRENT=new ThreadLocal<>();
     private static ServerPlayer owner(Entity actor,ServerLevel level){
@@ -32,23 +32,23 @@ public final class SpellMiningScope {
         for(Frame f=CURRENT.get();f!=null;f=f.parent())if(f.level()==level)return true;
         return false;
     }
-    private static void scoped(Entity actor,Level level,BlockPos pos,boolean hammer,Runnable action){
+    private static void scoped(Entity actor,Level level,BlockPos pos,boolean hammer,boolean unarmed,Runnable action){
         if(!(level instanceof ServerLevel server)){action.run();return;}
         Frame old=CURRENT.get();
-        CURRENT.set(new Frame(server,owner(actor,server),pos==null?null:pos.immutable(),hammer,new HashMap<>(),old));
+        CURRENT.set(new Frame(server,owner(actor,server),pos==null?null:pos.immutable(),hammer,unarmed,hammer?new HashMap<>():Map.of(),old));
         try{action.run();}finally{if(old==null)CURRENT.remove();else CURRENT.set(old);}
     }
     public static boolean claim(Entity actor,Level level,BlockPos pos,BooleanSupplier action){
-        boolean[] result={false};scoped(actor,level,pos,false,()->result[0]=action.getAsBoolean());return result[0];
+        boolean[] result={false};scoped(actor,level,pos,false,false,()->result[0]=action.getAsBoolean());return result[0];
     }
-    public static void fellPosition(Entity actor,Level level,BlockPos pos,Runnable action){
-        scoped(actor,level,pos,false,action);
+    public static void fellPosition(Entity actor,Level level,BlockPos pos,boolean unarmed,Runnable action){
+        scoped(actor,level,pos,false,unarmed,action);
     }
-    public static void hammer(Entity actor,Level level,Runnable action){
-        scoped(actor,level,null,true,action);
+    public static void hammer(Entity actor,Level level,boolean unarmed,Runnable action){
+        scoped(actor,level,null,true,unarmed,action);
     }
-    public static boolean breakBlock(Entity actor,ServerLevel level,BlockPos pos,BooleanSupplier action){
-        boolean[] result={false};scoped(actor,level,pos,false,()->result[0]=remove(level,pos,action));
+    public static boolean breakBlock(Entity actor,ServerLevel level,BlockPos pos,boolean unarmed,BooleanSupplier action){
+        boolean[] result={false};scoped(actor,level,pos,false,unarmed,()->result[0]=remove(level,pos,action));
         return result[0];
     }
     /** Called only at a native boolean removal boundary, never at glyph resolve or a claim probe. */
@@ -60,7 +60,7 @@ public final class SpellMiningScope {
         double hardness=original.getDestroySpeed(server,pos);
         long tick=server.getGameTime();
         boolean accepted=action.getAsBoolean();
-        if(accepted)VerifiedMiningXp.spellBreakCommitted(f.owner(),server,pos,original,hardness,tick);
+        if(accepted)VerifiedMiningXp.spellBreakCommitted(f.owner(),server,pos,original,hardness,tick,f.unarmed());
         return accepted;
     }
     /** Spectral Hammer posts a native BreakEvent with its retained actual owner before removal. */
@@ -80,6 +80,6 @@ public final class SpellMiningScope {
         if(f==null||!f.hammer()||f.owner()==null)return;
         Receipt r=f.receipts().remove(pos.asLong());
         if(r==null||r.event().isCanceled()||!r.original().equals(original))return;
-        VerifiedMiningXp.spellBreakCommitted(f.owner(),server,pos,r.original(),r.hardness(),r.tick());
+        VerifiedMiningXp.spellBreakCommitted(f.owner(),server,pos,r.original(),r.hardness(),r.tick(),f.unarmed());
     }
 }

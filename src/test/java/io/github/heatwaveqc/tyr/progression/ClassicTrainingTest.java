@@ -96,6 +96,15 @@ class ClassicTrainingTest {
         var rangedView=ChannelEngine.view(start.with(MONK,ranged),path,config,economy);
         for(String id:skills)assertEquals(id.equals(CLASSIC+"danger_sense")?1:0,rangedView.skillRank(id));
 
+        // The same five kills from empty-hand magic count as ordinary but never strict victories.
+        var caster=start.get(MONK);
+        var spell=new Signal("kill","minecraft:creeper",tags.get("minecraft:creeper")).asUnarmedCast();
+        for(int n=0;n<5;n++)caster=signal(path,caster,spell);
+        var castView=ChannelEngine.view(start.with(MONK,caster),path,config,economy);
+        assertEquals(1,castView.skillRank(CLASSIC+"danger_sense"));
+        assertEquals(1,castView.skillRank(CLASSIC+"iron_palm"));
+        assertEquals(0,castView.skillRank(CLASSIC+"fist_tempo"));
+
         // A second player alternates two schools from the start. Totals are the limiting factor.
         var mixed=start.get(MONK);
         for(int n=1;n<=120;n++){

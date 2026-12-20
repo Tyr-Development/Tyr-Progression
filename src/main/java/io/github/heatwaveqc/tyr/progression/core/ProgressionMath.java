@@ -138,7 +138,7 @@ public final class ProgressionMath {
             for(int i=0;i<milestone.criteria().size();i++){
                 var criterion=milestone.criteria().get(i);
                 String key=counterKey(milestone.id(),i);
-                if(!signal.matches(criterion.event(),criterion.selector())
+                if(!signal.matchesCriterion(path.id(),criterion.event(),criterion.selector())
                     ||next.criterionCount(key)>=criterion.count())continue;
                 // Local first tastes reset on respec and rejoin. Match their distinctness
                 // to the lifetime of the criterion, just as for individual animals and arrows.

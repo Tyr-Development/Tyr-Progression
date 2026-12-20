@@ -28,7 +28,7 @@ public final class VerifiedMiningXp {
         return false;
     }
     public static void beforeBreak(BlockEvent.BreakEvent event){
-        // Native spell boundaries own their receipts, never empty-hand training.
+        // Native spell boundaries own their receipts, including empty-hand training.
         if(event.getLevel() instanceof ServerLevel spellLevel&&SpellMiningScope.captures(spellLevel,event.getPos())){
             SpellMiningScope.observe(event);return;
         }
@@ -102,6 +102,10 @@ public final class VerifiedMiningXp {
     /** Prefer a hardness snapshot captured before native mutation. */
     public static boolean spellBreakCommitted(ServerPlayer owner,ServerLevel level,
             BlockPos pos,BlockState original,double hardness,long originalTick){
+        return spellBreakCommitted(owner,level,pos,original,hardness,originalTick,false);
+    }
+    static boolean spellBreakCommitted(ServerPlayer owner,ServerLevel level,BlockPos pos,
+            BlockState original,double hardness,long originalTick,boolean unarmed){
         if(owner==null||level==null||original==null||original.isAir()
                 ||owner.serverLevel()!=level||!participates(owner)
                 ||!level.hasChunkAt(pos)||!removed(original,level.getBlockState(pos))
@@ -109,7 +113,9 @@ public final class VerifiedMiningXp {
         if(!Double.isFinite(hardness)||hardness<0
                 ||!RecentBlockCredits.first(owner.getUUID(),
                     level.dimension().location().toString(),pos.asLong(),originalTick))return false;
-        ProgressionApi.record(owner,Selectors.blockBreak(original));
+        var broken=Selectors.blockBreak(original);
+        ProgressionApi.record(owner,unarmed?broken.asUnarmedCast():broken);
+        if(unarmed&&owner.isUnderWater())MonkTraining.event(owner,"underwater");
         TrainingRewards.mining(owner,hardness,false);
         return true;
     }

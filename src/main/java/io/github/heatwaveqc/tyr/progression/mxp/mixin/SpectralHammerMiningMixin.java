@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import io.github.heatwaveqc.tyr.progression.runtime.SpellMiningScope;
 import net.minecraft.core.BlockPos;
+import io.github.heatwaveqc.tyr.progression.runtime.SpellTraining;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +24,8 @@ public abstract class SpectralHammerMiningMixin {
     @Shadow private Player owner;
     @WrapMethod(method="tick",remap=false)
     private void tmm$hammer(Operation<Void> original){
-        SpellMiningScope.hammer(owner,((Entity)(Object)this).level(),()->original.call());
+        Entity hammer=(Entity)(Object)this;
+        SpellMiningScope.hammer(owner,hammer.level(),SpellTraining.hammer(hammer,owner),()->original.call());
     }
     @Inject(method="dropResources",at=@At("HEAD"),require=0,remap=false)
     private static void tmm$removed(BlockState state,Level level,BlockPos pos,CallbackInfoReturnable<List<ItemStack>> cir){
