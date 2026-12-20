@@ -66,9 +66,14 @@ public final class ProgressionApi {
         if(ledger.get(pathId).joined())return "";
         if(NewbieMode.isNewbie(player))return "Newbie stage blocks specialist enrollment";
         if(!BaselinePaths.isCore(pathId)){
+            String blocker=DedicatedHuman.joinBlocker(player,pathId,ledger);
+            if(!blocker.isEmpty())return blocker;
             for(var veto:JOIN_VETOES)if(!veto.test(player,pathId))return "Registered join veto rejected";
+            // A new profession must still be compatible when the reserved slot resumes.
+            boolean profession=PathRegistry.snapshot().access().compatibility().professions().contains(pathId);
             for(var other:PathRegistry.all().values())
                 if(!pathId.equals(other.id())&&ledger.get(other.id()).joined()
+                        &&(profession||!DedicatedHuman.suspended(player,other.id()))
                         &&!PathRegistry.canCoexist(pathId,other.id()))return "Incompatible joined path: "+other.id();
         }
         return "";
@@ -95,6 +100,7 @@ public final class ProgressionApi {
             next=BaselinePaths.reconcile(next,false);
         }
         player.setData(ProgressionAttachments.LEDGER.get(),next);
+        DedicatedHuman.afterChange(player,next,pathId);
         return true;
     }
 
@@ -114,6 +120,7 @@ public final class ProgressionApi {
         Ledger changed=ChannelEngine.depart(old,path,PathRegistry.economyCatalog());
         changed=BaselinePaths.reconcile(changed,false);
         player.setData(ProgressionAttachments.LEDGER.get(),changed);
+        DedicatedHuman.afterChange(player,changed,"");
         clearPathDiscoveries(player,pathId);
         io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,pathId);
         return true;
@@ -140,6 +147,7 @@ public final class ProgressionApi {
         }
         next=ChannelEngine.pathChange(next,departed,PathRegistry.economyCatalog());
         player.setData(ProgressionAttachments.LEDGER.get(),next);
+        DedicatedHuman.afterChange(player,next,"");
         for(String id:departed){
             clearPathDiscoveries(player,id);
             io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,id);
@@ -188,7 +196,7 @@ public final class ProgressionApi {
     public static boolean respec(ServerPlayer player, String pathId) {
         Definition.Path path = PathRegistry.get(pathId);
         var channel=PathRegistry.channel(pathId);
-        if (path == null || channel==null || !track(player,pathId).joined()) return false;
+        if (path == null || channel==null || !track(player,pathId).joined() || DedicatedHuman.suspended(player,pathId)) return false;
         Ledger ledger = player.getData(ProgressionAttachments.LEDGER.get());
         player.setData(ProgressionAttachments.LEDGER.get(),
             ChannelEngine.refund(ledger,path,PathRegistry.economyCatalog()));

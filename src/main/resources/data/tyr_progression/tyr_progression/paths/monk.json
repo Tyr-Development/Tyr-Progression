@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "profession": true,
   "xp_channel": "tyr_progression:mxp",
   "exclusive_group": "",
   "enrollment": "sunset",

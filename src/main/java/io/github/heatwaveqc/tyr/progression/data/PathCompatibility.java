@@ -18,10 +18,15 @@ import java.util.Set;
 public final class PathCompatibility {
     private PathCompatibility() {}
 
-    public record Rules(Map<String,Set<String>> allowed,Map<String,Set<String>> blocked) {
+    public record Rules(Map<String,Set<String>> allowed,Map<String,Set<String>> blocked,
+                        Set<String> professions) {
+        public Rules(Map<String,Set<String>> allowed, Map<String,Set<String>> blocked) {
+            this(allowed, blocked, Set.of());
+        }
         public Rules {
             allowed=immutableSets(allowed);
             blocked=immutableSets(blocked);
+            professions=Set.copyOf(professions);
         }
         private static Map<String,Set<String>> immutableSets(Map<String,Set<String>> input){
             var map=new HashMap<String,Set<String>>();
@@ -48,11 +53,18 @@ public final class PathCompatibility {
     public static Rules parse(Map<String,JsonObject> rawPaths,Map<String,Definition.Path> paths) {
         var allowed=new HashMap<String,Set<String>>();
         var blocked=new HashMap<String,Set<String>>();
+        var professions=new HashSet<String>();
         for(var row:rawPaths.entrySet()){
+            var kind=row.getValue().get("profession");
+            if(kind!=null){
+                if(!kind.isJsonPrimitive() || !kind.getAsJsonPrimitive().isBoolean() || !BaselinePaths.isSpecialist(row.getKey()))
+                    throw new IllegalArgumentException("Expected boolean profession flag on specialist "+row.getKey());
+                if(kind.getAsBoolean())professions.add(row.getKey());
+            }
             allowed.put(row.getKey(),parseSet(row.getKey(),"compatible_paths",row.getValue(),paths));
             blocked.put(row.getKey(),parseSet(row.getKey(),"incompatible_paths",row.getValue(),paths));
         }
-        return new Rules(allowed,blocked);
+        return new Rules(allowed,blocked,professions);
     }
 
     private static Set<String> parseSet(String owner,String key,JsonObject raw,
