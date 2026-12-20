@@ -7,6 +7,11 @@
     "tyr_progression:enchanter": {
       "type": "advancement",
       "id": "minecraft:story/enchant_item"
+    },
+    "tyr_progression:field_archaeology": {
+      "type": "milestone",
+      "path": "tyr_progression:core",
+      "id": "tyr_progression:field_archaeology"
     }
   },
   "abilities": {

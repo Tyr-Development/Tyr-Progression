@@ -39,10 +39,15 @@ final class PathAssembly {
     }
 
     private static JsonObject assemble(String path, UnmodifiableConfig source, JsonObject catalog) {
-        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions"));
+        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions", "profession"));
         var result = new JsonObject();
         result.addProperty("schema", 1);
         result.addProperty("enrollment", "admin");
+        if (source.contains("profession")) {
+            if (!(source.get("profession") instanceof Boolean profession))
+                throw new IllegalArgumentException("Expected boolean profession");
+            result.addProperty("profession", profession);
+        }
         result.addProperty("xp_channel", text(source, "xp_channel"));
         result.addProperty("title", text(source, "title"));
         result.addProperty("description", text(source, "description"));

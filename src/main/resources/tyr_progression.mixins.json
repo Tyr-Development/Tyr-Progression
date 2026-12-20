@@ -18,6 +18,7 @@
     "OwnedAmmoMixin",
     "OwnedNativeMiningMixin",
     "NativeHarvestRoutingMixin",
+    "BrushCompletionMixin",
     "SweetBerryHarvestMixin",
     "GlowBerryHarvestMixin",
     "FinalBlockDropRoutingMixin",

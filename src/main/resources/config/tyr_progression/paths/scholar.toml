@@ -2,12 +2,13 @@
 # Short names are local to this Path. The catalog supplies the ability and challenge IDs.
 id = "tyr_progression:scholar"
 title = "Scholar"
+profession = true
 description = "Fieldcraft and Collections pilot. Operator enrollment only."
 xp_channel = "tyr_progression:mxp"
-# All are required at enrollment. Excavation tracking is still pending in the pilot.
-entry_conditions = ["tyr_progression:local_brewery", "tyr_progression:enchanter"]
-# Test in isolation until ordered compatibility is available.
-incompatible_paths = ["tyr_progression:monk", "tyr_progression:hunter", "tyr_progression:dragon",
+# All are required at enrollment. Core counts completed brushings before enrollment.
+entry_conditions = ["tyr_progression:local_brewery", "tyr_progression:enchanter", "tyr_progression:field_archaeology"]
+# Test with Classic Monk and Hunter. Other hybrids need ordered compatibility.
+incompatible_paths = ["tyr_progression:dragon",
                       "tyr_progression:lich", "tyr_progression:gilded", "tyr_progression:sexy_demon"]
 
 [[skills]]

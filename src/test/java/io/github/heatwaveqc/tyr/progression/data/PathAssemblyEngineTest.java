@@ -59,25 +59,55 @@ class PathAssemblyEngineTest {
         assertEquals(0, ChannelEngine.view(ledger, second, config).skillRank(other + "/soft_shoes"));
     }
 
-    @Test void bothAdvancementsAreRequiredOnlyAtEntry() throws Exception {
+    @Test void fieldworkCountsOnlySuccessfulCompletionsBeforeJoiningScholar() throws Exception {
+        var raw = com.google.gson.JsonParser.parseString(resource(
+            "/data/tyr_progression/tyr_progression/paths/core.json")).getAsJsonObject();
+        var mxp = XpChannel.mxp(1.02);
+        var core = PathJson.read("tyr_progression:core", ChannelConfig.treeInput(raw, Map.of(XpChannel.MXP, mxp)));
+        var deed = core.milestones().stream().filter(m -> m.id().equals("tyr_progression:field_archaeology"))
+            .findFirst().orElseThrow();
+        assertEquals(15, deed.criteria().getFirst().count());
+        assertEquals(0, deed.xp());
+        assertEquals(0, deed.points());
+        var ledger = ChannelEngine.join(Ledger.empty(), core, mxp);
+        var state = ledger.get(core.id());
+        var key = ProgressionMath.counterKey(deed.id(), 0);
+        var completed = Signal.external("tyr_progression:brush_completed");
+        assertSame(state, ProgressionMath.collectMilestoneCriteria(core, state, Signal.external("test:loot_open")));
+        for (int count = 1; count <= 16; count++) {
+            state = ProgressionMath.collectMilestoneCriteria(core, state, completed);
+            assertEquals(Math.min(count, 15), state.criterionCount(key));
+        }
+        assertEquals(0, ledger.get(core.id()).criterionCount(key));
+        var done = ProgressionMath.completeMilestone(state, deed);
+        assertSame(done, ProgressionMath.collectMilestoneCriteria(core, done, completed));
+        assertFalse(ledger.get(ID).joined());
+    }
+
+    @Test void bothAdvancementsAndFieldworkAreRequiredOnlyAtEntry() throws Exception {
         var file = directory.resolve("pilot.toml");
         Files.writeString(file, template());
         var raw = PathAssembly.load(directory, catalog()).get(ID);
+        assertTrue(raw.get("profession").getAsBoolean());
         assertFalse(raw.has("eligibility"));
         var gate = raw.getAsJsonObject("entry_when");
         assertNotNull(Eligibility.parse(gate));
         var conditions = gate.getAsJsonArray("conditions");
-        assertEquals(2, conditions.size());
+        assertEquals(3, conditions.size());
+        var fieldwork = conditions.get(2).getAsJsonObject();
+        assertEquals("milestone", fieldwork.get("type").getAsString());
+        assertEquals("tyr_progression:core", fieldwork.get("path").getAsString());
+        assertEquals("tyr_progression:field_archaeology", fieldwork.get("id").getAsString());
         var expected = Set.of("minecraft:nether/brew_potion", "minecraft:story/enchant_item");
-        for (var row : conditions) assertEquals("advancement", row.getAsJsonObject().get("type").getAsString());
+        for (int i = 0; i < 2; i++) assertEquals("advancement", conditions.get(i).getAsJsonObject().get("type").getAsString());
         assertEquals(expected, Set.of(conditions.get(0).getAsJsonObject().get("id").getAsString(),
             conditions.get(1).getAsJsonObject().get("id").getAsString()));
 
         // Use deterministic conditions to exercise the same assembly and condition evaluator offline.
-        for (int mask = 0; mask < 4; mask++) {
+        for (int mask = 0; mask < 8; mask++) {
             var definitions = catalog();
             int bit = 1;
-            for (String key : List.of("tyr_progression:local_brewery", "tyr_progression:enchanter")) {
+            for (String key : List.of("tyr_progression:local_brewery", "tyr_progression:enchanter", "tyr_progression:field_archaeology")) {
                 var condition = definitions.getAsJsonObject("conditions").getAsJsonObject(key);
                 boolean earned = (mask & bit) != 0;
                 condition.addProperty("type", earned ? "always" : "not");
@@ -85,7 +115,7 @@ class PathAssemblyEngineTest {
                 bit <<= 1;
             }
             var tree = PathAssembly.load(directory, definitions).get(ID);
-            assertEquals(mask == 3, Eligibility.parse(tree.get("entry_when")).test(null));
+            assertEquals(mask == 7, Eligibility.parse(tree.get("entry_when")).test(null));
         }
         Files.writeString(file, template().replace("tyr_progression:enchanter", "test:unknown"));
         assertThrows(IllegalArgumentException.class, () -> PathAssembly.load(directory, catalog()));
