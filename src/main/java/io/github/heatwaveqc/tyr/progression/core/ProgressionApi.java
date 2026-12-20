@@ -256,7 +256,10 @@ public final class ProgressionApi {
         Discoveries after = before.discover(id);
         if (before != after) {
             player.setData(ProgressionAttachments.FOOD_HISTORY.get(),after);
-            record(player,Selectors.itemAction("food_discovered",food));
+            // Training Paths already receive their own first taste from VerifiedConsumptionXp.
+            var training=PathRegistry.trainingXp();
+            recordFiltered(player,Selectors.itemAction("food_discovered",food),
+                    path->!training.containsKey(path.id()));
         }
     }
 
