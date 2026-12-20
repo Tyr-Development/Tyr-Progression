@@ -8,6 +8,8 @@
     "ArsRecoveryMixin",
     "IronRecoveryMixin",
     "MxpArsResolverMixin",
+    "ArsCastingHandMixin",
+    "ArsTrainingDamageMixin",
     "MxpAnsArsCommitMixin",
     "MxpAnsIronEffectMixin",
     "MxpIronsEventMixin",

@@ -53,6 +53,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::breakBlock);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,VerifiedMiningXp::beforeBreak);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects::deathless);
+        NeoForge.EVENT_BUS.addListener(SpellTraining::launched);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::kill);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::entityLeave);
         NeoForge.EVENT_BUS.addListener(EnvironmentalDefense::reduce);
@@ -153,6 +154,7 @@ public final class ProgressionEvents {
             && event.getEntity() != player) {
             var kill=Selectors.kill(event.getEntity());
             boolean fist=Selectors.directFist(player,event.getSource());
+            if(!fist&&SpellTraining.finish(player,event.getEntity(),event.getSource()))kill=kill.asUnarmedCast();
             ProgressionApi.recordFiltered(player,kill,path->HunterExperience.allowsMilestone(path.id(),credited));
             if(fist)ProgressionApi.recordFiltered(player,new Signal("unarmed_kill",kill.target(),kill.tags()),
                 path->HunterExperience.allowsMilestone(path.id(),credited));

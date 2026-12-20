@@ -5,6 +5,8 @@ import io.github.heatwaveqc.tyr.progression.mxp.hooks.NativeSpellTiming;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import io.github.heatwaveqc.tyr.progression.runtime.SpellTraining;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -22,6 +24,13 @@ public abstract class MxpIronsCastMixin {
         require=0,remap=false)
     private int tyr$windup(@Coerce Object spell,int spellLevel,LivingEntity actor,Operation<Integer> original){
         return NativeSpellTiming.ironWindup(spell,actor,original.call(spell,spellLevel,actor));
+    }
+    @WrapOperation(method="castSpell",at=@At(value="INVOKE",
+        target="Lio/redspace/ironsspellbooks/api/spells/AbstractSpell;onCast(Lnet/minecraft/world/level/Level;ILnet/minecraft/world/entity/LivingEntity;Lio/redspace/ironsspellbooks/api/spells/CastSource;Lio/redspace/ironsspellbooks/api/magic/MagicData;)V"),
+        require=0,remap=false)
+    private void tyr$release(@Coerce Object spell,Level level,int rank,LivingEntity actor,
+                             @Coerce Object source,@Coerce Object data,Operation<Void> original){
+        SpellTraining.ironCast(spell,actor,source,data,()->original.call(spell,level,rank,actor,source,data));
     }
     @Inject(method = "castSpell", at = @At("RETURN"), remap = false, require = 0)
     private void tmm$ironCastReturned(CallbackInfo ci) {
