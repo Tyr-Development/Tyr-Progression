@@ -67,9 +67,14 @@ public final class ProgressionApi {
         if(NewbieMode.isNewbie(player))return "Newbie stage blocks specialist enrollment";
         if(!PathRegistry.entryAllowed(player,pathId))return "Path entry requirements incomplete";
         if(!BaselinePaths.isCore(pathId)){
+            String blocker=DedicatedHuman.joinBlocker(player,pathId,ledger);
+            if(!blocker.isEmpty())return blocker;
             for(var veto:JOIN_VETOES)if(!veto.test(player,pathId))return "Registered join veto rejected";
+            // A new profession must still be compatible when the reserved slot resumes.
+            boolean profession=PathRegistry.snapshot().access().compatibility().professions().contains(pathId);
             for(var other:PathRegistry.all().values())
                 if(!pathId.equals(other.id())&&ledger.get(other.id()).joined()
+                        &&(profession||!DedicatedHuman.suspended(player,other.id()))
                         &&!PathRegistry.canCoexist(pathId,other.id()))return "Incompatible joined path: "+other.id();
         }
         return "";
@@ -88,23 +93,21 @@ public final class ProgressionApi {
         var channel=PathRegistry.channel(pathId);
         Ledger ledger=player.getData(ProgressionAttachments.LEDGER.get());
         if(ledger.get(pathId).joined())return true;
-        // Join is a real Path change: TMM's configured default sacrifices
-        // unallocated MXP, but never already purchased Core/retained Path ranks.
         Ledger next=ChannelEngine.join(ledger,path,channel,PathRegistry.economyCatalog());
         if(!BaselinePaths.isCore(pathId)) {
-            // Actual specialist enrollment forfeits any unallocated MXP.
+            // Apply only the configured transition policy. Ordinary enrollment preserves MXP.
             next=ChannelEngine.pathChange(next,java.util.Set.of(),PathRegistry.economyCatalog());
             // Normie is only the graduated, unspecialized fallback.
             next=BaselinePaths.reconcile(next,false);
         }
         player.setData(ProgressionAttachments.LEDGER.get(),next);
+        DedicatedHuman.afterChange(player,next,pathId);
         return true;
     }
 
     /**
-     * Validated, punitive Path departure for both gameplay and operator commands.
-     * Achievements/counters persist; all purchased ranks of the lost Path are
-     * destroyed and current MXP rebases from surviving purchased ranks.
+     * Gameplay and operator departures share the configured policy. By default,
+     * the departed ranks release their points while MXP and deed history persist.
      */
     public static boolean leave(ServerPlayer player,String pathId) {
         if(player==null || player.getServer()==null || !player.getServer().isSameThread())return false;
@@ -118,6 +121,7 @@ public final class ProgressionApi {
         Ledger changed=ChannelEngine.depart(old,path,PathRegistry.economyCatalog());
         changed=BaselinePaths.reconcile(changed,false);
         player.setData(ProgressionAttachments.LEDGER.get(),changed);
+        DedicatedHuman.afterChange(player,changed,"");
         clearPathDiscoveries(player,pathId);
         io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,pathId);
         return true;
@@ -144,6 +148,7 @@ public final class ProgressionApi {
         }
         next=ChannelEngine.pathChange(next,departed,PathRegistry.economyCatalog());
         player.setData(ProgressionAttachments.LEDGER.get(),next);
+        DedicatedHuman.afterChange(player,next,"");
         for(String id:departed){
             clearPathDiscoveries(player,id);
             io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,id);
@@ -192,7 +197,7 @@ public final class ProgressionApi {
     public static boolean respec(ServerPlayer player, String pathId) {
         Definition.Path path = PathRegistry.get(pathId);
         var channel=PathRegistry.channel(pathId);
-        if (path == null || channel==null || !track(player,pathId).joined()) return false;
+        if (path == null || channel==null || !track(player,pathId).joined() || DedicatedHuman.suspended(player,pathId)) return false;
         Ledger ledger = player.getData(ProgressionAttachments.LEDGER.get());
         player.setData(ProgressionAttachments.LEDGER.get(),
             ChannelEngine.refund(ledger,path,PathRegistry.economyCatalog()));
@@ -257,7 +262,10 @@ public final class ProgressionApi {
         Discoveries after = before.discover(id);
         if (before != after) {
             player.setData(ProgressionAttachments.FOOD_HISTORY.get(),after);
-            record(player,Selectors.itemAction("food_discovered",food));
+            // Training Paths already receive their own first taste from VerifiedConsumptionXp.
+            var training=PathRegistry.trainingXp();
+            recordFiltered(player,Selectors.itemAction("food_discovered",food),
+                    path->!training.containsKey(path.id()));
         }
     }
 

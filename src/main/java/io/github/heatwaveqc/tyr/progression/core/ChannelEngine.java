@@ -388,9 +388,8 @@ public final class ChannelEngine {
         return result.accepted()?ledger.withEconomy(result.ledger(),catalog):ledger;
     }
 
-    /** Owner's TMM default: actual membership change forfeits free MXP and
-     * all departed Path purchases while preserving Core/other active Paths and
-     * permanent achievement/first-completion receipts. */
+    /** The bundled preset releases departed ranks and preserves earned MXP.
+     * Custom economies may explicitly opt into loss on a membership change. */
     public static Ledger pathChange(Ledger ledger,Set<String> departed){
         return pathChange(ledger,departed,ExperienceEconomyRuntime.current());
     }
@@ -399,7 +398,7 @@ public final class ChannelEngine {
     public static Ledger pathChange(Ledger ledger,Set<String> departed,
                                     ExperienceEconomyConfig.Catalog catalog){
         var old=ledger.economy();
-        if(old.currentXp().isEmpty())return ledger;
+        if(old.currentXp().isEmpty() || (departed.isEmpty() && !catalog.defaultTransition().wipeUnallocated()))return ledger;
         var overrides=new HashMap<ExperienceEconomy.PathSystem,ExperienceEconomy.DeparturePolicy>();
         var wipe=new HashSet<String>();
         for(var system:catalog.systems().keySet()){

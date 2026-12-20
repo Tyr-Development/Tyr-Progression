@@ -121,7 +121,7 @@ public final class ExperienceEconomyConfig {
     public static Catalog tmmDefault() {
         var mxp=SystemSpec.mxp();
         return new Catalog(Map.of(mxp.id(),mxp),Map.of(mxp.id(),1.02),
-                new Transition(DeparturePolicy.FORFEIT,DeparturePolicy.REFUND,true),
+                new Transition(DeparturePolicy.REFUND,DeparturePolicy.REFUND,false),
                 Map.of(),Map.of());
     }
 

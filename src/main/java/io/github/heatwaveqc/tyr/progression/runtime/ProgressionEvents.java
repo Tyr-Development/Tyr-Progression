@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.Signal;
 import net.minecraft.server.level.ServerPlayer;
 import io.github.heatwaveqc.tyr.progression.runtime.Enrollment;
 import io.github.heatwaveqc.tyr.progression.network.AbilityNetwork;
@@ -116,7 +117,7 @@ public final class ProgressionEvents {
         if (verifiedPath.equals("tyr_progression:monk") && victim.getType() == net.minecraft.world.entity.EntityType.WITHER
                 && TrainingRewards.eligible(owner, "tyr_progression:monk")) {
             ProgressionApi.recordFiltered(owner,
-                io.github.heatwaveqc.tyr.progression.core.Signal.external("tyr_progression:strict_barehand_wither_victory"),
+                Signal.external("tyr_progression:strict_barehand_wither_victory"),
                 path -> path.id().equals("tyr_progression:monk"));
         }
     }
@@ -142,11 +143,11 @@ public final class ProgressionEvents {
         var credited=hunter==null?java.util.Set.<String>of():HunterExperience.kill(hunter,event.getEntity());
         if (event.getSource().getEntity() instanceof ServerPlayer player
             && event.getEntity() != player) {
-            ProgressionApi.recordFiltered(player,Selectors.kill(event.getEntity()),
-                path -> HunterExperience.allowsMilestone(path.id(),credited));
-            if (event.getSource().getDirectEntity() == player
-                    && player.getMainHandItem().isEmpty())
-                ProgressionApi.recordFiltered(player,Selectors.unarmedKill(event.getEntity()),path->HunterExperience.allowsMilestone(path.id(),credited));
+            var kill=Selectors.kill(event.getEntity());
+            boolean fist=Selectors.directFist(player,event.getSource());
+            ProgressionApi.recordFiltered(player,kill,path->HunterExperience.allowsMilestone(path.id(),credited));
+            if(fist)ProgressionApi.recordFiltered(player,new Signal("unarmed_kill",kill.target(),kill.tags()),
+                path->HunterExperience.allowsMilestone(path.id(),credited));
             OrdealRuntime.kill(player,event);
             EffectHandlers.kill(player,event);
             PostDamageRuntime.kill(player,event);
@@ -248,7 +249,7 @@ public final class ProgressionEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         String path = event.getAdvancement().id().getPath();
         if (path.startsWith("recipes/") || path.contains("/recipes/")) return;
-        ProgressionApi.record(player,new io.github.heatwaveqc.tyr.progression.core.Signal(
+        ProgressionApi.record(player,new Signal(
                 "advancement",event.getAdvancement().id().toString(),java.util.Set.of()));
         String id=event.getAdvancement().id().toString();
         if(io.github.heatwaveqc.tyr.progression.foundation.BossRewardPolicy.dragonAdvancementKey(id)!=null){
@@ -359,7 +360,7 @@ public final class ProgressionEvents {
             if (!event.getFrom().equals(event.getTo())
                     && player.serverLevel().dimension().equals(event.getTo())
                     && !player.isCreative() && !player.isSpectator() && player.isAlive())
-                ProgressionApi.record(player,new io.github.heatwaveqc.tyr.progression.core.Signal(
+                ProgressionApi.record(player,new Signal(
                     "dimension_entered",event.getTo().location().toString(),java.util.Set.of()));
             MiningUtilities.forget(player);
             VerifiedMiningXp.forget(player);

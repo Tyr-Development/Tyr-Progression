@@ -10,7 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
@@ -47,7 +46,7 @@ public final class SoulHarvestRuntime {
             return chance>0&&SoulHarvestPolicy.servantRoll(chance,servant.getRandom().nextDouble());
         }
         if(!(source.getEntity() instanceof ServerPlayer p)||!actor(p)||!victim(p,victim))return false;
-        boolean fist=source.is(DamageTypes.PLAYER_ATTACK)&&source.getDirectEntity()==p&&p.getMainHandItem().isEmpty();
+        boolean fist=Selectors.directFist(p,source);
         String spell=ATTACK.kind(p,victim,source);
         return ActiveEffects.type(p,type).stream().anyMatch(a->a.rank()>0&&SoulHarvestPolicy.matches(a.effect().params(),fist,spell));
     }

@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.client.ProgressionScreen;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.DedicatedHuman;
 import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
@@ -89,11 +90,13 @@ public final class ProgressionMenuNetwork {
                             case "external_buy" -> "tyr_progression:core".equals(payload.path())
                                     && validId(payload.skill())
                                     && io.github.heatwaveqc.tyr.progression.runtime.external.ExternalRewardService.purchase(player,payload.skill());
+                            case "human_on", "human_off" -> BaselinePaths.isCore(payload.path())
+                                    && DedicatedHuman.select(player, payload.action().equals("human_on"));
                             case "respec" -> ProgressionApi.respec(player, payload.path());
                             case "activate","activate_key" -> validId(payload.skill()) && io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.request(player,payload.path(),payload.skill());
                             default -> false;
                         };
-                        if (changed && ("buy".equals(payload.action()) || "choose".equals(payload.action()) || "respec".equals(payload.action()))) {
+                        if (changed && (payload.action().startsWith("human_") || "buy".equals(payload.action()) || "choose".equals(payload.action()) || "respec".equals(payload.action()))) {
                             io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime.reconcile(player);
                             io.github.heatwaveqc.tyr.progression.runtime.VirtualElytra.reconcile(player,true);
                         }
@@ -143,7 +146,7 @@ public final class ProgressionMenuNetwork {
 
     private static void send(ServerPlayer player, String pathId) {
         var activePaths=BaselinePaths.visibleSkillTrees(PathRegistry.all().keySet(),
-            id->ProgressionApi.track(player,id).joined(),id->PathRegistry.eligible(player,id));
+            id->ProgressionApi.track(player,id).joined(),id->PathRegistry.eligible(player,id)||DedicatedHuman.suspended(player,id));
         pathId=io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.activePath(activePaths,pathId);
         if(pathId.isEmpty()){
             LAST_VIEW.put(player.getUUID(),"");
@@ -168,6 +171,14 @@ public final class ProgressionMenuNetwork {
         json.add("paths",strings(activePaths));
         json.addProperty("joined", state.joined());
         json.addProperty("eligible",PathRegistry.eligible(player,pathId));
+        if (BaselinePaths.isCore(pathId)) {
+            json.addProperty("dedicated_human", DedicatedHuman.chosen(player));
+            json.addProperty("human_blocker", DedicatedHuman.choiceBlocker(player));
+        }
+        if (DedicatedHuman.suspended(player,pathId))
+            json.addProperty("suspension", DedicatedHuman.chosen(player)
+                ? "Third profession suspended. Return to human form."
+                : "Third profession suspended. Enable Dedicated Human in Core.");
         var ledger=player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get());
         var catalog=PathRegistry.economyCatalog();
         var spec=channel==null?null:catalog.systems().get(channel.id());
@@ -230,7 +241,8 @@ public final class ProgressionMenuNetwork {
             json.addProperty("unlimited_label","Unlimited");
             var graduation=path.milestones().stream().filter(m->m.id().equals(completion.milestone())).findFirst().orElse(null);
             json.addProperty("graduation_title",graduation==null||graduation.title().isBlank()?"Classic Mastery":graduation.title());
-            json.addProperty("graduation_ready",state.completed(completion.milestone())||completion.condition().test(player));
+            json.addProperty("graduation_ready",state.completed(completion.milestone())
+                || (PathRegistry.milestoneEligible(player,pathId,completion.milestone()) && completion.condition().test(player)));
         }
         json.add("challenge_lanes",io.github.heatwaveqc.tyr.progression.data.ChallengeMenuProjection.project(
             path,state,PathRegistry.challengeHuds().getOrDefault(pathId,java.util.List.of())));

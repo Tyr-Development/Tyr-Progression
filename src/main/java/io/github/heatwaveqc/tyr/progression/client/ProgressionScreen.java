@@ -36,9 +36,10 @@ public final class ProgressionScreen extends Screen {
     private void closeInspector(){inspectorOpen=false;inspectorScroll=0;}
     private void openInspector(){if(nodes.containsKey(selection)||selectedChallenge()!=null){inspectorOpen=true;inspectorScroll=0;}}
     private boolean unlimitedView,challengeOnly;
+    private String humanHint="";
     private String challengeSelection="";
     private int leftScroll,rightScroll;
-    private Button phaseToggle,railToggle;
+    private Button phaseToggle,railToggle,humanChoice;
     private static final int RAIL_W=110,RAIL_ROW=28;
     private final List<JsonObject> challengeLanes=new ArrayList<>();
     private JsonObject nextChallenge;
@@ -286,6 +287,12 @@ public final class ProgressionScreen extends Screen {
                 capturePath=pathId;captureSkill=selection;bindingNotice="";
             }
         }).bounds(Math.max(12,width-150),6,138,20).build());
+        humanChoice=addRenderableWidget(Button.builder(Component.literal("Dedicated Human"),b->{
+            if(data!=null && data.has("dedicated_human"))
+                PacketDistributor.sendToServer(new ProgressionMenuNetwork.Mutate(pathId,
+                    data.get("dedicated_human").getAsBoolean()?"human_off":"human_on","",""));
+        }).bounds(Math.max(4,width-134),28,124,20).build());
+        humanChoice.visible=false;
         phaseToggle=addRenderableWidget(Button.builder(Component.literal("Classic"),b->{
             if(!phaseUnlocked())return;
             unlimitedView=!unlimitedView;
@@ -345,10 +352,26 @@ public final class ProgressionScreen extends Screen {
         g.fill(0,0,width,height,0xFF13101D);
         g.fill(4,4,width-4,height-4,0xFF1A1725);
         line(g,"PROGRESSION · "+title(data,pathId),12,12,Math.max(20,width-160),0xFFE8DFC9);
-        int titleSpace=width-80-(phased()?118:0)-(!wideRails()&&!challengeLanes.isEmpty()?104:0);
+        boolean coreChoice=data!=null && data.has("dedicated_human");
+        boolean suspended=data!=null && data.has("suspension");
+        if(humanChoice!=null){
+            humanChoice.visible=coreChoice;
+            if(coreChoice){
+                String blocker=data.get("human_blocker").getAsString();
+                boolean on=data.get("dedicated_human").getAsBoolean();
+                humanChoice.active=blocker.isEmpty();
+                humanChoice.setMessage(Component.literal("Dedicated Human "+(on?"ON":"OFF")));
+                String hint=blocker.isEmpty() ? "Three professions. Blocks transformations and Unlimited Monk. Switching off pauses the third profession and keeps its points allocated." : blocker;
+                if(humanChoice.getTooltip()==null || !hint.equals(humanHint)){
+                    humanHint=hint;
+                    humanChoice.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(hint)));
+                }
+            }
+        }
+        int titleSpace=width-80-(coreChoice?128:phased()?118:0)-(!wideRails()&&!challengeLanes.isEmpty()?104:0);
         line(g,title(data,pathId)+(data==null?"":data.get("eligible").getAsBoolean()?"":"  [locked]"),69,34,titleSpace,0xFFD4C4F0);
         if(phaseToggle!=null){phaseToggle.visible=phased();phaseToggle.active=phaseUnlocked();phaseToggle.setMessage(Component.literal(unlimitedView?"Unlimited → Classic":phaseUnlocked()?"Classic → Unlimited":"Unlimited locked"));}
-        if(railToggle!=null){railToggle.visible=!wideRails()&&!challengeLanes.isEmpty();railToggle.active=railToggle.visible;railToggle.setMessage(Component.literal(challengeOnly?"Skills":"Challenges"));}
+        if(railToggle!=null){railToggle.setX(Math.max(4,width-(coreChoice?238:228)));railToggle.visible=!wideRails()&&!challengeLanes.isEmpty();railToggle.active=railToggle.visible;railToggle.setMessage(Component.literal(challengeOnly?"Skills":"Challenges"));}
         JsonObject chosen=nodes.get(selection);
         var challenge=selectedChallenge();
         boolean controls=data!=null&&graph!=null;
@@ -368,7 +391,7 @@ public final class ProgressionScreen extends Screen {
             if(currencyButton.visible)currencyButton.setMessage(
                 Component.literal("Pay: "+label(selectedCurrency(chosen))));
         }
-        if(respec!=null)respec.active=data!=null&&data.get("joined").getAsBoolean();
+        if(respec!=null)respec.active=data!=null&&!suspended&&data.get("joined").getAsBoolean();
         if(activate!=null){
             activate.visible=chosen!=null&&chosen.has("activation_mode")&&width>=355;
             activate.active=activate.visible&&chosen.get("activation_ready").getAsBoolean();
@@ -392,6 +415,10 @@ public final class ProgressionScreen extends Screen {
             if(!captureSkill.isEmpty()||!bindingNotice.isEmpty()){
                 g.fill(10,63,width-10,75,0xFF1A1725);
                 line(g,!captureSkill.isEmpty()?(bindingNotice.isEmpty()?"Press key · Delete clears · Esc cancels":bindingNotice+" · Esc cancels"):bindingNotice,12,65,width-24,0xFFF0D997);
+            }
+            if(suspended){
+                g.fill(10,63,width-10,75,0xFF1A1725);
+                line(g,data.get("suspension").getAsString(),12,65,width-24,0xFFF0D997);
             }
             if(graduationVisible()){
                 int a=phaseUnlocked()?0xFFF1CF71:data.get("graduation_ready").getAsBoolean()?0xFF78CA93:0xFF827D90;
@@ -455,6 +482,7 @@ public final class ProgressionScreen extends Screen {
             g.pose().popPose();
             if(graph.layout().positions().isEmpty())line(g,hideMastered?"No unfinished skills to display.":unlimitedView?"No advanced skills configured yet.":"No configured skills in this tree.",viewportLeft()+10,viewportTop()+10,viewportRight()-viewportLeft()-20,0xFFB8B3C6);
             g.disableScissor();
+            if(suspended)g.fill(viewportLeft(),viewportTop(),viewportRight(),viewportBottom(),0x88323238);
             }
             if(wideRails()||railsOnly()){renderRail(g,"left",mx,my);renderRail(g,"right",mx,my);}
             if(challenge!=null){

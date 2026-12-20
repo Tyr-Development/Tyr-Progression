@@ -310,9 +310,10 @@ class ConfiguredEconomyRuntimeTest {
                     JsonParser.parseReader(reader).getAsJsonObject());
             assertEquals(1,catalog.systems().size());
             assertEquals(1000,catalog.systems().get(XpChannel.MXP).xpPerPoint().intValueExact());
-            assertEquals(ExperienceEconomy.DeparturePolicy.FORFEIT,
-                    catalog.defaultTransition().onLeave());
-            assertTrue(catalog.defaultTransition().wipeUnallocated());
+            assertEquals(ExperienceEconomyConfig.tmmDefault().defaultTransition(),catalog.defaultTransition());
+            assertEquals(ExperienceEconomy.DeparturePolicy.REFUND,catalog.defaultTransition().onLeave());
+            assertEquals(ExperienceEconomy.DeparturePolicy.REFUND,catalog.defaultTransition().onRespec());
+            assertFalse(catalog.defaultTransition().wipeUnallocated());
         }
     }
 

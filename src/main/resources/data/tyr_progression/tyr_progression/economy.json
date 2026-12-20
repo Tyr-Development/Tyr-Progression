@@ -12,9 +12,9 @@
     }
   ],
   "default_path_change": {
-    "on_leave": "forfeit",
+    "on_leave": "refund",
     "on_respec": "refund",
-    "wipe_unallocated": true
+    "wipe_unallocated": false
   },
   "path_changes": [],
   "skills": [],

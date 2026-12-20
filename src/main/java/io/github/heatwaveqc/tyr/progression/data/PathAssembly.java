@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,10 +40,12 @@ final class PathAssembly {
     }
 
     private static JsonObject assemble(String path, UnmodifiableConfig source, JsonObject catalog) {
-        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions", "profession"));
+        fields(source, Set.of("id", "title", "description", "xp_channel", "skills", "incompatible_paths", "entry_conditions", "profession", "harvest_families", "enrollment"));
         var result = new JsonObject();
         result.addProperty("schema", 1);
-        result.addProperty("enrollment", "admin");
+        String enrollment = source.contains("enrollment") ? text(source, "enrollment") : "admin";
+        if (!Set.of("admin", "manual").contains(enrollment)) throw new IllegalArgumentException("Unsupported enrollment " + enrollment);
+        result.addProperty("enrollment", enrollment);
         if (source.contains("profession")) {
             if (!(source.get("profession") instanceof Boolean profession))
                 throw new IllegalArgumentException("Expected boolean profession");
@@ -72,32 +75,44 @@ final class PathAssembly {
         }
 
         var skills = new JsonArray();
-        var milestones = new JsonArray();
+        var deeds = new Deeds(path, catalog.getAsJsonObject("challenges"));
+        if (source.contains("harvest_families")) {
+            var families = new JsonArray();
+            var entries = catalog.getAsJsonObject("harvest_families");
+            for (String key : source.<List<String>>get("harvest_families")) {
+                if (entries == null || !entries.has(key)) throw new IllegalArgumentException("Missing harvest family " + key);
+                var family = entries.getAsJsonObject(key).deepCopy();
+                deeds.parents(family);
+                families.add(family);
+            }
+            result.add("harvest_generation", families);
+        }
         var byName = new HashMap<String, JsonObject>();
         List<UnmodifiableConfig> rows = source.get("skills");
         if (rows == null || rows.isEmpty()) throw new IllegalArgumentException("Missing [[skills]]");
         for (var row : rows) {
-            fields(row, Set.of("id", "ability", "lane", "levels", "requires", "challenge"));
+            fields(row, Set.of("id", "ability", "lane", "levels", "requires", "challenge", "challenges", "skill_id"));
             String name = text(row, "id");
             var skill = ability(catalog, text(row, "ability"));
             if (!name.matches("[a-z0-9_]+") || byName.putIfAbsent(name, skill) != null)
                 throw new IllegalArgumentException("Invalid or duplicate local skill " + name);
-            String id = path + "/" + name;
+            String id = row.contains("skill_id") ? text(row, "skill_id") : path + "/" + name;
             skill.addProperty("id", id);
             skill.addProperty("lane", text(row, "lane"));
             int levels = rank(row.get("levels"), name);
             skill.addProperty("max_rank", levels);
-            if (row.contains("challenge")) {
-                if (levels != 1 || row.contains("requires"))
-                    throw new IllegalArgumentException("A free deed grants one independent skill: " + name);
-                String receipt = id + "/deed";
-                var milestone = new JsonObject();
-                milestone.addProperty("id", receipt);
-                milestone.add("title", skill.get("title"));
-                milestone.add("criteria", challenge(catalog, text(row, "challenge")));
-                milestones.add(milestone);
+            if (row.contains("challenge") || row.contains("challenges")) {
+                if (row.contains("requires") || (row.contains("challenge") && row.contains("challenges")))
+                    throw new IllegalArgumentException("Declare deed prerequisites with after and one challenge binding: " + name);
+                Object value = row.get(row.contains("challenge") ? "challenge" : "challenges");
+                List<?> keys = value instanceof List<?> list ? list : List.of(value);
+                if (keys.size() != levels || new HashSet<>(keys).size() != levels)
+                    throw new IllegalArgumentException("Expected one distinct challenge per rank: " + name);
                 var grants = new JsonArray();
-                grants.add(receipt);
+                for (Object key : keys) {
+                    if (!(key instanceof String ref)) throw new IllegalArgumentException("Expected challenge ID for " + name);
+                    grants.add(deeds.resolve(ref, value instanceof String ? skill : null));
+                }
                 skill.add("auto_achievements", grants);
                 skill.addProperty("base_cost", 0);
             } else {
@@ -110,7 +125,7 @@ final class PathAssembly {
                 requirements(path, byName.get(text(row, "id")), row.get("requires"), byName);
         }
         result.add("skills", skills);
-        result.add("milestones", milestones);
+        result.add("milestones", deeds.rows);
         return result;
     }
 
@@ -166,12 +181,52 @@ final class PathAssembly {
         return definition.deepCopy();
     }
 
-    private static JsonArray challenge(JsonObject catalog, String key) {
-        var entries = catalog.getAsJsonObject("challenges");
-        if (entries == null || !entries.has(key) || !entries.get(key).isJsonArray()
-                || entries.getAsJsonArray(key).isEmpty())
-            throw new IllegalArgumentException("Missing or empty challenge " + key);
-        return entries.getAsJsonArray(key).deepCopy();
+    /** Resolve shared deeds once per Path. The list grants ranks, while only explicit
+     * after/strict_order edges constrain when a player may train a given deed. */
+    private static final class Deeds {
+        final JsonArray rows = new JsonArray();
+        final Map<String,String> receipts = new HashMap<>();
+        final String path;
+        final JsonObject definitions;
+
+        Deeds(String path, JsonObject definitions) {
+            this.path = path;
+            this.definitions = definitions;
+        }
+
+        void parents(JsonObject row) {
+            if (!row.has("after")) return;
+            var parents = new JsonArray();
+            for (var key : row.getAsJsonArray("after")) parents.add(resolve(key.getAsString(), null));
+            row.add("after", parents);
+        }
+
+        String resolve(String key, JsonObject single) {
+            if (definitions == null || !definitions.has(key) || !key.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
+                throw new IllegalArgumentException("Missing or invalid challenge " + key);
+            var source = definitions.get(key);
+            // Preserve existing local receipts for the original scalar/criteria shorthand.
+            boolean legacy = single != null && source.isJsonArray();
+            if (!legacy && receipts.containsKey(key)) return receipts.get(key);
+            JsonObject row;
+            if (source.isJsonArray()) {
+                row = new JsonObject();
+                row.add("criteria", source.deepCopy());
+                if (single != null) row.add("title", single.get("title"));
+            } else if (source.isJsonObject()) {
+                row = source.getAsJsonObject().deepCopy();
+            } else throw new IllegalArgumentException("Invalid challenge " + key);
+            if (!row.has("criteria") || !row.get("criteria").isJsonArray() || row.getAsJsonArray("criteria").isEmpty())
+                throw new IllegalArgumentException("Missing challenge criteria " + key);
+            String id = legacy ? single.get("id").getAsString() + "/deed"
+                : row.has("id") ? row.get("id").getAsString() : path + "/deeds/" + key.replace(':', '/');
+            row.addProperty("id", id);
+            // Record before walking parents. The ordinary Path validator diagnoses cycles.
+            if (!legacy) receipts.put(key, id);
+            parents(row);
+            rows.add(row);
+            return id;
+        }
     }
 
     private static String text(UnmodifiableConfig row, String field) {

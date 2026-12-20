@@ -31,3 +31,19 @@ Use the shared Core change and this pilot together. Start with Classic Monk and 
 - Apply acquisition order and the intersection of restrictions to the whole active set. Test the pilot together with the Dedicated Human change. The template allows Hunter and Classic Monk for the third profession test and excludes the other four bundled specialists. Pairwise exclusions alone cannot express every approved combination.
 - Exercise mixed sand and gravel, partial strokes, loot unpacking, another player finishing, a fall or explosion, and a relog at 14. Confirm that one eligible finisher gets one credit per completed block. The first stroke can unpack loot and must never count as completion. The hook cannot reconstruct earlier excavations from existing worlds.
 - Resolve natural Darkness provenance for Eyes Adjusted.
+
+## Multi-rank training
+
+A skill can select an ordered list of distinct challenge IDs, one per level. Each completed deed adds one rank. Multiple skills can use the same deed. The list alone never forces the order in which players train.
+
+```toml
+[[skills]]
+id = "iron_palm"
+skill_id = "tyr_progression:classic/iron_palm"
+ability = "tyr_progression:classic/iron_palm"
+lane = "Combat"
+levels = 2
+challenges = ["tyr_progression:classic/three_fist_finishes", "tyr_progression:classic/ten_fist_finishes"]
+```
+
+This shortened example needs matching catalog entries. Use a full milestone object in `challenges` to preserve an existing receipt ID. Its `after` array references other catalog deeds. The loader includes each dependency once. Set `strict_order` to true to reject early progress. Without it, a player can bank progress before qualifying for completion. An explicit `skill_id` keeps the existing skill save key. The original single `challenge` with a criteria array keeps its local receipt. A Path can select `harvest_families` by ID for the existing tool survey. The regression test assembles the seven real Classic combat candidates in isolation. This pilot leaves live Monk progression unchanged.

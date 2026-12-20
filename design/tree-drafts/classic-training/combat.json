@@ -1,0 +1,211 @@
+{
+  "training_mxp": {"system": "tyr_progression:mxp", "strict_window_ticks": 6000, "meditative_tag": "tyr_progression:meditative"},
+  "skills": [
+    {"id": "tyr_progression:classic/natural_armor", "base_cost": 0,
+     "auto_achievements": [
+       "tyr_progression:classic/natural_armor_1",
+       "tyr_progression:classic/three_fist_finishes",
+       "tyr_progression:classic/natural_armor_3",
+       "tyr_progression:classic/natural_armor_4",
+       "tyr_progression:classic/natural_armor_5",
+       "tyr_progression:classic/natural_armor_6",
+       "tyr_progression:classic/natural_armor_7",
+       "tyr_progression:classic/natural_armor_8",
+       "tyr_progression:classic/natural_armor_9",
+       "tyr_progression:classic/natural_armor_10"
+     ]},
+    {"id": "tyr_progression:classic/natural_toughness", "base_cost": 0,
+     "auto_achievements": [
+       "tyr_progression:classic/natural_toughness_1",
+       "tyr_progression:classic/natural_toughness_2",
+       "tyr_progression:classic/natural_toughness_3",
+       "tyr_progression:classic/natural_toughness_4",
+       "tyr_progression:classic/natural_toughness_5",
+       "tyr_progression:classic/natural_toughness_6"
+     ]},
+    {"id": "tyr_progression:classic/iron_palm", "base_cost": 0,
+     "auto_achievements": [
+       "tyr_progression:classic/three_fist_finishes",
+       "tyr_progression:classic/iron_palm_2",
+       "tyr_progression:classic/iron_palm_3",
+       "tyr_progression:classic/iron_palm_4",
+       "tyr_progression:classic/iron_palm_5"
+     ]},
+    {"id": "tyr_progression:classic/fist_tempo", "base_cost": 0,
+     "auto_achievements": [
+       "tyr_progression:classic/fist_tempo_1",
+       "tyr_progression:classic/fist_tempo_2"
+     ]},
+    {"id": "tyr_progression:classic/protection", "base_cost": 0,
+     "auto_achievements": [
+       "tyr_progression:classic/deep_breath",
+       "tyr_progression:classic/arrow_trial",
+       "tyr_progression:classic/fire_trial",
+       "tyr_progression:classic/creeper_trial",
+       "tyr_progression:classic/height_trial",
+       "tyr_progression:classic/bedrock_trial",
+       "tyr_progression:classic/blind_trial",
+       "tyr_progression:classic/wither_trial"
+     ]},
+    {"id": "tyr_progression:classic/danger_sense", "base_cost": 0,
+     "auto_achievements": [
+       "tyr_progression:classic/sense_force",
+       "tyr_progression:classic/sense_precision",
+       "tyr_progression:classic/sense_chaos"
+     ]},
+    {"id": "tyr_progression:classic/dodge", "base_cost": 0,
+     "auto_achievements": [
+       "tyr_progression:classic/arrow_trial",
+       "tyr_progression:classic/dodge_diversity",
+       "tyr_progression:classic/blind_trial"
+     ]}
+  ],
+  "milestones": [
+    {"id": "tyr_progression:classic/natural_armor_1", "title": "Natural Armor 1",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 1}
+     ]},
+    {"id": "tyr_progression:classic/three_fist_finishes", "title": "Three barehanded victories",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 3}
+     ]},
+    {"id": "tyr_progression:classic/natural_armor_3", "title": "Natural Armor 3",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 6},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 1},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 1},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 1}
+     ]},
+    {"id": "tyr_progression:classic/natural_armor_4", "title": "Natural Armor 4",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 10},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 2},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 2},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 2}
+     ]},
+    {"id": "tyr_progression:classic/natural_armor_5", "title": "Natural Armor 5",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 15},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 4},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 4},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 4}
+     ]},
+    {"id": "tyr_progression:classic/natural_armor_6", "title": "Natural Armor 6",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 22},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 6},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 6},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 6}
+     ]},
+    {"id": "tyr_progression:classic/natural_armor_7", "title": "Natural Armor 7",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 32},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 10},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 10},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 10}
+     ]},
+    {"id": "tyr_progression:classic/natural_armor_8", "title": "Natural Armor 8",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 45},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 15},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 15},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 15}
+     ]},
+    {"id": "tyr_progression:classic/natural_armor_9", "title": "Natural Armor 9",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 65},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 22},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 22},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 22}
+     ]},
+    {"id": "tyr_progression:classic/natural_armor_10", "title": "Natural Armor 10",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 90},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_precision", "count": 30},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/force_chaos", "count": 30},
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/precision_chaos", "count": 30}
+     ]},
+    {"id": "tyr_progression:classic/natural_toughness_1", "title": "Natural Toughness 1",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 1}
+     ]},
+    {"id": "tyr_progression:classic/natural_toughness_2", "title": "Natural Toughness 2",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 3},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 1},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 1},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 1}
+     ]},
+    {"id": "tyr_progression:classic/natural_toughness_3", "title": "Natural Toughness 3",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 6},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 2},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 2},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 2}
+     ]},
+    {"id": "tyr_progression:classic/natural_toughness_4", "title": "Natural Toughness 4",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 10},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 3},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 3},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 3}
+     ]},
+    {"id": "tyr_progression:classic/natural_toughness_5", "title": "Natural Toughness 5",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 15},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 5},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 5},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 5}
+     ]},
+    {"id": "tyr_progression:classic/natural_toughness_6", "title": "Natural Toughness 6",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 22},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 8},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 8},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 8}
+     ]},
+    {"id": "tyr_progression:classic/iron_palm_2", "title": "Iron Palm 2",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 10}
+     ]},
+    {"id": "tyr_progression:classic/iron_palm_3", "title": "Iron Palm 3",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 25}
+     ]},
+    {"id": "tyr_progression:classic/iron_palm_4", "title": "Iron Palm 4",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 60}
+     ]},
+    {"id": "tyr_progression:classic/iron_palm_5", "title": "Iron Palm 5",
+     "criteria": [
+       {"event": "unarmed_kill", "target": "#tyr_progression:classic/hostiles", "count": 120},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 25}
+     ]},
+    {"id": "tyr_progression:classic/fist_tempo_1", "title": "Fist Tempo 1",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 5}
+     ]},
+    {"id": "tyr_progression:classic/fist_tempo_2", "title": "Fist Tempo 2",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/hostiles", "count": 20}
+     ]},
+    {"id": "tyr_progression:classic/sense_force", "title": "Read Force",
+     "criteria": [
+       {"event": "kill", "target": "#tyr_progression:classic/force", "count": 5}
+     ]},
+    {"id": "tyr_progression:classic/sense_precision", "title": "Read Precision",
+     "criteria": [
+       {"event": "kill", "target": "#tyr_progression:classic/precision", "count": 5}
+     ]},
+    {"id": "tyr_progression:classic/sense_chaos", "title": "Read Chaos",
+     "criteria": [
+       {"event": "kill", "target": "#tyr_progression:classic/chaos", "count": 5}
+     ]},
+    {"id": "tyr_progression:classic/dodge_diversity", "title": "Dodge across schools",
+     "criteria": [
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_precision", "count": 10},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/force_chaos", "count": 10},
+       {"event": "strict_fist_victory", "target": "#tyr_progression:classic/precision_chaos", "count": 10}
+     ]}
+  ]
+}

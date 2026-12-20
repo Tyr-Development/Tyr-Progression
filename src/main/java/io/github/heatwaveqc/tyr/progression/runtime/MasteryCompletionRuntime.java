@@ -29,7 +29,7 @@ public final class MasteryCompletionRuntime {
         for(var entry:PathRegistry.masteryCompletions().entrySet()){
             String path=entry.getKey();var spec=entry.getValue();
             var track=ProgressionApi.track(p,path);
-            if(!track.joined()||track.completed(spec.milestone())||!PathRegistry.eligible(p,path))continue;
+            if(!track.joined()||track.completed(spec.milestone())||!PathRegistry.milestoneEligible(p,path,spec.milestone()))continue;
             if(spec.condition().test(p))
                 ProgressionApi.recordFiltered(p,Signal.external(spec.event()),candidate->candidate.id().equals(path));
         }

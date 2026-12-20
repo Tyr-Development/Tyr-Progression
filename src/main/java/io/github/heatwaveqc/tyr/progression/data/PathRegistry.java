@@ -7,6 +7,7 @@ import io.github.heatwaveqc.tyr.progression.compat.physiology.NativeCompatibilit
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyGateway;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
+import io.github.heatwaveqc.tyr.progression.core.DedicatedHuman;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
@@ -50,10 +51,14 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         private boolean test(ServerPlayer player,GateKey key){
             var condition=gates.get(key);return condition!=null&&condition.test(player);
         }
-        public boolean eligible(ServerPlayer player,String path){return test(player,new GateKey(path,"",-1));}
+        public boolean eligible(ServerPlayer player,String path){
+            return (!compatibility.professions().contains(path) || !DedicatedHuman.suspended(player,path))
+                && test(player,new GateKey(path,"",-1));
+        }
         /** Milestone keys occupy a separate negative index from skill and effect gates. */
         public boolean milestoneEligible(ServerPlayer player,String path,String milestone){
-            return eligible(player,path)&&test(player,new GateKey(path,milestone,-2));
+            return eligible(player,path)&&test(player,new GateKey(path,milestone,-2))
+                && (!DedicatedHuman.UNLIMITED.equals(milestone) || !DedicatedHuman.chosen(player));
         }
         public boolean skillEligible(ServerPlayer player,String path,String skill){
             return eligible(player,path)&&test(player,new GateKey(path,skill,-1));
