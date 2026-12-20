@@ -16,14 +16,6 @@
       "digest": "fa7b3d1b06c0285dcbe8e53a27d44cd7f8d15726",
       "url": "https://edge.forgecdn.net/files/8442/866/ftb-essentials-neoforge-2101.1.10.jar",
       "pack_path": "mods/ftb-essentials.pw.toml"
-    },
-    {
-      "mod": "feywild",
-      "filename": "feywild-1.21.1-5.6.4.jar",
-      "algorithm": "sha1",
-      "digest": "e59b68dd85b92ebbdbde478ea4e52fdb8b84c9d0",
-      "url": "https://edge.forgecdn.net/files/9321/431/feywild-1.21.1-5.6.4.jar",
-      "pack_path": "mods/feywild.pw.toml"
     }
   ]
 }
