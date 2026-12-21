@@ -91,7 +91,7 @@ public final class BareZerker {
 
     private static void dislodge(ServerPlayer p, EquipmentSlot slot) {
         ItemStack old = p.getItemBySlot(slot);
-        if (old.isEmpty()) return;
+        if (old.isEmpty() || !ClothingApi.mayRemoveArmor(p,slot)) return;
         p.setItemSlot(slot, ItemStack.EMPTY);
         p.getInventory().placeItemBackInInventory(old);
     }

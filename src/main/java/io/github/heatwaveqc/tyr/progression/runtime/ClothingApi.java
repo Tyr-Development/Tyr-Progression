@@ -5,8 +5,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -35,6 +38,12 @@ public final class ClothingApi {
     }
     static boolean powersSuspended(LivingEntity player,String path){
         return MonkTraining.PATH.equals(path)&&suspendsMonk(player.getOffhandItem());
+    }
+
+    /** Apply the same binding and Dryad absorption checks as a manual removal. */
+    public static boolean mayRemoveArmor(ServerPlayer player,EquipmentSlot slot){
+        // InventoryMenu orders armor head to feet, opposite to EquipmentSlot indices.
+        return player.inventoryMenu.getSlot(InventoryMenu.ARMOR_SLOT_END - 1 - slot.getIndex()).mayPickup(player);
     }
 
     /** Empty equipment is not clothing. Call isUnarmored for the equipment predicate. */
