@@ -56,11 +56,13 @@ public final class VerifiedCombatXp {
         VICTORY_LISTENERS.add(java.util.Objects.requireNonNull(listener));
     }
 
+    static boolean independent(LivingEntity victim){
+        return !(victim instanceof Player)
+            && !(victim instanceof TamableAnimal tame && tame.isTame())
+            && !(victim instanceof OwnableEntity owned && owned.getOwnerUUID()!=null);
+    }
     private static boolean validVictim(LivingEntity victim){
-        if(victim instanceof Player)return false;
-        if(victim instanceof TamableAnimal tame && tame.isTame())return false;
-        if(victim instanceof OwnableEntity owned && owned.getOwnerUUID()!=null)return false;
-        return victim.level() instanceof ServerLevel
+        return independent(victim) && victim.level() instanceof ServerLevel
             && Double.isFinite(victim.getMaxHealth()) && victim.getMaxHealth()>0;
     }
     private static boolean trainingActor(ServerPlayer p){
@@ -159,7 +161,8 @@ public final class VerifiedCombatXp {
         double baseline=proof.baselineMaxHp()>0?proof.baselineMaxHp():victim.getMaxHealth();
         boolean directFistFinisher=credited.getUUID().toString()
             .equals(barehandOwner(victim,event.getSource()));
-        if(directFistFinisher)FlyingKick.killed(credited,victim,event.getSource());
+        boolean monkFinish=directFistFinisher && MonkTraining.opponent(credited,victim);
+        if(monkFinish)FlyingKick.killed(credited,victim,event.getSource());
         if(MonkTraining.magic(event.getSource(),credited,victim))MonkTraining.event(credited,"magic_kill");
         long now=victim.level().getGameTime();
         // A finishing punch after magical/indirect damage must not multiply the
@@ -170,6 +173,7 @@ public final class VerifiedCombatXp {
                 ?weightReceipt.proof().rewardMultiplier(credited.getUUID().toString()):BigDecimal.ONE;
         TrainingRewards.kill(credited,baseline,proof,directFistFinisher,now,multiplier);
         if(directFistFinisher)for(var entry:PathRegistry.trainingXp().entrySet()){
+            if(MonkTraining.PATH.equals(entry.getKey())&&!monkFinish)continue;
             if(TrainingRewards.eligible(credited,entry.getKey())
                     &&proof.strict(credited.getUUID().toString(),
                         now,entry.getValue().strictWindow())){
