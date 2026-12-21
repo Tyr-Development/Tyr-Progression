@@ -286,9 +286,12 @@ public final class HarvestGeneration {
         effect.add("params",params);return effect;
     }
     private static List<String> examples(SortedSet<String> selected){
+        boolean redstone=selected.contains("minecraft:redstone_ore")||selected.contains("minecraft:deepslate_redstone_ore");
         var familiar=java.util.stream.Stream.of("minecraft:stone","minecraft:copper_ore",
+            "minecraft:redstone_ore","minecraft:deepslate_redstone_ore",
             "minecraft:diamond_ore","minecraft:obsidian").filter(selected::contains);
         var vanilla=java.util.stream.Stream.concat(familiar,selected.stream().filter(id->id.startsWith("minecraft:")))
+            .filter(id->!redstone||!id.equals("minecraft:diamond_ore")&&!id.equals("minecraft:deepslate_diamond_ore"))
             .distinct().limit(2).toList();
         return (vanilla.isEmpty()?selected.stream().limit(2):vanilla.stream()).map(HarvestGeneration::readableId).toList();
     }

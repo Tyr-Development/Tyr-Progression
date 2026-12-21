@@ -89,6 +89,14 @@ class HarvestGenerationTest {
         var modded=trainingHint(Set.of("z:gem","a:ore","b:rock"));
         assertTrue(modded.contains("a ore")&&modded.contains("b rock")&&!modded.contains("z gem"));
     }
+    @Test void suggestEligibleRedstoneInsteadOfDiamond(){
+        for(String ore:List.of("redstone_ore","deepslate_redstone_ore")){
+            var hint=trainingHint(Set.of("minecraft:"+ore,"minecraft:diamond_ore","minecraft:deepslate_diamond_ore"));
+            assertTrue(hint.contains(ore.replace('_',' ')));
+            assertFalse(hint.contains("diamond"));
+            assertTrue(hint.contains("other eligible blocks"));
+        }
+    }
     @Test void sameReceiptGrantsNativeCompanionToolsWithoutChangingTrainingGraph(){
         var raw=JsonParser.parseString(JSON).getAsJsonObject();
         var row=raw.getAsJsonArray("harvest_generation").get(0).getAsJsonObject();
