@@ -36,6 +36,11 @@ public final class MiningPrediction {
                         if(mode.isEmpty()||mode.equals("dragon_claw"))
                             rules.add(new Rule("flat",fx.selector(),mode,fx.amountPerRank()*a.rank(),fx.emptyHand(),fx.unarmored()));
                     }
+                    case "tool_form" -> {
+                        if("shears".equals(fx.params().get("form"))&&ToolForms.usable(player)
+                            &&Selectors.block(fx.selector(),net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState()))
+                            rules.add(ToolForms.WEB_SHEARS);
+                    }
                     case "native_harvest" -> {
                         if(ToolForms.usable(player))rules.add(new Rule("native",fx.selector(),fx.params().get("tool"),0,true,fx.unarmored(),fx.params().getOrDefault("exclude_selectors","")));
                     }

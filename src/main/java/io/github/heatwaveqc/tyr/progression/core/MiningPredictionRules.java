@@ -11,7 +11,7 @@ public final class MiningPredictionRules {
     private MiningPredictionRules(){}
     public static final String ROUTE="mining_prediction";
     private static final Set<String> INPUTS=Set.of("break_speed","break_speed_flat","harvest_tier","held_harvest_tier",
-        "native_harvest","native_speed_floor","vein_mining","radial_mining");
+        "tool_form","native_harvest","native_speed_floor","vein_mining","radial_mining");
 
     /** At reload include schema-only powers too, retaining every native dispatch route. */
     public static Set<String> indexRoutes(String type,Set<String> routes){

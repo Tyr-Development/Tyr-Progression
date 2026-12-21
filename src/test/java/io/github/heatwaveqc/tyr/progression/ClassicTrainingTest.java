@@ -167,6 +167,19 @@ class ClassicTrainingTest {
         var mxp=systems.get(XpChannel.MXP);
         var economy=ExperienceEconomyConfig.read(read(TestFiles.processed("data/tyr_progression/tyr_progression/economy.json")));
         var start=ChannelEngine.join(Ledger.empty(),path,mxp,economy);
+        // Existing saves retain the same First Light gate, receipt and partial counter.
+        String trial=CLASSIC+"shears_trial", shears=CLASSIC+"shears";
+        var web=new Signal("barehand_block_break","minecraft:cobweb",Set.of());
+        String counter=ProgressionMath.counterKey(trial,0);
+        assertEquals(0,signal(path,start.get(MONK),web).criterionCount(counter));
+        var four=start.get(MONK).complete("tyr_progression:first_sunset").withCounter(counter,4);
+        assertEquals(0,ChannelEngine.view(start.with(MONK,four),path,config,economy).skillRank(shears));
+        var five=signal(path,four,web);
+        assertTrue(five.completed(trial));
+        assertEquals(1,ChannelEngine.view(start.with(MONK,five),path,config,economy).skillRank(shears));
+        var legacy=four.withCounter(counter,20).complete(trial);
+        assertEquals(1,ChannelEngine.view(start.with(MONK,legacy),path,config,economy).skillRank(shears));
+
         String kick=CLASSIC+"flying_kick";
         var state=start.get(MONK);
         var funded=ChannelEngine.magic(start,mxp,"test:training","test:fund",null,101000,101000,true,true,economy);

@@ -397,7 +397,7 @@
         {
           "event": "barehand_block_break",
           "target": "minecraft:cobweb",
-          "count": 20
+          "count": 5
         }
       ],
       "after": ["tyr_progression:first_sunset"],
@@ -405,7 +405,7 @@
         "group": "tools",
         "objectives": [
           {
-            "text": "Break twenty cobwebs with your fists"
+            "text": "Break five cobwebs with your fists"
           }
         ]
       }
@@ -1189,7 +1189,7 @@
       "id": "tyr_progression:classic/shears",
       "title": "Shearing Hands",
       "lane": "Earthly Arts",
-      "description": "Select this native tool form in place of your empty hand.",
+      "description": "Use your empty hand as shears. Left-click cobwebs to cut them at sword speed for string or right-click to collect them intact.",
       "max_rank": 1,
       "base_cost": 0,
       "auto_achievements": ["tyr_progression:classic/shears_trial"],
@@ -1202,6 +1202,13 @@
             "form": "shears",
             "entity_target": "*"
           }
+        },
+        {
+          "type": "break_speed",
+          "target": "minecraft:cobweb",
+          "per_rank": 14,
+          "empty_hand": true,
+          "params": {"paused_by": "tyr_progression:classic/pause_hand_mining"}
         }
       ],
       "activation": {
