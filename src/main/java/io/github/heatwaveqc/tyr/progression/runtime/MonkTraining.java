@@ -2,10 +2,13 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.core.Signal;
+import io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths;
+import io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -38,11 +41,17 @@ public final class MonkTraining {
         carry.put(key,Math.max(0,sum-whole));
         if(whole>0)ProgressionApi.recordFiltered(p,Signal.training(key,whole),path->PATH.equals(path.id()));
     }
+    // Type tags identify the challenge. A companion keeps its type after taming.
+    static boolean opponent(ServerPlayer player,LivingEntity target){
+        return VerifiedCombatXp.independent(target)
+            && !player.isAlliedTo(target) && !target.isAlliedTo(player)
+            && !(target instanceof Mob mob && (TamingRuntime.hasCompanionReceipt(mob)||AberrationPaths.isFragment(mob)));
+    }
     static boolean magic(DamageSource source,ServerPlayer player,LivingEntity target){
         return source.getEntity()==player && (source.is(Tags.DamageTypes.IS_MAGIC)
             ||source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC))
             && Selectors.entity("#tyr_progression:classic/hostiles",target)
-            && !player.isAlliedTo(target) && !target.isAlliedTo(player);
+            && opponent(player,target);
     }
     static void stat(StatAwardEvent e){
         if(e.isCanceled()||e.getValue()<=0||!(e.getEntity() instanceof ServerPlayer p)
