@@ -53,11 +53,11 @@ final class InventoryNative {
                     EquipmentSlot.LEGS,EquipmentSlot.FEET)) {
                 ItemStack worn = p.getItemBySlot(slot);
                 if (worn.isEmpty() || ClothingApi.isNonProtective(worn)) continue;
-                boolean bound = EnchantmentHelper.has(worn,EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
-                if (bound) {
+                if (!ClothingApi.mayRemoveArmor(p,slot)) {
                     // Must remain equipped. Ordinary wear triggers Unbreaking/break handlers,
                     // and any Life Mending repair still runs under its own mechanics.
-                    if (worn.isDamageableItem() && p.tickCount % 20 == 0)
+                    if (worn.isDamageableItem() && p.tickCount % 20 == 0
+                        && EnchantmentHelper.has(worn,EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE))
                         worn.hurtAndBreak(1,p,slot);
                     continue;
                 }

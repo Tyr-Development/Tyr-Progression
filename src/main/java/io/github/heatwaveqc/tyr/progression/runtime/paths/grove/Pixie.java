@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.runtime.paths.grove;
 import static io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GrovePaths.*;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths;
+import io.github.heatwaveqc.tyr.progression.runtime.ClothingApi;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -34,8 +35,6 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -241,8 +240,7 @@ public final class Pixie {
             deed(p,"pixie/diamond_tier");
         for (var slot : List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET)) {
             var stack = p.getItemBySlot(slot);
-            if (!forbiddenArmor(p,stack) || Absorption.bound(p,stack,false)
-                || EnchantmentHelper.has(stack,EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) continue;
+            if (!forbiddenArmor(p,stack) || !ClothingApi.mayRemoveArmor(p,slot)) continue;
             p.setItemSlot(slot,ItemStack.EMPTY);
             p.getInventory().placeItemBackInInventory(stack);
         }
