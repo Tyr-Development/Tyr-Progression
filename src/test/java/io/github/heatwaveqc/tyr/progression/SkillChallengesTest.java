@@ -82,4 +82,28 @@ class SkillChallengesTest {
         assertFalse(challenges.payable(next));
         assertEquals("Frontier • Barehanded victories (6/10)", challenges.describe(next));
     }
+
+    @Test void independentGoalsSurviveWhileLaterStepsWaitForTheirPrerequisite(){
+        var lake=new Milestone("test:lake",List.of(new Criterion("external","test:swim",1)),
+            List.of("test:gate"),0,0,"Swim",true);
+        var gate=new Milestone("test:gate",List.of(new Criterion("external","test:join",1)),
+            List.of(),0,0,"Join the guild",true);
+        var gather=new Milestone("test:gather",List.of(new Criterion("block_break","#test:logs",10),
+            new Criterion("block_break","minecraft:stone",5)),List.of(),0,0,"Gather",true);
+        var build=new Milestone("test:build",List.of(new Criterion("external","test:home",1)),
+            List.of(gather.id()),0,0,"Build",true);
+        var path=path(List.of(lake,gate,gather,build));
+        var ranks=List.of(lake.id(),gather.id(),build.id());
+        var state=ProgressionMath.join(path,Track.empty())
+            .withCounter(ProgressionMath.counterKey(gather.id(),0),6)
+            .withCounter(ProgressionMath.counterKey(gather.id(),1),2);
+        var hints=java.util.Map.of(lake.id(),"Cross the lake");
+        var goals=new SkillChallenges(path,state,Set.of(),List.of(ranks)).practice(ranks,hints);
+        assertEquals(2,goals.size());
+        assertTrue(goals.stream().anyMatch(g->g.contains("Cross the lake")&&g.contains("Join the guild")&&!g.contains("0/1")));
+        assertTrue(goals.stream().anyMatch(g->g.contains("6/10")&&g.contains("2/5")));
+        var later=new SkillChallenges(path,state.complete(lake.id()),Set.of(gather.id()),List.of(ranks));
+        assertEquals(List.of("Build"),later.practice(ranks,hints));
+        assertTrue(new SkillChallenges(path,state,Set.copyOf(ranks),List.of(ranks)).practice(ranks,hints).isEmpty());
+    }
 }

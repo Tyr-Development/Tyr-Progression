@@ -261,8 +261,11 @@ public final class ProgressionMenuNetwork {
             json.addProperty("graduation_ready",state.completed(completion.milestone())
                 || (PathRegistry.milestoneEligible(player,pathId,completion.milestone()) && completion.condition().test(player)));
         }
-        json.add("challenge_lanes",io.github.heatwaveqc.tyr.progression.data.ChallengeMenuProjection.project(
-            path,state,PathRegistry.challengeHuds().getOrDefault(pathId,java.util.List.of())));
+        var lanes=PathRegistry.challengeHuds().getOrDefault(pathId,java.util.List.of());
+        json.add("challenge_lanes",io.github.heatwaveqc.tyr.progression.data.ChallengeMenuProjection.project(path,state,lanes));
+        var instructions=new java.util.HashMap<String,String>();
+        for(var lane:lanes)for(var row:lane.objectives())
+            if(row.criteria().size()==1)instructions.put(row.milestone(),row.criteria().getFirst().text());
         var upcoming=state.joined()
             ? io.github.heatwaveqc.tyr.progression.core.MilestoneFeedback.next(path,state) : null;
         if(upcoming!=null){
@@ -311,7 +314,9 @@ public final class ProgressionMenuNetwork {
                 if (replacing) item.addProperty("offer", HexPhial.REPLACE);
             }
             if(practice && owned<skill.maxRank())
-                item.add("practice",strings(io.github.heatwaveqc.tyr.progression.data.ChallengeMenuProjection.practice(path,state,achievements)));
+                item.add("practice",strings(challenges.practice(achievements,instructions)));
+            if(training!=null&&owned<skill.autoRanks().size())
+                item.addProperty("objective","Reach "+training.levelSystem().name()+" level "+skill.autoRanks().get(owned));
             item.addProperty("owned", owned);
             item.addProperty("maximum", skill.maxRank());
             item.addProperty("required_rank", skill.nextRequiredRank(owned));

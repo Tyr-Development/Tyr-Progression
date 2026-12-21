@@ -521,10 +521,19 @@ public final class ProgressionScreen extends Screen {
                         if(n.has("activation_mode"))tooltip.add(Component.literal("Key: "+SkillKeybindings.label(pathId,row.getKey())+
                             (NativeSkillKeys.has(pathId,row.getKey())?" (Controls)":" (Progression)")));
                         if(n.has("lane")&&!n.get("lane").getAsString().isBlank())tooltip.add(Component.literal(n.get("lane").getAsString()));
-                        if(n.has("objective")){
-                            var objective = new ArrayList<String>();
-                            wrapInspector(objective,n.get("objective").getAsString(),220);
-                            for(var line:objective)tooltip.add(Component.literal(line));
+                        var goals=new ArrayList<String>();
+                        if(mastered(n))goals.add("Mastered");
+                        if(n.has("objective"))wrapInspector(goals,n.get("objective").getAsString(),220);
+                        if(!mastered(n)){
+                            var routes=strings(n,"practice");
+                            if(!routes.isEmpty())goals.add(routes.size()==1?"Next rank":"Ways to earn ranks");
+                            for(String route:routes)wrapInspector(goals,"• "+route,220);
+                            if(n.has("rank_purchase_requirement")&&!n.get("rank_purchase_requirement_met").getAsBoolean())
+                                wrapInspector(goals,"Requires "+n.get("rank_purchase_requirement").getAsString(),220);
+                        }
+                        for(String line:goals){
+                            if(tooltip.size()>=17){tooltip.add(Component.literal("More in Details"));break;}
+                            tooltip.add(Component.literal(line));
                         }
                         if(n.has("description")&&!n.get("description").getAsString().isBlank()){
                             for(String wordLine:n.get("description").getAsString().split("\\n")){

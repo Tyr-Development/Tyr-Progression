@@ -73,24 +73,65 @@ public final class SkillChallenges {
         };
     }
 
+    private static String label(String id) {
+        return id.substring(Math.max(id.lastIndexOf('/'),id.lastIndexOf(':'))+1).replace('_',' ');
+    }
+
+    /** One route per independent reward. Later steps wait for earlier ranks on the same skill. */
+    public List<String> practice(List<String> ranks, Map<String,String> instructions) {
+        var goals=new java.util.ArrayList<String>();
+        for(String id:ranks){
+            var deed=deeds.get(id);
+            if(deed==null||done.contains(id))continue;
+            if(deed.after().stream().anyMatch(prior->ranks.contains(prior)&&!done.contains(prior)))continue;
+            goals.add(goal(deed,instructions.get(id)));
+        }
+        return goals;
+    }
+
+    private String goal(Milestone deed,String instruction) {
+        var first=deed.criteria().getFirst();
+        String title=deed.title().isBlank()?label(first.event())+" "+label(first.selector()):deed.title();
+        if(instruction==null&&deed.criteria().size()==1&&!first.selector().equals("*")){
+            String target=label(first.selector());
+            instruction=switch(first.event()){
+                case "unarmed_kill" -> "Defeat "+target+" unarmed";
+                case "strict_fist_victory" -> "Win with fists alone against "+target;
+                case "barehand_block_break" -> "Break "+target+" barehanded";
+                default -> null;
+            };
+        }
+        if(instruction!=null&&!instruction.equals(title))title+=" — "+instruction;
+        var progress=new java.util.StringJoiner(" and ");
+        boolean multiple=deed.criteria().size()>1;
+        for(int i=0;i<deed.criteria().size();i++){
+            var c=deed.criteria().get(i);
+            if(!multiple&&c.count()==1)continue;
+            int current=state.criterionCount(ProgressionMath.counterKey(deed.id(),i));
+            String name=c.selector().equals("*")?label(c.event()):label(c.selector());
+            if(multiple&&!c.selector().equals("*")&&deed.criteria().stream().anyMatch(other->other.selector().equals(c.selector())&&!other.event().equals(c.event())))
+                name=label(c.event())+" "+name;
+            progress.add((multiple?name+" ":"")+Math.min(current,c.count())+"/"+c.count());
+        }
+        if(progress.length()>0)title+=" ("+progress+")";
+        var wait=new java.util.StringJoiner(" and ");
+        for(String id:deed.after()){
+            var parent=deeds.get(id);
+            if(!done.contains(id))wait.add(parent==null||parent.title().isBlank()?label(id):parent.title());
+        }
+        return wait.length()==0?title:title+" — requires "+wait;
+    }
+
     public String describe(Milestone deed) {
-        for (String id : deed.after()) {
-            var prerequisite = deeds.get(id);
-            if (!done.contains(id) && prerequisite != null && !prerequisite.title().isBlank())
-                return "Requires " + prerequisite.title();
+        var first=deed.criteria().getFirst();
+        if(!isOffering(first.event()))return goal(deed,null);
+        for(String id:deed.after()){
+            var prerequisite=deeds.get(id);
+            if(!done.contains(id)&&prerequisite!=null&&!prerequisite.title().isBlank())
+                return "Requires "+prerequisite.title();
         }
-        var first = deed.criteria().getFirst();
-        if (first.event().equals("offer_book"))
-            return "Main hand • Book level " + first.count() + "+ • " + first.selector();
-        if (first.event().equals("offer_item"))
-            return "Main hand • " + first.count() + " × " + first.selector();
-        String title = deed.title().isBlank() ? first.event().replace('_', ' ') + " " + first.selector() : deed.title();
-        for (int i = 0; i < deed.criteria().size(); i++) {
-            var criterion = deed.criteria().get(i);
-            int current = state.criterionCount(ProgressionMath.counterKey(deed.id(), i));
-            if (current < criterion.count())
-                return title + " (" + current + "/" + criterion.count() + ")";
-        }
-        return title;
+        return first.event().equals("offer_book")
+            ? "Main hand • Book level "+first.count()+"+ • "+label(first.selector())
+            : "Main hand • "+first.count()+" × "+label(first.selector());
     }
 }
