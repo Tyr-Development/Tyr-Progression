@@ -244,11 +244,11 @@ public final class NativeHarvest {
             scope.virtual=tool;scope.silk=true;scope.fortuneMaterialized=false;
             return tool;
         }
-        var shears=ToolForms.shearTool(player,state);
-        var tool=shears.isEmpty()?material:shears;
+        var cutting=ToolForms.cuttingTool(player,state,pos);
+        var tool=cutting.isEmpty()?material:cutting;
         // Only the actual barehand break may materialize a virtual enchantment.
         // Shear/Silk modes keep their existing mutually exclusive loot behavior.
-        int fortune=shears.isEmpty()?NativeLootBonuses.barehandFortune(player,state):0;
+        int fortune=cutting.isEmpty()?NativeLootBonuses.barehandFortune(player,state):0;
         if(fortune>0){
             // For a naturally hand-harvestable block without an earned
             // representative, a stick carries enchantments without granting a
