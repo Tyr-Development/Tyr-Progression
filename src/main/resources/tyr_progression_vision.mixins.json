@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "EnhancedNightVisionMixin",
+    "WaterVisionMixin",
     "OccultismOtherworldRendererMixin"
   ],
   "injectors": {
