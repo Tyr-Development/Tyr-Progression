@@ -129,18 +129,21 @@ class InteractionResolutionMigrationTest {
         l.path=false;assertTrue(EffectResolution.resolve(index.route("attr"),l,Active::new).isEmpty());
         l.path=true;l.track=Track.empty();assertTrue(EffectResolution.resolve(index.route("attr"),l,Active::new).isEmpty());
     }
-    @Test void pausingSpeedLeavesHarvestTierAvailableAndResumesWithoutRepurchase(){
+    @Test void pauseSwitchTradesMiningSpeedForKicksWithoutLosingHarvestTier(){
         var p=path("""
             {"type":"break_speed","target":"#minecraft:mineable/pickaxe","empty_hand":true,
              "per_rank":1,"params":{"paused_by":"fixture:pause"}},
-            {"type":"harvest_tier","target":"#minecraft:mineable/pickaxe","tier":2}
+            {"type":"harvest_tier","target":"#minecraft:mineable/pickaxe","tier":2},
+            {"type":"flying_kick","target":"#fixture:hostiles","empty_hand":true,"per_rank":1,
+             "params":{"requires_active":"fixture:pause"}}
             """);
-        var index=EffectIndex.build(Map.of(p.id(),p),type->"mining");
+        var index=EffectIndex.build(Map.of(p.id(),p),type->"actions");
         var live=new Live();
         var before=EffectResolution.resolve(index.all(),live,Active::new);
         assertEquals(List.of("break_speed","harvest_tier"),before.stream().map(a->a.effect().type()).toList());
         live.paused=true;
-        assertEquals(List.of(before.getLast()),EffectResolution.resolve(index.route("mining"),live,Active::new));
+        var combat=EffectResolution.resolve(index.route("actions"),live,Active::new);
+        assertEquals(List.of("harvest_tier","flying_kick"),combat.stream().map(a->a.effect().type()).toList());
         live.paused=false;
         assertEquals(before,EffectResolution.resolve(index.all(),live,Active::new));
     }

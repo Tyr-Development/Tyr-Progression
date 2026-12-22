@@ -70,7 +70,7 @@ class UnlimitedMonkRecoveryTest {
         clarity.addProperty("type","water_vision");
         expectedBreath.getAsJsonArray("effects").add(clarity);
         var donor=read("design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/martial-candidate.json");
-        // #85 only adds a shared pause to the Monk speed and bulk effects.
+        // #85 and #169 share one switch between mining bonuses and kick launches.
         String pause="tyr_progression:classic/pause_hand_mining";
         for(var tree:List.of(classic,donor)){
             for(var entry:tree.getAsJsonArray("skills")){
@@ -96,6 +96,8 @@ class UnlimitedMonkRecoveryTest {
                 }
                 for(var element:skill.getAsJsonArray("effects")){
                     var fx=element.getAsJsonObject();
+                    if(fx.get("type").getAsString().equals("flying_kick"))
+                        fx.getAsJsonObject("params").addProperty("requires_active",pause);
                     if(!Set.of("break_speed","vein_mining","radial_mining").contains(fx.get("type").getAsString()))continue;
                     if(!fx.has("params"))fx.add("params",new JsonObject());
                     fx.getAsJsonObject("params").addProperty("paused_by",pause);
