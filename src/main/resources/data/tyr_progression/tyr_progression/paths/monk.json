@@ -1132,7 +1132,7 @@
       "id": "tyr_progression:classic/pause_hand_mining",
       "title": "Pause Hand Mining",
       "lane": "Earthly Arts",
-      "description": "Switch on for combat to pause Monk barehand mining speed, vein mining and area mining. Keep harvest tiers, Silk Touch and Fortune. Switch off to resume your previous settings.",
+      "description": "Switch on to use earned kicks and pause Monk barehand mining speed, vein mining and area mining. Keep harvest tiers, Silk Touch and Fortune. Switch off to resume your previous settings.",
       "max_rank": 1,
       "base_cost": 0,
       "auto_ranks": [1],
@@ -1394,7 +1394,7 @@
       "id": "tyr_progression:classic/flying_kick",
       "title": "Flying Kick",
       "lane": "Martial Arts",
-      "description": "Punch a hostile with an airborne critical hit to learn. Attack with a block of air below you to leap onto the block in your sights within five blocks. Strike foes along the route and within 1/2/3 blocks of landing.",
+      "description": "Learn with an airborne critical punch against a hostile. Turn on Pause Hand Mining. With a full block of air beneath you, attack to leap onto the block in your sights (5 blocks from eye level). Strike foes along the route and within 1/2/3 blocks of landing.",
       "max_rank": 3,
       "base_cost": 0,
       "mastery_rank": true,
@@ -1408,6 +1408,7 @@
           "unarmored": true,
           "per_rank": 1,
           "params": {
+            "requires_active": "tyr_progression:classic/pause_hand_mining",
             "base_radius": 0,
             "min_clearance": 1
           }
@@ -2321,7 +2322,7 @@
       "title": "Heavenly Kick",
       "lane": "Martial Arts",
       "phase": "unlimited",
-      "description": "Extend the landing radius of your five-block Flying Kick to 6–10 blocks. Each enemy is struck once per launch.",
+      "description": "With Pause Hand Mining on, extend the Flying Kick landing radius to 6–10 blocks. Each enemy is struck once per launch.",
       "max_rank": 5,
       "base_cost": 1,
       "step_cost": 0,
@@ -2335,6 +2336,7 @@
           "unarmored": true,
           "per_rank": 1,
           "params": {
+            "requires_active": "tyr_progression:classic/pause_hand_mining",
             "base_radius": 5,
             "min_clearance": 1
           }
