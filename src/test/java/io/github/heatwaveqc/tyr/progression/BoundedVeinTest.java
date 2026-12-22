@@ -51,6 +51,44 @@ class BoundedVeinTest {
     assertFalse(BoundedVein.radialHardness(2,0,3));
     assertFalse(BoundedVein.radialHardness(2,Double.NaN,3));
  }
+ private static BoundedVein.Offset move(BoundedVein.Offset pos,BoundedVein.Offset delta){
+    return new BoundedVein.Offset(pos.x()+delta.x(),pos.y()+delta.y(),pos.z()+delta.z());
+ }
+ @Test void everyContactWorksEvenAsTheOnlyRankOneNeighbor(){
+    var origin=new BoundedVein.Offset(0,0,0);
+    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){
+        var only=new BoundedVein.Offset(x,y,z);
+        if(only.equals(origin))continue;
+        assertEquals(1,BoundedVein.vein(origin,3,true,BoundedVeinTest::move,only::equals));
+        assertEquals(Math.abs(x)+Math.abs(y)+Math.abs(z)==1?1:0,
+            BoundedVein.vein(origin,3,false,BoundedVeinTest::move,only::equals));
+    }
+ }
+ @Test void cornerChainNeedsAnAcceptedBridgeInBothDirections(){
+    var a=new BoundedVein.Offset(0,0,0);
+    var b=new BoundedVein.Offset(1,1,1);
+    var c=new BoundedVein.Offset(2,2,2);
+    var gap=new BoundedVein.Offset(4,4,4);
+    for(var start:List.of(a,c)){
+        var vein=Set.of(a,b,c,gap);
+        var preview=new LinkedHashSet<BoundedVein.Offset>();
+        assertEquals(2,BoundedVein.vein(start,3,true,BoundedVeinTest::move,p->vein.contains(p)&&preview.add(p)));
+        assertEquals(List.of(b,start==a?c:a),List.copyOf(preview));
+        assertEquals(0,BoundedVein.vein(start,3,true,BoundedVeinTest::move,p->!p.equals(b)&&preview.contains(p)));
+        assertEquals(1,BoundedVein.vein(start,1,true,BoundedVeinTest::move,preview::contains));
+    }
+ }
+ @Test void uncappedPlaneChargesBothBlocksFromEitherSide(){
+    for(double center:List.of(1.5,50.0)){
+        double neighbor=51.5-center;
+        assertTrue(BoundedVein.radialHardness(center,neighbor,0));
+        assertFalse(BoundedVein.radialHardness(center,-1,0));
+        assertFalse(BoundedVein.radialHardness(center,Double.NaN,0));
+        var included=List.of(center,neighbor,-1d,Double.NaN).stream()
+            .filter(h->BoundedVein.radialHardness(center,h,0)).mapToDouble(Double::doubleValue);
+        assertEquals(51.5,included.sum());
+    }
+ }
  @Test void capsAndDeduplicates(){
     List<Integer> broken=new ArrayList<>();
     assertEquals(3,BoundedVein.walk(0,3,64,i->List.of(i-1,i+1,i),i->{broken.add(i);return true;}));

@@ -207,6 +207,11 @@ class UnlimitedMonkRecoveryTest {
                     params.addProperty("sneak_only",false);
                     params.addProperty("requires_not_sneaking",true);
                     params.addProperty("cooldown_ticks",0);
+                    if(id.endsWith("/resonant_palm"))params.addProperty("diagonals",true);
+                    else {
+                        params.remove("hardness_multiplier");
+                        params.addProperty("limit_hardness",false);
+                    }
                 }
                 if(id.equals("tyr_progression:unlimited/perfect_efficiency")||id.equals("tyr_progression:unlimited/transcendent_potency")){
                     expected=expected.deepCopy();

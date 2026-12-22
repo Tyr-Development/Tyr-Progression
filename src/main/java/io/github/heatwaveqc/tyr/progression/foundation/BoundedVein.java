@@ -8,6 +8,24 @@ public final class BoundedVein {
     private BoundedVein(){}
     public enum Axis { X,Y,Z }
     public record Offset(int x,int y,int z){}
+    private static final List<Offset> CONTACTS = contacts();
+    private static List<Offset> contacts(){
+        var offsets=new ArrayList<Offset>(26);
+        // Keep face contact ahead of edges and corners when a vein hits its cap.
+        for(int distance=1;distance<=3;distance++)
+            for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++)
+                if(Math.abs(x)+Math.abs(y)+Math.abs(z)==distance)offsets.add(new Offset(x,y,z));
+        return List.copyOf(offsets);
+    }
+    /** The preview and the native break pass expand the same bounded neighborhood. */
+    public static <T> int vein(T origin,int budget,boolean diagonals,BiFunction<T,Offset,T> offset,Predicate<T> accept){
+        int count=diagonals?CONTACTS.size():6;
+        return walk(origin,budget,1+count*(budget+1),pos->{
+            var next=new ArrayList<T>(count);
+            for(int i=0;i<count;i++)next.add(offset.apply(pos,CONTACTS.get(i)));
+            return next;
+        },accept);
+    }
     /** Centered, one-layer square perpendicular to the captured face; excludes the origin. */
     public static List<Offset> plane(Axis normal,int radius){
         return plane(normal,radius,false);
@@ -31,7 +49,7 @@ public final class BoundedVein {
     }
     public static boolean radialHardness(double origin,double target,double ratio){
         return Double.isFinite(origin)&&Double.isFinite(target)&&Double.isFinite(ratio)
-            &&origin>0&&target>0&&ratio>=1&&ratio<=3&&target<=origin*ratio;
+            &&origin>0&&target>0&&(ratio==0||ratio>=1&&ratio<=3&&target<=origin*ratio);
     }
     public static <T> int walk(T origin,int budget,int maxVisited,Function<T,Iterable<T>> neighbors,Predicate<T> commit){
         if(budget<1||maxVisited<1)return 0;
@@ -43,7 +61,7 @@ public final class BoundedVein {
         while(!queue.isEmpty()&&broken<budget){
             T next=queue.removeFirst();
             if(!commit.test(next))continue;
-            broken++;
+            if(++broken==budget)break;
             for(T neighbor:neighbors.apply(next))if(visited.size()<maxVisited&&visited.add(neighbor))queue.addLast(neighbor);
         }
         return broken;

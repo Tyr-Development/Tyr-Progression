@@ -3412,7 +3412,7 @@
       "title": "Resonant Palm",
       "lane": "Earthly Arts",
       "phase": "unlimited",
-      "description": "Toggle barehanded vein mining. Each rank breaks up to three more connected ore blocks, up to 16 blocks total. Crouch to mine just one block.",
+      "description": "Toggle barehanded vein mining. Matching ores can touch at faces, edges or corners. Each rank breaks up to three more connected ore blocks, up to 16 blocks total. Crouch to mine just one block.",
       "max_rank": 5,
       "base_cost": 1,
       "step_cost": 0,
@@ -3428,6 +3428,7 @@
             "paused_by": "tyr_progression:classic/pause_hand_mining",
             "radius": 6,
             "max_blocks": 15,
+            "diagonals": true,
             "cooldown_ticks": 0,
             "sneak_only": false,
             "requires_not_sneaking": true
@@ -3467,7 +3468,7 @@
           "params": {
             "paused_by": "tyr_progression:classic/pause_hand_mining",
             "max_radius": 3,
-            "hardness_multiplier": 3,
+            "limit_hardness": false,
             "cooldown_ticks": 0,
             "sneak_only": false,
             "requires_not_sneaking": true,
