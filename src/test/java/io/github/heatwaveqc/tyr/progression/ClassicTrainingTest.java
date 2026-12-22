@@ -167,6 +167,14 @@ class ClassicTrainingTest {
         var mxp=systems.get(XpChannel.MXP);
         var economy=ExperienceEconomyConfig.read(read(TestFiles.processed("data/tyr_progression/tyr_progression/economy.json")));
         var start=ChannelEngine.join(Ledger.empty(),path,mxp,economy);
+        // A saved Lunar Meditation receipt is sufficient, even with no purchases.
+        var earned=start.with(MONK,start.get(MONK).complete(CLASSIC+"lunar_trial"));
+        var walking=path.skill(CLASSIC+"water_walking");
+        var effect=walking.effects().getFirst();
+        assertEquals("water_walk",effect.type());
+        assertEquals(0,ProgressionMath.effectRank(path,ChannelEngine.view(start,path,config,economy),walking,effect));
+        assertEquals(1,ProgressionMath.effectRank(path,ChannelEngine.view(earned,path,config,economy),walking,effect));
+
         // Existing saves retain the same First Light gate, receipt and partial counter.
         String trial=CLASSIC+"shears_trial", shears=CLASSIC+"shears";
         var web=new Signal("barehand_block_break","minecraft:cobweb",Set.of());

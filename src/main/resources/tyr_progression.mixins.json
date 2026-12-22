@@ -61,6 +61,7 @@
     "DirectMobAttackMixin",
     "VirtualEnchantmentMixin",
     "WallClimbingMixin",
+    "WaterWalkingMixin",
     "HoverPressurePlateMixin",
     "FeignTargetingMixin",
     "FeignFoodRegenMixin",

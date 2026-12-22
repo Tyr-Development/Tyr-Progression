@@ -29,7 +29,6 @@ public final class EffectHandlers {
         new CapabilityRegistry<>(id->false,effect->{});
     static final String BEFORE_PURIFICATION="before_purification";
     static final String PURIFICATION="purification_tick";
-    static final String WATER_SURFACE="water_surface_tick";
     static final String EXHAUSTION="exhaustion_contributions";
     static final String MOVEMENT="movement_contributions";
     static final String GAZE="gaze_tick";

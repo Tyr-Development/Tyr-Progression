@@ -35,13 +35,10 @@ class PassiveCapabilityMigrationTest {
         assertThrows(IllegalArgumentException.class,()->parse("purification",",\"params\":{\"exclude_effects\":\"minecraft:poison,\"}"));
     }
 
-    @Test void waterWalkingGuardsAndLift(){
+    @Test void waterWalkingGuards(){
         parse("water_walk","");
         for(int bits=0;bits<16;bits++)
             assertEquals(bits==0,WaterWalkingPolicy.allowed((bits&1)!=0,(bits&2)!=0,(bits&4)!=0,(bits&8)!=0));
-        assertTrue(WaterWalkingPolicy.lift(-1));assertTrue(WaterWalkingPolicy.lift(.079));
-        assertFalse(WaterWalkingPolicy.lift(.08));assertFalse(WaterWalkingPolicy.lift(1));
-        assertEquals(.08,WaterWalkingPolicy.MIN_VERTICAL);
     }
 
     @Test void hungerSchemaRankSchedulesAndFormerBounds(){
