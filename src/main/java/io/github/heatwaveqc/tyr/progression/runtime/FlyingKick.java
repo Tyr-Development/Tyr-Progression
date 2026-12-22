@@ -10,6 +10,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -189,9 +191,14 @@ public final class FlyingKick {
         return true;
     }
     private static boolean eligible(ServerPlayer p,EffectRuntime.Active selected,LivingEntity t){
-        return t.isAlive() && VerifiedCombatXp.independent(t)
-            && !p.isAlliedTo(t)&&!t.isAlliedTo(p)
+        if(!t.isAlive())return false;
+        // Both bundled kicks use the legacy training tag. Keep custom kick targets scoped.
+        String selector=selected.effect().selector();
+        boolean matches="#tyr_progression:monk_training_hostiles".equals(selector)
+            ? t instanceof Enemy || (t instanceof Mob mob && mob.getTarget()==p)
+            : Selectors.entity(selector,t);
+        return matches && MonkTraining.opponent(p,t)
             && !io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.alliedKill(p,t)
-            && Selectors.entity(selected.effect().selector(),t)&&MechanicalEffects.areaAllowed(p,t);
+            && MechanicalEffects.areaAllowed(p,t);
     }
 }
