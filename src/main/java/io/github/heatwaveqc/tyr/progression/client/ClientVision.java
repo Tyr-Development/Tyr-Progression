@@ -4,7 +4,7 @@ import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.runtime.ClientNightVision;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import io.github.heatwaveqc.tyr.progression.foundation.client.LavaFogHook;
-import com.mojang.blaze3d.shaders.FogShape;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.client.player.LocalPlayer;
@@ -55,17 +55,12 @@ public final class ClientVision {
         LocalPlayer player=Minecraft.getInstance().player;
         return player!=null&&valid(player)?astralStage:0;
     }
+    public static boolean clearWater(Camera camera){
+        return water&&camera.getFluidInCamera()==FogType.WATER
+            &&camera.getEntity() instanceof LivingEntity entity&&valid(entity);
+    }
     @SubscribeEvent public static void fluidFog(ViewportEvent.RenderFog event){
-        if(!(event.getCamera().getEntity() instanceof LivingEntity entity))return;
-        if(water&&event.getType()==FogType.WATER&&valid(entity)){
-            // Keep the normal terrain fade at the renderer's view limit.
-            float far=event.getRenderer().getRenderDistance();
-            event.setNearPlaneDistance(far-Math.clamp(far/10f,4f,64f));
-            event.setFarPlaneDistance(far);
-            event.setFogShape(FogShape.CYLINDER);
-            event.setCanceled(true);
-        }else if(lava>0&&valid(entity)){
+        if(lava>0&&event.getCamera().getEntity() instanceof LivingEntity entity&&valid(entity))
             LavaFogHook.apply(event,true,lava);
-        }
     }
 }
