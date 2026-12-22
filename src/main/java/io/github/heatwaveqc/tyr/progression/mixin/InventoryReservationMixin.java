@@ -33,6 +33,28 @@ public abstract class InventoryReservationMixin {
             && ClassAbilities.unlocked(server,"reserved_fist");
     }
 
+    @Inject(method="getSuitableHotbarSlot()I",at=@At("RETURN"),cancellable=true)
+    private void tmm$skipReservedPickSlot(CallbackInfoReturnable<Integer> cir) {
+        if (cir.getReturnValueI()!=0 || !tmm$reserved()) return;
+        int size=Inventory.getSelectionSize();
+        // Vanilla reached zero, so any remaining empty slots follow it.
+        for (int slot=1;slot<size;slot++) {
+            if (items.get(slot).isEmpty()) {
+                cir.setReturnValue(slot);
+                return;
+            }
+        }
+        // Restart replacement priority at the selected slot, even after wraparound.
+        for (int offset=0;offset<size;offset++) {
+            int slot=(selected+offset)%size;
+            if (slot!=0 && !items.get(slot).isNotReplaceableByPickAction(player,slot)) {
+                cir.setReturnValue(slot);
+                return;
+            }
+        }
+        cir.setReturnValue(selected==0 ? 1 : selected);
+    }
+
     @Inject(method="getFreeSlot",at=@At("HEAD"),cancellable=true)
     private void tmm$skipReservedFreeSlot(CallbackInfoReturnable<Integer> cir) {
         if (!tmm$reserved()) return;
