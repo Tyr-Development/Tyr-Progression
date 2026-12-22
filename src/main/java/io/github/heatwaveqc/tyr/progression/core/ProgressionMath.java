@@ -138,8 +138,14 @@ public final class ProgressionMath {
             for(int i=0;i<milestone.criteria().size();i++){
                 var criterion=milestone.criteria().get(i);
                 String key=counterKey(milestone.id(),i);
-                if(!signal.matchesCriterion(path.id(),criterion.event(),criterion.selector())
-                    ||next.criterionCount(key)>=criterion.count())continue;
+                if(next.criterionCount(key)>=criterion.count())continue;
+                if(!signal.matchesCriterion(path.id(),criterion.event(),criterion.selector())){
+                    if(!signal.styleThird(path.id(),criterion.event(),criterion.selector()))continue;
+                    // Keep the remainder on this eligible criterion, including across relogs.
+                    int thirds=next.criterionCount(key+"/thirds")+1;
+                    next=next.withCounter(key+"/thirds",thirds%3);
+                    if(thirds<3)continue;
+                }
                 // Local first tastes reset on respec and rejoin. Match their distinctness
                 // to the lifetime of the criterion, just as for individual animals and arrows.
                 String subject=null;
@@ -166,9 +172,9 @@ public final class ProgressionMath {
         if(!old.joined()||old.completed(milestone.id())||!milestone.strictOrder()
                 ||!canCollectMilestone(milestone,old)||index<0||index>=milestone.criteria().size())return old;
         String key=counterKey(milestone.id(),index);
-        if(old.criterionCount(key)==0)return old;
+        if(old.criterionCount(key)==0&&old.criterionCount(key+"/thirds")==0)return old;
         var counters=new java.util.HashMap<>(old.counters());
-        counters.keySet().removeIf(k->k.equals(key)||k.startsWith(key+"/subject/"));
+        counters.keySet().removeIf(k->k.equals(key)||k.equals(key+"/thirds")||k.startsWith(key+"/subject/"));
         return new Track(old.joined(),old.xp(),old.rank(),old.points(),old.skills(),old.milestones(),counters);
     }
 

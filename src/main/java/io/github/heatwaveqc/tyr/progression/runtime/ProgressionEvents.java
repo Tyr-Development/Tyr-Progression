@@ -154,10 +154,12 @@ public final class ProgressionEvents {
             && event.getEntity() != player) {
             var kill=Selectors.kill(event.getEntity());
             boolean fist=Selectors.directFist(player,event.getSource());
-            boolean practice=(fist||SpellTraining.finish(player,event.getEntity(),event.getSource()))
-                && MonkTraining.opponent(player,event.getEntity());
+            boolean opponent=MonkTraining.opponent(player,event.getEntity());
+            boolean practice=opponent&&(fist||SpellTraining.finish(player,event.getEntity(),event.getSource()));
+            if(practice && MonkTraining.hostile(player,event.getEntity()))kill=kill.unclassifiedPractice();
             if(!fist&&practice)kill=kill.asUnarmedCast();
-            ProgressionApi.recordFiltered(player,kill,path->HunterExperience.allowsMilestone(path.id(),credited));
+            ProgressionApi.recordFiltered(player,kill,path->HunterExperience.allowsMilestone(path.id(),credited),
+                (path,milestone)->opponent||!MonkTraining.PATH.equals(path.id()));
             if(fist)ProgressionApi.recordFiltered(player,new Signal("unarmed_kill",kill.target(),kill.tags()),
                 path->HunterExperience.allowsMilestone(path.id(),credited),
                 (path,milestone)->practice||!MonkTraining.PATH.equals(path.id()));
