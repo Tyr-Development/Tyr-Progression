@@ -16,7 +16,6 @@ final class CapabilityTickPipeline {
         VirtualElytra.reconcile(p);
         HungerRuntime.tick(p);
         EffectHandlers.tickRoute(p,EffectHandlers.GAZE);
-        EffectHandlers.tickRoute(p,EffectHandlers.WATER_SURFACE);
         MovementRuntime.glide(p);
         // Ordeal protection must be updated before purification can remove effects.
         OrdealRuntime.tick(p);

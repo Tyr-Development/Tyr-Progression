@@ -3,7 +3,6 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WaterBreathingCapability;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.PurificationCapability;
-import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WaterWalkingCapability;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.HungerCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.MovementCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WitheringStareCapability;
@@ -26,6 +25,7 @@ final class BuiltinCapabilities {
         // Dedicated native-service effects are schema-only, not no-op event bindings.
         io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.registerAll(registry::registerBuiltinSchema);
         registry.registerBuiltinSchema("glass_touch",false,fx->{});
+        registry.registerBuiltinSchema("water_walk",false,fx->{});
         registry.registerBuiltinSchema("bedrock_rest",false,fx->{});
         registry.registerBuiltinSchema("hunter_specialty",false,fx->{
             if(!fx.selector().startsWith("#")||!fx.weapon().isEmpty())
@@ -35,8 +35,6 @@ final class BuiltinCapabilities {
             EffectHandlers.BEFORE_PURIFICATION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
         registry.registerBuiltin("purification",new PurificationCapability(),
             EffectHandlers.PURIFICATION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
-        registry.registerBuiltin("water_walk",new WaterWalkingCapability(),
-            EffectHandlers.WATER_SURFACE,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
         registry.registerBuiltin("hunger_discipline",new HungerCapabilities.Discipline(),
             EffectHandlers.EXHAUSTION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
         registry.registerBuiltin("hunger_efficiency",new HungerCapabilities.Efficiency(),
