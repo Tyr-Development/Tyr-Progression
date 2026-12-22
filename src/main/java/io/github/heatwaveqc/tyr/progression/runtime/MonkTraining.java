@@ -9,6 +9,8 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -47,6 +49,13 @@ public final class MonkTraining {
             && !player.isAlliedTo(target) && !target.isAlliedTo(player)
             && !(target instanceof Mob mob && (TamingRuntime.hasCompanionReceipt(mob)||AberrationPaths.isFragment(mob)))
             && !HunterNativePreyOwnership.excluded(target);
+    }
+    // For uncertain species require actual aggression against this Monk, not a spawn category.
+    static boolean hostile(ServerPlayer player,LivingEntity target){
+        if(!(target instanceof Mob mob))return false;
+        if(mob.getTarget()==player)return true;
+        return mob instanceof Enemy && !(mob instanceof NeutralMob)
+            && !Selectors.entity("#tyr_progression:classic/requires_target",mob);
     }
     static boolean magic(DamageSource source,ServerPlayer player,LivingEntity target){
         return source.getEntity()==player && (source.is(Tags.DamageTypes.IS_MAGIC)

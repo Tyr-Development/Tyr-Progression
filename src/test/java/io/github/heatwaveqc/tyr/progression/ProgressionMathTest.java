@@ -5,9 +5,47 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import org.junit.jupiter.api.Test;
 import java.util.List;
+import java.util.Set;
+import io.github.heatwaveqc.tyr.progression.core.Signal;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProgressionMathTest {
+    @Test void unknownHostileContributesExactThirdsOnlyToOrdinaryMonkPractice() {
+        String prefix="tyr_progression:classic/";
+        var criteria=List.of(new Definition.Criterion("unarmed_kill","#"+prefix+"hostiles",10),
+            new Definition.Criterion("kill","#"+prefix+"force",10),
+            new Definition.Criterion("kill","#"+prefix+"precision",10),
+            new Definition.Criterion("unarmed_kill","#"+prefix+"chaos",10),
+            new Definition.Criterion("unarmed_kill","#"+prefix+"force_chaos",10),
+            new Definition.Criterion("strict_fist_victory","#"+prefix+"precision",10));
+        var deed=new Definition.Milestone("test:deed",criteria,List.of(),0,0);
+        var path=new Definition.Path("tyr_progression:monk","",List.of(0L),0,List.of(),List.of(deed),List.of());
+        var other=new Definition.Path("test:other","",List.of(0L),0,List.of(),List.of(deed),List.of());
+        var start=Track.empty().joinedAtRankOne(0);
+        var raw=new Signal("kill","test:enemy",Set.of());
+        var practice=raw.unclassifiedPractice();
+        assertFalse(practice.matches("kill","#"+prefix+"hostiles"));
+        assertEquals(start,ProgressionMath.collectMilestoneCriteria(path,start,raw));
+        assertEquals(start,ProgressionMath.collectMilestoneCriteria(path,start,practice,m->false));
+        assertEquals(start,ProgressionMath.collectMilestoneCriteria(other,start,practice));
+        var track=start;
+        for(int i=1;i<=7;i++){
+            track=ProgressionMath.collectMilestoneCriteria(path,track,i%2==0?practice.asUnarmedCast():practice);
+            assertEquals(i,track.criterionCount("test:deed/0"));
+            for(int j=1;j<=3;j++)assertEquals(i/3,track.criterionCount("test:deed/"+j));
+            assertEquals(0,track.criterionCount("test:deed/4"));
+            assertEquals(0,track.criterionCount("test:deed/5"));
+            assertEquals(0L,track.xp());
+        }
+        var known=new Signal("kill","minecraft:zombie",Set.of(prefix+"hostiles",prefix+"force"));
+        assertSame(known,known.unclassifiedPractice());
+        var after=ProgressionMath.collectMilestoneCriteria(path,track,known.asUnarmedCast());
+        assertEquals(8,after.criterionCount("test:deed/0"));
+        assertEquals(3,after.criterionCount("test:deed/1"));
+        assertEquals(2,after.criterionCount("test:deed/2"));
+        assertEquals(2,after.criterionCount("test:deed/3"));
+    }
+
     private static Definition.Path sample() {
         Definition.Skill baseline = new Definition.Skill("test:baseline",2,1,0,0,List.of(),
             List.of(),List.of(),"",List.of(1,3),List.of());
