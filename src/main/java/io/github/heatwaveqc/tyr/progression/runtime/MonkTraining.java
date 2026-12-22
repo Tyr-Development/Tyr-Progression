@@ -41,11 +41,12 @@ public final class MonkTraining {
         carry.put(key,Math.max(0,sum-whole));
         if(whole>0)ProgressionApi.recordFiltered(p,Signal.training(key,whole),path->PATH.equals(path.id()));
     }
-    // Type tags identify the challenge. A companion keeps its type after taming.
+    // Type tags identify the challenge. Tamed and raised mobs can keep their original type.
     static boolean opponent(ServerPlayer player,LivingEntity target){
         return VerifiedCombatXp.independent(target)
             && !player.isAlliedTo(target) && !target.isAlliedTo(player)
-            && !(target instanceof Mob mob && (TamingRuntime.hasCompanionReceipt(mob)||AberrationPaths.isFragment(mob)));
+            && !(target instanceof Mob mob && (TamingRuntime.hasCompanionReceipt(mob)||AberrationPaths.isFragment(mob)))
+            && !HunterNativePreyOwnership.excluded(target);
     }
     static boolean magic(DamageSource source,ServerPlayer player,LivingEntity target){
         return source.getEntity()==player && (source.is(Tags.DamageTypes.IS_MAGIC)
