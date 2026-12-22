@@ -3,7 +3,6 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import io.github.heatwaveqc.tyr.progression.foundation.BoundedVein;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -75,10 +74,9 @@ public final class MiningUtilities {
         return !state.isAir()&&!state.hasBlockEntity()&&eligible(a,p,state,hand)
             &&(hand.isEmpty()||hand.isCorrectToolForDrops(state))&&state.canHarvestBlock(p.serverLevel(),pos,p);
     }
-    private static Iterable<BlockPos> neighbors(BlockPos pos){
-        var result=new ArrayList<BlockPos>(6);
-        for(Direction d:Direction.values())result.add(pos.relative(d));
-        return result;
+    private static void vein(BlockPos center,int budget,EffectRuntime.Active power,java.util.function.Predicate<BlockPos> accept){
+        BoundedVein.vein(center,budget,MechanicalSpec.bool(power.effect().params(),"diagonals",false),
+            (pos,o)->pos.offset(o.x(),o.y(),o.z()),accept);
     }
     private static Selection select(ServerPlayer p,BlockHitResult hit,List<EffectRuntime.Active> powers){
         var level=p.serverLevel();
@@ -97,7 +95,8 @@ public final class MiningUtilities {
         var total=new DoubleSummaryStatistics();
         total.accept(hardness);
         blocks.put(center,origin);
-        double ratio=radial?MechanicalSpec.number(fx.params(),"hardness_multiplier",3,1,3):0;
+        double ratio=radial&&MechanicalSpec.bool(fx.params(),"limit_hardness",true)
+            ?MechanicalSpec.number(fx.params(),"hardness_multiplier",3,1,3):0;
         java.util.function.Predicate<BlockPos> add=pos->{
             if(!permitted(p,pos,true))return false;
             var state=level.getBlockState(pos);
@@ -119,7 +118,7 @@ public final class MiningUtilities {
         }else{
             int radius=MechanicalSpec.integer(fx.params(),"radius",6,1,8);
             int budget=(int)MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),MechanicalSpec.integer(fx.params(),"max_blocks",16,1,32));
-            BoundedVein.walk(center,budget,1+6*(budget+1),MiningUtilities::neighbors,
+            vein(center,budget,a,
                 pos->pos.distSqr(center)<=radius*radius&&add.test(pos));
         }
         var view=new Palm(level.dimension().location().toString(),List.copyOf(blocks.keySet()),(float)(hardness/total.getSum()));
@@ -198,7 +197,7 @@ public final class MiningUtilities {
                 }else{
                     // A vetoed ore can't bridge to otherwise disconnected blocks.
                     int budget=s.blocks().size()-1;
-                    BoundedVein.walk(pos,budget,1+6*(budget+1),MiningUtilities::neighbors,next->commit(p,s,next));
+                    vein(pos,budget,s.power(),next->commit(p,s,next));
                 }
             }
             return result;

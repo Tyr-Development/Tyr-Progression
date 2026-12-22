@@ -32,7 +32,7 @@ final class HarvestSchemas {
         catalog.add(true,true,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,16);scoped(fx);if(fx.weapon().isEmpty()&&!fx.emptyHand()||fx.weapon().equals("*"))throw new IllegalArgumentException("Vein mining needs a scoped tool or empty hand");
-            integer(p,"radius",6,1,8);integer(p,"max_blocks",16,1,32);integer(p,"cooldown_ticks",20,0,200);bool(p,"sneak_only",true);
+            bool(p,"diagonals",false);integer(p,"radius",6,1,8);integer(p,"max_blocks",16,1,32);integer(p,"cooldown_ticks",20,0,200);bool(p,"sneak_only",true);
         },"vein_mining");
         catalog.add(false,false,fx->{
             scoped(fx);if(!fx.emptyHand()||fx.tier()!=2)throw new IllegalArgumentException("Otherworld harvest requires scoped empty-hand tier 2");
@@ -43,7 +43,7 @@ final class HarvestSchemas {
             if(fx.weapon().isEmpty()&&!fx.emptyHand()||fx.weapon().equals("*"))
             throw new IllegalArgumentException("Radial mining needs a scoped tool or empty hand");
             integer(p,"max_radius",3,1,3);number(p,"hardness_multiplier",3,1,3);
-            bool(p,"grounded_wall_anchor",false);
+            bool(p,"limit_hardness",true);bool(p,"grounded_wall_anchor",false);
             integer(p,"cooldown_ticks",20,0,200);bool(p,"sneak_only",true);
         },"radial_mining");
         catalog.add(true,false,fx->{
