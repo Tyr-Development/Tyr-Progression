@@ -2,9 +2,7 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.foundation.BlindnessOrdealPolicy;
-import io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.monster.Enemy;
@@ -36,8 +34,7 @@ public final class OrdealRuntime {
             ||!Selectors.directFist(p,event.getSource()))return;
         var victim=event.getEntity();
         if(!(victim instanceof Enemy)&&!(victim instanceof AbstractGolem golem&&hostileTo(golem,p)))return;
-        if(victim.isAlliedTo(p)||p.isAlliedTo(victim)
-            ||victim instanceof Mob mob&&TamingRuntime.hasCompanionReceipt(mob))return;
+        if(!MonkTraining.opponent(p,victim))return;
         EffectHandlers.dispatch(p,EffectHandlers.ORDEAL,(h,e,r)->h.kill(p,event,e,r));
     }
     private static boolean complete(ServerPlayer p,BlindnessOrdealPolicy policy){
