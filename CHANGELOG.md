@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6-dev — next TMM test build
+
+- Resonant Palm follows corner-connected ore. Shattering Palm accepts harder eligible blocks and charges their actual hardness. Verified unclassified hostile kills earn one general kill and one third per style. Includes integrated Monk challenge, mining, combat, movement and vision fixes.
+- Gameplay verification remains pending on the next authorized pack build.
+
 ## 0.1.5-dev — authored Paths and challenge progression
 
 - Ship the twelve approved Path trees and their shared progression rules, including Dragon ascensions, cross-Path interactions and data-driven TOML/JSON assembly (PR #170).
