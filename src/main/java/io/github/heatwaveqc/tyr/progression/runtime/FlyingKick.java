@@ -143,7 +143,9 @@ public final class FlyingKick {
         if(selected==null||!clearBelow(p,MechanicalSpec.number(selected.effect().params(),"min_clearance",1,1,4)))return false;
         var level=p.serverLevel();
         var eye=p.getEyePosition();
-        var hit=level.clip(new ClipContext(eye,eye.add(p.getLookAngle().scale(5)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
+        // Block clipping excludes the endpoint. Include the five-block face within collision tolerance.
+        var end=eye.add(p.getLookAngle().normalize().scale(5.0+1e-7));
+        var hit=level.clip(new ClipContext(eye,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         if(hit.getType()!=HitResult.Type.BLOCK)return false;
         var pos=hit.getBlockPos();
         var support=level.getBlockState(pos);
