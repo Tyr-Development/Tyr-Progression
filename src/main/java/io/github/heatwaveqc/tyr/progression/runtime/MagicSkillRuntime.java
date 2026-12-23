@@ -46,7 +46,8 @@ public final class MagicSkillRuntime {
     /** Exact configured damage type only; no item check, no wildcard/tag-wide Tyr bonus.
      * Native equipment modifiers still run in the owning mod's own listener. */
     public static void damage(LivingDamageEvent.Pre event){
-        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||p==event.getEntity())return;
+        var p=OwnedMagicDamage.practitioner(event.getEntity(),event.getSource());
+        if(p==null||p==event.getEntity())return;
         if(!event.getSource().is(net.neoforged.neoforge.common.Tags.DamageTypes.IS_MAGIC))return;
         var key=event.getSource().typeHolder().unwrapKey();
         if(key.isEmpty())return;
