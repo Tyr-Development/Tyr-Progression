@@ -49,18 +49,18 @@ public final class GildedMechanics {
     private static boolean usable(ServerPlayer p){
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);
     }
-    private static boolean owns(ServerPlayer p,String name){
-        return usable(p)&&ActiveEffects.has(p,name);
+    public static boolean fireImmune(ServerPlayer p){
+        return usable(p)&&ActiveEffects.has(p,"fire_immunity");
     }
     public static boolean piglinKin(ServerPlayer p,boolean alarm){
         return usable(p)&&ActiveEffects.type(p,"piglin_kinship").stream()
             .anyMatch(a->!alarm||MechanicalSpec.bool(a.effect().params(),"alarm_protection",true));
     }
     public static void fireDamage(LivingIncomingDamageEvent e){
-        if(e.getEntity() instanceof ServerPlayer p&&e.getSource().is(DamageTypeTags.IS_FIRE)&&owns(p,"fire_immunity"))e.setCanceled(true);
+        if(e.getEntity() instanceof ServerPlayer p&&e.getSource().is(DamageTypeTags.IS_FIRE)&&fireImmune(p))e.setCanceled(true);
     }
     public static void tick(ServerPlayer p){
-        if(p.getRemainingFireTicks()>0&&owns(p,"fire_immunity"))p.setRemainingFireTicks(0);
+        if(p.getRemainingFireTicks()>0&&fireImmune(p))p.setRemainingFireTicks(0);
         if(p.tickCount%20!=0||!usable(p))return;
         var track=ProgressionApi.track(p,"tyr_progression:gilded");
         if(!track.joined()||track.completed("tyr_progression:gilded_lich_challenge")||
