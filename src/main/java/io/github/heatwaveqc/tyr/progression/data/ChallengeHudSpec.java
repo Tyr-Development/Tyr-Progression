@@ -11,6 +11,12 @@ import java.util.*;
 public final class ChallengeHudSpec {
     private ChallengeHudSpec(){}
     public static final int MAX_ROWS=4;
+    /** Path order decides which rows fit. Sort once per accepted reload. */
+    public static Map<String,List<Lane>> catalog(Map<String,List<Lane>> input){
+        var sorted=new TreeMap<String,List<Lane>>();
+        input.forEach((path,lanes)->sorted.put(path,List.copyOf(lanes)));
+        return Collections.unmodifiableMap(sorted);
+    }
     public record Text(String text,String key){
         public Text{
             if(text==null||text.isBlank()||text.length()>240||text.chars().anyMatch(Character::isISOControl)

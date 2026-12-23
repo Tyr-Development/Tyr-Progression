@@ -44,6 +44,7 @@ public record TimedEnrollment(String dimension,int startTime,int endTime,int tic
         return sunriseStartTime>=0&&time>=0&&time<24000&&(sunriseStartTime<=sunriseEndTime
             ?time>=sunriseStartTime&&time<=sunriseEndTime:time>=sunriseStartTime||time<=sunriseEndTime);
     }
+    public boolean inWindow(long time){return acceptsTime(time)||acceptsSunrise(time);}
     /** Positive X faces east (sunrise); negative X faces west (sunset). */
     public int window(long time,double lookX){
         if(!Double.isFinite(lookX))return 0;

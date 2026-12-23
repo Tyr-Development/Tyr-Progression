@@ -1,6 +1,9 @@
 package io.github.heatwaveqc.tyr.progression.runtime.clothing;
 
 import io.github.heatwaveqc.tyr.progression.foundation.TrainingWeight;
+import io.github.heatwaveqc.tyr.library.attribute.OwnedAttributeModifiers;
+import java.util.Map;
+import java.util.WeakHashMap;
 import io.github.heatwaveqc.tyr.progression.runtime.ClothingApi;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,18 +34,24 @@ public final class WeightedClothing {
         return TrainingWeight.loadout(slot(player,EquipmentSlot.HEAD),slot(player,EquipmentSlot.CHEST),
                 slot(player,EquipmentSlot.LEGS),slot(player,EquipmentSlot.FEET));
     }
+    // Armor changes arrive separately. A new player instance, death, revival and
+    // spectator transitions can change eligibility without changing any slot.
+    private static final Map<ServerPlayer,Boolean> ELIGIBLE=new WeakHashMap<>();
+    private static boolean eligible(ServerPlayer player){return player.isAlive()&&!player.isSpectator();}
+    public static void checkEligibility(ServerPlayer player){
+        Boolean prior=ELIGIBLE.get(player);
+        if(prior==null||prior!=eligible(player))reconcile(player);
+    }
     public static void reconcile(ServerPlayer player){
         var instance=player.getAttribute(Attributes.MOVEMENT_SPEED);
         if(instance==null)return;
-        double speed=player.isAlive()&&!player.isSpectator()?equipped(player).speed():0;
-        var previous=instance.getModifier(SPEED);
-        if(previous!=null&&(previous.amount()!=speed||previous.operation()!=AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL||speed==0)){
-            instance.removeModifier(SPEED); previous=null;
-        }
-        if(previous==null&&speed!=0)
-            instance.addTransientModifier(new AttributeModifier(SPEED,speed,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        boolean active=eligible(player);
+        ELIGIBLE.put(player,active);
+        OwnedAttributeModifiers.reconcileTransient(instance,SPEED,active?equipped(player).speed():0,
+            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
     public static void clear(ServerPlayer player){
+        ELIGIBLE.remove(player);
         var instance=player.getAttribute(Attributes.MOVEMENT_SPEED);
         if(instance!=null)instance.removeModifier(SPEED);
     }

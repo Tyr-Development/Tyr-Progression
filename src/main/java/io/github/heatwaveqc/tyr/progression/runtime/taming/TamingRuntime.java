@@ -2,6 +2,9 @@ package io.github.heatwaveqc.tyr.progression.runtime.taming;
 
 import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.library.attribute.OwnedAttributeModifiers;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -70,7 +73,10 @@ public final class TamingRuntime {
             &&mob instanceof Raider;
     }
     private static Optional<TamePolicy.State> state(Mob mob){
-        return !supported(mob)||!hasCompanionReceipt(mob)?Optional.empty():
+        return !hasCompanionReceipt(mob)?Optional.empty():decodeReceipt(mob);
+    }
+    private static Optional<TamePolicy.State> decodeReceipt(Mob mob){
+        return !supported(mob)?Optional.empty():
             TamePolicy.decode(mob.getData(ProgressionAttachments.COMPANION.get()),mob.getUUID());
     }
     private static boolean canAdopt(Mob mob){
@@ -169,8 +175,9 @@ public final class TamingRuntime {
     }
     private static void tick(EntityTickEvent.Pre event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel))return;
-        var s=hasCompanionReceipt(mob)?state(mob).orElse(null):null;
-        if(mob.tickCount%20==0&&(hasCompanionReceipt(mob)||NativeCompanionOwnership.candidate(mob)||
+        boolean receipt=hasCompanionReceipt(mob);
+        var s=receipt?decodeReceipt(mob).orElse(null):null;
+        if(mob.tickCount%20==0&&(receipt||NativeCompanionOwnership.candidate(mob)||
             hasBonusModifier(mob))){
             refreshBonuses(mob,bonusOwner(mob,s),s==null);
         }
@@ -209,14 +216,16 @@ public final class TamingRuntime {
     public static boolean waiting(Mob mob){
         return state(mob).map(TamePolicy.State::waiting).orElse(false);
     }
+    private static final ResourceLocation HEALTH=ResourceLocation.fromNamespaceAndPath("tyr_progression","companion/health");
+    private static final ResourceLocation ARMOR=ResourceLocation.fromNamespaceAndPath("tyr_progression","companion/armor");
+    private static final ResourceLocation SPEED=ResourceLocation.fromNamespaceAndPath("tyr_progression","companion/speed");
+    private static boolean hasModifier(Mob mob,Holder<Attribute> attr,ResourceLocation id){
+        var instance=mob.getAttribute(attr);
+        return instance!=null&&instance.getModifier(id)!=null;
+    }
     private static boolean hasBonusModifier(Mob mob){
-        for(var attr:List.of(Attributes.MAX_HEALTH,Attributes.ARMOR,Attributes.MOVEMENT_SPEED)){
-            var instance=mob.getAttribute(attr);
-            if(instance==null)continue;
-            for(String key:List.of("health","armor","speed"))
-                if(instance.getModifier(ResourceLocation.fromNamespaceAndPath("tyr_progression","companion/"+key))!=null)return true;
-        }
-        return false;
+        return hasModifier(mob,Attributes.MAX_HEALTH,HEALTH)||hasModifier(mob,Attributes.ARMOR,ARMOR)
+            ||hasModifier(mob,Attributes.MOVEMENT_SPEED,SPEED);
     }
     private static boolean matchingBonus(EffectRuntime.Active a,Mob mob,String type,boolean nativeOwned){
         var fx=a.effect();
@@ -235,7 +244,7 @@ public final class TamingRuntime {
     }
     private static boolean sameCompanionOwner(Mob mob,ServerPlayer p){
         if(p.getUUID().equals(NativeCompanionOwnership.ownerId(mob)))return true;
-        return hasCompanionReceipt(mob)&&state(mob).map(s->s.belongsTo(p.getUUID())).orElse(false);
+        return state(mob).map(s->s.belongsTo(p.getUUID())).orElse(false);
     }
     private static void damageBonus(LivingIncomingDamageEvent event,Mob mob,ServerPlayer p,boolean nativeOwned){
         if(!eligibleBonusOwner(p)||event.isCanceled()||event.getAmount()<=0)return;
@@ -260,18 +269,14 @@ public final class TamingRuntime {
         event.setAmount((float)io.github.heatwaveqc.tyr.progression.foundation.CompanionBonusPolicy.damage(
             event.getAmount(),base,hitRate,baseRate));
     }
-    private static void modifier(Mob mob,net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,String key,double value,AttributeModifier.Operation op){
-        var instance=mob.getAttribute(attr);if(instance==null)return;
-        var id=ResourceLocation.fromNamespaceAndPath("tyr_progression","companion/"+key);
-        var old=instance.getModifier(id);
-        if(old!=null&&old.amount()==value&&old.operation()==op)return;
-        if(old!=null)instance.removeModifier(id);
-        if(value>0)instance.addTransientModifier(new AttributeModifier(id,value,op));
+    private static void modifier(Mob mob,Holder<Attribute> attr,ResourceLocation id,double value,AttributeModifier.Operation op){
+        var instance=mob.getAttribute(attr);
+        if(instance!=null)OwnedAttributeModifiers.reconcileTransient(instance,id,value>0?value:0,op);
     }
     private static void refreshBonuses(Mob mob,ServerPlayer p,boolean nativeOwned){
-        modifier(mob,Attributes.MAX_HEALTH,"health",bonus(p,mob,"companion_health",2,nativeOwned),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        modifier(mob,Attributes.ARMOR,"armor",bonus(p,mob,"companion_armor",20,nativeOwned),AttributeModifier.Operation.ADD_VALUE);
-        modifier(mob,Attributes.MOVEMENT_SPEED,"speed",bonus(p,mob,"companion_speed",1,nativeOwned),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modifier(mob,Attributes.MAX_HEALTH,HEALTH,bonus(p,mob,"companion_health",2,nativeOwned),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modifier(mob,Attributes.ARMOR,ARMOR,bonus(p,mob,"companion_armor",20,nativeOwned),AttributeModifier.Operation.ADD_VALUE);
+        modifier(mob,Attributes.MOVEMENT_SPEED,SPEED,bonus(p,mob,"companion_speed",1,nativeOwned),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if(mob.getHealth()>mob.getMaxHealth())mob.setHealth(mob.getMaxHealth());
         double heal=bonus(p,mob,"companion_regeneration",20,nativeOwned);
         if(heal>0&&mob.isAlive()&&mob.getHealth()<mob.getMaxHealth())mob.heal((float)heal);

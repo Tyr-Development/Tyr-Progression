@@ -108,7 +108,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 generated.put(path,Map.copyOf(copied));
             });
             generatedTrials=Map.copyOf(generated);
-            challengeHuds=freezeLists(challengeHuds);heightFallTrials=freezeLists(heightFallTrials);observedTrials=freezeLists(observedTrials);
+            challengeHuds=ChallengeHudSpec.catalog(challengeHuds);heightFallTrials=freezeLists(heightFallTrials);observedTrials=freezeLists(observedTrials);
             expirationTargets=Set.copyOf(expirationTargets);
         }
         static Content empty(){return new Content(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of());}

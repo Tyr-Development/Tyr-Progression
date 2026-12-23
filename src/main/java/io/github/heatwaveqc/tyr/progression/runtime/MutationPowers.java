@@ -12,7 +12,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.*;
 
 /** Shared native-query, attribute and periodic bridge for permanent buffs from any authorized source. */
@@ -38,33 +37,37 @@ public final class MutationPowers {
         if(amp<0||actual!=null&&actual.getAmplifier()>=amp)return actual;
         return new MobEffectInstance(effect,240,amp,true,false,false);
     }
-    public static void preTick(PlayerTickEvent.Pre event){
-        if(event.getEntity() instanceof ServerPlayer p){
-            reconcile(p);
-            int regen=amplifier(p,MobEffects.REGENERATION);
-            var nativeRegen=p.getActiveEffectsMap().get(MobEffects.REGENERATION);
-            if(regen>=0&&!FeignDeath.active(p)&&(nativeRegen==null||nativeRegen.getAmplifier()<regen)
-                &&p.tickCount%MutationPowerPolicy.regenerationInterval(regen)==0&&p.getHealth()<p.getMaxHealth())
-                p.heal(1.0F);
-            // Opted-in effects use the native periodic callback without adding a
-            // status instance. Ordinary temporary versions own their own ticks;
-            // no double application from the generic callback.
-            for(var entry:PermanentBuffs.active(p).entrySet()){
-                if(entry.getKey().equals("minecraft:regeneration"))continue;
-                var holder=BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(entry.getKey())).orElse(null);
-                if(holder==null||p.getActiveEffectsMap().containsKey(holder))continue;
-                var effect=holder.value();int amp=entry.getValue();
-                if(effect.shouldApplyEffectTickThisTick(p.tickCount,amp))effect.applyEffectTick(p,amp);
-            }
+    static void preTick(ServerPlayer p){
+        if(!project(p))return;
+        // Attribute changes can affect eligibility. Resolve once after projection
+        // for both regeneration and the other periodic callbacks.
+        var periodic=PermanentBuffs.active(p);
+        int regen=periodic.getOrDefault("minecraft:regeneration",-1);
+        var nativeRegen=p.getActiveEffectsMap().get(MobEffects.REGENERATION);
+        if(regen>=0&&!FeignDeath.active(p)&&(nativeRegen==null||nativeRegen.getAmplifier()<regen)
+            &&p.tickCount%MutationPowerPolicy.regenerationInterval(regen)==0&&p.getHealth()<p.getMaxHealth()){
+            p.heal(1.0F);
+            periodic=PermanentBuffs.active(p); // A heal event can change the live effects.
+        }
+        // Opted-in effects use the native periodic callback without adding a
+        // status instance. Ordinary temporary versions own their own ticks;
+        // no double application from the generic callback.
+        for(var entry:periodic.entrySet()){
+            if(entry.getKey().equals("minecraft:regeneration"))continue;
+            var holder=BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(entry.getKey())).orElse(null);
+            if(holder==null||p.getActiveEffectsMap().containsKey(holder))continue;
+            var effect=holder.value();int amp=entry.getValue();
+            if(effect.shouldApplyEffectTickThisTick(p.tickCount,amp))effect.applyEffectTick(p,amp);
         }
     }
     public static void login(PlayerEvent.PlayerLoggedInEvent event){
         if(event.getEntity() instanceof ServerPlayer p)reconcile(p);
     }
-    public static void reconcile(ServerPlayer p){
+    public static void reconcile(ServerPlayer p){project(p);}
+    private static boolean project(ServerPlayer p){
         var active=PermanentBuffs.active(p);
         Set<Key> previous=APPLIED.getOrDefault(p,Set.of());
-        if(active.isEmpty()&&previous.isEmpty()&&!INVISIBLE.contains(p))return;
+        if(active.isEmpty()&&previous.isEmpty()&&!INVISIBLE.contains(p))return false;
         Set<Key> desired=new HashSet<>();
         for(var entry:active.entrySet()){
             String id=entry.getKey();int amp=entry.getValue();
@@ -98,6 +101,7 @@ public final class MutationPowers {
             if(!p.isInvisible()){p.setInvisible(true);INVISIBLE.add(p);}
         }else if(INVISIBLE.remove(p)&&!p.getActiveEffectsMap().containsKey(MobEffects.INVISIBILITY))p.setInvisible(false);
         if(!previous.isEmpty()&&p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
+        return true;
     }
     public static void forget(ServerPlayer p){
         for(var key:APPLIED.getOrDefault(p,Set.of())){

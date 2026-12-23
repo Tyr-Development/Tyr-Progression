@@ -73,8 +73,13 @@ public final class GrowthEffects {
         return crop==Blocks.WHEAT||crop==Blocks.CARROTS||crop==Blocks.POTATOES||crop==Blocks.BEETROOTS;
     }
     public static void finish(ServerTickEvent.Post event){
-        var crops=new HashMap<>(CROPS);CROPS.clear();AMBIGUOUS.clear();
-        for(var e:crops.entrySet())finishCrop(event,e.getKey(),e.getValue());
+        // Two uses can leave only an ambiguity marker. Never carry it into the next tick.
+        AMBIGUOUS.clear();
+        if(!CROPS.isEmpty()){
+            var crops=new HashMap<>(CROPS);CROPS.clear();
+            for(var e:crops.entrySet())finishCrop(event,e.getKey(),e.getValue());
+        }
+        if(BREEDS.isEmpty())return;
         var breeds=new ArrayList<>(BREEDS);BREEDS.clear();
         Set<UUID> done=new HashSet<>();
         for(var b:breeds)finishBreed(event,b,done);

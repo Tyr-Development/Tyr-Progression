@@ -31,7 +31,7 @@ public final class ChallengeHudRuntime {
         if(catalog.isEmpty()&&!LAST.containsKey(p.getUUID()))return;
         var rows=new ArrayList<ChallengeHudSpec.Row>();
         if(p.isAlive()&&!p.isSpectator()&&!p.isCreative()&&!NewbieMode.isNewbie(p)){
-            for(var entry:new TreeMap<>(catalog).entrySet()){
+            for(var entry:catalog.entrySet()){
                 var path=PathRegistry.get(entry.getKey());
                 if(path==null||!PathRegistry.eligible(p,path.id()))continue;
                 var track=ProgressionApi.track(p,path.id());

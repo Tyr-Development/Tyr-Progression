@@ -4,7 +4,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.core.Signal;
 import net.minecraft.server.level.ServerPlayer;
-import io.github.heatwaveqc.tyr.progression.runtime.Enrollment;
+import io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing;
 import io.github.heatwaveqc.tyr.progression.network.AbilityNetwork;
 import io.github.heatwaveqc.tyr.progression.network.ProgressionMenuNetwork;
 import net.neoforged.neoforge.common.NeoForge;
@@ -70,7 +70,6 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(UtilityEffects::immunity);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, UtilityEffects::expired);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,ElixirRuntime::applicable);
-        NeoForge.EVENT_BUS.addListener(ElixirRuntime::playerTick);
         NeoForge.EVENT_BUS.addListener(ElixirRuntime::login);
         NeoForge.EVENT_BUS.addListener(UtilityEffects::crafted);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::useTick);
@@ -106,7 +105,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
         NeoForge.EVENT_BUS.addListener(SoulHarvestRuntime::playerTick);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,SoulHarvestRuntime::arthana);
-        NeoForge.EVENT_BUS.addListener(MutationPowers::preTick);
+        NeoForge.EVENT_BUS.addListener(ProgressionEvents::beforeTick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::login);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,AttributeRuntime::login);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::logout);
@@ -245,12 +244,14 @@ public final class ProgressionEvents {
     private static void equipmentChange(LivingEquipmentChangeEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             EffectHandlers.equipmentChange(player,event);
-            io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.reconcile(player);
             // Refresh conditional modifiers at the equipment boundary, not on durability changes.
             boolean changed=switch(event.getSlot()){
                 case OFFHAND -> ClothingApi.suspendsMonk(event.getFrom())!=ClothingApi.suspendsMonk(event.getTo());
                 case MAINHAND -> event.getFrom().getItem()!=event.getTo().getItem();
-                case HEAD,CHEST,LEGS,FEET -> ClothingApi.blocksUnarmored(event.getFrom())!=ClothingApi.blocksUnarmored(event.getTo());
+                case HEAD,CHEST,LEGS,FEET -> {
+                    WeightedClothing.reconcile(player);
+                    yield ClothingApi.blocksUnarmored(event.getFrom())!=ClothingApi.blocksUnarmored(event.getTo());
+                }
                 default -> false;
             };
             if(changed){
@@ -318,6 +319,15 @@ public final class ProgressionEvents {
         if (event.getEntity() instanceof ServerPlayer player)
             EffectHandlers.harvest(player,event);
     }
+    // Normal priority, after the separate highest-priority equipment exclusions.
+    private static void beforeTick(PlayerTickEvent.Pre event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            AttackIdleDefense.startIfEligible(player);
+            FeignDeath.tick(player);
+            ElixirRuntime.track(player);
+            MutationPowers.preTick(player);
+        }
+    }
     private static void tick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (player.tickCount % 10 == 0) { SkillActivation.reconcile(player); AttributeRuntime.reconcile(player); }
@@ -335,7 +345,7 @@ public final class ProgressionEvents {
             EffectHandlers.tick(player);
             AreaRuntime.tick(player);
             MiningUtilities.tick(player);
-            io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.reconcile(player);
+            WeightedClothing.checkEligibility(player);
             VerifiedMiningXp.tick(player);
             VerifiedSprintingXp.tick(player);
             MonkTraining.tick(player);
@@ -410,7 +420,7 @@ public final class ProgressionEvents {
     }
     private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.clear(player);
+            WeightedClothing.clear(player);
             AttributeRuntime.logout(player);
             MutationPowers.forget(player);
             PassivePowers.forget(player);

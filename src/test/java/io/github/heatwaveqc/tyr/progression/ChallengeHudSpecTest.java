@@ -22,6 +22,22 @@ class ChallengeHudSpecTest {
         {"id":"test:hidden","criteria":[{"event":"external","target":"test:hidden"}]}
        ]}
       """;
+    @Test void reloadFreezesPathOrderAndKeepsAuthoredLaneOrder(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var lanes=new java.util.ArrayList<>(ChallengeHudSpec.parse(raw,TestPaths.read("test:path",raw)));
+        var input=new java.util.LinkedHashMap<String,List<ChallengeHudSpec.Lane>>();
+        input.put("test:z",lanes);
+        input.put("test:a",List.of());
+        var catalog=ChallengeHudSpec.catalog(input);
+        assertEquals(List.of("test:a","test:z"),List.copyOf(catalog.keySet()));
+        assertEquals(lanes,catalog.get("test:z"));
+        lanes.clear();
+        input.clear();
+        assertEquals(2,catalog.get("test:z").size());
+        assertThrows(UnsupportedOperationException.class,catalog::clear);
+        assertThrows(UnsupportedOperationException.class,catalog.get("test:z")::clear);
+        assertTrue(ChallengeHudSpec.catalog(input).isEmpty());
+    }
     @Test void currentObjectiveAndParallelLaneAdvanceAndDisappear(){
         var raw=JsonParser.parseString(JSON).getAsJsonObject();
         var path=TestPaths.read("test:path",raw);

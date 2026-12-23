@@ -69,6 +69,7 @@ final class VowProviders {
     }
 
     private static void finish(ServerTickEvent.Post e) {
+        if (CLAIMS.isEmpty()) return;
         for (var p : java.util.List.copyOf(CLAIMS.keySet())) commit(p);
     }
 

@@ -24,6 +24,14 @@ class TimedEnrollmentSunriseTest {
         assertEquals(1,dual.window(12500,-0.8));assertEquals(old.completionEvent(),dual.completionEvent());
         assertEquals(0,dual.window(6000,0.8));
     }
+    @Test void earlyTimeGateCoversBothDirectionsForTheEntireDay(){
+        for(var ritual:java.util.List.of(parse(OLD),parse(sunrise()))){
+            for(long time=0;time<24000;time++){
+                boolean possible=ritual.window(time,-1)!=0||ritual.window(time,1)!=0;
+                assertEquals(possible,ritual.inWindow(time));
+            }
+        }
+    }
     @Test void interruptedOrDifferentWindowResetsCounter(){
         assertEquals(200,TimedEnrollment.nextTicks(2,199,2,true));
         assertEquals(0,TimedEnrollment.nextTicks(2,199,2,false));
