@@ -39,16 +39,17 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         Map<String,String> enrollmentModes,Map<String,PotionEnrollmentTrigger> potionTriggers,
         Map<GateKey,Condition<ServerPlayer>> gates,Map<GateKey,ActivationSpec> activations,
         Map<GateKey,Condition<ServerPlayer>> purchaseGates,Map<GateKey,RankPurchaseGate> rankPurchaseGates,
-        Map<GateKey,List<Condition<ServerPlayer>>> liveRankGates){
+        Map<GateKey,List<Condition<ServerPlayer>>> liveRankGates,List<EffectIndex.PathEffects> attackPreviews){
         public Access{
             Objects.requireNonNull(compatibility);Objects.requireNonNull(nativeCompatibility);
             enrollmentModes=Map.copyOf(enrollmentModes);potionTriggers=Map.copyOf(potionTriggers);
             gates=Map.copyOf(gates);activations=Map.copyOf(activations);
             purchaseGates=Map.copyOf(purchaseGates);rankPurchaseGates=Map.copyOf(rankPurchaseGates);
             liveRankGates=freezeLists(liveRankGates);
+            attackPreviews=List.copyOf(attackPreviews);
         }
         static Access empty(){return new Access(IdentityRules.EMPTY,new PathCompatibility.Rules(Map.of(),Map.of()),
-            NativePhysiologyGateway.withApprovedPairData(Map.of()),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of());}
+            NativePhysiologyGateway.withApprovedPairData(Map.of()),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),List.of());}
         private boolean test(ServerPlayer player,GateKey key){
             var condition=gates.get(key);return condition!=null&&condition.test(player);
         }
@@ -335,6 +336,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         Map<String,FoodRite> rites=new HashMap<>();
         Map<String,EntityOfferingSpec> offerings=new HashMap<>();
         Map<String,MasteryCompletion> completions=new HashMap<>();
+        var attackPreviews=new java.util.ArrayList<EffectIndex.PathEffects>();
         Map<GateKey,Condition<ServerPlayer>> nextGates=new HashMap<>();
         Map<GateKey,ActivationSpec> nextActivations=new HashMap<>();
         Map<GateKey,Condition<ServerPlayer>> nextPurchase=new HashMap<>();
@@ -427,6 +429,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 }
                 var timer=TimedEnrollment.parse(raw);
                 if(timer!=null)timed.put(path.id(),timer);
+                var previews=new java.util.ArrayList<EffectIndex.Candidate>();
                 Map<GateKey,Condition<ServerPlayer>> localGates=new HashMap<>();
                 localGates.put(new GateKey(path.id(),"",-1),Eligibility.parse(raw.get("eligibility")));
                 if(raw.has("entry_when"))localGates.put(GateKey.entry(path.id()),Eligibility.parse(raw.get("entry_when")));
@@ -445,7 +448,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                         for(var node:skill.getAsJsonArray("live_rank_when"))schedule.add(Eligibility.parse(node));
                         nextLiveRanks.put(new GateKey(path.id(),skillId,-1),List.copyOf(schedule));
                     }
-                    var rankGates=RankPurchaseGate.read(skill,path.skill(skillId).maxRank());
+                    var definition=path.skill(skillId);
+                    var rankGates=RankPurchaseGate.read(skill,definition.maxRank());
                     for(int i=0;i<rankGates.size();i++)
                         nextRankPurchase.put(new GateKey(path.id(),skillId,i),rankGates.get(i));
                     var activation=ActivationSpec.read(skill);
@@ -453,11 +457,15 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                     localGates.put(new GateKey(path.id(),skillId,-1),Eligibility.parse(skill.get("eligibility")));
                     if(skill.has("effects")) {
                         int index=0;
-                        for(var fx:skill.getAsJsonArray("effects"))
-                            localGates.put(new GateKey(path.id(),skillId,index++),
-                                    Eligibility.parse(fx.getAsJsonObject().get("when")));
+                        for(var fx:skill.getAsJsonArray("effects")){
+                            var when=fx.getAsJsonObject().get("when");
+                            localGates.put(new GateKey(path.id(),skillId,index),Eligibility.parse(when));
+                            var preview=PathJson.attackPreview(definition,index++,when);
+                            if(preview!=null)previews.add(preview);
+                        }
                     }
                 }
+                if(!previews.isEmpty())attackPreviews.add(new EffectIndex.PathEffects(path,previews));
                 nextGates.putAll(localGates);
                 var permittedForms = NativeCompatibilityDeclarations.read(raw);
                 if (!permittedForms.isEmpty()) nativePairs.put(path.id(), permittedForms);
@@ -498,7 +506,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             identities=IdentityRules.read(com.google.gson.JsonParser.parseReader(input).getAsJsonObject());
         } catch(java.io.IOException ex){throw new IllegalArgumentException("Missing "+matrix,ex);}
         var access=new Access(identities,nextCompatibility,NativePhysiologyGateway.withApprovedPairData(nativePairs),
-            modes,triggers,nextGates,nextActivations,nextPurchase,nextRankPurchase,nextLiveRanks);
+            modes,triggers,nextGates,nextActivations,nextPurchase,nextRankPurchase,nextLiveRanks,attackPreviews);
         var economyConfig=new Economy(config,economy,newTraining,xpPolicies,newEconomyGates,newSourceGates);
         var content=new Content(mutations,timed,rites,offerings,completions,nextCriterionGrants,nextPresentation,
             nextGenerated,nextHuds,nextFalls,nextObserved,expirationTargets(next,systems));

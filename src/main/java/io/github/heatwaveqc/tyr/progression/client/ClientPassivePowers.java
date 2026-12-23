@@ -8,7 +8,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import io.github.heatwaveqc.tyr.progression.network.PassivePowerNetwork.Palm;
 import io.github.heatwaveqc.tyr.progression.runtime.Selectors;
+import io.github.heatwaveqc.tyr.progression.network.PassivePowerNetwork.Snapshot;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.neoforged.neoforge.client.event.AddAttributeTooltipsEvent;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -93,9 +99,19 @@ public final class ClientPassivePowers {
             level.destroyBlockProgress(Integer.MIN_VALUE+i,selection.blocks().get(i),next);
     }
 
-    public static void accept(String dimension, String encoded,String mutations,String mining) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        ClientPowerSnapshot.accept(player, dimension, encoded,mutations,mining);
+    public static void accept(Snapshot snapshot) {
+        ClientPowerSnapshot.accept(Minecraft.getInstance().player, snapshot.dimension(), snapshot.active(),
+            snapshot.mutations(), snapshot.mining(), snapshot.attackPreviews());
+    }
+
+    @SubscribeEvent public static void attackTooltip(AddAttributeTooltipsEvent event) {
+        if (!event.shouldShow()) return;
+        double amount = ClientPowerSnapshot.attackBonus(event.getContext().player(),
+            BuiltInRegistries.ITEM.getKey(event.getStack().getItem()));
+        if (amount == 0) return;
+        String value = (amount > 0 ? "+" : "") + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(amount);
+        event.addTooltipLines(Component.translatable("tyr_progression.tooltip.mainhand_damage", value)
+            .withStyle(amount > 0 ? ChatFormatting.BLUE : ChatFormatting.RED));
     }
 
     @SubscribeEvent public static void breakSpeed(net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed event){

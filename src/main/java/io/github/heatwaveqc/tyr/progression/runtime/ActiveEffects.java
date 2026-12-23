@@ -7,7 +7,9 @@ import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
 import io.github.heatwaveqc.tyr.progression.foundation.EffectResolution;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,9 +33,22 @@ public final class ActiveEffects {
         return resolve(player,PathRegistry.snapshot(),EffectIndex.build(paths,type->null).all());
     }
     private static List<EffectRuntime.Active> resolve(ServerPlayer p,PathRegistry.Snapshot snapshot,List<EffectIndex.PathEffects> groups){
-        return EffectResolution.resolve(groups,new PlayerState(p,snapshot),EffectRuntime.Active::new);
+        return EffectResolution.resolve(groups,new PlayerState(p,snapshot,false),EffectRuntime.Active::new);
     }
-    private record PlayerState(ServerPlayer player,PathRegistry.Snapshot snapshot) implements EffectResolution.Live{
+    /** Owner-only, flat Path damage for each eligible item, independent of what is currently held. */
+    static Map<ResourceLocation,Double> attackPreviews(ServerPlayer player){
+        var snapshot=PathRegistry.snapshot();
+        var active=EffectResolution.resolve(snapshot.access().attackPreviews(),
+            new PlayerState(player,snapshot,true),EffectRuntime.Active::new);
+        if(active.isEmpty())return Map.of();
+        var bonuses=new HashMap<ResourceLocation,Double>();
+        snapshot.capabilities().dispatchLocated(EffectHandlers.ATTRIBUTE_PROJECTION,active,(handler,a)->{
+            var contribution=handler.attributeContribution(a.id(),a.rank());
+            bonuses.merge(ResourceLocation.parse(a.id()),contribution.amount(),Double::sum);
+        });
+        return Map.copyOf(bonuses);
+    }
+    private record PlayerState(ServerPlayer player,PathRegistry.Snapshot snapshot,boolean preview) implements EffectResolution.Live{
         public Track track(String path){return ProgressionApi.track(player,path,snapshot);}
         public boolean pathEligible(String path){return snapshot.access().eligible(player,path);}
         public boolean powersSuspended(String path){return ClothingApi.powersSuspended(player,path);}
@@ -48,7 +63,11 @@ public final class ActiveEffects {
         }
         public boolean hasActivation(String path,String skill){return snapshot.access().activation(path,skill)!=null;}
         public boolean activationActive(String path,String skill){return SkillActivation.active(player,path,skill,snapshot);}
-        public boolean effectEligible(String path,String skill,int index){return snapshot.access().effectEligible(player,path,skill,index);}
+        public boolean effectEligible(String path,String skill,int index){
+            // Only the indexed item check moves to hover. All Path and skill gates still apply.
+            return preview ? snapshot.access().skillEligible(player,path,skill)
+                           : snapshot.access().effectEligible(player,path,skill,index);
+        }
         public boolean sprinting(){return player.isSprinting();}
         public boolean sneaking(){return player.isCrouching();}
         public boolean emptyHand(){return player.getMainHandItem().isEmpty();}

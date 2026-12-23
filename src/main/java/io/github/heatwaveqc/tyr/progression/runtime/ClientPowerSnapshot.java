@@ -5,6 +5,7 @@ import io.github.heatwaveqc.tyr.progression.core.PassivePowerLease;
 import java.lang.ref.WeakReference;
 import java.util.Set;
 import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
 import io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -22,10 +23,12 @@ public final class ClientPowerSnapshot {
     private static Set<String> active = Set.of();
     private static Map<String,Integer> mutations=Map.of();
     private static java.util.List<io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule> mining=java.util.List.of();
+    private static Map<ResourceLocation,Double> attackPreviews=Map.of();
     private static int receivedAt = -1;
     private static String dimension = "";
 
-    public static void accept(LivingEntity player, String incomingDimension, String encoded,String mutationData,String miningData) {
+    public static void accept(LivingEntity player, String incomingDimension, String encoded,String mutationData,String miningData,
+                              Map<ResourceLocation,Double> previews) {
         if (player == null || !player.level().isClientSide()
                 || !player.level().dimension().location().toString().equals(incomingDimension)) {
             clear(); return;
@@ -36,6 +39,7 @@ public final class ClientPowerSnapshot {
         owner = new WeakReference<>(player);
         dimension = incomingDimension;
         active = parsed;
+        attackPreviews = previews;
         receivedAt = player.tickCount;
     }
 
@@ -43,6 +47,9 @@ public final class ClientPowerSnapshot {
     public static boolean active(LivingEntity player, String id) {return valid(player)&&active.contains(id);}
     public static int mutation(LivingEntity player,String id){return valid(player)?mutations.getOrDefault(id,-1):-1;}
     public static java.util.List<io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule> mining(LivingEntity player){return valid(player)&&PassivePowerLease.valid(receivedAt, player.tickCount)?mining:java.util.List.of();}
+    public static double attackBonus(LivingEntity player, ResourceLocation item){
+        return valid(player) ? attackPreviews.getOrDefault(item,0.0) : 0;
+    }
     private static boolean valid(LivingEntity player){
         return player != null && player.level().isClientSide()
                 && owner.get() == player
@@ -55,6 +62,7 @@ public final class ClientPowerSnapshot {
         owner = new WeakReference<>(null);
         active = Set.of();
         mutations=Map.of();
+        attackPreviews=Map.of();
         mining=java.util.List.of();
         dimension = "";
         receivedAt = -1;

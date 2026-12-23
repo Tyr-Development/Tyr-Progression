@@ -11,7 +11,6 @@ public final class AdminStateRefresh {
         SkillActivation.reconcile(player);
         EffectRuntime.reconcile(player);
         MutationPowers.reconcile(player);
-        PassivePowers.reconcile(player,true);
         VirtualElytra.reconcile(player,true);
         VisionRuntime.reconcile(player,true);
         io.github.heatwaveqc.tyr.progression.runtime.resources.PathResources.adminRefresh(player);

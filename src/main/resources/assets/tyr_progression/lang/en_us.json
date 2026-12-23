@@ -1,4 +1,5 @@
 {
+  "tyr_progression.tooltip.mainhand_damage": "%s Attack Damage from Path when in main hand",
   "itemGroup.tyr_progression.items": "Tyr Progression",
   "advancements.apotheosis.progression.frontier.criteria.tmm_graduated": "Graduate from Newbie",
   "advancements.apotheosis.progression.frontier.criteria.tyr_progression_monk_mastery": "Complete the Monk's Frontier offering",
