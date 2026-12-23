@@ -41,26 +41,26 @@ public final class TooltipMilestonesRuntime {
         NeoForge.EVENT_BUS.addListener(TooltipMilestonesRuntime::logout);
     }
 
-    private static boolean contains(Container inventory, ResourceLocation itemId) {
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if (!stack.isEmpty() && itemId.equals(BuiltInRegistries.ITEM.getKey(stack.getItem())))
-                return true;
-        }
-        return false;
+    private static TooltipMilestones discover(TooltipMilestones state, ItemStack stack) {
+        if (stack.isEmpty()) return state;
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return state.discover(STONE.equals(id), REPLICA.equals(id));
     }
 
-    private static boolean owns(ServerPlayer player, ResourceLocation itemId) {
-        // Includes main slots, armor and offhand; existing Ender Chest inventories
-        // count as previously acquired, even when a save predates this feature.
-        return contains(player.getInventory(), itemId)
-            || contains(player.getEnderChestInventory(), itemId);
+    private static TooltipMilestones discover(TooltipMilestones state, Container inventory) {
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (state.projecte() && state.replication()) break;
+            state = discover(state, inventory.getItem(slot));
+        }
+        return state;
     }
 
     /** Called only by server hooks. Unlocked bits can never be unset. */
     public static void reconcile(ServerPlayer player, boolean force) {
         TooltipMilestones prior = player.getData(ProgressionAttachments.TOOLTIP_MILESTONES.get());
-        TooltipMilestones next = prior.discover(owns(player, STONE), owns(player, REPLICA));
+        // Include offhand, armor and pre-existing Ender Chest contents in migrated saves.
+        TooltipMilestones next = discover(prior, player.getInventory());
+        next = discover(next, player.getEnderChestInventory());
         if (next != prior) player.setData(ProgressionAttachments.TOOLTIP_MILESTONES.get(), next);
         // Persist the pending receipt before invoking an optional native API.
         // Retry at most once per second or on login/respawn/dimension changes.
@@ -94,13 +94,8 @@ public final class TooltipMilestonesRuntime {
 
     private static void crafted(PlayerEvent.ItemCraftedEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        ItemStack result = event.getCrafting();
-        if (result.isEmpty()) return;
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(result.getItem());
-        boolean stone = STONE.equals(id), replica = REPLICA.equals(id);
-        if (!stone && !replica) return;
         TooltipMilestones prior = player.getData(ProgressionAttachments.TOOLTIP_MILESTONES.get());
-        TooltipMilestones next = prior.discover(stone, replica);
+        TooltipMilestones next = discover(prior, event.getCrafting());
         if (next == prior) return;
         player.setData(ProgressionAttachments.TOOLTIP_MILESTONES.get(), next);
         next = deliverCovalence(player, next);
