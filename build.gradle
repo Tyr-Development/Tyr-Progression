@@ -53,7 +53,7 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
         mod_license: mod_license, neo_version: neo_version,
         minecraft_version_range: minecraft_version_range, loader_version_range: loader_version_range,
         library_dependency: metadataLibraryLock.status == 'verified' ?
-            "[[dependencies.${mod_id}]]\nmodId=\"tyr_library\"\ntype=\"required\"\nversionRange=\"[${metadataLibraryLock.version}]\"\nordering=\"AFTER\"\nside=\"BOTH\"\n" : ""
+            "[[dependencies.${mod_id}]]\nmodId=\"tyr_library\"\ntype=\"required\"\nversionRange=\"[${metadataLibraryLock.version},)\"\nordering=\"AFTER\"\nside=\"BOTH\"\n" : ""
     ]
     inputs.properties properties
     expand properties

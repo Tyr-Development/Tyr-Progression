@@ -33,6 +33,17 @@ class LibraryLockTest(unittest.TestCase):
             "jar_url": base+jar.name, "manifest_url": base+manifest.name,
             "jar_sha256": lib.digest(jar), "manifest_sha256": lib.digest(manifest), "jar_bytes": jar.stat().st_size})
         return jar, manifest
+    def test_library_runtime_minimum(self):
+        check = lib.verify_library_dependency
+        dep = {"modId": "tyr_library", "type": "required", "side": "BOTH",
+               "ordering": "AFTER", "versionRange": "[0.2.1,)"}
+        check([dep], "0.2.1")
+        for deps in ([], [dep, dep], [dict(dep, type="optional")], [dict(dep, side="CLIENT")],
+                     [dict(dep, ordering="NONE")], [dict(dep, versionRange="[0.2.1]")],
+                     [dict(dep, versionRange="[0.2.0,)")], [dict(dep, versionRange="[0.3.0,)")]):
+            with self.subTest(deps=deps), self.assertRaises(ValueError):
+                check(deps, "0.2.1")
+
     def test_pending_is_not_distributable(self):
         lock = self.read()
         with self.assertRaises(ValueError):

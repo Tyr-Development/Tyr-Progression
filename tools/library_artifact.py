@@ -80,6 +80,14 @@ def fetch(lock, dest):
         jar.replace(dest / jar.name)
         manifest.replace(dest / manifest.name)
 
+def verify_library_dependency(dependencies, version):
+    library = [dep for dep in dependencies if dep["modId"] == MOD]
+    if (len(library) != 1 or library[0].get("type") != "required"
+            or library[0].get("side") != "BOTH" or library[0].get("ordering") != "AFTER"
+            or library[0].get("versionRange") != f"[{version},)"):
+        raise ValueError(f"Expected one required Tyr Library dependency [{version},) on both sides")
+
+
 def verify_archive(lock, archive):
     require(lock["status"] == "verified", "No artifact without verified published Library")
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
@@ -89,8 +97,7 @@ def verify_archive(lock, archive):
         require(len(names) == len(set(names)) and z.testzip() is None, "Duplicate entries or corrupt Progression archive")
         m = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
         require(len(m["mods"]) == 1 and m["mods"][0]["modId"] == "tyr_progression" and m["mods"][0]["version"] == props["mod_version"], "Wrong Progression identity")
-        deps = [d for d in m["dependencies"]["tyr_progression"] if d["modId"] == MOD]
-        require(len(deps) == 1 and deps[0]["type"] == "required" and deps[0]["side"] == "BOTH" and deps[0]["versionRange"] == "[" + lock["version"] + "]", "Missing exact native Library dependency")
+        verify_library_dependency(m["dependencies"]["tyr_progression"], lock["version"])
         allowed = ("io/github/heatwaveqc/tyr/progression/", "io/github/heatwaveqc/tmm/transformations/")
         require(all(n.startswith(allowed) for n in names if n.endswith(".class")), "Unexpected bundled dependency classes")
         require(not any(n.lower().endswith(".jar") or n.startswith(("design/", "compat/", "META-INF/jarjar/")) for n in names), "Bundled JAR or archived donor content")
