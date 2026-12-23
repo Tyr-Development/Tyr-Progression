@@ -40,15 +40,18 @@ public final class EquipmentExclusion {
         return ids==null?List.of():ids;
     }
     private static Set<String> owned(ServerPlayer p){
-        var ids=new HashSet<String>();
+        Set<String> ids=null;
         var snapshot=PathRegistry.snapshot();
         for(var group:snapshot.effectIndex().type(TYPE)){
             var track=ProgressionApi.track(p,group.path().id(),snapshot);
             if(!track.joined())continue;
             for(var candidate:group.effects())
-                if(track.skillRank(candidate.skill().id())>0)ids.add(candidate.effect().selector());
+                if(track.skillRank(candidate.skill().id())>0){
+                    if(ids==null)ids=new HashSet<>();
+                    ids.add(candidate.effect().selector());
+                }
         }
-        return ids;
+        return ids==null?Set.of():ids;
     }
     private static boolean matches(Collection<String> ids,ItemStack stack){
         if(stack.isEmpty())return false;

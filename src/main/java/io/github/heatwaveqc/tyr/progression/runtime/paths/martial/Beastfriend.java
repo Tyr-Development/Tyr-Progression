@@ -330,6 +330,7 @@ final class Beastfriend {
     }
 
     private static void commit(ServerTickEvent.Post e) {
+        if (BIRTHS.isEmpty() && FEEDS.isEmpty()) return;
         for (var b : BIRTHS.values()) {
             if (!b.child.isAddedToLevel() || !b.child.isAlive() || !eligible(b.p)) continue;
             b.child.getPersistentData().putUUID(BEAST + "/breeder", b.p.getUUID());
@@ -339,6 +340,7 @@ final class Beastfriend {
                 if (parent.getAge() > 0) parent.setAge(Math.round(parent.getAge() * (1 - .1f * rank)));
         }
         BIRTHS.clear();
+        if (FEEDS.isEmpty()) return;
         var pending = Map.copyOf(FEEDS);
         FEEDS.clear();
         for (var f : pending.values()) {

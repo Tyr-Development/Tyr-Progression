@@ -19,6 +19,7 @@ import java.util.UUID;
 public final class Enrollment {
     private Enrollment() {}
     private record Contemplation(int window,int ticks){}
+    private static final Contemplation IDLE=new Contemplation(0,0);
     private static final Map<UUID,Map<String,Contemplation>> sunsetTicks = new HashMap<>();
 
     public static boolean enrollManual(ServerPlayer player, String path) {
@@ -144,24 +145,30 @@ public final class Enrollment {
                     && "automatic".equals(PathRegistry.enrollment(candidate))
                     && !ProgressionApi.track(player,candidate).joined())
                     ProgressionApi.join(player,candidate);
-        var timers=sunsetTicks.computeIfAbsent(player.getUUID(),ignored->new HashMap<>());
-        timers.keySet().retainAll(PathRegistry.timedEnrollments().keySet());
-        for(var entry:PathRegistry.timedEnrollments().entrySet()){
+        var rituals=PathRegistry.timedEnrollments();
+        var timers=sunsetTicks.get(player.getUUID());
+        if(timers!=null)timers.keySet().retainAll(rituals.keySet());
+        for(var entry:rituals.entrySet()){
             String path=entry.getKey();var ritual=entry.getValue();
-            if(ProgressionApi.track(player,path).joined()||!PathRegistry.eligible(player,path)){
-                timers.remove(path);continue;
-            }
             long time=Math.floorMod(player.level().getDayTime(),24000L);
+            if(!ritual.inWindow(time)
+                ||ProgressionApi.track(player,path).joined()||!PathRegistry.eligible(player,path)){
+                if(timers!=null)timers.remove(path);
+                continue;
+            }
             var pos=player.blockPosition();
-            int window=ritual.window(time,player.getLookAngle().x);
+            var look=player.getLookAngle();
+            int window=ritual.window(time,look.x);
             boolean valid=player.level().dimension().location().toString().equals(ritual.dimension())
                 &&window!=0
                 &&(!ritual.dry()||!player.level().isRainingAt(pos))
                 &&(!ritual.clearSky()||player.level().canSeeSky(pos.above()))
-                &&Math.abs(player.getLookAngle().y)<ritual.maxAbsLookY()
+                &&Math.abs(look.y)<ritual.maxAbsLookY()
                 &&(!ritual.emptyHand()||player.getMainHandItem().isEmpty());
             if(valid&&ritual.unarmored()&&!ClothingApi.isUnarmored(player))valid=false;
-            var prior=timers.getOrDefault(path,new Contemplation(0,0));
+            if(!valid&&timers==null)continue;
+            if(timers==null)timers=sunsetTicks.computeIfAbsent(player.getUUID(),ignored->new HashMap<>());
+            var prior=timers.getOrDefault(path,IDLE);
             int ticks=io.github.heatwaveqc.tyr.progression.data.TimedEnrollment.nextTicks(prior.window(),prior.ticks(),window,valid);
             if(ticks==0)timers.remove(path);else timers.put(path,new Contemplation(window,ticks));
             if(ticks>0&&ticks%20==0)player.displayClientMessage(Component.literal(ritual.label()+": "+ticks+"/"+ritual.ticks()),true);
@@ -173,7 +180,7 @@ public final class Enrollment {
                 }
             }
         }
-        if(timers.isEmpty())sunsetTicks.remove(player.getUUID());
+        if(timers!=null&&timers.isEmpty())clear(player);
     }
 
     public static void clear(ServerPlayer player) { sunsetTicks.remove(player.getUUID()); }

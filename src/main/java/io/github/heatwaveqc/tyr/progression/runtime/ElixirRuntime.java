@@ -16,7 +16,6 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.lang.ref.WeakReference;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -52,8 +51,12 @@ public final class ElixirRuntime {
         var spec=spec(p,path);
         return spec!=null&&(id(stack).equals(binding(p,path))||candidate(spec,stack));
     }
-    private static void track(ServerPlayer p){OWNERS.put(p.getFoodData(),new WeakReference<>(p));}
-    public static void playerTick(PlayerTickEvent.Pre event){if(event.getEntity() instanceof ServerPlayer p)track(p);}
+    // Modded players can replace FoodData in place without a login or clone event.
+    static void track(ServerPlayer p){
+        var food=p.getFoodData();
+        var owner=OWNERS.get(food);
+        if(owner==null||owner.get()!=p)OWNERS.put(food,new WeakReference<>(p));
+    }
     public static void login(PlayerEvent.PlayerLoggedInEvent event){if(event.getEntity() instanceof ServerPlayer p)track(p);}
     private static ElixirSpec locked(ServerPlayer p){
         for(String path:PathRegistry.all().keySet()){

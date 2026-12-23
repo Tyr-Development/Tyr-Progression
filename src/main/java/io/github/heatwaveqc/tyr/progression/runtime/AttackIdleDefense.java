@@ -11,7 +11,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.bus.api.EventPriority;
 import java.util.*;
@@ -27,7 +26,6 @@ public final class AttackIdleDefense {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,AttackIdleDefense::attack);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,AttackIdleDefense::damage);
         NeoForge.EVENT_BUS.addListener(AttackIdleDefense::projectile);
-        NeoForge.EVENT_BUS.addListener(AttackIdleDefense::tick);
         NeoForge.EVENT_BUS.addListener(AttackIdleDefense::login);
         NeoForge.EVENT_BUS.addListener(AttackIdleDefense::respawn);
         NeoForge.EVENT_BUS.addListener(AttackIdleDefense::logout);
@@ -47,7 +45,10 @@ public final class AttackIdleDefense {
         if(!e.getLevel().isClientSide()&&!e.loadedFromDisk()&&e.getEntity() instanceof AbstractArrow arrow
             &&arrow.getOwner() instanceof ServerPlayer p)offensiveAction(p);
     }
-    private static void tick(PlayerTickEvent.Pre e){if(e.getEntity() instanceof ServerPlayer p&&actor(p))LAST.putIfAbsent(p,now(p));}
+    // A player can first become eligible after login (e.g. graduation).
+    static void startIfEligible(ServerPlayer p){
+        if(!LAST.containsKey(p)&&actor(p))LAST.putIfAbsent(p,now(p));
+    }
     private static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)offensiveAction(p);}
     private static void respawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p)offensiveAction(p);}
     private static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)LAST.remove(p);}

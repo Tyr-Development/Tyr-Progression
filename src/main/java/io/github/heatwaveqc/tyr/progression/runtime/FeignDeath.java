@@ -10,7 +10,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.*;
 
 /** Playing dead affects combat targeting, never real death, invulnerability, or health. */
@@ -25,7 +24,6 @@ public final class FeignDeath {
             public void changed(ServerPlayer p){activationChanged(p);}
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,FeignDeath::targetChange);
-        NeoForge.EVENT_BUS.addListener(FeignDeath::tick);
         NeoForge.EVENT_BUS.addListener(FeignDeath::login);
         NeoForge.EVENT_BUS.addListener(FeignDeath::dimension);
         NeoForge.EVENT_BUS.addListener(FeignDeath::respawn);
@@ -103,8 +101,8 @@ public final class FeignDeath {
         if(event.getEntity() instanceof Mob mob&&event.getNewAboutToBeSetTarget() instanceof ServerPlayer p&&hidesFrom(mob,p))
             event.setNewAboutToBeSetTarget(null);
     }
-    private static void tick(PlayerTickEvent.Pre e){
-        if(!(e.getEntity() instanceof ServerPlayer p)||!ACTIVE.containsKey(p))return;
+    static void tick(ServerPlayer p){
+        if(!ACTIVE.containsKey(p))return;
         if(!active(p)){end(p);return;}
         if(p.tickCount%5==0)dump(p,radius(p));
     }
