@@ -249,7 +249,7 @@ public final class ProgressionEvents {
             // Refresh conditional modifiers at the equipment boundary, not on durability changes.
             boolean changed=switch(event.getSlot()){
                 case OFFHAND -> ClothingApi.suspendsMonk(event.getFrom())!=ClothingApi.suspendsMonk(event.getTo());
-                case MAINHAND -> event.getFrom().isEmpty()!=event.getTo().isEmpty();
+                case MAINHAND -> event.getFrom().getItem()!=event.getTo().getItem();
                 case HEAD,CHEST,LEGS,FEET -> ClothingApi.blocksUnarmored(event.getFrom())!=ClothingApi.blocksUnarmored(event.getTo());
                 default -> false;
             };
