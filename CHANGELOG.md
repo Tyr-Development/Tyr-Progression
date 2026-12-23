@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7-dev — Tyr Library compatibility and Lone Druid
+
+- Malum’s Pact of the Lone Druid ignores qualifying clothing, including weighted training outfits, for every wearer. Real armor and disallowed gear still count toward coverage (#214).
+- Improve Wall Climbing at ledges, keep Blindness Ordeal steady through lag, and prevent soul fire contact from bypassing Fire Discipline (#209–211).
+- Check both permanent tooltip milestones in one inventory pass (#213).
+- Accept Tyr Library 0.2.1 or later on both sides. Builds and tests still use the verified 0.2.1 JAR.
+- Respect actual hostility for Flying Kick bystanders and Beyond Sight (#206). Credit verified Mahou Drain Life practitioners in combat and kill hooks (#207).
+
 ## 0.1.6-dev — next TMM test build
 
 - Resonant Palm follows corner-connected ore. Shattering Palm accepts harder eligible blocks and charges their actual hardness. Verified unclassified hostile kills earn one general kill and one third per style. Includes integrated Monk challenge, mining, combat, movement and vision fixes.
