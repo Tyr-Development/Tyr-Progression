@@ -14,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 public final class CombatMatch {
     private CombatMatch(){}
     public static boolean match(ServerPlayer p,LivingEntity target,DamageSource source,Definition.Effect fx){
+        // A remote barrier has no striking hand or weapon, even if its owner now holds one.
+        if(source.getEntity()==null&&(fx.emptyHand()||!fx.weapon().isEmpty()))return false;
         if(target==p||target instanceof Player||p.isAlliedTo(target)||
             (target instanceof TamableAnimal tame&&tame.isTame())||!Selectors.entity(fx.selector(),target)||!Selectors.damageSource(fx.damageTag(),source))return false;
         if(!io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.attack(p,target,source,fx))return false;

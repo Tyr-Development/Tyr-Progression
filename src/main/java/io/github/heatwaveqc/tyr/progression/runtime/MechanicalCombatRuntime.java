@@ -22,7 +22,8 @@ final class MechanicalCombatRuntime {
     public static void incoming(LivingIncomingDamageEvent event){
         if(event.isCanceled()||event.getAmount()<=0)return;
         if(event.getEntity() instanceof ServerPlayer defender&&usable(defender)&&reflect(defender,event))return;
-        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!usable(p))return;
+        var p=OwnedMagicDamage.practitioner(event.getEntity(),event.getSource());
+        if(p==null||!usable(p))return;
         OffensiveRuntime.incoming(p,event);
     }
     private static boolean reflect(ServerPlayer p,LivingIncomingDamageEvent event){

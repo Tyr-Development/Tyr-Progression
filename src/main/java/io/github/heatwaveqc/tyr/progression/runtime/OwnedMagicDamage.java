@@ -37,6 +37,15 @@ public final class OwnedMagicDamage {
         return SCOPE.around(kind,live(player,victim)?player:null,victim,source,original);
     }
 
+    /** Ordinary combat uses the native player or an exact ownerless Drain Life hit.
+     * Direct-only attribution and the Well remain specific to Hunter settlement.
+     */
+    static ServerPlayer practitioner(LivingEntity victim,DamageSource source){
+        if(source.getEntity() instanceof ServerPlayer player)return player;
+        if(source.getEntity()!=null||source.getDirectEntity()!=null)return null;
+        return boundaryOwner(victim,source);
+    }
+
     /** AS compatibility was approved only for the Boundary. */
     public static ServerPlayer boundaryOwner(LivingEntity victim,DamageSource source){
         return owner(MAHOU_BOUNDARY,victim,source);

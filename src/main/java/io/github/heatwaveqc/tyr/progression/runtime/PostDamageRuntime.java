@@ -21,7 +21,8 @@ final class PostDamageRuntime {
             });
             react(defender,event);
         }
-        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!MechanicalCombatRuntime.usable(p))return;
+        var p=OwnedMagicDamage.practitioner(event.getEntity(),event.getSource());
+        if(p==null||!MechanicalCombatRuntime.usable(p))return;
         EffectHandlers.dispatchLocated(p,EffectHandlers.POST_HIT,(h,a)->{
             if(CombatMatch.match(p,event.getEntity(),event.getSource(),a.effect()))
                 h.postHit(p,event,a.id(),a.rank());

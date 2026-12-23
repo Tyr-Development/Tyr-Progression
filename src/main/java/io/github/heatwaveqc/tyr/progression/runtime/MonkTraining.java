@@ -57,11 +57,14 @@ public final class MonkTraining {
         return mob instanceof Enemy && !(mob instanceof NeutralMob)
             && !Selectors.entity("#tyr_progression:classic/requires_target",mob);
     }
-    static boolean magic(DamageSource source,ServerPlayer player,LivingEntity target){
-        return source.getEntity()==player && (source.is(Tags.DamageTypes.IS_MAGIC)
-            ||source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC))
-            && Selectors.entity("#tyr_progression:classic/hostiles",target)
-            && opponent(player,target);
+    static ServerPlayer magicPractitioner(DamageSource source,LivingEntity target){
+        var player=OwnedMagicDamage.practitioner(target,source);
+        if(player==null)return null;
+        // Drain Life's resistant-target follow-up is generic damage from the same spell.
+        if(source.getEntity()!=null && !source.is(Tags.DamageTypes.IS_MAGIC)
+            && !source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC))return null;
+        return Selectors.entity("#tyr_progression:classic/hostiles",target)
+            && opponent(player,target)?player:null;
     }
     static void stat(StatAwardEvent e){
         if(e.isCanceled()||e.getValue()<=0||!(e.getEntity() instanceof ServerPlayer p)

@@ -144,14 +144,12 @@ public final class ProgressionEvents {
     }
     private static void kill(LivingDeathEvent event) {
         if(event.isCanceled())return;
-        // One Hunter settlement for native player or exact scoped magical damage only.
-        // This does not expand the native branch's other kill/weapon/loot/class effects.
         ServerPlayer hunter=OwnedMagicDamage.hunterOwner(event.getEntity(),event.getSource());
+        ServerPlayer player=OwnedMagicDamage.practitioner(event.getEntity(),event.getSource());
         if (hunter != null && MartialPaths.alliedKill(hunter,event.getEntity())
-            || event.getSource().getEntity() instanceof ServerPlayer p && MartialPaths.alliedKill(p,event.getEntity())) return;
+            || player!=null && player!=hunter && MartialPaths.alliedKill(player,event.getEntity())) return;
         var credited=hunter==null?java.util.Set.<String>of():HunterExperience.kill(hunter,event.getEntity());
-        if (event.getSource().getEntity() instanceof ServerPlayer player
-            && event.getEntity() != player) {
+        if (player!=null && event.getEntity()!=player) {
             var kill=Selectors.kill(event.getEntity());
             boolean fist=Selectors.directFist(player,event.getSource());
             boolean opponent=MonkTraining.opponent(player,event.getEntity());
