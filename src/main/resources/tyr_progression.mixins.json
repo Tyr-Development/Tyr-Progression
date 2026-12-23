@@ -73,6 +73,7 @@
     "CompanionPatrolAccess",
     "ElixirFoodDataMixin",
     "OwnedCurioExclusionMixin",
+    "MalumLoneDruidMixin",
     "HungerConsumptionMixin",
     "FishingWaitAccess",
     "GoldenPenetrationMixin",
