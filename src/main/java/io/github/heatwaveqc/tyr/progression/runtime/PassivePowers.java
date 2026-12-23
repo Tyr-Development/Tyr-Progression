@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.PassivePowerGrants;
 import io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy;
+import io.github.heatwaveqc.tyr.progression.network.PassivePowerNetwork.Snapshot;
 import io.github.heatwaveqc.tyr.progression.network.PassivePowerNetwork;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Single server-authoritative registry for HUD-invisible Progression abilities.
  * Providers DERIVE ownership from current persisted progression (never a
- * saved second entitlement). Client receives only the active-ID projection.
+ * saved second entitlement). The owner receives a read-only snapshot.
  *
  * E.g. a future Hunter tracking ability registers a source provider without
  * inventing a separate status-effect or client-side command.
@@ -23,8 +24,7 @@ public final class PassivePowers {
     private PassivePowers() {}
     private static final Map<String, Function<ServerPlayer, Set<String>>> PROVIDERS =
             new TreeMap<>();
-    private static final Map<UUID, Sent> LAST_SENT = new HashMap<>();
-    private record Sent(String dimension, String encoded,String mutations,String mining) {}
+    private static final Map<UUID, Snapshot> LAST_SENT = new HashMap<>();
 
     public static void register(String power, Function<ServerPlayer, Set<String>> sourceResolver) {
         PassivePowerGrants.validate(power);
@@ -59,10 +59,10 @@ public final class PassivePowers {
         String encoded = calculate(player).encodeActive();
         String mutations=MutationPowerPolicy.encode(PermanentBuffs.active(player));
         String mining=MiningPrediction.encode(player);
-        var value = new Sent(dimension, encoded,mutations,mining);
+        var value = new Snapshot(dimension,encoded,mutations,mining,ActiveEffects.attackPreviews(player));
         var old = LAST_SENT.put(player.getUUID(), value);
         if (force || !value.equals(old) || player.tickCount % 20 == 0)
-            PassivePowerNetwork.send(player, dimension, encoded,mutations,mining);
+            PassivePowerNetwork.send(player,value);
     }
 
     /** Death/logout/respawn clears only the transient network cache. */

@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.HashMap;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectHandlers;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
+import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
 import java.util.Set;
 
 /** Strict data-only parser. Unknown effect types fail closed rather than silently executing. */
@@ -21,6 +22,21 @@ public final class PathJson {
     private static String str(JsonObject j, String key, String fallback) {
         return j.has(key) ? j.get(key).getAsString() : fallback;
     }
+    /** Preview only a simple main-hand item gate. Composite conditions still require the real loadout. */
+    public static EffectIndex.Candidate attackPreview(Definition.Skill skill, int index, JsonElement when) {
+        if (when == null || !when.isJsonObject()) return null;
+        var gate = when.getAsJsonObject();
+        if (!"equipped".equals(str(gate,"type","")) || !"mainhand".equals(str(gate,"slot",""))) return null;
+        String item = str(gate,"target","");
+        if (item.isEmpty() || item.startsWith("#")) return null;
+        var effect = skill.effects().get(index);
+        if (!effect.type().equals("attribute") || !effect.attribute().equals("minecraft:generic.attack_damage")
+                || !effect.operation().equals("add_value") || effect.emptyHand()
+                || "true".equals(effect.params().get("foundation"))) return null;
+        // The display projection groups contributions by item, never by a live modifier ID.
+        return new EffectIndex.Candidate(skill, effect, index, item);
+    }
+
     private static int number(JsonObject j, String key, int fallback) {
         return j.has(key) ? j.get(key).getAsInt() : fallback;
     }

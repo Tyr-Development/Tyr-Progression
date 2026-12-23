@@ -19,6 +19,23 @@ class GildedPathTest {
             return JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
+    @Test void mainHandPreviewUsesOnlyTheConfiguredFlatWeaponBonuses()throws Exception{
+        var raw=load("tyr_progression/paths/gilded.json");
+        var path=PathJson.read("tyr_progression:gilded",ChannelConfig.treeInput(raw,Map.of(XpChannel.MXP,XpChannel.mxp(1.02))));
+        var bonuses=new HashMap<String,Double>();
+        for(var entry:raw.getAsJsonArray("skills")){
+            var skill=entry.getAsJsonObject();
+            if(!skill.has("effects"))continue;
+            var definition=path.skill(skill.get("id").getAsString());
+            int index=0;
+            for(var fx:skill.getAsJsonArray("effects")){
+                var preview=PathJson.attackPreview(definition,index++,fx.getAsJsonObject().get("when"));
+                if(preview!=null)bonuses.merge(preview.id(),preview.effect().amountPerRank(),Double::sum);
+            }
+        }
+        assertEquals(Map.of("minecraft:golden_sword",3.0,"minecraft:golden_pickaxe",3.0,
+            "minecraft:golden_shovel",3.0,"minecraft:golden_axe",2.0),bonuses);
+    }
     @Test void bundledPathAndEconomyBindAllOrdinaryRanksAndFreeLichChallenge()throws Exception{
         String id="tyr_progression:gilded";
         var raw=load("tyr_progression/paths/gilded.json");
