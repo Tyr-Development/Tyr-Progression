@@ -33,7 +33,8 @@ public final class OrdealRuntime {
         if(!active(p)||!p.hasEffect(MobEffects.BLINDNESS)
             ||!Selectors.directFist(p,event.getSource()))return;
         var victim=event.getEntity();
-        if(!(victim instanceof Enemy)&&!(victim instanceof AbstractGolem golem&&hostileTo(golem,p)))return;
+        boolean enemy=victim instanceof Enemy && MonkTraining.hostile(p,victim);
+        if(!enemy && !(victim instanceof AbstractGolem golem && hostileTo(golem,p)))return;
         if(!MonkTraining.opponent(p,victim))return;
         EffectHandlers.dispatch(p,EffectHandlers.ORDEAL,(h,e,r)->h.kill(p,event,e,r));
     }
