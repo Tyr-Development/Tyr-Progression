@@ -60,6 +60,7 @@
     "FlyingKickAttackMixin",
     "DirectMobAttackMixin",
     "VirtualEnchantmentMixin",
+    "SoulFireContactMixin",
     "WallClimbingMixin",
     "WaterWalkingMixin",
     "HoverPressurePlateMixin",
