@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8-dev — Progression tick cleanup and weapon bonuses
+
+- Refresh training weight when armor changes or the player’s eligibility changes. Reduce repeated work for companion bonuses, permanent buffs, timed enrollment and challenge HUD updates (#220, #221).
+- Refresh conditional attributes when swapping weapons directly (#217, #218).
+- Show the active Path damage bonus on hovered weapons, including qualifying gold tools (#216, #219).
+
 ## 0.1.7-dev — Tyr Library compatibility and Lone Druid
 
 - Malum’s Pact of the Lone Druid ignores qualifying clothing, including weighted training outfits, for every wearer. Real armor and disallowed gear still count toward coverage (#214).
