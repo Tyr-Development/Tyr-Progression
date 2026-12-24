@@ -30,33 +30,28 @@ import snownee.jade.api.ui.IBoxElement;
 @WailaPlugin("projecte")
 public final class ProjecteEmcJadePlugin implements IWailaPlugin {
 
-    private static final ResourceLocation PROJECTE_BLOCK_EMC =
-        ResourceLocation.fromNamespaceAndPath("projecte", "emc_provider");
-
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        // Jade collects all regular providers before invoking these callbacks.
-        // Run last so another plugin cannot re-add the ProjectE provider line.
-        registration.addTooltipCollectedCallback(Integer.MAX_VALUE, ProjecteEmcJadePlugin::filter);
+        registration.addTooltipCollectedCallback(Integer.MAX_VALUE, Client::filter);
     }
 
-    private static void filter(IBoxElement root, Accessor<?> accessor) {
-        if (!(accessor instanceof BlockAccessor block)) return;
-        ITooltip tooltip = root.getTooltip();
-        // No broad search for "EMC" or rendered text; no other provider removed.
-        if (tooltip.get(PROJECTE_BLOCK_EMC).isEmpty()) return;
+    /** Jade discovers the plugin on both sides. Only the client callback resolves LocalPlayer. */
+    private static final class Client {
+        private static final ResourceLocation PROJECTE_BLOCK_EMC =
+            ResourceLocation.fromNamespaceAndPath("projecte", "emc_provider");
 
-        LocalPlayer local = Minecraft.getInstance().player;
-        boolean correctViewer = local != null && local == accessor.getPlayer();
-        // Jade's ProjectE provider prices the *block*, not its picked stack.
-        // Check native knowledge of the block's own item identity. An unlearnable
-        // block (no item) deliberately cannot reveal a personal item value.
-        ItemStack blockItem = new ItemStack(block.getBlock().asItem());
-        boolean nativeKnows = correctViewer
-            && NativeProjecteKnowledge.hasKnowledge(local, blockItem);
-        if (!correctViewer
-            || !ClientTooltipMilestones.mayShowProjecteNumber(nativeKnows, true)) {
-            tooltip.remove(PROJECTE_BLOCK_EMC);
+        private static void filter(IBoxElement root, Accessor<?> accessor) {
+            if (!(accessor instanceof BlockAccessor block)) return;
+            ITooltip tooltip = root.getTooltip();
+            if (tooltip.get(PROJECTE_BLOCK_EMC).isEmpty()) return;
+
+            // ProjectE prices the block itself, not the picked stack.
+            LocalPlayer local = Minecraft.getInstance().player;
+            if (local == null || local != accessor.getPlayer()
+                || !ClientTooltipMilestones.mayShowProjecteNumber(
+                    NativeProjecteKnowledge.hasKnowledge(local, new ItemStack(block.getBlock().asItem())), true)) {
+                tooltip.remove(PROJECTE_BLOCK_EMC);
+            }
         }
     }
 }
