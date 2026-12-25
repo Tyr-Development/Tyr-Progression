@@ -30,6 +30,9 @@ public record MasteryStageProjection(String systemId,int pointsPerStage,int maxS
         for(var purchase:state.paidRanks())
             if(path.equals(purchase.path())&&systemId.equals(purchase.system()))
                 spent+=purchase.pointCost();
+        return stage(spent);
+    }
+    public int stage(long spent){
         return (int)Math.min(maxStage,1L+spent/pointsPerStage);
     }
 }

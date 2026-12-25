@@ -157,10 +157,13 @@ public final class ExperienceEconomy {
     }
 
     public static long available(Ledger state, SystemSpec system) {
-        long earned = level(state, system);
-        if (ordinaryCommitted(state, system.id()) > earned)
+        return available(level(state,system),ordinaryCommitted(state,system.id()),committed(state,system.id()));
+    }
+
+    static long available(long earned,long ordinary,long committed) {
+        if (ordinary > earned)
             throw new IllegalStateException("Ordinary purchases exceed earned XP");
-        return Math.max(0L, earned - committed(state, system.id()));
+        return Math.max(0L, earned - committed);
     }
 
     public static long ordinaryCommitted(Ledger state, String id) {

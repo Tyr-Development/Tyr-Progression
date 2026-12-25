@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.state;
 
 import io.github.heatwaveqc.tyr.progression.core.ExperienceEconomy;
+import io.github.heatwaveqc.tyr.progression.core.ContributionIndex;
 import io.github.heatwaveqc.tyr.progression.data.ExperienceEconomyRuntime;
 import io.github.heatwaveqc.tyr.progression.data.ExperienceEconomyConfig;
 import io.github.heatwaveqc.tyr.progression.model.XpChannel;
@@ -42,19 +43,24 @@ public record Ledger(Map<String, Track> paths, Map<String, Wallet> wallets,
         return wallet(id,ExperienceEconomyRuntime.current());
     }
     public Wallet wallet(String id,ExperienceEconomyConfig.Catalog catalog) {
+        return balance(id,catalog,null);
+    }
+    /** Track reads need only the balance. Full legacy wallet callers still receive receipt history. */
+    public Wallet balance(String id,ExperienceEconomyConfig.Catalog catalog,ContributionIndex purchases) {
         Wallet stored = wallets.get(id);
         var spec=catalog.systems().get(id);
         if (spec==null || !economy.currentXp().containsKey(id)) return stored;
         BigDecimal total = economy.currentXp().get(id);
         BigDecimal goal = spec.xpPerPoint();
         long level = ExperienceEconomy.level(economy,spec);
-        long free = ExperienceEconomy.available(economy,spec);
+        long free = purchases==null?ExperienceEconomy.available(economy,spec):purchases.available(id,level);
         if (free > Integer.MAX_VALUE)
             throw new IllegalStateException("MXP purchases exceed earned points or integer range");
         int rank = (int) Math.min(Integer.MAX_VALUE,(long)level+1);
         long display = total.compareTo(BigDecimal.valueOf(Long.MAX_VALUE))>0
                 ? Long.MAX_VALUE:total.longValue();
         double progress = total.subtract(goal.multiply(BigDecimal.valueOf(level))).doubleValue();
+        if(purchases!=null)return new Wallet(display,rank,(int)free,level,progress,List.of(),List.of());
         String prefix = id + "|";
         var tx = economy.recentTransactions().stream()
             .filter(v -> v.startsWith(prefix)).map(v -> v.substring(v.lastIndexOf('|') + 1)).toList();

@@ -63,8 +63,7 @@ public final class Eligibility {
                     throw new IllegalArgumentException("Invalid invested rank threshold");
                 yield player -> {
                     if(PathRegistry.get(path)==null||PathRegistry.channel(path)==null)return Condition.Result.UNAVAILABLE;
-                    var ledger=player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get());
-                    return io.github.heatwaveqc.tyr.progression.core.ChannelEngine.investedRanks(ledger,path,PathRegistry.config())>=minimum
+                    return io.github.heatwaveqc.tyr.progression.core.ProgressionApi.investedRanks(player,path)>=minimum
                         ?Condition.Result.PASS:Condition.Result.FAIL;
                 };
             }

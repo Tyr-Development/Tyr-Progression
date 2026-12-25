@@ -23,25 +23,32 @@ public final class ChannelEngine {
         return view(ledger,path,config,ExperienceEconomyRuntime.current());
     }
     public static Track view(Ledger ledger,Definition.Path path,ChannelConfig config,ExperienceEconomyConfig.Catalog catalog) {
+        Track raw=ledger.get(path.id());
+        if(!raw.joined())return raw;
+        return view(ledger,path,config,catalog,new ContributionIndex(ledger.economy().paidRanks()));
+    }
+    static Track view(Ledger ledger,Definition.Path path,ChannelConfig config,ExperienceEconomyConfig.Catalog catalog,
+                      ContributionIndex paid) {
         Track raw=ledger.get(path.id());if(!raw.joined())return raw;
         raw=ProgressionMath.projectCompletionAliases(path,raw);
         var def=config.paths().get(path.id());if(def==null)return Track.empty();
-        Wallet w=ledger.wallet(def.id(),catalog);
+        Wallet w=ledger.balance(def.id(),catalog,paid);
         var projection=config.masteryStages().get(path.id());
-        int masteryStage=projection==null?(w==null?0:w.rank()):projection.stage(ledger.economy(),path.id());
+        int masteryStage=projection==null?(w==null?0:w.rank()):projection.stage(paid.spent(path.id(),projection.systemId()));
         var ranks=new java.util.HashMap<>(raw.skills());
         // Effective paid rank is the sum of separately purchased contributions.
         // The contribution ledger, not a second Track.rank counter, owns it.
         for(var skill:path.skills()){
             if(catalog.skills().containsKey(new ExperienceEconomyConfig.SkillKey(path.id(),skill.id()))){
-                int bought=ExperienceEconomy.effectiveRank(ledger.economy(),path.id(),skill.id());
+                int bought=paid.rank(path.id(),skill.id());
                 if(bought==0)ranks.remove(skill.id());
                 else ranks.put(skill.id(),bought);
             }
         }
         for(var skill:path.skills())if(!skill.autoRanks().isEmpty()){
             var bind=config.skills().get(new ChannelConfig.SkillKey(path.id(),skill.id()));
-            var level=bind==null?null:ledger.wallet(bind.levelSystem().id(),catalog);
+            var level=bind==null?null:bind.levelSystem().id().equals(def.id())?w:
+                ledger.balance(bind.levelSystem().id(),catalog,paid);
             int earned=0;
             int stage=projection!=null&&bind!=null&&bind.levelSystem().id().equals(projection.systemId())
                     ?masteryStage:level==null?0:level.rank();
@@ -49,16 +56,13 @@ public final class ChannelEngine {
             if(earned>0)ranks.put(skill.id(),earned);else ranks.remove(skill.id());
         }
         var completed = new java.util.LinkedHashSet<>(raw.milestones());
-        var paid = new HashMap<String,Integer>();
-        for (var contribution : ledger.economy().paidRanks())
-            if (contribution.path().equals(path.id())) paid.merge(contribution.skill(),1,Integer::sum);
         for(var skill:path.skills()){
             var keyId=new ChannelConfig.SkillKey(path.id(),skill.id());
             var keys=config.achievements().get(keyId);
             if(keys==null)continue;
             var binding=config.skills().get(keyId);
             boolean migrated=binding!=null&&!binding.legacyPaidSkill().isEmpty();
-            int committed=migrated?paid.getOrDefault(binding.legacyPaidSkill(),0):0;
+            int committed=migrated?paid.rank(path.id(),binding.legacyPaidSkill()):0;
             // A legacy holder resumes at the next unpaid step. Projected receipts are
             // separate from permanent, independently earned challenge history.
             int covered=Math.min(keys.size(),committed*keys.size()/skill.maxRank());
@@ -72,7 +76,7 @@ public final class ChannelEngine {
             if(migrated){
                 earned=Math.max(committed,earned*skill.maxRank()/keys.size());
             }
-            if(binding!=null && binding.masteryRank()) earned=Math.max(earned,paid.getOrDefault(skill.id(),0));
+            if(binding!=null && binding.masteryRank()) earned=Math.max(earned,paid.rank(path.id(),skill.id()));
             if(earned>0)ranks.put(skill.id(),Math.min(earned,skill.maxRank()));
             else ranks.remove(skill.id());
         }
@@ -120,6 +124,9 @@ public final class ChannelEngine {
         return ownership(ledger,path,after,ChannelConfig.empty());
     }
     public static Ledger ownership(Ledger ledger,Definition.Path path,Track after,ChannelConfig config){
+        return ownership(ledger,path,after,config,null);
+    }
+    static Ledger ownership(Ledger ledger,Definition.Path path,Track after,ChannelConfig config,ContributionIndex purchases){
         var skills=new java.util.HashMap<>(after.skills());
         for(var skill:path.skills())
             if(!skill.autoRanks().isEmpty()
@@ -134,7 +141,8 @@ public final class ChannelEngine {
                 var binding=config.skills().get(key);
                 if(binding==null||binding.legacyPaidSkill().isEmpty())continue;
                 var keys=config.achievements().get(key);
-                int paid=ExperienceEconomy.effectiveRank(ledger.economy(),path.id(),binding.legacyPaidSkill());
+                if(purchases==null)purchases=new ContributionIndex(ledger.economy().paidRanks());
+                int paid=purchases.rank(path.id(),binding.legacyPaidSkill());
                 int covered=Math.min(keys.size(),paid*keys.size()/skill.maxRank());
                 projected.addAll(keys.subList(0,covered));
             }
@@ -151,13 +159,16 @@ public final class ChannelEngine {
     }
     /** Only explicit mastery ranks supplement payments. Old purchases remain a floor, never a second grant. */
     public static long investedRanks(Ledger ledger,String path,ChannelConfig config){
-        long count=ledger.economy().paidRanks().stream().filter(r->r.path().equals(path)).count();
+        return investedRanks(ledger,path,config,new ContributionIndex(ledger.economy().paidRanks()));
+    }
+    static long investedRanks(Ledger ledger,String path,ChannelConfig config,ContributionIndex purchases){
+        long count=purchases.count(path);
         for(var row:config.achievements().entrySet()){
             var key=row.getKey();
             if(!key.path().equals(path))continue;
             var binding=config.skills().get(key);
             if(binding==null||!binding.masteryRank())continue;
-            int paid=ExperienceEconomy.effectiveRank(ledger.economy(),path,key.skill());
+            int paid=purchases.rank(path,key.skill());
             count+=Math.max(0,earnedRanks(ledger,ledger.get(path),row.getValue())-paid);
         }
         // Native currencies have no economy receipt; their payment receipts are disjoint.

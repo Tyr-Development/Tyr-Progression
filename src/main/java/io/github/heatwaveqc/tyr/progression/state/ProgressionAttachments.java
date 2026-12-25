@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.state;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
+import io.github.heatwaveqc.tyr.progression.core.PlayerProfile;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -48,6 +49,9 @@ public final class ProgressionAttachments {
     public static final Supplier<AttachmentType<PathDiscoveries>> PATH_DISCOVERIES =
         ATTACHMENTS.register("path_discoveries", () -> AttachmentType.builder(PathDiscoveries::empty)
             .serialize(PathDiscoveriesCodec.CODEC).copyOnDeath().build());
+    // No serializer or copyOnDeath. Login, replacement and respawn start with a fresh read model.
+    public static final Supplier<AttachmentType<PlayerProfile>> PROFILE =
+        ATTACHMENTS.register("profile", () -> AttachmentType.builder(PlayerProfile::new).build());
     public static final Supplier<AttachmentType<Ledger>> LEDGER =
         ATTACHMENTS.register("ledger", () -> AttachmentType.builder(Ledger::empty)
             .serialize(LedgerCodec.CODEC).copyOnDeath().build());
