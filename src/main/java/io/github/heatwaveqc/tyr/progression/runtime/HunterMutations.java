@@ -104,6 +104,14 @@ public final class HunterMutations {
 
     /** Highest eligible potency across Paths; no duplicate mutation or second persistence layer. */
     private static final ThreadLocal<Boolean> RESOLVING=new ThreadLocal<>();
+    static int amplifier(ServerPlayer player,String id,PathRegistry.Snapshot snapshot){
+        if(Boolean.TRUE.equals(RESOLVING.get()))return -1;
+        RESOLVING.set(true);
+        try{
+            return player.getData(ProgressionAttachments.MUTATIONS.get()).amplifier(id,snapshot.content().mutations(),
+                path->ProgressionApi.track(player,path,snapshot).joined()&&snapshot.access().eligible(player,path));
+        }finally{RESOLVING.remove();}
+    }
     public static Map<String,Integer> active(ServerPlayer player){
         // A data-defined eligibility condition may itself query native effects.
         // Do not recursively grant a mutation through its own prerequisite.
@@ -134,6 +142,7 @@ public final class HunterMutations {
         // Charge each active mutation once; overlapping policy sources do not stack.
         Map<String,Float> costs=new java.util.HashMap<>();
         var active=active(player);
+        if(active.isEmpty())return;
         for(String owner:eligiblePaths(player)){
             var policy=PathRegistry.hunterMutationPolicy(owner);
             for(String id:state(player,owner).unlocked().keySet())

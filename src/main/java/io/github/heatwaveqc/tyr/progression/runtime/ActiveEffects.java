@@ -32,7 +32,7 @@ public final class ActiveEffects {
     static List<EffectRuntime.Active> all(ServerPlayer player,Map<String,Definition.Path> paths){
         return resolve(player,PathRegistry.snapshot(),EffectIndex.build(paths,type->null).all());
     }
-    private static List<EffectRuntime.Active> resolve(ServerPlayer p,PathRegistry.Snapshot snapshot,List<EffectIndex.PathEffects> groups){
+    static List<EffectRuntime.Active> resolve(ServerPlayer p,PathRegistry.Snapshot snapshot,List<EffectIndex.PathEffects> groups){
         return EffectResolution.resolve(groups,new PlayerState(p,snapshot,false),EffectRuntime.Active::new);
     }
     /** Owner-only, flat Path damage for each eligible item, independent of what is currently held. */
