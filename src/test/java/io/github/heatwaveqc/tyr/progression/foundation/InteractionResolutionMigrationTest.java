@@ -3,6 +3,10 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.data.PathJson;
 import io.github.heatwaveqc.tyr.progression.data.ActivationSpec;
+import io.github.heatwaveqc.tyr.progression.data.PermanentBuffSpec;
+import io.github.heatwaveqc.tyr.progression.data.HunterMutationPolicy;
+import io.github.heatwaveqc.tyr.progression.state.MutationLedger;
+import io.github.heatwaveqc.tyr.progression.state.HunterMutationState;
 import io.github.heatwaveqc.tyr.progression.TestFiles;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
@@ -61,6 +65,46 @@ class InteractionResolutionMigrationTest {
         public boolean sneaking(){return sneak;}
         public boolean emptyHand(){return empty;}
         public boolean unarmored(){return unarmored;}
+    }
+    @Test void permanentQueriesSelectOnlyRequestedEffectBeforeAnyTrackReads(){
+        var tree=path("""
+            {"type":"permanent_buff","params":{"effect":"minecraft:speed","amplifier":4}},
+            {"type":"permanent_buff","per_rank":1,"params":{"effect":"example:ward"}},
+            {"type":"permanent_buff","params":{"effect":"example:ward","amplifier":2}}
+            """);
+        var index=EffectIndex.build(Map.of(tree.id(),tree),type->"route");
+        var live=new Live();
+        for(int i=0;i<10000;i++){
+            var groups=index.permanentBuff(i%2==0?"pastel:calming":"minecraft:haste");
+            assertTrue(EffectResolution.resolve(groups,live,Active::new).isEmpty());
+        }
+        assertEquals(0,live.reads);
+        var grants=index.permanentBuff("example:ward");
+        var active=EffectResolution.resolve(grants,live,Active::new);
+        assertEquals(List.of(1,2),grants.getFirst().effects().stream().map(EffectIndex.Candidate::index).toList());
+        assertEquals(2,active.stream().mapToInt(a->PermanentBuffSpec.amplifier(a.effect(),a.rank())).max().orElseThrow());
+        assertEquals(1,live.reads);
+        live.activation=true;
+        assertTrue(EffectResolution.resolve(grants,live,Active::new).isEmpty());
+        live.active=true;
+        assertEquals(active,EffectResolution.resolve(grants,live,Active::new));
+    }
+    @Test void onlyEarnedWhitelistedMutationOwnersReachLiveChecks(){
+        String id="example:ward";
+        var policy=new HunterMutationPolicy(100,0,2,Set.of(),Set.of(id));
+        var partial=HunterMutationState.empty().credit(id,4,99,100);
+        var before=MutationLedger.empty().with("first",partial);
+        assertFalse(before.hasUnlocked(id));
+        var after=before.with("first",partial.credit(id,4,1,100))
+            .with("second",HunterMutationState.empty().adminRank(id,2,2,100));
+        var policies=Map.of("first",policy,"second",policy);
+        assertFalse(after.hasUnlocked("pastel:calming"));
+        assertEquals(-1,after.amplifier("pastel:calming",policies,path->fail("unrelated Path read")));
+        assertEquals(-1,after.amplifier(id,Map.of(),path->fail("removed policy")));
+        assertTrue(after.hasUnlocked(id));
+        assertEquals(2,after.amplifier(id,policies,path->true));
+        assertEquals(1,after.amplifier(id,policies,"second"::equals));
+        assertEquals(-1,after.amplifier(id,policies,path->false));
     }
     @Test void temporarySuspensionKeepsEquipmentRulesAndRestoresPowers(){
         var tree=path("""

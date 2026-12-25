@@ -3,7 +3,6 @@ package io.github.heatwaveqc.tyr.progression.runtime.paths.ascension;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
-import io.github.heatwaveqc.tyr.progression.core.ChannelEngine;
 import io.github.heatwaveqc.tyr.progression.core.IdentityRules;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.data.Eligibility;
@@ -218,7 +217,7 @@ public final class AscensionPaths {
             return reject(p, "Master the foundation, all learned lineages and the current pair first.");
         var ledger = p.getData(ProgressionAttachments.LEDGER.get());
         String monk = "tyr_progression:monk";
-        if (ledger.get(monk).joined() && ChannelEngine.investedRanks(ledger, monk, PathRegistry.config()) < 125)
+        if (ledger.get(monk).joined() && ProgressionApi.investedRanks(p, monk) < 125)
             return reject(p, "Finish Classic Monk before evolving.");
         if (!IdentityRules.canAscend(p, target + "_dragon"))
             return reject(p, "This lineage conflicts with your existing forms or their acquisition order.");

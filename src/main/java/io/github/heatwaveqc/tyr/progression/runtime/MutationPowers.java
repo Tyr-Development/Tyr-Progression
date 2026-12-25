@@ -25,8 +25,9 @@ public final class MutationPowers {
         var location=BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
         if(location==null)return -1;
         String id=location.toString();
-        if(!MutationPowerPolicy.validId(id)||effect.value().isInstantenous())return -1;
-        if(entity instanceof ServerPlayer p)return PermanentBuffs.active(p).getOrDefault(id,-1);
+        if(effect.value().isInstantenous())return -1;
+        if(entity instanceof ServerPlayer p)return PermanentBuffs.amplifier(p,id);
+        if(!MutationPowerPolicy.validId(id))return -1;
         // Night Vision has one persistent visual projection, regardless of its grant source.
         if(effect.equals(MobEffects.NIGHT_VISION))return ClientNightVision.amplifier(entity);
         return ClientPowerSnapshot.mutation(entity,id);

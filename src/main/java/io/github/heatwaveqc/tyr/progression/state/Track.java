@@ -16,9 +16,8 @@ public record Track(boolean joined, long xp, int rank, int points,
         milestones = List.copyOf(milestones);
         counters = Map.copyOf(counters);
     }
-    public static Track empty() {
-        return new Track(false, 0, 0, 0, Map.of(), List.of(), Map.of());
-    }
+    private static final Track EMPTY=new Track(false,0,0,0,Map.of(),List.of(),Map.of());
+    public static Track empty() { return EMPTY; }
     public int skillRank(String id) { return skills.getOrDefault(id, 0); }
     public int criterionCount(String key) { return counters.getOrDefault(key, 0); }
     public boolean completed(String id) { return milestones.contains(id); }

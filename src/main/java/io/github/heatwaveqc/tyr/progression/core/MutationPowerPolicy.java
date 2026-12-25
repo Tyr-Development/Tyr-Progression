@@ -11,8 +11,9 @@ public final class MutationPowerPolicy {
     // path policy decides which registered effects can enter a mutation snapshot.
     public static final int MAX_ENTRIES=2112;
     public static final int MAX_ENCODED=262144;
+    private static final java.util.regex.Pattern ID=java.util.regex.Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     public static boolean validId(String id){
-        return id!=null&&id.length()<=120&&id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
+        return id!=null&&id.length()<=120&&ID.matcher(id).matches();
     }
     public static int strongest(int permanent,int temporary){return Math.max(permanent,temporary);}
     public static double supplemental(double desired,double nativeAmount,boolean multipliedTotal){

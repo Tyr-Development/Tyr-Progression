@@ -42,7 +42,7 @@ public final class EquipmentExclusion {
     private static Set<String> owned(ServerPlayer p){
         Set<String> ids=null;
         var snapshot=PathRegistry.snapshot();
-        for(var group:snapshot.effectIndex().type(TYPE)){
+        for(var group:ProgressionApi.ownedEffects(p,snapshot,snapshot.effectIndex().type(TYPE))){
             var track=ProgressionApi.track(p,group.path().id(),snapshot);
             if(!track.joined())continue;
             for(var candidate:group.effects())

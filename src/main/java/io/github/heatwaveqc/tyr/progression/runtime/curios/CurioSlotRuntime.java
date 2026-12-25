@@ -9,6 +9,7 @@ import net.neoforged.fml.ModList;
 import java.util.List;
 import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import io.github.heatwaveqc.tyr.progression.core.ChannelEngine;
+import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.core.Signal;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
@@ -36,7 +37,7 @@ public final class CurioSlotRuntime {
         var catalog = snapshot.economy().catalog();
         if (core == null || !config.paths().containsKey(core.id()) || !snapshot.access().eligible(player,core.id())) return;
         var ledger = player.getData(ProgressionAttachments.LEDGER.get());
-        var track = ChannelEngine.view(ledger,core,config,catalog);
+        var track = ProgressionApi.track(player,core.id(),snapshot);
         if (!track.joined() || track.completed(FIRST_BOOK.toString())) return;
         var milestone = core.milestones().stream().filter(m -> m.id().equals(FIRST_BOOK.toString())).findFirst().orElse(null);
         if (milestone == null || milestone.xp() != 0 || milestone.points() != 0 || milestone.fixedRewardXp() != 0

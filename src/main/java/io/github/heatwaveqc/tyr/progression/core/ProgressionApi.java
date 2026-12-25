@@ -7,6 +7,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import io.github.heatwaveqc.tyr.progression.data.XpSourceRouting;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
 import io.github.heatwaveqc.tyr.progression.runtime.SourceCooldownRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
@@ -47,9 +48,20 @@ public final class ProgressionApi {
 
     public static Track track(ServerPlayer player,String pathId){return track(player,pathId,PathRegistry.snapshot());}
     public static Track track(ServerPlayer player,String pathId,PathRegistry.Snapshot snapshot){
-        var path=snapshot.paths().get(pathId);var config=snapshot.economy().channels();
-        return path==null||!config.paths().containsKey(pathId)?Track.empty():
-            ChannelEngine.view(player.getData(ProgressionAttachments.LEDGER.get()),path,config,snapshot.economy().catalog());
+        return profile(player,snapshot).track(snapshot.paths().get(pathId));
+    }
+    private static PlayerProfile profile(ServerPlayer player,PathRegistry.Snapshot snapshot){
+        return player.getData(ProgressionAttachments.PROFILE.get()).read(
+            player.getData(ProgressionAttachments.LEDGER.get()),snapshot.effectIndex(),
+            snapshot.economy().channels(),snapshot.economy().catalog());
+    }
+    public static long investedRanks(ServerPlayer player,String path){
+        return profile(player,PathRegistry.snapshot()).investedRanks(path);
+    }
+    /** Only for candidate lists from this snapshot. The resolver still tests all live gates. */
+    public static List<EffectIndex.PathEffects> ownedEffects(ServerPlayer player,PathRegistry.Snapshot snapshot,
+                                                             List<EffectIndex.PathEffects> groups){
+        return profile(player,snapshot).owned(groups);
     }
 
     /** Any joined path, including future Gilded or data-defined paths. */
@@ -336,7 +348,7 @@ public final class ProgressionApi {
         if(milestone==null||milestone.criteria().size()!=1
                 ||!milestone.criteria().getFirst().event().equals("arrow_dodged"))return;
         Ledger ledger=player.getData(ProgressionAttachments.LEDGER.get());
-        Track initial=ChannelEngine.view(ledger,path,PathRegistry.config(),PathRegistry.economyCatalog());
+        Track initial=track(player,pathId);
         Track next=ProgressionMath.resetCriterion(initial,milestone,0);
         if(!next.equals(initial))player.setData(ProgressionAttachments.LEDGER.get(),
             ChannelEngine.ownership(ledger,path,next,PathRegistry.config()));
@@ -400,8 +412,8 @@ public final class ProgressionApi {
         // not one award per joined Path. Collect measurements before routing.
         var activityAwards=new java.util.ArrayList<XpSourceRouting.Candidate>();
         for (Definition.Path path : PathRegistry.all().values()) {
-            if(!eligiblePath.test(path)||!PathRegistry.eligible(player,path.id())
-                    ||!next.get(path.id()).joined())continue;
+            if(!next.get(path.id()).joined()||!eligiblePath.test(path)
+                    ||!PathRegistry.eligible(player,path.id()))continue;
             for(var award:PathRegistry.config().unifiedSources().getOrDefault(path.id(),List.of())){
                 if(!signal.matches(award.event(),award.selector()))continue;
                 String first=award.oncePerTarget()
@@ -412,13 +424,17 @@ public final class ProgressionApi {
         }
         if(activityAwards.isEmpty())io.github.heatwaveqc.tyr.progression.admin.XpTrace.note(player,()->"no eligible configured unified activity matched signal "+signal.target());
         next=ExperienceSourceRouter.batch(player,next,"activity:"+UUID.randomUUID(),activityAwards);
-        for (Definition.Path path : PathRegistry.all().values()) {
+        var snapshot=PathRegistry.snapshot();
+        var profile=profile(player,snapshot);
+        var channels=snapshot.economy().channels();
+        for (Definition.Path path : snapshot.paths().values()) {
             if (!eligiblePath.test(path)) continue;
             var channel=PathRegistry.channel(path.id());
-            if(channel==null || !PathRegistry.eligible(player,path.id())) continue;
-            Track initial=ChannelEngine.view(next,path,PathRegistry.config(),PathRegistry.economyCatalog());
+            if(channel==null || !next.get(path.id()).joined() || !PathRegistry.eligible(player,path.id())) continue;
+            // Pending awards in this transaction may change the next Path's ranks before commit.
+            Track initial=next==ledger?profile.track(path):
+                ChannelEngine.view(next,path,channels,snapshot.economy().catalog(),profile.contributions(next));
             Track state=initial;
-            if (!state.joined()) continue;
 
             // Use the state at signal start: a single action cannot advance two strict steps.
             // Only evaluate native predicates on reachable steps. A long ordered
@@ -473,7 +489,7 @@ public final class ProgressionApi {
                 if(candidate!=null && (progressNotice==null || candidate.complete() && !progressNotice.complete())){
                     progressNotice=candidate;noticePath=path.id();
                 }
-                next=ChannelEngine.ownership(next,path,state,PathRegistry.config());
+                next=ChannelEngine.ownership(next,path,state,channels,profile.contributions(next));
             }
         }
         if (next != ledger) {
@@ -510,7 +526,7 @@ public final class ProgressionApi {
         // Legacy native bonus points must never mint a second spendable
         // Monk wallet after the data-defined shared-MXP cutover.
         if(path==null || channel==null || channel.magic()) return false;
-        Track monk=ChannelEngine.view(ledger,path,PathRegistry.config(),PathRegistry.economyCatalog());
+        Track monk=track(player,path.id());
         if (!monk.joined() || monk.rank() < 17 || monk.completed(marker)) return false;
         player.setData(ProgressionAttachments.LEDGER.get(),
                 ChannelEngine.grant(ChannelEngine.ownership(ledger,path,monk.complete(marker)),channel,0,1,PathRegistry.economyCatalog()));

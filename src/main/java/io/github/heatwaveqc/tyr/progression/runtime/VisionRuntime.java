@@ -30,7 +30,7 @@ public final class VisionRuntime {
             if(enabled(player,a))
                 lava=Math.max(lava,Math.max(1,(int)Math.ceil(MechanicalSpec.scaled(a.effect().amountPerRank(),a.rank(),128))));
         }
-        int mutation=PermanentBuffs.active(player).getOrDefault(NightVisionProjection.MUTATION_ID,-1);
+        int mutation=PermanentBuffs.amplifier(player,NightVisionProjection.MUTATION_ID);
         return new Grant(NightVisionProjection.combine(night,mutation),lava,astralStage,
             sightTier(player),ActiveEffects.has(player,"water_vision"));
     }

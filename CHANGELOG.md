@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9-dev — Progression lookup performance
+
+- Skip unrelated potion checks, including Pastel Calming when no Path or mutation grants it. Resolve only matching permanent grants and keep the strongest eligible effect (#228).
+- Reuse each player's earned ranks and effect candidates across gameplay queries. Keep challenge counters current and check toggles, transformations, equipment and action conditions live (#228).
+- Keep the Jade ProjectE tooltip filter out of dedicated-server class verification (#223, #224).
+- Same-save performance and gameplay verification at simulation distance 12 remain open under #228.
+
 ## 0.1.8-dev — Progression tick cleanup and weapon bonuses
 
 - Refresh training weight when armor changes or the player’s eligibility changes. Reduce repeated work for companion bonuses, permanent buffs, timed enrollment and challenge HUD updates (#220, #221).

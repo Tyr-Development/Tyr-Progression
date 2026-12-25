@@ -30,15 +30,20 @@ public final class ActiveEffects {
     }
     public static boolean has(ServerPlayer player,String type){return !type(player,type).isEmpty();}
     static List<EffectRuntime.Active> all(ServerPlayer player,Map<String,Definition.Path> paths){
-        return resolve(player,PathRegistry.snapshot(),EffectIndex.build(paths,type->null).all());
+        // Ad hoc definitions are not part of the reload-scoped index.
+        return EffectResolution.resolve(EffectIndex.build(paths,type->null).all(),
+            new PlayerState(player,PathRegistry.snapshot(),false),EffectRuntime.Active::new);
     }
-    private static List<EffectRuntime.Active> resolve(ServerPlayer p,PathRegistry.Snapshot snapshot,List<EffectIndex.PathEffects> groups){
-        return EffectResolution.resolve(groups,new PlayerState(p,snapshot,false),EffectRuntime.Active::new);
+    static List<EffectRuntime.Active> resolve(ServerPlayer p,PathRegistry.Snapshot snapshot,List<EffectIndex.PathEffects> groups){
+        if(groups.isEmpty())return List.of();
+        var owned=ProgressionApi.ownedEffects(p,snapshot,groups);
+        return owned.isEmpty()?List.of():EffectResolution.resolve(owned,new PlayerState(p,snapshot,false),EffectRuntime.Active::new);
     }
     /** Owner-only, flat Path damage for each eligible item, independent of what is currently held. */
     static Map<ResourceLocation,Double> attackPreviews(ServerPlayer player){
         var snapshot=PathRegistry.snapshot();
-        var active=EffectResolution.resolve(snapshot.access().attackPreviews(),
+        var owned=ProgressionApi.ownedEffects(player,snapshot,snapshot.access().attackPreviews());
+        var active=EffectResolution.resolve(owned,
             new PlayerState(player,snapshot,true),EffectRuntime.Active::new);
         if(active.isEmpty())return Map.of();
         var bonuses=new HashMap<ResourceLocation,Double>();

@@ -16,9 +16,20 @@ public final class EffectIndex {
         public PathEffects{effects=List.copyOf(effects);}
     }
     private final List<PathEffects> all;
-    private final Map<String,List<PathEffects>> types,routes;
+    private final Map<String,List<PathEffects>> types,routes,buffs;
     private EffectIndex(List<PathEffects> all,Map<String,List<PathEffects>> types,Map<String,List<PathEffects>> routes){
         this.all=List.copyOf(all);this.types=freeze(types);this.routes=freeze(routes);
+        var byId=new HashMap<String,List<PathEffects>>();
+        for(var group:type("permanent_buff")){
+            var perId=new HashMap<String,List<Candidate>>();
+            for(var candidate:group.effects()){
+                String id=candidate.effect().params().get("effect");
+                if(id!=null)perId.computeIfAbsent(id,k->new ArrayList<>()).add(candidate);
+            }
+            perId.forEach((id,entries)->byId.computeIfAbsent(id,k->new ArrayList<>())
+                .add(new PathEffects(group.path(),entries)));
+        }
+        buffs=freeze(byId);
     }
     private static Map<String,List<PathEffects>> freeze(Map<String,List<PathEffects>> input){
         var out=new HashMap<String,List<PathEffects>>();
@@ -57,5 +68,6 @@ public final class EffectIndex {
     }
     public List<PathEffects> all(){return all;}
     public List<PathEffects> type(String type){return types.getOrDefault(type,List.of());}
+    public List<PathEffects> permanentBuff(String id){return buffs.getOrDefault(id,List.of());}
     public List<PathEffects> route(String route){return routes.getOrDefault(route,List.of());}
 }
