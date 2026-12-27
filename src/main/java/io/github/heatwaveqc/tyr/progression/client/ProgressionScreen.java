@@ -8,6 +8,7 @@ import static io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.
 import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
 import io.github.heatwaveqc.tyr.progression.network.AbilityNetwork;
 import io.github.heatwaveqc.tyr.progression.network.ProgressionMenuNetwork;
+import io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -166,11 +167,15 @@ public final class ProgressionScreen extends Screen {
     private final Map<String,List<String>> choiceNodes=new LinkedHashMap<>();
     private static boolean reward(JsonObject n){return n.has("auto")&&n.get("auto").getAsBoolean();}
     private static boolean toggle(JsonObject n){return n.has("activation_mode")&&n.get("activation_mode").getAsString().equals("toggle")&&n.get("owned").getAsInt()>0;}
-    private static boolean mastered(JsonObject n){return n.get("owned").getAsInt()>=n.get("maximum").getAsInt();}
+    private static boolean mastered(JsonObject n){return n.has("relic_mastered") ? n.get("relic_mastered").getAsBoolean() : n.get("owned").getAsInt()>=n.get("maximum").getAsInt();}
     private static SkillPresentation.State challengeColor(JsonObject node,boolean complete){
         return SkillPresentation.challenge(node.has("started")&&node.get("started").getAsBoolean(),complete);
     }
     private static String rewardStatus(JsonObject node,boolean detail){
+        if(node.has("relic_mastered")) {
+            String status=mastered(node)?"Mastered":"Training";
+            return detail?status+" · Right-click active node to study":status;
+        }
         if(node.has("destination")){
             if(!node.get("eligible").getAsBoolean())return "Locked";
             String count=node.get("owned").getAsInt()+"/"+node.get("maximum").getAsInt();
@@ -944,11 +949,15 @@ public final class ProgressionScreen extends Screen {
         }
         if(super.mouseClicked(mx,my,button))return true;
         if(button==0&&(clickRail("left",mx,my)||clickRail("right",mx,my)))return true;
-        if(railsOnly()||button!=0||graph==null||!inside(mx,my))return false;
+        if(railsOnly()||(button!=0&&button!=1)||graph==null||!inside(mx,my))return false;
         double gx=(mx-originX())/zoom(),gy=(my-originY())/zoom();int ox=0,oy=0;
         for(var row:nodes.entrySet()){
             var pos=graph.layout().positions().get(row.getKey());if(pos==null)continue;int x=ox+pos.x(),y=oy+pos.y();
             if(gx>=x&&gx<x+NODE_W&&gy>=y&&gy<y+NODE_H){
+                if(button==1){
+                    if(!suspended()&&row.getValue().has("relic_mastered"))studyRelic(row.getKey());
+                    return true;
+                }
                 challengeSelection="";
                 var link=row.getValue();
                 if(link.has("destination")&&link.get("eligible").getAsBoolean()){
@@ -964,6 +973,26 @@ public final class ProgressionScreen extends Screen {
         }
         return true;
     }
+    private void studyRelic(String skill) {
+        var client=Minecraft.getInstance();
+        var player=client.player;
+        if(player==null)return;
+        int address=RelicAssimilation.address(player,skill);
+        if(RelicAssimilation.study(player,address).isEmpty()){
+            player.displayClientMessage(Component.literal("Activate this relic while unarmored before studying it."),true);
+            return;
+        }
+        try {
+            var screen=Class.forName("it.hurts.sskirillss.relics.client.screen.description.relic.RelicDescriptionScreen")
+                    .asSubclass(Screen.class).getConstructor(net.minecraft.world.entity.player.Player.class,
+                            int.class,int.class,Screen.class);
+            client.setScreen(screen.newInstance(player,player.inventoryMenu.containerId,address,this));
+        } catch(ReflectiveOperationException | LinkageError unavailable) {
+            player.displayClientMessage(Component.literal("Native relic study is unavailable."),true);
+            io.github.heatwaveqc.tyr.progression.ProgressionMod.LOGGER.error("Cannot open native relic study",unavailable);
+        }
+    }
+
     @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
         if(pickerOpen||inspectorOpen||!choiceGroup.isEmpty())return true;
         if(!railsOnly()&&button==0&&graph!=null&&inside(mx,my)){panX-=(int)dx;panY-=(int)dy;clampPan();return true;}

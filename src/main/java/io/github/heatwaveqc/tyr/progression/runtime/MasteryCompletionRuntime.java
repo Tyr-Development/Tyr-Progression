@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.core.Signal;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
+import io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Achievement receipt generated from declarative, server-owned mastery requirements. */
@@ -40,7 +41,7 @@ public final class MasteryCompletionRuntime {
                             net.minecraft.resources.ResourceLocation.parse("apotheosis:progression/pinnacle"));
                     pinnacle=tier!=null&&p.getAdvancements().getOrStartProgress(tier).isDone();
                 }
-                if(mastery.meets(track.milestones(),pinnacle))
+                if(mastery.meets(java.util.List.copyOf(RelicAssimilation.masteryReceipts(p,track.milestones())),pinnacle))
                     ProgressionApi.recordFiltered(p,Signal.external(mastery.receipt()),candidate->candidate.id().equals(path));
                 continue;
             }

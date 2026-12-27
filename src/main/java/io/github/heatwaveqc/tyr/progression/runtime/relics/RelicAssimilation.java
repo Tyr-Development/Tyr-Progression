@@ -6,10 +6,16 @@ import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.data.RelicDiscipline;
 import io.github.heatwaveqc.tyr.progression.foundation.RelicMastery;
 import io.github.heatwaveqc.tyr.progression.runtime.ClothingApi;
+import io.github.heatwaveqc.tyr.progression.runtime.EquipmentExclusion;
 import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import static io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect.call;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
+import java.util.HashSet;
+import java.util.Set;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.HashMap;
@@ -42,12 +48,13 @@ public final class RelicAssimilation {
     private static boolean goety, relics, ars;
 
     private static final class Binding {
-        final Class<?> wearable;
+        final Class<?> wearable, nativeItem;
         final Constructor<?> slot;
         final Method tick, equip, remove;
         Binding() throws ReflectiveOperationException {
             var loader = RelicAssimilation.class.getClassLoader();
             wearable = Class.forName("top.theillusivec4.curios.api.type.capability.ICurioItem",false,loader);
+            nativeItem = relics ? Class.forName("it.hurts.sskirillss.relics.api.relics.IRelicItem",false,loader) : null;
             Class<?> context = Class.forName("top.theillusivec4.curios.api.SlotContext",false,loader);
             slot = context.getConstructor(String.class, LivingEntity.class, int.class, boolean.class, boolean.class);
             tick = wearable.getMethod("curioTick", context, ItemStack.class);
@@ -73,8 +80,49 @@ public final class RelicAssimilation {
         }
     }
 
-    private static boolean mastered(ServerPlayer player, ItemStack stack) {
-        if (!relics || api == null || !api.wearable.isInstance(stack.getItem())) return false;
+    /** Called after SERVER_DATA_LOAD binds the pack's current Curios tags. The
+     * provider installs its configured templates on the converted item itself. */
+    public static JsonArray catalogue(java.util.function.Function<String,String> version) {
+        var entries = new JsonArray();
+        if (!relics || api == null) return entries;
+        var providers = new HashMap<String,Boolean>();
+        for (var item : BuiltInRegistries.ITEM) {
+            if (!api.nativeItem.isInstance(item) || !api.wearable.isInstance(item)) continue;
+            var id = BuiltInRegistries.ITEM.getKey(item);
+            if (!providers.computeIfAbsent(id.getNamespace(),ns -> RelicDiscipline.supported(ns,version))
+                    || id.toString().equals("relics:experience_disperser")) continue;
+            var stack = item.getDefaultInstance();
+            var slot = slot(stack);
+            if (slot.isEmpty()) continue;
+            if (!(call(call(item,"getDefaultAbilitiesTemplate"),"getAbilities") instanceof Map<?,?> abilities)
+                    || abilities.isEmpty()) {
+                ProgressionMod.LOGGER.warn("Skipping {} without usable native abilities",id);
+                continue;
+            }
+            var row = new JsonObject();
+            row.addProperty("item",id.toString());
+            row.addProperty("slot",slot);
+            var name = stack.getHoverName().getString();
+            row.addProperty("name",name.equals(stack.getDescriptionId()) ? id.getPath().replace('_',' ') : name);
+            entries.add(row);
+        }
+        if (entries.size()<RelicDiscipline.MASTERY)
+            ProgressionMod.LOGGER.warn("Only {} eligible relics. Ten are needed for a major discipline.",entries.size());
+        return entries;
+    }
+
+    private static String slot(ItemStack stack) {
+        return RelicDiscipline.slot(stack.getTags().map(tag -> tag.location())
+                .filter(id -> id.getNamespace().equals("curios")).map(ResourceLocation::getPath));
+    }
+
+    private static boolean present(ResourceLocation id) {
+        var path = PathRegistry.get("tyr_progression:monk");
+        return path!=null && path.skill(RelicDiscipline.skill(id.toString()))!=null;
+    }
+
+    private static boolean mastered(Player player, ItemStack stack) {
+        if (!relics || api == null || stack.isEmpty() || !api.nativeItem.isInstance(stack.getItem())) return false;
         Object data = call(stack.getItem(),"getRelicData",player,stack);
         if (!Boolean.TRUE.equals(call(data,"isMaxRank")) || !Boolean.TRUE.equals(call(data,"isMaxLevel"))) return false;
         var levels = call(data,"getLevelingData");
@@ -104,9 +152,10 @@ public final class RelicAssimilation {
         } else if (GoetyGarments.matches(id)) {
             if (!goety || !skill.equals(GoetyGarments.ROOT + id.getPath())
                     || !GoetyGarments.eligible(player,id,stack)) return false;
-        } else if (!skill.equals(RelicDiscipline.skill(id.toString())) || !mastered(player,stack)) {
-            player.displayClientMessage(Component.literal(
-                    "Reach maximum relic rank and level, then research and fully upgrade every enabled ability."),true);
+        } else if (!relics || !api.nativeItem.isInstance(stack.getItem()) || !present(id)
+                || !skill.equals(RelicDiscipline.skill(id.toString())) || !slot.equals(slot(stack))
+                || EquipmentExclusion.wearing(player,java.util.List.of(id.toString()))) {
+            player.displayClientMessage(Component.literal("Check the relic, its slot and any equipped duplicate."),true);
             return false;
         }
         var updated = new HashMap<>(player.getData(type));
@@ -122,6 +171,53 @@ public final class RelicAssimilation {
         private final Map<ResourceLocation,InnerRelic> active = new HashMap<>();
         private final Map<ResourceLocation,ItemStack> sent = new HashMap<>();
         private final Map<ResourceLocation,Object> contexts = new HashMap<>();
+        private final Set<ResourceLocation> mastered = new HashSet<>();
+        private final StudyAddresses<ResourceLocation> study = new StudyAddresses<>();
+    }
+
+    public static int address(Player player, String skill) {
+        if (!relics || !skill.startsWith(RelicDiscipline.ROOT)
+                || !player.hasData(ProgressionAttachments.RELIC_SESSION.get())) return 0;
+        var session = player.getData(ProgressionAttachments.RELIC_SESSION.get());
+        for (var id : session.active.keySet()) {
+            if (skill.equals(RelicDiscipline.skill(id.toString()))) return session.study.address(id);
+        }
+        return 0;
+    }
+
+    /** Relics validates its container id first. Only an active instance on this
+     * player's own inventory menu can supply the retained native stack. */
+    public static ItemStack study(Player player, int address) {
+        if (!relics || player.containerMenu!=player.inventoryMenu || player.isSleeping()
+                || !player.hasData(ProgressionAttachments.RELIC_SESSION.get())
+                || player instanceof ServerPlayer server && !server.server.isSameThread()) return ItemStack.EMPTY;
+        var session = player.getData(ProgressionAttachments.RELIC_SESSION.get());
+        var id = session.study.resolve(address);
+        if (id==null) return ItemStack.EMPTY;
+        var paid = session.active.get(id);
+        if (paid==null || !allowed(player,id)) return ItemStack.EMPTY;
+        if (player instanceof ServerPlayer server && (server.getData(ProgressionAttachments.INNER_RELICS.get()).get(id)!=paid
+                || !present(id))) return ItemStack.EMPTY;
+        return paid.stack();
+    }
+
+    public static Set<String> masteryReceipts(ServerPlayer player, java.util.Collection<String> paid) {
+        if (paid.stream().noneMatch(key -> key.startsWith(RelicDiscipline.ROOT))) return new HashSet<>(paid);
+        var complete = new HashSet<String>();
+        if (relics && api!=null && player.hasData(ProgressionAttachments.INNER_RELICS.get())) {
+            player.getData(ProgressionAttachments.INNER_RELICS.get()).forEach((id,relic) -> {
+                var stack = relic.stack();
+                if (!stack.isEmpty() && api.nativeItem.isInstance(stack.getItem())
+                        && id.equals(BuiltInRegistries.ITEM.getKey(stack.getItem())) && present(id)
+                        && mastered(player,stack)) complete.add(RelicDiscipline.skill(id.toString())+"_1");
+            });
+        }
+        return RelicDiscipline.masteryReceipts(paid,complete);
+    }
+
+    private static void refreshMastery(Player player, Session state, ResourceLocation id, ItemStack stack) {
+        if (mastered(player,stack)) state.mastered.add(id);
+        else state.mastered.remove(id);
     }
 
     private static boolean allowed(Player player, ResourceLocation id) {
@@ -194,6 +290,8 @@ public final class RelicAssimilation {
         var data = call(call(ability,"getAbilitiesData"),"getRelicData");
         if (!(call(data,"getEntity") instanceof Player player) || !(call(data,"getStack") instanceof ItemStack stack)
                 || stack.isEmpty() || find(player,stack.getItem()) != stack) return value;
+        if (!player.getData(ProgressionAttachments.RELIC_SESSION.get()).mastered
+                .contains(BuiltInRegistries.ITEM.getKey(stack.getItem()))) return value;
         var template = call(stat,"getTemplate");
         var bounds = call(template,"getThresholdValue");
         if (synergy && call(bounds,"getMinValue") instanceof Number first && call(bounds,"getMaxValue") instanceof Number last) {
@@ -282,13 +380,18 @@ public final class RelicAssimilation {
         Object context = api.slot.newInstance(identifier,player,0,false,false);
         state.contexts.put(id,context);
         state.active.put(id,relic);
+        if (player instanceof ServerPlayer && relics && !ArsAccessories.matches(id) && !GoetyGarments.matches(id)
+                && api.nativeItem.isInstance(relic.stack().getItem()))
+            state.study.allocate(id);
         if (!ArsAccessories.radial(id)) api.equip.invoke(relic.stack().getItem(),context,ItemStack.EMPTY,relic.stack());
     }
 
     private static void stop(Session state, ResourceLocation id) {
         var relic = state.active.remove(id);
         var context = state.contexts.remove(id);
+        state.study.remove(id);
         state.sent.remove(id);
+        state.mastered.remove(id);
         if (relic == null || context == null || ArsAccessories.radial(id)) return;
         try {
             api.remove.invoke(relic.stack().getItem(),context,ItemStack.EMPTY,relic.stack());
@@ -303,12 +406,14 @@ public final class RelicAssimilation {
         for (var id : java.util.List.copyOf(state.active.keySet())) stop(state,id);
     }
 
-    static void accept(Player player, ResourceLocation id, InnerRelic relic) {
+    static void accept(Player player, ResourceLocation id, InnerRelic relic, int address) {
         if (api == null || !player.level().isClientSide()) return;
         var state = player.getData(ProgressionAttachments.RELIC_SESSION.get());
         if (relic.stack().isEmpty()) { stop(state,id); return; }
         if (!BuiltInRegistries.ITEM.getKey(relic.stack().getItem()).equals(id)
                 || !ArsAccessories.radial(id) && !api.wearable.isInstance(relic.stack().getItem())) return;
+        state.study.bind(id,address);
+        refreshMastery(player,state,id,relic.stack());
         if (state.active.containsKey(id)) state.active.put(id,relic);
         else try { start(player,state,id,relic); }
         catch (ReflectiveOperationException | RuntimeException error) {
@@ -334,12 +439,16 @@ public final class RelicAssimilation {
                     continue;
                 }
                 try {
-                    if (!state.active.containsKey(id)) start(player,state,id,relic);
+                    if (!state.active.containsKey(id)) {
+                        refreshMastery(player,state,id,relic.stack());
+                        start(player,state,id,relic);
+                    }
                     if (!ArsAccessories.radial(id)) api.tick.invoke(relic.stack().getItem(),state.contexts.get(id),relic.stack());
                     if (GoetyGarments.matches(id)) relic.stack().inventoryTick(player.level(),player,0,false);
                     ItemStack last = state.sent.get(id);
                     if (last == null || player.tickCount % 10 == 0 && !ItemStack.matches(last,relic.stack())) {
-                        RelicNetwork.send(server,id,relic);
+                        if (last != null) refreshMastery(player,state,id,relic.stack());
+                        RelicNetwork.send(server,id,relic,state.study.address(id));
                         state.sent.put(id,relic.stack().copy());
                     }
                 } catch (ReflectiveOperationException | RuntimeException error) {

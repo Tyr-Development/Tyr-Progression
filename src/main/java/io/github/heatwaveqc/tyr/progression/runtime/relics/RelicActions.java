@@ -20,7 +20,7 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** The client sends a single key press. The server chooses an enabled native
- * action on an already active, mastered, paid relic. No client item or mode data. */
+ * action on an already active, paid relic. No client item or mode data. */
 public final class RelicActions {
     private RelicActions() {}
     private static final Map<ServerPlayer,String> SELECTED = new WeakHashMap<>();

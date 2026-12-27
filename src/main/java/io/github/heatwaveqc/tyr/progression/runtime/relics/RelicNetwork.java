@@ -14,23 +14,23 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /** Owner-only native prediction, one changed relic per packet. No serverbound data. */
 public final class RelicNetwork {
     private RelicNetwork() {}
-    private record Update(ResourceLocation id, String slot, ItemStack stack) implements CustomPacketPayload {
+    private record Update(ResourceLocation id, String slot, ItemStack stack, int address) implements CustomPacketPayload {
         private static final Type<Update> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
                 ProgressionMod.MOD_ID,"active_relic"));
         private static final StreamCodec<RegistryFriendlyByteBuf,Update> CODEC = StreamCodec.composite(
                 ResourceLocation.STREAM_CODEC, Update::id, ByteBufCodecs.stringUtf8(64), Update::slot,
-                ItemStack.OPTIONAL_STREAM_CODEC, Update::stack, Update::new);
+                ItemStack.OPTIONAL_STREAM_CODEC, Update::stack, ByteBufCodecs.INT, Update::address, Update::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(Update.TYPE, Update.CODEC, (payload,context) ->
+        event.registrar("2").playToClient(Update.TYPE, Update.CODEC, (payload,context) ->
                 context.enqueueWork(() -> RelicAssimilation.accept(context.player(), payload.id(),
-                        new InnerRelic(payload.slot(),payload.stack()))));
+                        new InnerRelic(payload.slot(),payload.stack()),payload.address())));
     }
-    static void send(ServerPlayer player, ResourceLocation id, InnerRelic relic) {
-        PacketDistributor.sendToPlayer(player,new Update(id,relic.slot(),relic.stack().copy()));
+    static void send(ServerPlayer player, ResourceLocation id, InnerRelic relic, int address) {
+        PacketDistributor.sendToPlayer(player,new Update(id,relic.slot(),relic.stack().copy(),address));
     }
     static void remove(ServerPlayer player, ResourceLocation id) {
-        PacketDistributor.sendToPlayer(player,new Update(id,"",ItemStack.EMPTY));
+        PacketDistributor.sendToPlayer(player,new Update(id,"",ItemStack.EMPTY,0));
     }
 }
