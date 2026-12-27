@@ -554,6 +554,9 @@ class UnlimitedCultivationTest {
             case "reliquified_ars_nouveau" -> "0.8.2";
             default -> installed(mod);
         });
+        // Reload validates the complete provider roster before any menu can be opened.
+        var presentation=PresentationSpec.parse(raw);
+        assertTrue(presentation.laneOrder().containsAll(List.of("Ars Elemental","Goety Vestments","Artifacts & Relics")));
         var path=TestPaths.read(MONK,raw);
         var powers=path.skills().stream().filter(s->s.id().startsWith(RelicDiscipline.ROOT)).toList();
         assertEquals(74,powers.size());
