@@ -20,6 +20,10 @@ public final class ProgressionAttachments {
     public static final Supplier<AttachmentType<String>> LAST_SKILL_TREE =
         ATTACHMENTS.register("last_skill_tree", () -> AttachmentType.builder(() -> "")
             .serialize(com.mojang.serialization.Codec.STRING).copyOnDeath().build());
+    // A navigation preference only. Never used by Path access, activation or settlement.
+    public static final Supplier<AttachmentType<String>> LAST_MONK_PAGE =
+        ATTACHMENTS.register("last_monk_page", () -> AttachmentType.builder(() -> "")
+            .serialize(com.mojang.serialization.Codec.STRING).copyOnDeath().build());
     public static final Supplier<AttachmentType<Modes>> PLAYER_MODES =
         ATTACHMENTS.register("player_modes", () -> AttachmentType.builder(Modes::empty)
             .serialize(Modes.CODEC).copyOnDeath().build());

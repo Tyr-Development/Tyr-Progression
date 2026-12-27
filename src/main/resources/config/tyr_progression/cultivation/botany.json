@@ -313,7 +313,7 @@
       "accessories": true
     },
     {
-      "mod": "extrabotany",
+      "mod": "extrabotany", "page": "botania",
       "version": "1.0.4",
       "name": "Botania",
       "independent": true,
@@ -628,7 +628,7 @@
       ]
     },
     {
-      "mod": "extrabotany",
+      "mod": "extrabotany", "page": "botania",
       "version": "1.0.4",
       "name": "Botania",
       "independent": true,

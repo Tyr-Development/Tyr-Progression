@@ -21,6 +21,7 @@ import java.util.function.Function;
 public final class Cultivation {
     private static final String ROOT = "tyr_progression:unlimited/";
     private static final String GRADUATION = "tyr_progression:classic/unlimited_unlocked";
+    public static final String FRONTIER = "apotheosis:progression/frontier";
     private static final String GRAND_MASTER = ROOT + "grand_master_of_flowers";
     private static final Set<String> SHARED = Set.of("boundless_reservoir", "eternal_wellspring",
             "transcendent_potency", "perfect_efficiency", "arcane_mastery");
@@ -110,6 +111,8 @@ public final class Cultivation {
         };
         if (!supported) return;
         String name = row.get("name").getAsString();
+        String page = row.has("page") ? row.get("page").getAsString() : mod;
+        boolean counts = row.has("major") && row.get("major").getAsBoolean();
         var required = new ArrayList<String>();
         boolean independent = row.has("independent") && row.get("independent").getAsBoolean();
         for (var entry : row.getAsJsonArray("skills")) {
@@ -120,6 +123,8 @@ public final class Cultivation {
             String id = ROOT + skill.get("id").getAsString();
             skill.addProperty("id", id);
             skill.addProperty("lane", name);
+            skill.addProperty("page", page);
+            if (counts) skill.addProperty("mastery_group", major.size());
             skill.addProperty("phase", "unlimited");
             skill.addProperty("base_cost", 0);
             // One physical sacrifice may unlock both a reservoir and its optional focus.
@@ -162,7 +167,7 @@ public final class Cultivation {
                     deed.getAsJsonArray("after").add(criterion.remove("requires_deed"));
                 var frontier = new JsonObject();
                 frontier.addProperty("type", "advancement");
-                frontier.addProperty("id", "apotheosis:progression/frontier");
+                frontier.addProperty("id", FRONTIER);
                 deed.add("eligibility", frontier);
                 path.getAsJsonArray("milestones").add(deed);
                 if (part == 0) receipts.add(receipt);
@@ -193,7 +198,7 @@ public final class Cultivation {
         if (required.isEmpty()) return;
         var lanes = path.getAsJsonArray("lane_order");
         if (!lanes.contains(new com.google.gson.JsonPrimitive(name))) lanes.add(name);
-        if (row.has("major") && row.get("major").getAsBoolean()) major.add(List.copyOf(required));
+        if (counts) major.add(List.copyOf(required));
     }
 
     // One offering may train several native benefits. Keep each template's full-scale
@@ -256,7 +261,7 @@ public final class Cultivation {
 
     /** A completion is permanent even after reconfiguration. Only installed disciplines count toward a new one. */
     public record Mastery(List<List<String>> groups) {
-        static Mastery read(JsonArray groups) {
+        public static Mastery read(JsonArray groups) {
             var result = new ArrayList<List<String>>();
             for (var group : groups) {
                 var ids = new ArrayList<String>();
@@ -265,14 +270,24 @@ public final class Cultivation {
             }
             return new Mastery(List.copyOf(result));
         }
+        /** Both the hub and the capstone count the same terminal receipts. */
+        public record Progress(int current, int goal) {
+            public boolean complete() { return current >= goal; }
+        }
+        static Progress progress(List<String> group, Set<String> done) {
+            if (!group.isEmpty() && group.getFirst().startsWith(RelicDiscipline.ROOT)) {
+                int count = (int) group.stream().filter(key -> key.startsWith(RelicDiscipline.ROOT))
+                        .distinct().filter(done::contains).limit(RelicDiscipline.MASTERY).count();
+                return new Progress(count, RelicDiscipline.MASTERY);
+            }
+            return new Progress((int)group.stream().filter(done::contains).count(), group.size());
+        }
+        public int required() { return Math.min(4, groups.size()); }
+        public int completed(Set<String> done) {
+            return (int)groups.stream().filter(group -> progress(group, done).complete()).count();
+        }
         public boolean meets(List<String> receipts, boolean pinnacle) {
-            if (groups.size() < 4 && !pinnacle) return false;
-            var done = new HashSet<>(receipts);
-            return groups.stream().filter(group -> {
-                if (group.isEmpty() || !group.getFirst().startsWith(RelicDiscipline.ROOT)) return done.containsAll(group);
-                return group.stream().filter(key -> key.startsWith(RelicDiscipline.ROOT)).distinct()
-                        .filter(done::contains).limit(RelicDiscipline.MASTERY).count() == RelicDiscipline.MASTERY;
-            }).count() >= Math.min(4, groups.size());
+            return (groups.size() >= 4 || pinnacle) && completed(new HashSet<>(receipts)) >= required();
         }
         public String receipt() { return GRAND_MASTER; }
     }

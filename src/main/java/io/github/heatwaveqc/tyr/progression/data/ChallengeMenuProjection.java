@@ -36,15 +36,23 @@ public final class ChallengeMenuProjection {
                 row.addProperty("id",m.id());row.addProperty("title",m.title().isBlank()?m.id():m.title());
                 row.addProperty("status",done?"complete":ready?"active":"locked");
                 var after=new JsonArray();for(String id:m.after())after.add(id);row.add("after",after);
+                boolean started=false;
                 var criteria=new JsonArray();
                 for(int i=0;i<m.criteria().size();i++){
                     var criterion=m.criteria().get(i);var text=objective.criteria().get(i);
                     var item=new JsonObject();
                     item.addProperty("text",text.text());item.addProperty("key",text.key());
                     item.addProperty("goal",criterion.count());
-                    item.addProperty("current",done?criterion.count():Math.min(criterion.count(),current.criterionCount(ProgressionMath.counterKey(m.id(),i))));
+                    String key=ProgressionMath.counterKey(m.id(),i);
+                    int value=done?criterion.count():Math.min(criterion.count(),current.criterionCount(key));
+                    int thirds=done?0:current.criterionCount(key+"/thirds");
+                    item.addProperty("current",value);
+                    if(thirds>0)item.addProperty("fraction",io.github.heatwaveqc.tyr.progression.core.SkillChallenges
+                            .progressText(value,thirds,criterion.count()));
+                    started |= value>0 || thirds>0;
                     criteria.add(item);
                 }
+                row.addProperty("started",started);
                 row.add("criteria",criteria);row.addProperty("xp",m.xp());row.addProperty("points",m.points());
                 row.addProperty("fixed_xp",m.fixedRewardXp());row.addProperty("fixed_system",m.fixedRewardSystem());
                 entries.add(row);

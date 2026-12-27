@@ -7,6 +7,7 @@ import java.util.*;
 public final class SkillPresentation {
     private SkillPresentation() {}
     public enum State {
+        UNTOUCHED(0xFF303030, 0xFFA5A5A5),
         LOCKED(0xFF292632, 0xFF827D90),
         AVAILABLE(0xFF234937, 0xFF78CA93),
         IN_PROGRESS(0xFF203C57, 0xFF81B9EF),
@@ -20,6 +21,18 @@ public final class SkillPresentation {
             this.accent = accent;
         }
     }
+    /** Availability and suspension are badges, independent of earned challenge color. */
+    public static State challenge(boolean started, boolean complete) {
+        return complete ? State.MASTERED : started ? State.IN_PROGRESS : State.UNTOUCHED;
+    }
+    public static final String HUB = "hub";
+    public static final String CLASSIC = "classic";
+
+    public static String page(String requested, boolean graduated, Collection<String> unlocked) {
+        if (!graduated || requested.isEmpty() || CLASSIC.equals(requested)) return CLASSIC;
+        return unlocked.contains(requested) ? requested : HUB;
+    }
+
     public static State state(int owned,int maximum,boolean buyable,boolean dormant){
         return dormant ? State.DORMANT : state(owned,maximum,buyable);
     }

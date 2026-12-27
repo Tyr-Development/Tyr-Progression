@@ -363,7 +363,7 @@
       ]
     },
     {
-      "mod":"gaze","version":"1.1.7.1","name":"Malum","independent":true,"accessories":true,
+      "mod":"gaze", "page": "malum","version":"1.1.7.1","name":"Malum","independent":true,"accessories":true,
       "skills":[
         {"id":"gaze/rune_of_beyond_the_veil","title":"Rune of Mimir","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_beyond_the_veil","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_beyond_the_veil"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_beyond_the_veil","params":{"passive":true}}]},
         {"id":"gaze/rune_of_out_of_phase","title":"Rune of Svalinn","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_out_of_phase","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_out_of_phase"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_out_of_phase","params":{"passive":true}}]},
@@ -818,7 +818,7 @@
       ]
     },
     {
-      "mod":"gaze","version":"1.1.7.1","name":"Malum","independent":true,"accessories":true,
+      "mod":"gaze", "page": "malum","version":"1.1.7.1","name":"Malum","independent":true,"accessories":true,
       "skills":[
         {"id":"gaze/charge_necklace","title":"Necklace of Arcane Charge","description":"Offer the accessory and one purchased necklace slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"gaze:charge_necklace","sacrifice_purchased_slot":"necklace"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:charge_necklace"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:charge_necklace","params":{"passive":true}}]},
         {"id":"gaze/meditation_ring","title":"Ring of Idle Meditation","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"gaze:meditation_ring","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:meditation_ring"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:meditation_ring","params":{"passive":true}}]},

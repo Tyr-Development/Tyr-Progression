@@ -7,6 +7,9 @@ import io.github.heatwaveqc.tyr.progression.client.ProgressionScreen;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.core.SkillChallenges;
 import io.github.heatwaveqc.tyr.progression.data.ChannelConfig;
+import io.github.heatwaveqc.tyr.progression.data.Cultivation;
+import io.github.heatwaveqc.tyr.progression.data.DisciplinePages;
+import io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation;
 import io.github.heatwaveqc.tyr.progression.core.DedicatedHuman;
 import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
@@ -92,6 +95,14 @@ public final class ProgressionMenuNetwork {
                         if (player.isSpectator() || !validId(payload.path())
                                 || payload.skill().length() > 128
                                 || payload.currency().length() > 128) return;
+                        // Page selection is a hint only. Do not throttle or resend the tree for navigation.
+                        if ("view_page".equals(payload.action())) {
+                            if (payload.path().equals(LAST_VIEW.get(player.getUUID()))
+                                    && PathRegistry.masteryCompletions().containsKey(payload.path())
+                                    && payload.skill().matches("[a-z0-9_.-]{1,64}"))
+                                player.setData(ProgressionAttachments.LAST_MONK_PAGE.get(),payload.skill());
+                            return;
+                        }
                         long tick = player.serverLevel().getGameTime();
                         Long old = LAST_MUTATION.get(player.getUUID());
                         if (old != null && tick >= old && tick - old < 2) return;
@@ -158,6 +169,11 @@ public final class ProgressionMenuNetwork {
         if(ModeRuntime.spec("ordeal").terminal(mode))return;
         menu.addProperty("ordeal_trial",trial);
         menu.addProperty("ordeal_active",mode.equals("active"));
+    }
+
+    private static boolean reached(ServerPlayer player, String advancement) {
+        var holder = player.getServer().getAdvancements().get(ResourceLocation.parse(advancement));
+        return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
     private static void send(ServerPlayer player, String pathId, boolean browsing) {
@@ -259,7 +275,11 @@ public final class ProgressionMenuNetwork {
         }
         json.add("wallets",wallets);
         var completion=PathRegistry.masteryCompletions().get(pathId);
+        var pages = new DisciplinePages();
+        var mastery = completion == null ? null : completion.disciplines();
+        var receipts = new java.util.HashSet<>(state.milestones());
         if(completion!=null){
+            json.addProperty("remembered_page",player.getData(ProgressionAttachments.LAST_MONK_PAGE.get()));
             json.addProperty("phase_gate",completion.milestone());
             json.addProperty("phase_unlocked",state.completed(completion.milestone()));
             json.addProperty("classic_label","Classic");
@@ -282,6 +302,9 @@ public final class ProgressionMenuNetwork {
             challenge.addProperty("title",upcoming.title());
             challenge.addProperty("progress",upcoming.current());
             challenge.addProperty("goal",upcoming.total());
+            String key=ProgressionMath.counterKey(upcoming.milestoneId(),upcoming.criterionIndex());
+            int thirds=state.criterionCount(key+"/thirds");
+            if(thirds>0)challenge.addProperty("fraction",SkillChallenges.progressText(upcoming.current(),thirds,upcoming.total()));
             json.add("next_challenge",challenge);
         }
         long invested=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.investedRanks(ledger,pathId,PathRegistry.config());
@@ -309,19 +332,23 @@ public final class ProgressionMenuNetwork {
             var training=PathRegistry.config().skills().get(key);
             boolean practice = training != null && training.masteryRank();
             var deed = !practice && owned < skill.maxRank() ? challenges.next(achievements) : null;
+            boolean started = automatic && (owned > 0 || challenges.started(achievements,deed));
             if (deed != null) {
                 var cost=deed.criteria().getFirst();
                 boolean growth=cost.event().equals("offer_consolidation");
+                if (growth) started |= PowerConsolidation.started(state);
                 item.addProperty("objective", growth
                     ? io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.objective(player,state)
                     : challenges.describe(deed));
                 if (io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.BRANCH.equals(skill.id()))
                     item.addProperty("objective","Offer a Mystic Branch (an Ent Twig anointed with Mystic Ungent).");
-                if (eligible && challenges.payable(deed)
-                        && io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skill.id(),player.getMainHandItem())
-                        && (!growth || io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.canAdvance(player,state))
+                boolean open = eligible && challenges.prerequisitesMet(deed)
                         && ProgressionMath.meetsPrerequisites(path, state, skill)
-                        && PathRegistry.milestoneEligible(player, pathId, deed.id()))
+                        && PathRegistry.milestoneEligible(player, pathId, deed.id());
+                if (!open) item.addProperty("challenge_locked",true);
+                if (open && challenges.payable(deed)
+                        && io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skill.id(),player.getMainHandItem())
+                        && (!growth || PowerConsolidation.canAdvance(player,state)))
                     item.addProperty("offer", deed.id());
             }
             if (owned > 0 && eligible && state.joined() && IronAssimilation.affinity(pathId,skill.id())
@@ -357,6 +384,17 @@ public final class ProgressionMenuNetwork {
                 item.add("practice",strings(challenges.practice(achievements,instructions)));
             if(training!=null&&owned<skill.autoRanks().size())
                 item.addProperty("objective","Reach "+training.levelSystem().name()+" level "+skill.autoRanks().get(owned));
+            if (mastery != null && mastery.receipt().equals(skill.id()) && owned == 0) {
+                int count = mastery.completed(receipts);
+                boolean needsPinnacle = mastery.groups().size() < 4;
+                boolean pinnacle = needsPinnacle && reached(player,"apotheosis:progression/pinnacle");
+                started |= count > 0 || pinnacle;
+                item.addProperty("objective","Major disciplines " + count + "/" + mastery.required()
+                        + (needsPinnacle ? pinnacle ? " · Pinnacle reached" : " · Reach Pinnacle" : ""));
+            }
+            if (automatic) item.addProperty("started", started);
+            if (completion!=null && practice && started && present.phase().equals("classic"))
+                json.addProperty("graduation_started",true);
             item.addProperty("owned", owned);
             item.addProperty("maximum", skill.maxRank());
             item.addProperty("required_rank", skill.nextRequiredRank(owned));
@@ -427,6 +465,7 @@ public final class ProgressionMenuNetwork {
             }
             item.add("effects", effects);
             item.add("effect_preview",io.github.heatwaveqc.tyr.progression.data.SkillEffectPreview.project(skill,owned));
+            if (completion != null) pages.include(present, item);
             skills.add(item);
         }
         // External native rewards are ordinary graph nodes in Core's server
@@ -441,6 +480,10 @@ public final class ProgressionMenuNetwork {
                 boolean buyable=io.github.heatwaveqc.tyr.progression.runtime.external.ExternalRewardService.canBuy(player,reward.id());
                 skills.add(io.github.heatwaveqc.tyr.progression.runtime.external.ExternalRewardNode.project(reward,owned,price,buyable));
             }
+        }
+        if (completion != null) {
+            boolean unlocked = state.completed(completion.milestone()) && reached(player,Cultivation.FRONTIER);
+            json.add("disciplines",pages.project(mastery,receipts,unlocked));
         }
         json.add("skills", skills);
         try {

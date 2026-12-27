@@ -3,11 +3,18 @@ import com.google.gson.JsonObject;
 import java.util.*;
 
 /** Human-facing node metadata, separate from ownership and mechanical identity. */
-public record PresentationSpec(String title,String description,String lane,String phase,String role,List<String> laneOrder) {
+public record PresentationSpec(String title,String description,String lane,String phase,String role,List<String> laneOrder,
+                               String page,int masteryGroup) {
+    public PresentationSpec(String title,String description,String lane,String phase,String role,List<String> laneOrder){
+        this(title,description,lane,phase,role,laneOrder,"",-1);
+    }
     public PresentationSpec(String title,String description,String lane,String phase,String role){this(title,description,lane,phase,role,List.of());}
     public PresentationSpec(String title,String description,String lane,String phase){this(title,description,lane,phase,"");}
     public PresentationSpec(String title,String description,String lane){this(title,description,lane,"");}
-    public PresentationSpec {if(!java.util.Set.of("","classic","unlimited").contains(phase))throw new IllegalArgumentException("Invalid skill phase");if(!java.util.Set.of("","capstone").contains(role))throw new IllegalArgumentException("Invalid node role");
+    public PresentationSpec {if(!java.util.Set.of("","classic","unlimited").contains(phase))throw new IllegalArgumentException("Invalid skill phase");if(!java.util.Set.of("","capstone","realm").contains(role))throw new IllegalArgumentException("Invalid node role");
+        if(!page.isEmpty() && (!phase.equals("unlimited") || !page.matches("[a-z0-9_.-]{1,64}")
+                || page.equals("hub") || page.equals("classic")))
+            throw new IllegalArgumentException("Invalid Unlimited discipline ID " + page);
         laneOrder=List.copyOf(laneOrder);
         if(new HashSet<>(laneOrder).size()!=laneOrder.size()||laneOrder.stream().anyMatch(x->x.isBlank()||x.length()>120||x.chars().anyMatch(Character::isISOControl)))throw new IllegalArgumentException("Invalid presentation lane order");
     }
@@ -18,7 +25,8 @@ public record PresentationSpec(String title,String description,String lane,Strin
             if(!item.isJsonPrimitive()||!item.getAsJsonPrimitive().isString())throw new IllegalArgumentException("Expected lane name");
             order.add(item.getAsString());
         }
-        return new PresentationSpec(title,description,lane,read(j,"phase",16),read(j,"presentation_role",16),order);
+        return new PresentationSpec(title,description,lane,read(j,"phase",16),read(j,"presentation_role",16),order,
+                read(j,"page",64),j.has("mastery_group")?j.get("mastery_group").getAsInt():-1);
     }
     private static String read(JsonObject j,String field,int max){
         String s=j.has(field)?j.get(field).getAsString():"";

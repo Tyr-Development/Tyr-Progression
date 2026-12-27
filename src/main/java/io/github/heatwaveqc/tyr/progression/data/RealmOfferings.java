@@ -71,6 +71,7 @@ public final class RealmOfferings {
             skill.add("description", offer.get("description"));
             skill.addProperty("lane", "Apotheosis");
             skill.addProperty("phase", "unlimited");
+            skill.addProperty("presentation_role", "realm");
             skill.addProperty("max_rank", 1);
             skill.addProperty("base_cost", 0);
             skill.add("auto_achievements", single(id));

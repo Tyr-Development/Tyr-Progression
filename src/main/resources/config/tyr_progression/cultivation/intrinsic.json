@@ -182,7 +182,7 @@
       ]
     },
     {
-      "mod":"psitweaks", "version":"1.21.1-0.10.10-hotfix", "name":"Psi", "independent":true, "accessories":true,
+      "mod":"psitweaks", "page": "psi", "version":"1.21.1-0.10.10-hotfix", "name":"Psi", "independent":true, "accessories":true,
       "skills":[
         {
           "id":"psi_auto_caster_tick", "title":"Tick Auto Caster",
@@ -225,7 +225,7 @@
       ]
     },
     {
-      "mod":"psitweaks", "version":"1.21.1-0.10.10-hotfix", "name":"Psi",
+      "mod":"psitweaks", "page": "psi", "version":"1.21.1-0.10.10-hotfix", "name":"Psi",
       "skills":[
         {
           "id":"psi_augmentation", "title":"Exosuit Augmentation",

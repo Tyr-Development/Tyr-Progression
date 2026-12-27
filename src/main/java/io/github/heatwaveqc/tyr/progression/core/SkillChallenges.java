@@ -59,9 +59,34 @@ public final class SkillChallenges {
         return null;
     }
 
+    /** Count a paid installment, never the completed prerequisite of another skill. */
+    public boolean started(List<String> ranks, Milestone next) {
+        for (String id : ranks) {
+            if (done.contains(id)) return true;
+            var deed = deeds.get(id);
+            if (deed == null) continue;
+            for (int i = 0; i < deed.criteria().size(); i++) {
+                String key = ProgressionMath.counterKey(id,i);
+                if (state.criterionCount(key) > 0 || state.criterionCount(key+"/thirds") > 0) return true;
+            }
+        }
+        // next() already followed any unbound installments. A bound parent unlocks
+        // this skill but represents work on its own node.
+        if (next != null && isOffering(next.criteria().getFirst().event())) {
+            for (String parent : next.after()) {
+                var part = deeds.get(parent);
+                if (part != null && !bound.contains(parent) && done.contains(parent)
+                        && isOffering(part.criteria().getFirst().event())) return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean prerequisitesMet(Milestone deed) { return done.containsAll(deed.after()); }
+
     public boolean payable(Milestone deed) {
         return state.joined() && deed != null && isOffering(deed.criteria().getFirst().event())
-                && !done.contains(deed.id()) && done.containsAll(deed.after());
+                && !done.contains(deed.id()) && prerequisitesMet(deed);
     }
 
     /** Item count or minimum stored enchantment level. A book always costs exactly one. */
@@ -89,6 +114,13 @@ public final class SkillChallenges {
         return goals;
     }
 
+    /** Show committed fractional style practice even before the first whole point. */
+    public static String progressText(int current,int thirds,int goal) {
+        int whole=Math.min(current,goal);
+        if (whole>=goal || thirds==0) return whole+"/"+goal;
+        return (whole==0?"":whole+" ")+thirds+"/3 of "+goal;
+    }
+
     private String goal(Milestone deed,String instruction) {
         var first=deed.criteria().getFirst();
         String title=deed.title().isBlank()?label(first.event())+" "+label(first.selector()):deed.title();
@@ -106,12 +138,14 @@ public final class SkillChallenges {
         boolean multiple=deed.criteria().size()>1;
         for(int i=0;i<deed.criteria().size();i++){
             var c=deed.criteria().get(i);
-            if(!multiple&&c.count()==1)continue;
-            int current=state.criterionCount(ProgressionMath.counterKey(deed.id(),i));
+            String key=ProgressionMath.counterKey(deed.id(),i);
+            int thirds=state.criterionCount(key+"/thirds");
+            if(!multiple&&c.count()==1&&thirds==0)continue;
+            int current=state.criterionCount(key);
             String name=c.selector().equals("*")?label(c.event()):label(c.selector());
             if(multiple&&!c.selector().equals("*")&&deed.criteria().stream().anyMatch(other->other.selector().equals(c.selector())&&!other.event().equals(c.event())))
                 name=label(c.event())+" "+name;
-            progress.add((multiple?name+" ":"")+Math.min(current,c.count())+"/"+c.count());
+            progress.add((multiple?name+" ":"")+progressText(current,thirds,c.count()));
         }
         if(progress.length()>0)title+=" ("+progress+")";
         var wait=new java.util.StringJoiner(" and ");

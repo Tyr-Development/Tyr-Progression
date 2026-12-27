@@ -556,6 +556,36 @@ class UnlimitedCultivationTest {
         });
         // Reload validates the complete provider roster before any menu can be opened.
         var presentation=PresentationSpec.parse(raw);
+        var pages=new DisciplinePages();
+        var members=new LinkedHashMap<String,String>();
+        for(var row:raw.getAsJsonArray("skills")){
+            var skill=row.getAsJsonObject();
+            var spec=PresentationSpec.parse(skill);
+            var item=new JsonObject();
+            item.addProperty("maximum",skill.has("max_rank")?skill.get("max_rank").getAsInt():1);
+            item.addProperty("owned",0);
+            pages.include(spec,item);
+            members.put(skill.get("id").getAsString(),spec.page());
+        }
+        assertEquals("ars_nouveau",members.get(ROOT+"ars_gear/ars_elemental/fire_bangle"));
+        assertEquals("ars_nouveau",members.get(ROOT+"ars_reservoir"));
+        assertEquals("relics",members.get(ROOT+"gathering_aura"));
+        assertEquals("",members.get(ROOT+"grand_master_of_flowers"));
+        assertEquals("",members.get(ROOT+"flowing_water"));
+        assertEquals("aquamirae",members.get(ROOT+"depths_fury"));
+        var rules=Cultivation.Mastery.read(raw.getAsJsonArray("discipline_mastery"));
+        var links=pages.project(rules,Set.of(),true);
+        var destinations=new HashSet<String>();
+        for(var entry:links){
+            var link=entry.getAsJsonObject();
+            String destination=link.get("destination").getAsString();
+            assertTrue(destinations.add(destination));
+            assertTrue(members.containsValue(destination));
+            if(destination.equals("irons_spellbooks"))assertEquals(12,link.get("maximum").getAsInt());
+            if(destination.equals("relics"))assertEquals(10,link.get("maximum").getAsInt());
+        }
+        members.values().removeIf(String::isEmpty);
+        assertEquals(new HashSet<>(members.values()),destinations);
         assertTrue(presentation.laneOrder().containsAll(List.of("Ars Elemental","Goety Vestments","Artifacts & Relics")));
         var path=TestPaths.read(MONK,raw);
         var powers=path.skills().stream().filter(s->s.id().startsWith(RelicDiscipline.ROOT)).toList();

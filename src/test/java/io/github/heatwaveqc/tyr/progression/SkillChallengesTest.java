@@ -22,6 +22,21 @@ class SkillChallengesTest {
         return new Definition.Path("test:path", "", List.of(0L), 0, List.of(), milestones, List.of());
     }
 
+    @Test void firstStyleThirdCountsBeforeAnyRankOrWholeKill() {
+        var deed=new Milestone("test:style", List.of(new Criterion("unarmed_kill","test:mob",4)),List.of(),0,0);
+        var path=path(List.of(deed));
+        var ranks=List.of(deed.id());
+        var fresh=ProgressionMath.join(path,Track.empty());
+        var empty=new SkillChallenges(path,fresh,Set.of(),List.of(ranks));
+        assertFalse(empty.started(ranks,deed));
+        var partial=fresh.withCounter(ProgressionMath.counterKey(deed.id(),0)+"/thirds",1);
+        var menu=new SkillChallenges(path,partial,Set.of(),List.of(ranks));
+        assertTrue(menu.started(ranks,deed));
+        assertTrue(menu.describe(deed).contains("1/3 of 4"));
+        assertEquals("2 1/3 of 4",SkillChallenges.progressText(2,1,4));
+        assertEquals("4/4",SkillChallenges.progressText(4,1,4));
+    }
+
     @Test void onlyTheExactStackOrMatchingBookCanPay() {
         assertEquals(0, SkillChallenges.payment(MATERIAL, 4, true, 0));
         assertEquals(0, SkillChallenges.payment(MATERIAL, 64, false, 3));
@@ -41,10 +56,12 @@ class SkillChallengesTest {
         assertFalse(novice.payable(novice.next(ranks)));
         assertFalse(new SkillChallenges(path, Track.empty(), Set.of("test:mastery"), List.of(ranks)).payable(FRONTIER));
         var first = new SkillChallenges(path, joined.complete("test:mastery"), Set.of(), List.of(ranks));
+        assertFalse(first.started(ranks,first.next(ranks)));
         assertEquals(FRONTIER, first.next(ranks));
         assertTrue(first.payable(FRONTIER));
         assertFalse(first.payable(BOON));
         var paid = new SkillChallenges(path, joined.complete(FRONTIER.id()), Set.of("test:mastery"), List.of(ranks));
+        assertTrue(paid.started(ranks,paid.next(ranks)));
         assertFalse(paid.payable(FRONTIER));
         assertEquals(BOON, paid.next(ranks));
         assertTrue(paid.payable(BOON));
@@ -67,6 +84,9 @@ class SkillChallengesTest {
         var menu = new SkillChallenges(path, state, Set.of(), List.of(first, second));
         assertTrue(menu.payable(menu.next(first)));
         assertFalse(menu.payable(menu.next(second)));
+        var opened = new SkillChallenges(path,state.complete(FRONTIER.id()),Set.of(),List.of(first,second));
+        assertTrue(opened.payable(opened.next(second)));
+        assertFalse(opened.started(second,opened.next(second)));
     }
 
     @Test void nextRankShowsActualTrainingProgressInALargeTree() {
@@ -79,6 +99,8 @@ class SkillChallengesTest {
         var challenges = new SkillChallenges(path, state, Set.copyOf(rows.subList(0, 999).stream().map(Milestone::id).toList()), List.of());
         var next = challenges.next(rows.subList(970, 1000).stream().map(Milestone::id).toList());
         assertEquals(rows.getLast(), next);
+        assertTrue(challenges.started(List.of(next.id()),next));
+        assertEquals(0,state.skillRank("test:practice"));
         assertFalse(challenges.payable(next));
         assertEquals("Frontier • Barehanded victories (6/10)", challenges.describe(next));
     }

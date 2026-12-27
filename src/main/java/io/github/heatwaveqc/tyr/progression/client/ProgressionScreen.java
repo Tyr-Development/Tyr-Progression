@@ -2,6 +2,9 @@ package io.github.heatwaveqc.tyr.progression.client;
 
 import com.google.gson.*;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillGraph;
+import io.github.heatwaveqc.tyr.progression.foundation.SkillPages;
+import static io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.HUB;
+import static io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.CLASSIC;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
 import io.github.heatwaveqc.tyr.progression.network.AbilityNetwork;
 import io.github.heatwaveqc.tyr.progression.network.ProgressionMenuNetwork;
@@ -35,7 +38,47 @@ public final class ProgressionScreen extends Screen {
     private void toggleMastered(){hideMastered=!hideMastered;if(data!=null){relayout();if(!graph.layout().positions().containsKey(selection)){selection="";currencyChoice="";}clampPan();}}
     private void closeInspector(){inspectorOpen=false;inspectorScroll=0;}
     private void openInspector(){if(nodes.containsKey(selection)||selectedChallenge()!=null){inspectorOpen=true;inspectorScroll=0;}}
-    private boolean unlimitedView,challengeOnly;
+    private boolean challengeOnly, pickerOpen;
+    private int pickerScroll;
+    private Button pageButton,hubButton;
+    private String page=CLASSIC, lastUnlimited=HUB;
+    private SkillPages pages;
+    private record View(int x,int y,int zoom,String skill,String challenge,boolean hide,int left,int right,boolean rail) {}
+    private final Map<String,View> views=new HashMap<>();
+    private final Map<Integer,String> inspectorLinks=new HashMap<>();
+    private boolean unlimitedView(){return !CLASSIC.equals(page);}
+    private void rememberView(){
+        if(data!=null)views.put(pathId+"#"+page,new View(panX,panY,zoomStep,selection,challengeSelection,hideMastered,leftScroll,rightScroll,challengeOnly));
+    }
+    private void restoreView(String target){
+        page=target;
+        if(unlimitedView())lastUnlimited=page;
+        var view=views.getOrDefault(pathId+"#"+page,new View(0,0,2,"","",false,0,0,false));
+        panX=view.x();panY=view.y();zoomStep=view.zoom();selection=view.skill();challengeSelection=view.challenge();
+        leftScroll=view.left();rightScroll=view.right();hideMastered=view.hide();challengeOnly=view.rail();
+        currencyChoice="";pickerOpen=false;closeChoice();closeInspector();
+        bindingNotice="";captureSkill="";capturePath="";confirmRespec=false;
+        if(respec!=null)respec.setMessage(Component.literal("Respec"));
+    }
+    private void navigate(String target){
+        pickerOpen=false;
+        if(pages==null||!pages.restore(target).equals(target)||page.equals(target))return;
+        rememberView();
+        restoreView(target);
+        refreshLayout();
+        PacketDistributor.sendToServer(new ProgressionMenuNetwork.Mutate(pathId,"view_page",page,""));
+    }
+    private void refreshLayout(){
+        refreshChallenges();
+        if(challengeLanes.isEmpty())challengeOnly=false;
+        if(selectedChallenge()==null)challengeSelection="";
+        relayout();
+        if(!graph.layout().positions().containsKey(selection)){
+            selection="";currencyChoice="";
+            if(selectedChallenge()==null)closeInspector();
+        }else currencyChoice=selectedCurrency(nodes.get(selection));
+        clampPan();
+    }
     private String humanHint="";
     private String challengeSelection="";
     private int leftScroll,rightScroll;
@@ -49,18 +92,14 @@ public final class ProgressionScreen extends Screen {
         challengeLanes.clear();
         nextChallenge=data.getAsJsonObject("next_challenge");
         if(!data.has("challenge_lanes"))return;
-        var advanced=new HashSet<String>();
-        if(phased()){
-            for(var node:nodes.values())if(unlimited(node))advanced.addAll(strings(node,"auto_achievements"));
-        }
-        if(nextChallenge!=null&&advanced.contains(nextChallenge.get("id").getAsString())!=unlimitedView)
+        if(phased()&&nextChallenge!=null&&!pages.shows(page,nextChallenge.get("id").getAsString()))
             nextChallenge=null;
         for(var entry:data.getAsJsonArray("challenge_lanes")){
             var lane=entry.getAsJsonObject();
             if(phased()){
                 lane=lane.deepCopy();
                 lane.getAsJsonArray("entries").asList().removeIf(row->
-                    advanced.contains(row.getAsJsonObject().get("id").getAsString())!=unlimitedView);
+                    !pages.shows(page,row.getAsJsonObject().get("id").getAsString()));
             }
             if(!lane.getAsJsonArray("entries").isEmpty())challengeLanes.add(lane);
         }
@@ -68,27 +107,30 @@ public final class ProgressionScreen extends Screen {
     private List<JsonObject> railLanes(String side){return challengeLanes.stream().filter(g->g.get("side").getAsString().equals(side)).toList();}
     private boolean wideRails(){return width>=480&&!challengeLanes.isEmpty();}
     private boolean railsOnly(){return !wideRails()&&challengeOnly&&!challengeLanes.isEmpty();}
-    private boolean graduationVisible(){return phased()&&!unlimitedView;}
+    private boolean graduationVisible(){return phased()&&!unlimitedView();}
     private boolean capstone(JsonObject n){return n.has("presentation_role")&&n.get("presentation_role").getAsString().equals("capstone");}
     private String localized(JsonObject n,String text,String key){String fallback=n.get(text).getAsString();return n.has(key)&&!n.get(key).getAsString().isEmpty()?Component.translatableWithFallback(n.get(key).getAsString(),fallback).getString():fallback;}
     private boolean phased(){return data!=null&&data.has("phase_gate");}
     private boolean suspended(){return data!=null&&data.has("suspension");}
     private boolean phaseUnlocked(){return phased()&&data.get("phase_unlocked").getAsBoolean();}
-    private static boolean unlimited(JsonObject node){return node.has("phase")&&node.get("phase").getAsString().equals("unlimited");}
-    private boolean visiblePhase(JsonObject node){return !phased()||unlimited(node)==unlimitedView;}
+    private boolean visiblePhase(JsonObject node){return !phased()||SkillPages.of(node).equals(page);}
     private boolean railReward(JsonObject node){
         if(node.has("offer")||challengeLanes.isEmpty()||!reward(node)||node.has("activation_mode")||node.get("maximum").getAsInt()!=1)return false;
         var achievements=strings(node,"auto_achievements");
         if(achievements.size()!=1)return false;
         return visibleChallenge(achievements.getFirst())!=null;
     }
-    private boolean onCanvas(JsonObject node){return visiblePhase(node)&&!railReward(node)&&(!hideMastered||!mastered(node)||node.has("offer")||node.has("activation_mode")||capstone(node));}
+    private boolean onCanvas(JsonObject node){return visiblePhase(node)&&!railReward(node)&&(node.has("destination")||!hideMastered||!mastered(node)||node.has("offer")||node.has("activation_mode")||capstone(node));}
     private void resetView(){challengeSelection="";selection="";currencyChoice="";closeChoice();panX=0;panY=0;relayout();clampPan();}
-    private void resetRails(){challengeLanes.clear();nextChallenge=null;leftScroll=0;rightScroll=0;challengeSelection="";challengeOnly=false;unlimitedView=false;}
+    private void resetRails(){challengeLanes.clear();nextChallenge=null;leftScroll=0;rightScroll=0;challengeSelection="";challengeOnly=false;page=CLASSIC;pages=null;pickerOpen=false;}
     private JsonObject selectedChallenge(){return challengeSelection.isEmpty()?null:visibleChallenge(challengeSelection);}
     private boolean ordeal(JsonObject row){
         return row!=null&&data.has("ordeal_trial")&&row.get("id").equals(data.get("ordeal_trial"))
             &&row.get("status").getAsString().equals("active");
+    }
+    private static String criterionProgress(JsonObject criterion){
+        return criterion.has("fraction")?criterion.get("fraction").getAsString()
+                :criterion.get(criterion.has("current")?"current":"progress").getAsInt()+"/"+criterion.get("goal").getAsInt();
     }
     private String challengeStatus(JsonObject row){
         if(ordeal(row))return data.get("ordeal_active").getAsBoolean()?"Ordeal active":"Ordeal ready";
@@ -125,10 +167,22 @@ public final class ProgressionScreen extends Screen {
     private static boolean reward(JsonObject n){return n.has("auto")&&n.get("auto").getAsBoolean();}
     private static boolean toggle(JsonObject n){return n.has("activation_mode")&&n.get("activation_mode").getAsString().equals("toggle")&&n.get("owned").getAsInt()>0;}
     private static boolean mastered(JsonObject n){return n.get("owned").getAsInt()>=n.get("maximum").getAsInt();}
+    private static SkillPresentation.State challengeColor(JsonObject node,boolean complete){
+        return SkillPresentation.challenge(node.has("started")&&node.get("started").getAsBoolean(),complete);
+    }
     private static String rewardStatus(JsonObject node,boolean detail){
+        if(node.has("destination")){
+            if(!node.get("eligible").getAsBoolean())return "Locked";
+            String count=node.get("owned").getAsInt()+"/"+node.get("maximum").getAsInt();
+            return mastered(node)?"Complete ✓":(node.get("major").getAsBoolean()?"Mastery ":"Open ")+count;
+        }
+
+        if(!mastered(node)&&(!node.get("eligible").getAsBoolean()||node.has("challenge_locked")))
+            return "Locked · "+node.get("owned").getAsInt()+"/"+node.get("maximum").getAsInt();
         if(node.get("maximum").getAsInt()>1 && !mastered(node))
-            return (detail?"Challenge rank ":"")+node.get("owned").getAsInt()+"/"+node.get("maximum").getAsInt();
-        if(!mastered(node))return detail?"Challenge reward":"Challenge";
+            return (detail?"Challenge rank ":"")+node.get("owned").getAsInt()+"/"+node.get("maximum").getAsInt()
+                    +(node.get("owned").getAsInt()==0&&node.has("started")&&node.get("started").getAsBoolean()?" · Started":"");
+        if(!mastered(node))return node.has("started")&&node.get("started").getAsBoolean()?"In progress":node.has("offer")?"Offer":"Challenge";
         if(!node.get("eligible").getAsBoolean())return "Inactive";
         return detail?"Challenge earned":"Earned";
     }
@@ -154,11 +208,18 @@ public final class ProgressionScreen extends Screen {
         var specs=new ArrayList<SkillGraph.Skill>();
         var lanes=new LinkedHashMap<String,Integer>();
         if(data!=null)for(String lane:strings(data,"lane_order"))lanes.putIfAbsent(lane,lanes.size());
-        for(var row:nodes.values()){
-            String id=row.get("id").getAsString();
+        for(var entry:nodes.entrySet()){
+            String id=entry.getKey();
+            var row=entry.getValue();
             if(suppressed.contains(id)||!onCanvas(row))continue;
             String lane=lane(row);
             int order=lanes.computeIfAbsent(lane,k->lanes.size());
+            // Put the realm objectives and capstone in sight before the discipline links.
+            if(HUB.equals(page)){
+                if(capstone(row))order=-4;
+                else if(row.has("presentation_role") && row.get("presentation_role").getAsString().equals("realm"))order=-3;
+                else if(row.has("destination"))order=row.get("major").getAsBoolean()?-2:-1;
+            }
             // A collapsed choice is not an earned prerequisite. Show only common real edges.
             var members=choiceNodes.getOrDefault(id,List.of(id));
             var all=strings(row,"requires").stream().filter(k->nodes.containsKey(k)&&onCanvas(nodes.get(k))&&!suppressed.contains(k)&&members.stream().allMatch(m->strings(nodes.get(m),"requires").contains(k))).toList();
@@ -167,7 +228,6 @@ public final class ProgressionScreen extends Screen {
         }
         graph=SkillGraph.arrangeGrouped(specs,layoutColumns,NODE_W,NODE_H,GAP_X,GAP_Y);
     }
-    private final Map<String,int[]> panByPath=new HashMap<>();
     private int panX,panY,ticks;
     private Button purchase,respec,activate,currencyButton,bindKey;
     private String capturePath="",captureSkill="",bindingNotice="";
@@ -222,6 +282,8 @@ public final class ProgressionScreen extends Screen {
             String received=parsed.get("path").getAsString();
             if(!screen.pathId.isEmpty()&&!screen.pathId.equals(received)&&strings(parsed,"paths").contains(screen.pathId))return;
             boolean switched=!screen.pathId.equals(received);
+            boolean entering=switched||screen.data==null;
+            if(switched)screen.rememberView();
             screen.pathId=received;screen.paths=List.copyOf(strings(parsed,"paths"));
             screen.noActivePaths=received.isEmpty();
             if(switched||screen.noActivePaths){screen.resetRails();screen.closeChoice();screen.closeInspector();screen.selection="";screen.currencyChoice="";screen.capturePath="";screen.captureSkill="";screen.bindingNotice="";screen.panX=0;screen.panY=0;screen.confirmRespec=false;if(screen.respec!=null)screen.respec.setMessage(Component.literal("Respec"));}
@@ -234,14 +296,13 @@ public final class ProgressionScreen extends Screen {
             // Filter only alternatives made impossible by an already committed choice.
             var hidden=SkillPresentation.hiddenChoices(next.values().stream().map(n->new SkillPresentation.Choice(n.get("id").getAsString(),n.has("choice_group")?n.get("choice_group").getAsString():"",n.get("owned").getAsInt(),strings(n,"requires"),strings(n,"requires_any"))).toList());
             hidden.forEach(next::remove);
+            var index=new SkillPages(parsed,next);
+            String requested=entering&&parsed.has("remembered_page")?parsed.get("remembered_page").getAsString():screen.page;
+            String target=index.restore(requested);
+            screen.pages=index;
             screen.nodes.clear();screen.nodes.putAll(next);screen.data=parsed;
-            if(!screen.phaseUnlocked())screen.unlimitedView=false;
-            screen.refreshChallenges();
-            if(screen.challengeLanes.isEmpty())screen.challengeOnly=false;
-            screen.relayout();
-            if(!next.containsKey(screen.selection)||!screen.graph.layout().positions().containsKey(screen.selection)){screen.selection="";screen.currencyChoice="";if(screen.selectedChallenge()==null)screen.closeInspector();}
-            var current=screen.nodes.get(screen.selection);
-            if(current!=null)screen.currencyChoice=screen.selectedCurrency(current);
+            if(entering||!target.equals(screen.page))screen.restoreView(target);
+            screen.refreshLayout();
             if(!screen.choiceGroup.isEmpty()){
                 if(!screen.unresolved(screen.choiceGroup)||screen.options(screen.choiceGroup).isEmpty())screen.closeChoice();
                 else{screen.choicePending=false;if(!screen.nodes.containsKey(screen.choiceCandidate)){screen.choiceCandidate="";screen.choiceCurrency="";}}
@@ -302,12 +363,15 @@ public final class ProgressionScreen extends Screen {
         humanChoice.visible=false;
         phaseToggle=addRenderableWidget(Button.builder(Component.literal("Classic"),b->{
             if(!phaseUnlocked())return;
-            unlimitedView=!unlimitedView;
-            challengeOnly=false;
-            leftScroll=rightScroll=0;
-            refreshChallenges();
-            resetView();
+            navigate(unlimitedView()?CLASSIC:pages.restore(lastUnlimited));
         }).bounds(Math.max(4,width-124),28,114,20).build());
+        pageButton=addRenderableWidget(Button.builder(Component.literal("Unlimited hub"),b->{
+            pickerOpen=!pickerOpen;
+            pickerScroll=Math.max(0,pages.options().indexOf(page)-pickerRows()/2);
+        }).bounds(68,28,Math.max(54,Math.min(210,width-198)),20).build());
+        hubButton=addRenderableWidget(Button.builder(Component.literal("Hub"),b->navigate(HUB))
+                .bounds(width-125,28,40,20).build());
+        pageButton.visible=hubButton.visible=false;
         railToggle=addRenderableWidget(Button.builder(Component.literal("Challenges"),b->{challengeOnly=!challengeOnly;resetView();}).bounds(Math.max(4,width-228),28,100,20).build());
         zoomOut=addRenderableWidget(Button.builder(Component.literal("-"),b->changeZoom(-1)).bounds(Math.max(4,width-168),50,24,14).build());
         zoomIn=addRenderableWidget(Button.builder(Component.literal("+"),b->changeZoom(1)).bounds(Math.max(4,width-141),50,24,14).build());
@@ -321,8 +385,7 @@ public final class ProgressionScreen extends Screen {
         if(paths.size()<2)return;
         String next=paths.get(Math.floorMod(paths.indexOf(pathId)+delta,paths.size()));
         if(next.equals(pathId))return;
-        panByPath.put(pathId,new int[]{panX,panY});pathId=next;
-        var pos=panByPath.getOrDefault(next,new int[2]);panX=pos[0];panY=pos[1];
+        rememberView();pathId=next;
         data=null;graph=null;nodes.clear();choiceNodes.clear();resetRails();closeChoice();closeInspector();selection="";currencyChoice="";confirmRespec=false;
         capturePath="";captureSkill="";bindingNotice="";
         if(respec!=null)respec.setMessage(Component.literal("Respec"));request();
@@ -376,9 +439,25 @@ public final class ProgressionScreen extends Screen {
             }
         }
         int titleSpace=width-80-(coreChoice?128:phased()?118:0)-(!wideRails()&&!challengeLanes.isEmpty()?104:0);
-        line(g,title(data,pathId)+(data==null?"":data.get("eligible").getAsBoolean()?"":"  [locked]"),69,34,titleSpace,0xFFD4C4F0);
-        if(phaseToggle!=null){phaseToggle.visible=phased();phaseToggle.active=phaseUnlocked();phaseToggle.setMessage(Component.literal(unlimitedView?"Unlimited → Classic":phaseUnlocked()?"Classic → Unlimited":"Unlimited locked"));}
-        if(railToggle!=null){railToggle.setX(Math.max(4,width-(coreChoice?238:228)));railToggle.visible=!wideRails()&&!challengeLanes.isEmpty();railToggle.active=railToggle.visible;railToggle.setMessage(Component.literal(challengeOnly?"Skills":"Challenges"));}
+        if(!unlimitedView())line(g,title(data,pathId)+(data==null?"":data.get("eligible").getAsBoolean()?"":"  [locked]"),69,34,titleSpace,0xFFD4C4F0);
+        boolean browsing=unlimitedView()&&pages!=null;
+        boolean narrowRail=!wideRails()&&!challengeLanes.isEmpty();
+        if(phaseToggle!=null){
+            phaseToggle.visible=phased();phaseToggle.active=phaseUnlocked();
+            phaseToggle.setX(width-(browsing?81:124));phaseToggle.setWidth(browsing?71:114);
+            phaseToggle.setMessage(Component.literal(browsing?"Classic":phaseUnlocked()?"Classic → Unlimited":"Unlimited locked"));
+        }
+        if(pageButton!=null){
+            pageButton.visible=hubButton.visible=browsing;
+            hubButton.active=!HUB.equals(page);
+            if(browsing)pageButton.setMessage(Component.literal(font.plainSubstrByWidth(pages.title(page),pageButton.getWidth()-22)+" ▼"));
+        }
+        if(railToggle!=null){
+            railToggle.setX(browsing?10:Math.max(4,width-(coreChoice?238:228)));
+            railToggle.setY(browsing?50:28);railToggle.setHeight(browsing?14:20);
+            railToggle.visible=railToggle.active=narrowRail;
+            railToggle.setMessage(Component.literal(challengeOnly?"Skills":"Challenges"));
+        }
         JsonObject chosen=nodes.get(selection);
         var challenge=selectedChallenge();
         boolean controls=data!=null&&graph!=null;
@@ -403,9 +482,13 @@ public final class ProgressionScreen extends Screen {
         }
         if(respec!=null)respec.active=data!=null&&!suspended&&data.get("joined").getAsBoolean();
         if(activate!=null){
-            activate.visible=chosen!=null&&chosen.has("activation_mode")&&width>=355;
+            activate.visible=chosen!=null&&chosen.has("activation_mode");
+            activate.setWidth(Math.max(42,Math.min(80,width-274)));
             activate.active=!suspended&&activate.visible&&chosen.get("activation_ready").getAsBoolean();
-            if(activate.visible)activate.setMessage(Component.literal(chosen.get("activation_active").getAsBoolean()?"Active / off":"Activate"));
+            if(activate.visible){
+                boolean active=chosen.get("activation_active").getAsBoolean();
+                activate.setMessage(Component.literal(width<355?(active?"Off":"Use"):(active?"Active / off":"Activate")));
+            }
         }
         if(bindKey!=null){
             bindKey.visible=chosen!=null&&chosen.has("activation_mode");
@@ -415,13 +498,13 @@ public final class ProgressionScreen extends Screen {
         }
         if(!captureSkill.isEmpty())line(g,"Press a key; Delete clears, Esc cancels",12,65,width-24,0xFFF0D997);
         if(data!=null&&graph!=null&&viewportBottom()>viewportTop()){
-            line(g,(data.get("joined").getAsBoolean()?"Enrolled":"Not enrolled")+"   |   "+label(data.get("xp_channel").getAsString())+
+            if(!browsing||!narrowRail)line(g,(data.get("joined").getAsBoolean()?"Enrolled":"Not enrolled")+"   |   "+label(data.get("xp_channel").getAsString())+
                 " level "+data.get("rank").getAsInt()+"   |   "+data.get("points").getAsInt()+" points"+(data.has("debt")&&data.get("debt").getAsLong()>0?" | debt "+data.get("debt").getAsLong():""),12,53,Math.max(0,width-184),0xFFDBC895);
             if(nextChallenge!=null){
                 line(g,"Next challenge: "+nextChallenge.get("title").getAsString()+
-                    " ("+nextChallenge.get("progress").getAsInt()+"/"+nextChallenge.get("goal").getAsInt()+")",
+                    " ("+criterionProgress(nextChallenge)+")",
                     12,65,width-24,0xFFB8B3C6);
-            } else line(g,"Drag to pan · scroll vertically · select a skill",12,65,width-24,0xFFB8B3C6);
+            } else line(g,browsing?(HUB.equals(page)?"Select a discipline or scroll for general skills":pages.title(page)+" · Select a skill for details"):"Drag to pan · scroll vertically · select a skill",12,65,width-24,0xFFB8B3C6);
             if(!captureSkill.isEmpty()||!bindingNotice.isEmpty()){
                 g.fill(10,63,width-10,75,0xFF1A1725);
                 line(g,!captureSkill.isEmpty()?(bindingNotice.isEmpty()?"Press key · Delete clears · Esc cancels":bindingNotice+" · Esc cancels"):bindingNotice,12,65,width-24,0xFFF0D997);
@@ -431,8 +514,9 @@ public final class ProgressionScreen extends Screen {
                 line(g,data.get("suspension").getAsString(),12,65,width-24,0xFFF0D997);
             }
             if(graduationVisible()){
-                int a=phaseUnlocked()?0xFFF1CF71:data.get("graduation_ready").getAsBoolean()?0xFF78CA93:0xFF827D90;
-                g.fill(10,76,width-10,91,a);g.fill(11,77,width-11,90,phaseUnlocked()?0xFF51401F:0xFF292432);
+                var ceremony=SkillPresentation.challenge(data.has("graduation_started"),phaseUnlocked());
+                int a=ceremony.accent;
+                g.fill(10,76,width-10,91,a);g.fill(11,77,width-11,90,ceremony.fill);
                 String status=phaseUnlocked()?" — Complete":data.get("graduation_ready").getAsBoolean()?" — Ready":" — Mastery required";
                 line(g,"◆ "+data.get("graduation_title").getAsString()+status,15,79,width-30,a);
             }
@@ -465,11 +549,12 @@ public final class ProgressionScreen extends Screen {
                     line(g,"Choose ("+choices.size()+")",x+4,y+23,NODE_W-8,a);continue;
                 }
                 int rank=n.get("owned").getAsInt(),max=n.get("maximum").getAsInt();
-                var state=SkillPresentation.state(rank,max,n.has("offer")||n.get("buyable").getAsBoolean(),suspended);
+                var state=reward(n)?challengeColor(n,mastered(n)):SkillPresentation.state(rank,max,n.get("buyable").getAsBoolean(),suspended);
                 int a=state.accent,border=row.getKey().equals(selection)?(suspended?0xFFCCCCCC:0xFFF4F0E7):a;
                 g.fill(x,y,x+NODE_W,y+NODE_H,border);g.fill(x+1,y+1,x+NODE_W-1,y+NODE_H-1,state.fill);
                 String name=title(n,row.getKey());
                 if(capstone(n)){g.fill(x+2,y+1,x+NODE_W-2,y+3,suspended?a:0xFFD4A64F);name="★ "+name;}
+                else if(n.has("destination"))name="› "+name;
                 else if(reward(n))name="◆ "+name;
                 String first=font.plainSubstrByWidth(name,NODE_W-8);
                 line(g,first,x+4,y+3,NODE_W-8,suspended?0xFFCCCCCC:0xFFF2EDEA);
@@ -491,17 +576,17 @@ public final class ProgressionScreen extends Screen {
                 }
             }
             g.pose().popPose();
-            if(graph.layout().positions().isEmpty())line(g,hideMastered?"No unfinished skills to display.":unlimitedView?"No advanced skills configured yet.":"No configured skills in this tree.",viewportLeft()+10,viewportTop()+10,viewportRight()-viewportLeft()-20,0xFFB8B3C6);
+            if(graph.layout().positions().isEmpty())line(g,hideMastered?"No unfinished skills to display.":unlimitedView()?"No advanced skills configured yet.":"No configured skills in this tree.",viewportLeft()+10,viewportTop()+10,viewportRight()-viewportLeft()-20,0xFFB8B3C6);
             g.disableScissor();
             }
             if(wideRails()||railsOnly()){renderRail(g,"left",mx,my);renderRail(g,"right",mx,my);}
             if(challenge!=null){
                 int y=viewportBottom()+4;line(g,title(challenge,challengeSelection)+" | "+challengeStatus(challenge),12,y,width-24,0xFFF0D997);
-                var criteria=challenge.getAsJsonArray("criteria");if(!criteria.isEmpty()){var objective=criteria.get(0).getAsJsonObject();line(g,localized(objective,"text","key")+" ("+objective.get("current").getAsInt()+"/"+objective.get("goal").getAsInt()+")",12,y+11,width-24,0xFFD0CCDD);}
+                var criteria=challenge.getAsJsonArray("criteria");if(!criteria.isEmpty()){var objective=criteria.get(0).getAsJsonObject();line(g,localized(objective,"text","key")+" ("+criterionProgress(objective)+")",12,y+11,width-24,0xFFD0CCDD);}
             }else if(chosen!=null){
                 int y=viewportBottom()+4;
                 var source=selectedSource(chosen);
-                int price=source==null?chosen.get("price").getAsInt():source.get("price").getAsInt();
+                int price=reward(chosen)?0:source==null?chosen.get("price").getAsInt():source.get("price").getAsInt();
                 String detail=reward(chosen)?rewardStatus(chosen,true):mastered(chosen)?"Mastered":price+" point"+(price==1?"":"s")+" via "+label(selectedCurrency(chosen));
                 if(!reward(chosen)&&!mastered(chosen)&&data.has("wallets"))for(var walletEntry:data.getAsJsonArray("wallets")){
                     var wallet=walletEntry.getAsJsonObject();
@@ -509,9 +594,12 @@ public final class ProgressionScreen extends Screen {
                 }
                 if(!mastered(chosen)&&chosen.has("required_invested_ranks"))detail+=" | Path ranks "+chosen.get("invested_ranks").getAsLong()+"/"+chosen.get("required_invested_ranks").getAsInt();
                 line(g,title(chosen,selection)+" | "+detail,12,y,width-24,0xFFF0D997);
-                line(g,chosen.has("objective")?chosen.get("objective").getAsString():chosen.has("description")?chosen.get("description").getAsString():"",12,y+11,width-24,0xFFD0CCDD);
+                String hint=chosen.has("objective")?chosen.get("objective").getAsString()
+                        :chosen.has("practice")&&!chosen.getAsJsonArray("practice").isEmpty()?chosen.getAsJsonArray("practice").get(0).getAsString()
+                        :chosen.has("description")?chosen.get("description").getAsString():"";
+                line(g,hint,12,y+11,width-24,0xFFD0CCDD);
             }
-            if(!railsOnly()&&!inspectorOpen&&choiceGroup.isEmpty()&&inside(mx,my)){
+            if(!railsOnly()&&!pickerOpen&&!inspectorOpen&&choiceGroup.isEmpty()&&inside(mx,my)){
                 double gx=(mx-originX())/zoom(),gy=(my-originY())/zoom();int ox=0,oy=0;
                 for(var row:nodes.entrySet()){
                     var pos=graph.layout().positions().get(row.getKey());if(pos==null)continue;int x=ox+pos.x(),y=oy+pos.y();
@@ -524,6 +612,8 @@ public final class ProgressionScreen extends Screen {
                         if(n.has("lane")&&!n.get("lane").getAsString().isBlank())tooltip.add(Component.literal(n.get("lane").getAsString()));
                         var goals=new ArrayList<String>();
                         if(mastered(n))goals.add("Mastered");
+                        if(n.has("challenge_locked"))goals.add("Next challenge locked");
+                        if(n.has("mastery_member"))goals.add("Counts toward discipline mastery");
                         if(n.has("objective"))wrapInspector(goals,n.get("objective").getAsString(),220);
                         if(!mastered(n)){
                             var routes=strings(n,"practice");
@@ -554,10 +644,10 @@ public final class ProgressionScreen extends Screen {
                         if(!mastered(n)&&!reward(n)&&n.has("external_reward"))tooltip.add(Component.literal("Requires native Astral mastery"));
                         else if(!mastered(n)&&!reward(n)&&n.get("required_rank").getAsInt()>1)tooltip.add(Component.literal("Level: "+n.get("level_system").getAsString()+" "+n.get("required_rank").getAsInt()));
                         if(n.has("required_invested_ranks"))tooltip.add(Component.literal("Path ranks invested: "+n.get("invested_ranks").getAsLong()+" / "+n.get("required_invested_ranks").getAsInt()));
-                        if(!strings(n,"requires").isEmpty())tooltip.add(Component.literal("All: "+String.join(", ",strings(n,"requires").stream().map(ProgressionScreen::label).toList())));
-                        if(!strings(n,"requires_any").isEmpty())tooltip.add(Component.literal("Any: "+String.join(", ",strings(n,"requires_any").stream().map(ProgressionScreen::label).toList())));
+                        if(!strings(n,"requires").isEmpty())tooltip.add(Component.literal("All: "+String.join(", ",strings(n,"requires").stream().map(this::prerequisite).toList())));
+                        if(!strings(n,"requires_any").isEmpty())tooltip.add(Component.literal("Any: "+String.join(", ",strings(n,"requires_any").stream().map(this::prerequisite).toList())));
                         if(!strings(n,"milestones").isEmpty())tooltip.add(Component.literal("Milestones: "+String.join(", ",strings(n,"milestones").stream().map(ProgressionScreen::label).toList())));
-                        if(!n.get("eligible").getAsBoolean())tooltip.add(Component.literal("Eligibility condition not met"));
+                        if(!n.has("destination")&&!n.get("eligible").getAsBoolean())tooltip.add(Component.literal("Eligibility condition not met"));
                         g.renderComponentTooltip(font,tooltip,mx,my);break;
                     }
                 }
@@ -566,6 +656,7 @@ public final class ProgressionScreen extends Screen {
         super.render(g,mx,my,partial);
         if(!choiceGroup.isEmpty())renderChoice(g);
         else if(inspectorOpen)renderInspector(g);
+        else if(pickerOpen)renderPicker(g,mx,my);
     }
     /** Repeated labels mark contiguous lane runs without inventing dependencies or changing ranks. */
     private void renderLaneHeaders(GuiGraphics g){
@@ -583,6 +674,73 @@ public final class ProgressionScreen extends Screen {
             }
         }
     }
+    private int pickerRows(){return Math.max(1,Math.min(pages.options().size(),(height-80)/17));}
+    private int pickerWidth(){return Math.min(238,width-78);}
+    private void scrollPicker(int rows){
+        pickerScroll=Math.max(0,Math.min(pickerScroll+rows,pages.options().size()-pickerRows()));
+    }
+    private void renderPicker(GuiGraphics g,int mx,int my){
+        scrollPicker(0);
+        var ids=pages.options();
+        int x=68,w=pickerWidth(),rows=pickerRows(),bottom=50+rows*17;
+        g.fill(x-2,48,x+w+2,bottom+20,0xFFA494C2);
+        g.fill(x-1,49,x+w+1,bottom+19,0xFF1A1725);
+        for(int i=0;i<rows;i++){
+            String id=ids.get(i+pickerScroll);
+            int y=50+i*17;
+            boolean hover=mx>=x&&mx<x+w&&my>=y&&my<y+17;
+            boolean here=page.equals(id);
+            g.fill(x,y,x+w,y+16,hover?0xFF494061:here?0xFF303B50:0xFF252132);
+            line(g,(here?"✓ ":"  ")+pages.title(id),x+4,y+4,w-8,here?0xFFF1CF71:0xFFF2EDEA);
+        }
+        line(g,"▲  Previous",x+6,bottom+4,w/2-8,pickerScroll>0?0xFFF2EDEA:0xFF827D90);
+        line(g,"Next  ▼",x+w/2+6,bottom+4,w/2-8,pickerScroll+rows<ids.size()?0xFFF2EDEA:0xFF827D90);
+    }
+    private boolean clickPicker(double mx,double my,int button){
+        scrollPicker(0);
+        int rows=pickerRows(),bottom=50+rows*17;
+        if(button==0&&mx>=68&&mx<68+pickerWidth()&&my>=50&&my<bottom+19){
+            if(my>=bottom)scrollPicker(mx<68+pickerWidth()/2?-rows:rows);
+            else navigate(pages.options().get(pickerScroll+(int)((my-50)/17)));
+        }else pickerOpen=false;
+        return true;
+    }
+    private String prerequisite(String id){
+        var node=nodes.get(id);
+        if(node==null)return label(id);
+        String other=SkillPages.of(node);
+        return title(node,id)+(phased()&&!page.equals(other)?" ("+pages.title(other)+")":"");
+    }
+    private void follow(String id){
+        var node=nodes.get(id);
+        if(node==null)return;
+        String target=SkillPages.of(node);
+        if(!pages.restore(target).equals(target))return;
+        closeInspector();
+        navigate(target);
+        if(hideMastered&&mastered(node)){hideMastered=false;relayout();}
+        if(railReward(node)){
+            challengeSelection=strings(node,"auto_achievements").getFirst();
+            selection="";challengeOnly=!wideRails();
+            for(String side:List.of("left","right")){
+                int y=4;
+                for(var group:railLanes(side)){
+                    y+=15;
+                    for(var e:group.getAsJsonArray("entries")){
+                        if(e.getAsJsonObject().get("id").getAsString().equals(challengeSelection))setRailScroll(side,y);
+                        y+=RAIL_ROW;
+                    }
+                }
+            }
+            return;
+        }
+        var pos=graph.layout().positions().get(id);
+        if(pos==null)return;
+        challengeOnly=false;challengeSelection="";selection=id;currencyChoice=selectedCurrency(node);
+        panX=(int)((pos.x()+NODE_W/2)*zoom())-(viewportRight()-viewportLeft())/2;
+        panY=(int)((pos.y()+NODE_H/2)*zoom())-(viewportBottom()-viewportTop())/2;
+        clampPan();
+    }
     private void wrapInspector(List<String> lines,String message,int width){
         for(String part:message.split("\\n")){
             String remaining=part;
@@ -591,10 +749,11 @@ public final class ProgressionScreen extends Screen {
     }
     private List<String> inspectorLines(int w){
         var lines=new ArrayList<String>();
+        inspectorLinks.clear();
         var n=nodes.get(selection);var challenge=selectedChallenge();
         if(challenge!=null){
             wrapInspector(lines,title(challenge,challengeSelection)+" · "+challengeStatus(challenge),w);
-            for(var e:challenge.getAsJsonArray("criteria")){var o=e.getAsJsonObject();wrapInspector(lines,localized(o,"text","key")+" ("+o.get("current").getAsInt()+"/"+o.get("goal").getAsInt()+")",w);}
+            for(var e:challenge.getAsJsonArray("criteria")){var o=e.getAsJsonObject();wrapInspector(lines,localized(o,"text","key")+" ("+criterionProgress(o)+")",w);}
             for(String reward:challengeRewards(challengeSelection))wrapInspector(lines,"Reward: "+reward,w);
             if(challenge.get("xp").getAsLong()>0)lines.add("Reward: "+challenge.get("xp").getAsLong()+" XP");
             if(challenge.get("fixed_xp").getAsLong()>0)wrapInspector(lines,"Reward: "+challenge.get("fixed_xp").getAsLong()+" "+label(challenge.get("fixed_system").getAsString())+" XP",w);
@@ -604,6 +763,17 @@ public final class ProgressionScreen extends Screen {
             wrapInspector(lines,title(n,selection)+" · "+lane(n),w);
             lines.add("Rank "+n.get("owned").getAsInt()+" / "+n.get("maximum").getAsInt());
             if(n.has("objective"))wrapInspector(lines,n.get("objective").getAsString(),w);
+            if(n.has("destination"))return lines;
+            if(n.has("challenge_locked"))lines.add("Next challenge locked");
+            if(n.has("mastery_member"))lines.add("Counts toward discipline mastery");
+            for(String key:List.of("requires","requires_any"))for(String id:strings(n,key)){
+                var parent=nodes.get(id);
+                boolean link=phased()&&pages.crossPage(page,parent);
+                int start=lines.size();
+                String relation=key.equals("requires")?"Requires ":"One of ";
+                wrapInspector(lines,(link?"→ ":"")+relation+prerequisite(id),w);
+                if(link)for(int i=start;i<lines.size();i++)inspectorLinks.put(i,id);
+            }
             if(n.has("description"))wrapInspector(lines,n.get("description").getAsString(),w);
             lines.add("");
             if(n.has("effect_preview")){
@@ -622,7 +792,7 @@ public final class ProgressionScreen extends Screen {
             }
             if(n.has("external_reward"))lines.add("Requires native Astral mastery");
             for(String objective:strings(n,"practice"))wrapInspector(lines,objective,w);
-            for(String key:List.of("requires","requires_any","milestones","auto_achievements"))
+            for(String key:List.of("milestones","auto_achievements"))
                 if(!(key.equals("auto_achievements")&&n.has("practice"))&&!strings(n,key).isEmpty())wrapInspector(lines,label(key)+": "+String.join(", ",strings(n,key).stream().map(ProgressionScreen::label).toList()),w);
             if(!n.get("eligible").getAsBoolean())lines.add("Eligibility condition not met");
         }
@@ -634,7 +804,7 @@ public final class ProgressionScreen extends Screen {
         var lines=inspectorLines(w-20);inspectorScroll=Math.max(0,Math.min(inspectorScroll,Math.max(0,lines.size()-inspectorRows())));
         g.fill(0,0,width,height,0xC0100F19);g.fill(x,y,x+w,y+h,0xFF827D90);g.fill(x+1,y+1,x+w-1,y+h-1,0xFF24202F);
         line(g,"SKILL DETAILS",x+8,y+7,w-16,0xFFF1CF71);
-        for(int i=0;i<inspectorRows()&&i+inspectorScroll<lines.size();i++)line(g,lines.get(i+inspectorScroll),x+8,y+21+i*11,w-16,0xFFE8DFC9);
+        for(int i=0;i<inspectorRows()&&i+inspectorScroll<lines.size();i++)line(g,lines.get(i+inspectorScroll),x+8,y+21+i*11,w-16,inspectorLinks.containsKey(i+inspectorScroll)?0xFF81B9EF:0xFFE8DFC9);
         g.fill(x+6,y+h-20,x+w-6,y+h-5,0xFF403A4C);line(g,"Close · scroll for more",x+12,y+h-17,w-24,0xFFE8DFC9);
     }
     private int railX(String side){return side.equals("left")?10:railsOnly()?width/2+2:width-10-RAIL_W;}
@@ -652,21 +822,21 @@ public final class ProgressionScreen extends Screen {
             line(g,localized(group,"title","title_key"),x+4,y+2,w-8,suspended?0xFFCCCCCC:0xFFC7A3ED);y+=15;
             for(var entry:group.getAsJsonArray("entries")){
                 var n=entry.getAsJsonObject();String status=n.get("status").getAsString(),id=n.get("id").getAsString();
-                int a=suspended?SkillPresentation.State.DORMANT.accent:status.equals("complete")?0xFFF1CF71:status.equals("active")?0xFFC7A3ED:0xFF827D90;
-                int bg=suspended?SkillPresentation.State.DORMANT.fill:status.equals("complete")?0xFF51401F:status.equals("active")?0xFF342746:0xFF292632;
+                var color=challengeColor(n,status.equals("complete"));
+                int a=color.accent,bg=color.fill;
                 g.fill(x+2,y,x+w-2,y+RAIL_ROW-3,id.equals(challengeSelection)?(suspended?0xFFCCCCCC:0xFFF4F0E7):a);g.fill(x+3,y+1,x+w-3,y+RAIL_ROW-4,bg);
                 line(g,"◆ "+title(n,id),x+5,y+3,w-10,suspended?0xFFCCCCCC:0xFFF2EDEA);
                 var criteria=n.getAsJsonArray("criteria");String progress=status.equals("complete")?"Completed":status.equals("locked")?"Locked":"Active";
-                if(status.equals("active"))for(var e:criteria){var o=e.getAsJsonObject();if(o.get("current").getAsInt()<o.get("goal").getAsInt()){progress=o.get("current").getAsInt()+"/"+o.get("goal").getAsInt();break;}}
+                if(status.equals("active"))for(var e:criteria){var o=e.getAsJsonObject();if(o.get("current").getAsInt()<o.get("goal").getAsInt()){progress=criterionProgress(o);break;}}
                 if(ordeal(n))progress+=" · "+challengeStatus(n);
                 line(g,progress,x+5,y+13,w-10,a);
                 if(overRail(side,mx,my)&&my>=y&&my<y+RAIL_ROW-3)hovered=n;y+=RAIL_ROW;
             }
         }
         g.disableScissor();
-        if(hovered!=null&&!inspectorOpen&&choiceGroup.isEmpty()){
+        if(hovered!=null&&!pickerOpen&&!inspectorOpen&&choiceGroup.isEmpty()){
             List<Component> tooltip=new ArrayList<>();String id=hovered.get("id").getAsString();tooltip.add(Component.literal(title(hovered,id)));
-            for(var e:hovered.getAsJsonArray("criteria")){var o=e.getAsJsonObject();String objective=localized(o,"text","key");while(!objective.isEmpty()&&tooltip.size()<20){String chunk=font.plainSubstrByWidth(objective,220);if(chunk.isEmpty())break;tooltip.add(Component.literal(chunk));objective=objective.substring(chunk.length()).stripLeading();}tooltip.add(Component.literal(o.get("current").getAsInt()+"/"+o.get("goal").getAsInt()));}
+            for(var e:hovered.getAsJsonArray("criteria")){var o=e.getAsJsonObject();String objective=localized(o,"text","key");while(!objective.isEmpty()&&tooltip.size()<20){String chunk=font.plainSubstrByWidth(objective,220);if(chunk.isEmpty())break;tooltip.add(Component.literal(chunk));objective=objective.substring(chunk.length()).stripLeading();}tooltip.add(Component.literal(criterionProgress(o)));}
             var rewards=challengeRewards(id);for(String reward:rewards)tooltip.add(Component.literal("Reward: "+reward));
             if(hovered.get("fixed_xp").getAsLong()>0)tooltip.add(Component.literal("Reward: "+hovered.get("fixed_xp").getAsLong()+" "+label(hovered.get("fixed_system").getAsString())+" XP"));
             if(hovered.get("xp").getAsLong()>0)tooltip.add(Component.literal("Reward: "+hovered.get("xp").getAsLong()+" XP"));
@@ -726,6 +896,12 @@ public final class ProgressionScreen extends Screen {
         if(my>=y+21&&my<y+21+modalRows()*18){int i=(int)(my-y-21)/18+choiceScroll;var ids=options(choiceGroup);if(i<ids.size())selectChoice(ids.get(i));}return true;
     }
     @Override public boolean keyPressed(int key,int scan,int modifiers){
+        if(pickerOpen){
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE)pickerOpen=false;
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_UP)scrollPicker(-1);
+            if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN)scrollPicker(1);
+            return true;
+        }
         if(inspectorOpen){if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE)closeInspector();return true;}
         if(!choiceGroup.isEmpty()){if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE)closeChoice();return true;}
         if(!captureSkill.isEmpty()){
@@ -742,7 +918,18 @@ public final class ProgressionScreen extends Screen {
         return super.keyPressed(key,scan,modifiers);
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
-        if(inspectorOpen){if(button==0&&my>=modalY()+modalHeight()-20&&my<modalY()+modalHeight()&&mx>=modalX()&&mx<modalX()+modalWidth())closeInspector();return true;}
+        if(pickerOpen)return clickPicker(mx,my,button);
+        if(inspectorOpen){
+            if(button==0&&mx>=modalX()&&mx<modalX()+modalWidth()){
+                int y=(int)my-modalY();
+                if(y>=modalHeight()-20&&y<modalHeight())closeInspector();
+                else if(y>=21&&y<21+inspectorRows()*11){
+                    String link=inspectorLinks.get(inspectorScroll+(y-21)/11);
+                    if(link!=null)follow(link);
+                }
+            }
+            return true;
+        }
         if(!choiceGroup.isEmpty())return button==0?clickChoice(mx,my):true;
         if(!captureSkill.isEmpty()){
             // Do not accidentally change the selected skill while capturing a key.
@@ -757,6 +944,10 @@ public final class ProgressionScreen extends Screen {
             var pos=graph.layout().positions().get(row.getKey());if(pos==null)continue;int x=ox+pos.x(),y=oy+pos.y();
             if(gx>=x&&gx<x+NODE_W&&gy>=y&&gy<y+NODE_H){
                 challengeSelection="";
+                var link=row.getValue();
+                if(link.has("destination")&&link.get("eligible").getAsBoolean()){
+                    navigate(link.get("destination").getAsString());return true;
+                }
                 if(choiceNodes.containsKey(row.getKey())){selection="";currencyChoice="";openChoice(group(row.getValue()));return true;}
                 selection=row.getKey();currencyChoice=selectedCurrency(nodes.get(selection));bindingNotice="";
                 var n=row.getValue();
@@ -768,11 +959,12 @@ public final class ProgressionScreen extends Screen {
         return true;
     }
     @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
-        if(inspectorOpen||!choiceGroup.isEmpty())return true;
+        if(pickerOpen||inspectorOpen||!choiceGroup.isEmpty())return true;
         if(!railsOnly()&&button==0&&graph!=null&&inside(mx,my)){panX-=(int)dx;panY-=(int)dy;clampPan();return true;}
         return super.mouseDragged(mx,my,button,dx,dy);
     }
     @Override public boolean mouseScrolled(double mx,double my,double sx,double sy){
+        if(pickerOpen){scrollPicker(-(int)Math.signum(sy)*3);return true;}
         if(inspectorOpen){inspectorScroll=Math.max(0,inspectorScroll-(int)Math.signum(sy)*3);return true;}
         if(!choiceGroup.isEmpty()){choiceScroll-=(int)Math.signum(sy);clampChoice();return true;}
         for(String side:List.of("left","right"))if(overRail(side,mx,my)){setRailScroll(side,railScroll(side)-(int)(sy*28));return true;}
