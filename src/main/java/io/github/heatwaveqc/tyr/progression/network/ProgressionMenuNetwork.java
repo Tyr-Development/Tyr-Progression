@@ -209,8 +209,8 @@ public final class ProgressionMenuNetwork {
         }
         if (DedicatedHuman.suspended(player,pathId))
             json.addProperty("suspension", DedicatedHuman.chosen(player)
-                ? "Third profession suspended. Return to human form."
-                : "Third profession suspended. Enable Dedicated Human in Core.");
+                ? "Profession suspended. Return to human form."
+                : "Profession suspended. Enable Dedicated Human in Core.");
         else if(state.joined()&&!PathRegistry.eligible(player,pathId)) {
             String restore=io.github.heatwaveqc.tyr.progression.core.IdentityRules.missingPrerequisite(player,pathId);
             json.addProperty("suspension",restore.isEmpty()?switch(pathId) {

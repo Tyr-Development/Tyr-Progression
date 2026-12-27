@@ -576,6 +576,8 @@ public final class ProgressionApi {
                     }
                     if (ready) {
                         state=ProgressionMath.completeMilestone(state,milestone);
+                        if (DedicatedHuman.UNLIMITED.equals(milestone.id()))
+                            state=IdentityRules.graduation(next,state);
                         // This is a permanent achievement, independent of
                         // current Path membership or purchased skill ranks.
                         next=next.withEconomy(next.economy().withAchievement(milestone.id()),PathRegistry.economyCatalog());

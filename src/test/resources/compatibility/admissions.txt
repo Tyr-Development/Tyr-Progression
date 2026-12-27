@@ -1,4 +1,4 @@
-# TMM #916 owner approvals, Nov 29-30 and Dec 17 2026, plus approved #232 Smith pairs.
+# TMM #916 owner approvals, Nov 29-30 and Dec 17 2026, including the 27 Dec 2026 amendments below.
 # Each row names one whole set. A column containing commas means alternatives.
 # Professional pairs and Dedicated Human triples are listed separately below.
 # Membership does not override order, mastery, native vetoes, faction or capacity.
@@ -22,7 +22,12 @@ scholar,hearthkeeper,beastfriend vampire,werewolf,cave_dragon,forest_dragon,sea_
 scholar,beastfriend goety_lich,forbidden_magic_lich
 hearthkeeper,beastfriend gilded
 ronin vampire,werewolf,goety_lich,forbidden_magic_lich,gilded,dryad,sexy_demon,hearth_fae
-smith dwarf,golem
+# TMM #916 Forge pair decisions (27 Dec). No Werebear or Bare Zerker Smith.
+smith dwarf,golem,gilded,sexy_demon,vampire,werewolf
+smith beastfriend,hearthkeeper,hunter,monk,ronin,scholar
+dwarf golem,gilded,hearth_fae,goety_lich,forbidden_magic_lich
+dwarf bare_zerker,beastfriend,hearthkeeper,hunter,ronin,scholar
+golem gilded,spawn,hunter,monk,ronin,scholar
 # Two professions
 hunter hearthkeeper,beastfriend,scholar,monk,ronin,bare_zerker
 hearthkeeper beastfriend,scholar,monk,ronin,bare_zerker
@@ -87,3 +92,53 @@ vampire sexy_demon hearth_fae hearthkeeper
 cave_dragon,forest_dragon,sea_dragon goety_lich,forbidden_magic_lich sapient_slime beastfriend
 pixie hearth_fae hearthkeeper beastfriend
 gilded sexy_demon hearth_fae ronin
+
+# TMM #916 comment 8125064210. Exact triples only. Three professions require Dedicated Human.
+bare_zerker beastfriend dwarf
+bare_zerker dwarf gilded,hearth_fae,hearthkeeper,hunter,scholar
+beastfriend dwarf forbidden_magic_lich,gilded,goety_lich,hearth_fae,hearthkeeper,hunter,ronin,scholar,smith
+beastfriend gilded smith
+beastfriend hearthkeeper smith
+beastfriend hunter smith
+beastfriend monk smith
+beastfriend ronin smith
+beastfriend scholar smith
+beastfriend sexy_demon smith
+beastfriend smith vampire,werewolf
+dwarf forbidden_magic_lich gilded,goety_lich,hunter,ronin,scholar
+dwarf gilded goety_lich,golem,hearth_fae,hearthkeeper,hunter,ronin,smith
+dwarf goety_lich hunter,ronin,scholar
+dwarf golem hunter,ronin,scholar,smith
+dwarf hearth_fae hearthkeeper,hunter,ronin,scholar
+dwarf hearthkeeper hunter,ronin,scholar,smith
+dwarf hunter ronin,scholar,smith
+dwarf ronin scholar,smith
+dwarf scholar smith
+gilded golem hunter,ronin,smith
+gilded hearthkeeper smith
+gilded hunter smith
+gilded ronin smith
+gilded sexy_demon smith
+golem hunter ronin,scholar,smith
+golem monk scholar,smith
+golem ronin scholar,smith
+golem scholar smith,spawn
+hearthkeeper hunter smith
+hearthkeeper monk smith
+hearthkeeper ronin smith
+hearthkeeper scholar smith
+hearthkeeper sexy_demon smith
+hearthkeeper smith vampire,werewolf
+hunter monk smith
+hunter ronin smith
+hunter scholar smith
+monk scholar smith
+monk sexy_demon smith
+monk smith vampire
+ronin scholar smith
+ronin sexy_demon smith
+ronin smith vampire,werewolf
+scholar sexy_demon smith
+scholar smith vampire,werewolf
+sexy_demon smith vampire
+smith vampire werewolf

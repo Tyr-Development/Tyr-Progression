@@ -9,6 +9,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
+import io.github.heatwaveqc.tyr.progression.state.Track;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.RoninFactions;
 import java.util.HashSet;
@@ -95,22 +96,43 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
             ? "" : "Restore both lichdoms to use Scholar while Gilded.";
     }
 
-    public static boolean canUnlockUnlimited(ServerPlayer player) {
-        return !DedicatedHuman.chosen(player) && canUnlockUnlimited(
-            player.getData(ProgressionAttachments.LEDGER.get()),ProviderFlags.adminSnapshot(player));
+    private static final String MONK=NS+"monk", SMITH=NS+"smith", SCHOLAR=NS+"scholar";
+    private static final String TRIO=NS+"classic/scholar_smith_before_unlimited";
+
+    static boolean companion(String path) { return SMITH.equals(path)||SCHOLAR.equals(path); }
+    static boolean both(Ledger ledger) { return ledger.get(SMITH).joined()&&ledger.get(SCHOLAR).joined(); }
+    static boolean witnessed(Ledger ledger) { return ledger.get(MONK).criterionCount(TRIO)>0; }
+
+    // Only the server's actual Classic completion may witness the three-Path predecessor.
+    static Track graduation(Ledger ledger,Track completed) {
+        return ledger.get(MONK).joined()&&!unlimited(ledger)&&both(ledger)&&completed.completed(DedicatedHuman.UNLIMITED)
+            ? completed.withCounter(TRIO,1) : completed;
     }
-    static boolean canUnlockUnlimited(Ledger ledger,Snapshot forms) {
+
+    public static boolean canUnlockUnlimited(ServerPlayer player) {
+        return canUnlockUnlimited(player.getData(ProgressionAttachments.LEDGER.get()),
+            ProviderFlags.adminSnapshot(player),DedicatedHuman.chosen(player));
+    }
+    static boolean canUnlockUnlimited(Ledger ledger,Snapshot forms,boolean dedicated) {
         if(!DedicatedHuman.human(forms))return false;
-        for(var row:ledger.paths().entrySet())
-            if(row.getValue().joined()&&BaselinePaths.isSpecialist(row.getKey())&&!row.getKey().equals(NS+"monk"))return false;
-        return true;
+        var monk=ledger.get(MONK);
+        if(!monk.joined()&&!monk.completed(DedicatedHuman.UNLIMITED))return false;
+        for(var row:ledger.paths().entrySet()){
+            var path=row.getKey();
+            if(row.getValue().joined()&&BaselinePaths.isSpecialist(path)&&!MONK.equals(path)
+                    &&!(dedicated&&companion(path)))return false;
+        }
+        // A returning Unlimited Monk cannot use two later enrollments as a Classic predecessor.
+        return !both(ledger)||!monk.completed(DedicatedHuman.UNLIMITED)||witnessed(ledger);
     }
     static boolean unlimited(Ledger ledger) {
-        var monk=ledger.get(NS+"monk");
+        var monk=ledger.get(MONK);
         return monk.joined()&&monk.completed(DedicatedHuman.UNLIMITED);
     }
-    static boolean unlimitedBlocks(Ledger ledger,String requested) {
-        return unlimited(ledger)&&BaselinePaths.isSpecialist(requested)&&!requested.equals(NS+"monk");
+    static boolean unlimitedBlocks(Ledger ledger,String requested,boolean dedicated) {
+        if(!unlimited(ledger)||!BaselinePaths.isSpecialist(requested)||MONK.equals(requested))return false;
+        if(!dedicated||!companion(requested))return true;
+        return ledger.get(SMITH.equals(requested)?SCHOLAR:SMITH).joined();
     }
 
     public Set<String> current(ServerPlayer p) {
@@ -147,8 +169,10 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
 
     public boolean join(ServerPlayer p,String path,Snapshot forms) {
         if(!BaselinePaths.isSpecialist(path))return true;
-        if(unlimitedBlocks(p.getData(ProgressionAttachments.LEDGER.get()),path))return false;
-        if(path.equals(NS+"monk")&&p.getData(ProgressionAttachments.LEDGER.get()).get(path).completed(DedicatedHuman.UNLIMITED)
+        var ledger=p.getData(ProgressionAttachments.LEDGER.get());
+        if(unlimitedBlocks(ledger,path,DedicatedHuman.chosen(p))
+                || unlimited(ledger)&&!DedicatedHuman.human(forms))return false;
+        if(path.equals(MONK)&&ledger.get(path).completed(DedicatedHuman.UNLIMITED)
                 &&!canUnlockUnlimited(p))return false;
         var held=current(p,forms);
         var requested=local(path);
