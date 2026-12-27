@@ -93,9 +93,30 @@ class UnlimitedMonkRecoveryTest {
                     roots.addProperty("type",thrift?"magic_cost_discount":"magic_potency");
                     roots.addProperty("target","rootsclassic:terra");
                     effects.add(roots);
+                    if(thrift){
+                        for(String source:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool")){
+                            var quote=roots.deepCopy();
+                            quote.addProperty("target",source);
+                            effects.add(quote);
+                        }
+                    }else{
+                        var psi=effects.asList().stream().map(JsonElement::getAsJsonObject)
+                            .filter(e->e.has("attribute")&&"irons_spellbooks:spell_power".equals(e.get("attribute").getAsString()))
+                            .findFirst().orElseThrow().deepCopy();
+                        psi.addProperty("attribute","psitweaks:spell_damage_factor");
+                        effects.add(psi);
+                    }
                 }
                 for(var element:skill.getAsJsonArray("effects")){
                     var fx=element.getAsJsonObject();
+                    // #227 widens the earned loot effect only. Training retains its own selectors.
+                    if(fx.get("type").getAsString().equals("virtual_looting")){
+                        fx.addProperty("target","*");
+                        fx.getAsJsonObject("params").addProperty("direct_melee",true);
+                        skill.addProperty("description",id.endsWith("/reaping_palm")
+                            ?"Gain one Looting level per rank on barehanded kills. Each creature’s loot table decides which drops benefit."
+                            :"Add one Looting level per rank to Reaping Palm, up to Looting X on eligible barehanded kills.");
+                    }
                     if(fx.get("type").getAsString().equals("flying_kick"))
                         fx.getAsJsonObject("params").addProperty("requires_active",pause);
                     if(!Set.of("break_speed","vein_mining","radial_mining").contains(fx.get("type").getAsString()))continue;

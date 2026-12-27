@@ -219,7 +219,7 @@
     {
       "id": "tyr_progression:tmm_magic_thrift_1",
       "title": "Thrift I",
-      "description": "Reduce Goety, Neo Vitae and Roots Classic staff costs by 6% per rank.",
+      "description": "Spend 6% less per rank on supported Ars, Iron’s, Psi, Botania tool, Goety, Neo Vitae and Roots actions.",
       "lane": "Universal Magic",
       "max_rank": 5,
       "required_rank": 1,
@@ -266,13 +266,17 @@
             0.24,
             0.3
           ]
-        }
+        },
+        {"type": "magic_cost_discount","target": "ars_nouveau:spell","rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "irons_spellbooks:spell","rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "psi:cad_cast","rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "botania:tool","rank_values": [0.06,0.12,0.18,0.24,0.3]}
       ]
     },
     {
       "id": "tyr_progression:tmm_magic_potency_1",
       "title": "Potency I",
-      "description": "Improve personal spell power, including Roots Classic staff potency.",
+      "description": "Improve personal spell power, including Roots staff potency and PsiTweaks spell damage.",
       "lane": "Universal Magic",
       "max_rank": 5,
       "required_rank": 1,
@@ -342,7 +346,8 @@
             0.8,
             1
           ]
-        }
+        },
+        {"type": "attribute","attribute": "psitweaks:spell_damage_factor","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]}
       ]
     },
     {
