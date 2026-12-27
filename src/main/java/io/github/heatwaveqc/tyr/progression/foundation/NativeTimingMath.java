@@ -4,6 +4,9 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 public final class NativeTimingMath {
     private NativeTimingMath(){}
     public static final double LIMIT=.95;
+    public static boolean supportedIron(String version) {
+        return "1.21.1-3.16.3".equals(version) || "1.21.1-3.16.4".equals(version);
+    }
     /** Iron's LONG cast is wind-up; CONTINUOUS duration is beneficial channel lifetime. */
     public static int ironWindup(int ticks,String castType,double rate){
         return "LONG".equals(castType)?(int)MagicSkillMath.reduce(ticks,rate,LIMIT):ticks;

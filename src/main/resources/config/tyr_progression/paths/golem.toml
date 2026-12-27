@@ -1,0 +1,79 @@
+id = "tyr_progression:golem"
+title = "Golem"
+description = "Remove all armor and offer a carved pumpkin in your main hand and four iron blocks in your offhand with /forgepath golem. Earn MXP the first time you fit each kind of armor."
+enrollment = "manual"
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:golem_rite"]
+subscriptions = ["tyr_progression:first_plating"]
+
+[[skills]]
+id = "body"
+lane = "Gifts"
+ability = "tyr_progression:golem/body"
+levels = 1
+challenge = "tyr_progression:golem/body"
+
+[[skills]]
+id = "chassis"
+lane = "Shell"
+ability = "tyr_progression:golem/chassis"
+levels = 10
+
+[[skills]]
+id = "tempered_shell"
+lane = "Shell"
+ability = "tyr_progression:golem/tempered_shell"
+levels = 10
+
+[[skills]]
+id = "integrity"
+lane = "Shell"
+ability = "tyr_progression:golem/integrity"
+levels = 10
+requires = { tempered_shell = 3 }
+
+[[skills]]
+id = "siege"
+lane = "Shell"
+ability = "tyr_progression:golem/siege"
+levels = 10
+requires = { integrity = 3 }
+
+[[skills]]
+id = "insulation"
+lane = "Shell"
+ability = "tyr_progression:golem/insulation"
+levels = 10
+requires = { chassis = 3 }
+
+[[skills]]
+id = "heavy_hands"
+lane = "Frame"
+ability = "tyr_progression:golem/heavy_hands"
+levels = 10
+
+[[skills]]
+id = "crushing_grip"
+lane = "Frame"
+ability = "tyr_progression:golem/crushing_grip"
+levels = 10
+requires = { heavy_hands = 3 }
+
+[[skills]]
+id = "anchor"
+lane = "Frame"
+ability = "tyr_progression:golem/anchor"
+levels = 10
+
+[[skills]]
+id = "efficient_repairs"
+lane = "Maintenance"
+ability = "tyr_progression:golem/efficient_repairs"
+levels = 10
+
+[[skills]]
+id = "self_repair"
+lane = "Maintenance"
+ability = "tyr_progression:golem/self_repair"
+levels = 10
+requires = { efficient_repairs = 3 }

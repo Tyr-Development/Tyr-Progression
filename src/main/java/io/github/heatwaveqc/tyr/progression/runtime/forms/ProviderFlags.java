@@ -10,6 +10,7 @@ import java.util.HashMap;
 import io.github.heatwaveqc.tyr.library.compat.TickObservationCache;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -75,7 +76,17 @@ public final class ProviderFlags {
             return NativePhysiologyObservations.observe(player);
         }
         long tick = player.getServer().overworld().getGameTime();
-        return CACHE.observe(player.getUUID(),player.getServer(),tick,()->NativePhysiologyObservations.observe(player));
+        return observe(player.getUUID(),player.getServer(),tick,()->NativePhysiologyObservations.observe(player));
+    }
+
+    static Snapshot observe(UUID player,Object server,long tick,Supplier<Snapshot> read) {
+        return CACHE.observe(player,server,tick,read);
+    }
+
+    /** A completed native setter (including a cure) invalidates any observation
+     * made earlier this tick. Only the provider can tell us the new state. */
+    public static void changed(ServerPlayer player) {
+        if (player.getServer()!=null && player.getServer().isSameThread()) forget(player.getUUID());
     }
 
     public static Result nativeDragon(ServerPlayer player) {

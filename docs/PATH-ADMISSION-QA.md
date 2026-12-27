@@ -1,0 +1,49 @@
+# Path admission and recovery
+
+## Offline matrix
+
+[Progression #62](https://github.com/Tyr-Development/Tyr-Progression/issues/62) checks the [TMM #916](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/916) whitelist, ordered exceptions and [Progression #232](https://github.com/Tyr-Development/Tyr-Progression/issues/232) forge pairs. The Gradle test task writes two separate comparisons under `build/reports/compatibility/`.
+
+| Output | Scope |
+|---|---|
+| `identity-summary.md`, `identity-cases.tsv`, `identity-inputs.sha256` | Bundled JSON and TOML admission fields, expanded Dragon and Lich identities, whole sets and directed exceptions |
+| `summary.md`, `cases.tsv`, `inputs.sha256` | Legacy JSON and provider filters in isolation, including historical gaps and unresolved cases |
+
+`src/test/resources/compatibility/admissions.txt` encodes the independent review. Each row describes a whole set. Commas mark alternatives in one position. For each reachable held set, the suite requests every other identity, including a fifth identity and every applicable Slime family. Unknown provider observations have their own rejection checks. Core, Newbie and Normie consume no identity slots.
+
+An allowed edge checks identity policy only. The suite also checks declarations, pure Unlimited conditions, profession capacity and the Gilded Scholar recovery hint. It does not execute a rite, verify faction standing, spend an item, load a world or establish that the packaged server uses bundled defaults.
+
+## Dedicated server checks
+
+Record the pack revision, module versions, config overrides, provider versions and player state before and after each transition. Use two separate players, including one control. Compare ranks, item counts, skill receipts, XP, profession slots and native flags. A rejected attempt must leave all of them unchanged. Repeat accepted and rejected attempts after death, relog and restart.
+
+- Try Smith with Dwarf and with Golem in both orders. Reject Dwarf plus Golem, a third member, and any other specialization with one of the three. Check the actual forge rite before and after rejection.
+- Acquire Sea Dragon before Spawn, then try the reverse. Check only the approved Dragon lineage. Test Hunter before each lich provider and the reverse. Check Rōnin faction conflicts separately from identity membership.
+- With only Core and Classic Monk, qualify for Unlimited. Repeat with each other profession, native form and transformation. Each must block entry. While Unlimited is active, reject new professions and transformations. Preserve ordinary approved Classic hybrids. Exercise Dedicated Human with a third compatible profession and verify suspension and restoration preserve its slot.
+- Compare the first native Dragon acquisition with later lineage rites. The ordinary Monk pair requires Monk first. Ascension separately checks 125 invested Monk ranks before further lineages, plus foundation, current lineage and pair requirements. The offline report cannot prove that a legacy save completed Classic before its first Dragon body. Record the chronology for the full True Dragon Monk route.
+- Establish Gilded and both lichdoms, then add Scholar last. Cure either lichdom and inspect the same tick and the next tick. Piglich must remain active. Scholar must stay visible, grey even at maximum rank, and give a restoration hint. Check purchases, powers and XP are blocked while dormant. Restore the missing lichdom lawfully. Compare ranks and receipts against the original state without paying for Scholar again. A fresh Piglich must be denied Scholar.
+- Verify the base Pixie gold armor permission and its intersection with a second Path. Check the specific Tinkerhellion exception independently. Confirm restricted equipment never grants unrelated actions.
+
+## Sparse spellbook recovery (#231)
+
+The TMM integration pins at `0abdb302748e7910e20c78a0329fac29e263d965` were checked against the downloaded JAR hashes. Corail Tombstone 9.5.6 iterates from the last slot toward zero in `CompatibilityCurio.autoEquip`. Its per-handler method receives a stack and handler with no original slot index. Curios 9.6.1 excludes inactive slots in the two-argument `findCurio`. Iron's 3.16.4 rebuilds its server selection for a cast but caches its client manager. Its generic Curios pass skips all spellbooks. This establishes the placement behavior and a possible stale client selection. It does not establish the cause of the reported casting failure in a live game.
+
+Progression preserves actual indexed identities, gives the first available book priority over other Curio implements when the primary is missing and refreshes native client selection after local stack, active state, capacity or full inventory sync. No stack write, slot grant or new cast path is involved. Changes to Corail's restore ordering belong with the shared compatibility owner.
+
+For gameplay acceptance, use a disposable player with one, two and three legal slots. Compare normal equip, empty primary, inactive secondaries, a lone last book, duplicate spells at different tiers, other casting implements and multiple distinct books. Die and recover with Keep Inventory disabled, then repeat with it enabled. Record active slot counts, indexed stacks, selected spell, tier, exact highlighted book, mana debit and cooldown. Repeat after respec, relog, dimension travel and with another player nearby. Check that removing the only book invalidates its selection and does not move, duplicate or delete any stack.
+
+## Forge rites
+
+Each of the three new paths has 100 purchasable ranks. The innate body and deed rewards spend none. Start after Newbie graduation.
+
+| Path | Enrollment | First comparison |
+|---|---|---|
+| Dwarf | Stand directly on bedrock within the bottom five layers, hold a golden apple and run `/forgepath dwarf`. | Try the same rite mounted and one layer too high. Compare stone movement, ore extraction with and without Silk Touch, and incoming damage with depth. |
+| Golem | Remove armor. Hold a carved pumpkin in the main hand and four iron blocks in the offhand. Run `/forgepath golem`. | Try a missing block and occupied armor slot first. An accepted rite consumes the five items. |
+| Smith | Personally craft an anvil, four iron armor pieces, iron sword, pickaxe, axe, hoe and shovel. Run `/forgepath smith` to see missing work or enroll. | Compare a new craft, shift-clicking with full inventory, a failed take, repair, transfer to another player, and an ordinary crafter. |
+
+For Golem, hold a valid armor piece and run `/forgepath install`. Run `/forgepath remove chest` to remove chest plating. Each operation takes 200 server ticks. Take damage before completion and verify cancellation leaves one unchanged item in its original location. Check Binding, changes to held items and a second fitting. Confirm installed plating survives death with keep inventory off, cannot simultaneously enter a grave, and returns once on voluntary departure. Use `/forgepath repair` with an iron ingot. Test a Mending chest piece, another damaged item and an orb of known value. Gear receives Mending first. Only the remaining XP pays for missing health. Repeat at full health.
+
+## Ideaspace
+
+Use a native PsiTweaks Ideaspace program with two owners. Store 256, 512, 1,024 and 2,048 distinct types, checking effective limits of 512, 1,024, 2,048 and 4,096 respectively. The four free Core deeds use committed changes. A screen read, a simulated insertion or more items of the same type must give no extra rank. Test an offline owner's connector at different ranks before and after restart. Check owners never share a limit, a higher configured limit is preserved, and losing entitlement limits new insertions without deleting stored items or blocking withdrawal. Bulk counts, fluids, energy and the native Psi unlock remain independent.

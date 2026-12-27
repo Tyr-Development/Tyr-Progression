@@ -26,7 +26,7 @@ public final class SkillChallenges {
     }
 
     public static boolean isOffering(String event) {
-        return event.equals("offer_item") || event.equals("offer_book");
+        return event.equals("offer_consolidation") || event.equals("offer_item") || event.equals("offer_book");
     }
 
     /** A price is never a passive observation or a source of currency. */
@@ -130,8 +130,10 @@ public final class SkillChallenges {
             if(!done.contains(id)&&prerequisite!=null&&!prerequisite.title().isBlank())
                 return "Requires "+prerequisite.title();
         }
+        if(first.event().equals("offer_consolidation"))return "Pay vanilla XP for the next rank";
         return first.event().equals("offer_book")
             ? "Main hand • Book level "+first.count()+"+ • "+label(first.selector())
-            : "Main hand • "+first.count()+" × "+label(first.selector());
+            : "Main hand • "+first.count()+" × "+label(first.selector())
+                +(first.purchasedSlot().isEmpty()?"":" • Permanently lose one purchased "+first.purchasedSlot()+" slot");
     }
 }

@@ -61,6 +61,8 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,VerifiedCombatXp::afterDamage);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,VerifiedCombatXp::death);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::mobDrops);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,PowerConsolidation::kill);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e)->PowerConsolidation.invalidate());
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::fall);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, AreaRuntime::landing);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::consumedFood);
@@ -99,8 +101,12 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ObservedTrials::hit);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,ObservedTrials::lightning);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::breakSpeed);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,MiningUtilities::attune);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,MiningUtilities::click);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,MiningUtilities::speed);
+        NeoForge.EVENT_BUS.addListener(EngravedFist::commands);
+        NeoForge.EVENT_BUS.addListener(EidolonTechniques::athame);
+        NeoForge.EVENT_BUS.addListener(EidolonTechniques::deathbringer);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::harvest);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
         NeoForge.EVENT_BUS.addListener(SoulHarvestRuntime::playerTick);
@@ -332,6 +338,7 @@ public final class ProgressionEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (player.tickCount % 10 == 0) { SkillActivation.reconcile(player); AttributeRuntime.reconcile(player); }
             Enrollment.tick(player);
+            EvilCraftPowers.tick(player);
             MasteryCompletionRuntime.tick(player);
             ObservedTrials.tick(player);
             if (player.tickCount % 20 == 0) HunterMutations.tick(player);

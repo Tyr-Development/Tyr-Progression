@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ExperienceEconomy;
+import io.github.heatwaveqc.tyr.progression.core.RankFeedback;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.model.XpChannel;
 import io.github.heatwaveqc.tyr.progression.network.MxpGainNetwork;
@@ -20,6 +21,25 @@ public final class MxpGainFeedback {
     private MxpGainFeedback(){}
     private record Pending(BigDecimal delta,BigDecimal lastXp){}
     private static final Map<UUID,Pending> pending=new HashMap<>();
+    private static final Map<UUID,Map<String,RankFeedback.Advance>> ranks=new HashMap<>();
+    public static void ranks(ServerPlayer p,List<RankFeedback.Advance> changes){
+        if(changes.isEmpty())return;
+        var queue=ranks.computeIfAbsent(p.getUUID(),id->new LinkedHashMap<>());
+        for(var row:changes){
+            String key=row.path()+"#"+row.skill();
+            if(key.length()<=512)queue.put(key+"#"+row.rank(),row);
+        }
+    }
+    private static void flushRanks(ServerPlayer p){
+        var queue=ranks.remove(p.getUUID());
+        if(queue==null||!p.isAlive()||p.isSpectator()||p.isCreative()||NewbieMode.isNewbie(p))return;
+        for(var row:queue.values()){
+            var title=PathRegistry.presentation(row.path(),row.skill()).title();
+            if(title.isBlank())title=row.skill().substring(row.skill().lastIndexOf(':')+1).replace('_',' ');
+            MxpGainNetwork.send(p,new MxpGainNetwork.Rank(row.path()+"#"+row.skill(),title.substring(0,Math.min(120,title.length())),
+                row.rank(),row.current(),row.required()));
+        }
+    }
     public static void register(){
         NeoForge.EVENT_BUS.addListener(MxpGainFeedback::tick);
         NeoForge.EVENT_BUS.addListener(MxpGainFeedback::logout);
@@ -37,6 +57,7 @@ public final class MxpGainFeedback {
     }
     private static void tick(PlayerTickEvent.Post event){
         if(!(event.getEntity() instanceof ServerPlayer p)||p.tickCount%5!=0)return;
+        flushRanks(p);
         var award=pending.remove(p.getUUID());if(award==null||!p.isAlive()||p.isSpectator()||p.isCreative()||NewbieMode.isNewbie(p))return;
         var spec=PathRegistry.economyCatalog().systems().get(XpChannel.MXP);if(spec==null)return;
         var ledger=p.getData(ProgressionAttachments.LEDGER.get());
@@ -47,8 +68,8 @@ public final class MxpGainFeedback {
         if(amount.length()>64)amount=award.delta().round(java.math.MathContext.DECIMAL64).toEngineeringString();
         MxpGainNetwork.send(p,new MxpGainNetwork.Gain(level,fraction,amount));
     }
-    private static void logout(PlayerEvent.PlayerLoggedOutEvent e){pending.remove(e.getEntity().getUUID());}
-    private static void respawn(PlayerEvent.PlayerRespawnEvent e){pending.remove(e.getEntity().getUUID());}
-    private static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){pending.remove(e.getEntity().getUUID());}
-    private static void stopped(ServerStoppedEvent e){pending.clear();}
+    private static void logout(PlayerEvent.PlayerLoggedOutEvent e){pending.remove(e.getEntity().getUUID());ranks.remove(e.getEntity().getUUID());}
+    private static void respawn(PlayerEvent.PlayerRespawnEvent e){pending.remove(e.getEntity().getUUID());ranks.remove(e.getEntity().getUUID());}
+    private static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){pending.remove(e.getEntity().getUUID());ranks.remove(e.getEntity().getUUID());}
+    private static void stopped(ServerStoppedEvent e){pending.clear();ranks.clear();}
 }

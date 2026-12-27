@@ -1,0 +1,272 @@
+{
+  "disciplines": [
+    {
+      "mod":"forbidden_arcanus", "name":"Forbidden & Arcanus", "independent":true,
+      "skills":[
+        {
+          "id":"aureal_focus","title":"Inner Magic Wand",
+          "description":"Share Aureal Current’s wand offering. Select and tap Cast Intrinsic Focus to charge an Aureal Missile. Costs personal Aureal. Changing hands cancels the charge.",
+          "share_challenge":"aureal_current_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/aureal_focus"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        }
+      ]
+    },
+    {
+      "mod":"witchery", "name":"Witchery", "independent":true,
+      "skills":[
+        {
+          "id":"witches_hand", "title":"Inner Witch’s Hand",
+          "description":"Offer a Witch’s Hand. While focused, hold and release Cast Intrinsic Focus for your current infusion, or interact with creatures and sneak-use blocks. You still need the native rites and infusion charge.",
+          "offers":[{"target":"witchery:witches_hand"}],
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/witches_hand"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"mystic_branch", "title":"Inner Mystic Branch",
+          "description":"Anoint an Ent Twig with Mystic Ungent at the ritual circle and offer the resulting branch. Cast with an empty hand to draw a learned symbol using your current infusion charge.",
+          "offers":[{"target":"witchery:ent_twig"}],
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/mystic_branch"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        }
+      ]
+    },
+    {
+      "mod":"witchery", "name":"Witchery", "accessories":true, "independent":true,
+      "skills":[
+        {
+          "id":"witchery_bark",
+          "title":"Living Bark",
+          "description":"Offer this item and one purchased belt slot. Start with empty bark. Recover one every 100 ticks up to ten. Bark absorbs up to half a hit. Wooden weapons clear it and bypass protection.",
+          "offers":[{"target":"witchery:bark_belt","sacrifice_purchased_slot":"belt"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/witchery_bark"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:bark_belt","params":{"passive":true}}]
+        },
+        {
+          "id":"witchery_gulg",
+          "title":"Gulg’s Gurdle",
+          "description":"Offer this item and one purchased belt slot. Toggle two armor, native partner checks and the empty-hand launch. Gulg sets punch damage to four, even if your usual punch hits harder.",
+          "offers":[{"target":"witchery:gulgs_gurdle","sacrifice_purchased_slot":"belt"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/witchery_gulg"},"per_rank":1,"unarmored":true},{"type":"attribute","attribute":"minecraft:generic.armor","operation":"add_value","per_rank":2,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:gulgs_gurdle","params":{"passive":true}}]
+        },
+        {
+          "id":"witchery_hag_miner",
+          "title":"Hag’s Ring of Mining",
+          "description":"Offer this item and one purchased ring slot. Use the miner infusion. Select Inner Witch’s Hand and right-click a vein-mineable ore without sneaking. Only permitted blocks you can harvest are eligible.",
+          "offers":[{"target":"witchery:hags_ring","sacrifice_purchased_slot":"ring"}],
+          "requires_skills":["tyr_progression:unlimited/witches_hand"],
+          "effects":[{"type":"path_power","params":{"power":"monk/witchery_hag_miner"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:hags_ring","params":{"passive":true}}]
+        },
+        {
+          "id":"witchery_hag_lumber",
+          "title":"Hag’s Ring of Lumber",
+          "description":"Offer this item and one purchased ring slot. Use the lumber infusion. Select Inner Witch’s Hand and right-click a log without sneaking to gather connected logs you may harvest.",
+          "offers":[{"target":"witchery:hags_ring","sacrifice_purchased_slot":"ring"}],
+          "requires_skills":["tyr_progression:unlimited/witches_hand"],
+          "effects":[{"type":"path_power","params":{"power":"monk/witchery_hag_lumber"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:hags_ring","params":{"passive":true}}]
+        },
+        {
+          "id":"witchery_hag_reach",
+          "title":"Hag’s Ring of Reach",
+          "description":"Offer this item and one purchased ring slot. Use the reach infusion. Toggle one extra block of interaction range and 0.2 extra entity range.",
+          "offers":[{"target":"witchery:hags_ring","sacrifice_purchased_slot":"ring"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"attribute","attribute":"minecraft:player.block_interaction_range","operation":"add_value","per_rank":1,"unarmored":true},{"type":"attribute","attribute":"minecraft:player.entity_interaction_range","operation":"add_value","per_rank":0.2,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:hags_ring","params":{"passive":true}}]
+        }
+      ]
+    },
+    {
+      "mod":"rootsclassic", "version":"1.21.1-1.5.10", "name":"Roots Classic",
+      "skills":[
+        {
+          "id":"roots_focus", "title":"Inner Crystal Staff",
+          "description":"Imbue a Crystal Staff at the altar before offering it to Terra Reservoir. Cast with an empty main hand and stay ready for 13 ticks. Sneak and cast to cycle filled slots. Offer another imbued staff here to replace all spells.",
+          "share_challenge":"terra_reservoir_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/roots_focus"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        }
+      ]
+    },
+    {
+      "mod": "irons_spellbooks", "version": "1.21.1-3.16.4", "name": "Iron’s Spells",
+      "skills": [
+        {
+          "id": "iron_focus", "title": "Living Staff",
+          "description": "The first Graybeard offering unlocks this focus. Equip a spellbook, select a spell and cast with an empty main hand. Use Cast Intrinsic Focus or right-click open air. Gain 8% spell power and 20% mana regeneration while focused.",
+          "share_challenge": "iron_reservoir_1",
+          "activation": {"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects": [
+            {"type":"path_power","params":{"power":"monk/iron_focus"},"per_rank":1,"unarmored":true,"empty_hand":true},
+            {"type":"attribute","attribute":"irons_spellbooks:spell_power","operation":"add_multiplied_base","per_rank":0.08,"unarmored":true,"empty_hand":true},
+            {"type":"attribute","attribute":"irons_spellbooks:mana_regen","operation":"add_multiplied_base","per_rank":0.20,"unarmored":true,"empty_hand":true}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "ars_nouveau", "version": "5.14.0", "name": "Ars Nouveau",
+      "skills": [
+        {
+          "id":"ars_focus", "title":"Inner Spellbook",
+          "description":"Your first novice book becomes this focus. Empty your main hand and use Cast Intrinsic Focus or right-click open air. Sneak to cycle slots or copy a known spell from a book or spell parchment in your offhand.",
+          "share_challenge":"ars_reservoir_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/ars_focus"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        },
+        {
+          "id":"ars_apprentice", "title":"Inner Apprentice",
+          "description":"Offer the apprentice upgrade materials to use known tier II glyphs in your Inner Spellbook.",
+          "requires_all":true, "requires_skills":["tyr_progression:unlimited/ars_focus"],
+          "offers":[{"target":"#c:obsidians"},{"target":"#c:gems/diamond","count":3},{"target":"minecraft:quartz_block","count":2},{"target":"#c:rods/blaze","count":2}],
+          "effects":[{"type":"path_power","params":{"power":"monk/ars_apprentice"},"per_rank":1,"unarmored":true}]
+        },
+        {
+          "id":"ars_archmage", "title":"Inner Archmage",
+          "description":"Offer the archmage upgrade materials to use known tier III glyphs in your Inner Spellbook.",
+          "requires_all":true, "requires_skills":["tyr_progression:unlimited/ars_apprentice"],
+          "offers":[{"target":"#c:ender_pearls","count":3},{"target":"#c:gems/emerald","count":2},{"target":"minecraft:totem_of_undying"},{"target":"minecraft:nether_star"},{"target":"ars_nouveau:wilden_tribute"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/ars_archmage"},"per_rank":1,"unarmored":true}]
+        }
+      ]
+    },
+    {
+      "mod":"psi", "version":"1.21.1-110", "name":"Psi",
+      "skills":[
+        {
+          "id":"psi_focus", "title":"Inner CAD",
+          "description":"Offer a functional survival CAD for Psionic Reservoir. Select this focus and use Cast Intrinsic Focus with an empty main hand. Use /psifocus status to inspect hardware and /psifocus stop to end a loopcast.",
+          "share_challenge":"psi_reservoir_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_focus"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"psi_exosuit", "title":"Living Exosuit",
+          "description":"Offer all four Psimetal exosuit pieces. Use /psifocus load with an offhand programmed bullet for each sensor, damage, tick or jump trigger. Each uses the native program, cooldown and Psi cost.",
+          "requires_all":true, "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_exosuit_helmet"},{"target":"psi:psimetal_exosuit_chestplate"},{"target":"psi:psimetal_exosuit_leggings"},{"target":"psi:psimetal_exosuit_boots"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_exosuit"},"per_rank":1,"unarmored":true}]
+        }
+      ]
+    },
+    {
+      "mod":"psi", "version":"1.21.1-110", "name":"Psi", "independent":true,
+      "skills":[
+        {
+          "id":"psi_tool_sword", "title":"Inner Psimetal Sword",
+          "description":"Offer a Psimetal sword. With Inner CAD selected, use /psifocus load sword 1 to cast a paid program on a successful bare-handed melee hit. Select from three sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_sword"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_tool_sword"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        },
+        {
+          "id":"psi_tool_pickaxe", "title":"Inner Psimetal Pickaxe",
+          "description":"Offer a Psimetal pickaxe. With Inner CAD selected, use /psifocus load pickaxe 1 to cast a paid program on a successful bare-handed pickaxe harvest. Select from three sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_pickaxe"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_tool_pickaxe"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        },
+        {
+          "id":"psi_tool_axe", "title":"Inner Psimetal Axe",
+          "description":"Offer a Psimetal axe. With Inner CAD selected, use /psifocus load axe 1 to cast a paid program on a successful bare-handed axe harvest. Select from three sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_axe"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_tool_axe"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        },
+        {
+          "id":"psi_tool_shovel", "title":"Inner Psimetal Shovel",
+          "description":"Offer a Psimetal shovel. With Inner CAD selected, use /psifocus load shovel 1 to cast a paid program on a successful bare-handed shovel harvest. Select from three sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_shovel"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_tool_shovel"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        }
+      ]
+    },
+    {
+      "mod":"psitweaks", "version":"1.21.1-0.10.10-hotfix", "name":"Psi", "independent":true, "accessories":true,
+      "skills":[
+        {
+          "id":"psi_auto_caster_tick", "title":"Tick Auto Caster",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. With Inner CAD selected, use /psifocus load auto_caster_tick 1 to enable paid tick casts. Select from seven sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:auto_caster_tick","sacrifice_purchased_slot":"curio"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_auto_caster_tick"},"per_rank":1,"unarmored":true,"empty_hand":true},{"type":"equipment_exclusion","target":"psitweaks:auto_caster_tick","params":{"passive":true}}]
+        },
+        {
+          "id":"psi_auto_caster_custom_tick", "title":"Custom Tick Auto Caster",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. With Inner CAD selected, use /psifocus load auto_caster_custom_tick 1 for paid casts. Set /psifocus interval from 1 to 1200 ticks. Select from seven sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:auto_caster_custom_tick","sacrifice_purchased_slot":"curio"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_auto_caster_custom_tick"},"per_rank":1,"unarmored":true,"empty_hand":true},{"type":"equipment_exclusion","target":"psitweaks:auto_caster_custom_tick","params":{"passive":true}}]
+        },
+        {
+          "id":"psi_interference_range_extender", "title":"Interference Range Extender",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. Toggle the calculation area from 32 to 64 blocks while unarmored.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:interference_range_extender","sacrifice_purchased_slot":"curio"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_interference_range_extender"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"psitweaks:interference_range_extender","params":{"passive":true}}]
+        },
+        {
+          "id":"psi_third_eye_device", "title":"Third Eye Device",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. Toggle the calculation area distance bypass while unarmored. The native 256-block raycast and other spell constraints still apply.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:third_eye_device","sacrifice_purchased_slot":"curio"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_third_eye_device"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"psitweaks:third_eye_device","params":{"passive":true}}]
+        },
+        {
+          "id":"psi_sorcery_booster", "title":"Sorcery Booster",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. Toggle an extra 0.24 spell damage factor while unarmored.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:sorcery_booster","sacrifice_purchased_slot":"curio"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"attribute","attribute":"psitweaks:spell_damage_factor","operation":"add_value","per_rank":0.24,"unarmored":true},{"type":"equipment_exclusion","target":"psitweaks:sorcery_booster","params":{"passive":true}}]
+        }
+      ]
+    },
+    {
+      "mod":"psitweaks", "version":"1.21.1-0.10.10-hotfix", "name":"Psi",
+      "skills":[
+        {
+          "id":"psi_augmentation", "title":"Exosuit Augmentation",
+          "description":"Complete the Psimetal suit for 800 maximum Psi, 6.4 Psi regeneration and 16% spell damage while unarmored.",
+          "share_challenge":"psi_exosuit_4",
+          "effects":[
+            {"type":"attribute","attribute":"psi:total_psi","per_rank":800,"unarmored":true},
+            {"type":"attribute","attribute":"psi:regen","per_rank":6.4,"unarmored":true},
+            {"type":"attribute","attribute":"psitweaks:spell_damage_factor","per_rank":0.16,"unarmored":true}
+          ]
+        },
+        {
+          "id":"psi_moval", "title":"Living M.O.V.A.L.",
+          "description":"Replace your Psimetal programs with a full M.O.V.A.L. suit. The combined augmentation reaches 1600 maximum Psi, 16 Psi regeneration and 32% spell damage.",
+          "requires_all":true, "requires_skills":["tyr_progression:unlimited/psi_exosuit"],
+          "offers":[{"target":"psitweaks:moval_suit_helmet"},{"target":"psitweaks:moval_suit_chestplate"},{"target":"psitweaks:moval_suit_leggings"},{"target":"psitweaks:moval_suit_boots"}],
+          "effects":[
+            {"type":"path_power","params":{"power":"monk/psi_moval"},"per_rank":1,"unarmored":true},
+            {"type":"attribute","attribute":"psi:total_psi","per_rank":800,"unarmored":true},
+            {"type":"attribute","attribute":"psi:regen","per_rank":9.6,"unarmored":true},
+            {"type":"attribute","attribute":"psitweaks:spell_damage_factor","per_rank":0.16,"unarmored":true}
+          ]
+        }
+      ]
+    },
+    {
+      "mod":"mahoutsukai","version":"1.21.1-v1.36.31","name":"Mahou Tsukai","independent":true,
+      "skills":[
+        {"id":"mahou/scroll_mystic_eyes","title":"Mystic Eyes of Binding","description":"Root those who meet your gaze. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_mystic_eyes"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_mystic_eyes"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_reversion_eyes","title":"Mystic Eyes of Reversion","description":"Dispel effects on the target. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_reversion_eyes"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_reversion_eyes"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_black_flame","title":"Mystic Eyes of Black Flame","description":"Kindle withering fire where you look. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_black_flame"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_black_flame"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_fay_sight","title":"Fay Sight","description":"Reveal ley lines and the Fae. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_fay_sight"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_fay_sight"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_prediction","title":"Minor Clairvoyance","description":"Predict the paths of nearby creatures. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_prediction"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_prediction"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_insight","title":"Insight","description":"Examine a creature through Mahou. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_insight"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_insight"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_death_collection","title":"Death Collection","description":"Witness deaths and collect souls for native death protection. Upkeep and soul limits apply. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_death_collection"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_death_collection"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_borrowed_authority","title":"Borrowed Authority","description":"Borrow strength and mobility. Watch for destructive collisions and the native cooldown. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_borrowed_authority"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_borrowed_authority"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_rho_aias","title":"Rho Aias","description":"Raise a directional projectile barrier. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_rho_aias"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_rho_aias"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_damage_exchange","title":"Damage Exchange","description":"Use the spell’s limited charges to convert incoming damage into mana. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_damage_exchange"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_damage_exchange"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_immunity_exchange","title":"Immunity Exchange","description":"Resist repeated damage from one source while taking double damage from another. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_immunity_exchange"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_immunity_exchange"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {"id":"mahou/scroll_protective_displacement","title":"Protective Displacement","description":"Spend displacement charges to escape incoming arrows. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_protective_displacement"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_protective_displacement"},"per_rank":1,"empty_hand":true,"unarmored":true}]}
+      ]
+    }
+  ]
+}

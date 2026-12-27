@@ -96,7 +96,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         Map<String,List<AdvancementCriterionGrant>> criterionGrants,Map<GateKey,PresentationSpec> presentations,
         Map<String,Map<String,Set<String>>> generatedTrials,Map<String,List<ChallengeHudSpec.Lane>> challengeHuds,
         Map<String,List<HeightFallTrialSpec>> heightFallTrials,Map<String,List<ObservedTrialSpec>> observedTrials,
-        Set<String> expirationTargets){
+        Set<String> expirationTargets,Map<String,List<String>> rankFeedback){
         public Content{
             mutations=Map.copyOf(mutations);timed=Map.copyOf(timed);foodRites=Map.copyOf(foodRites);entityOfferings=Map.copyOf(entityOfferings);
             masteryCompletions=Map.copyOf(masteryCompletions);criterionGrants=freezeLists(criterionGrants);
@@ -109,9 +109,9 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             });
             generatedTrials=Map.copyOf(generated);
             challengeHuds=ChallengeHudSpec.catalog(challengeHuds);heightFallTrials=freezeLists(heightFallTrials);observedTrials=freezeLists(observedTrials);
-            expirationTargets=Set.copyOf(expirationTargets);
+            expirationTargets=Set.copyOf(expirationTargets);rankFeedback=freezeLists(rankFeedback);
         }
-        static Content empty(){return new Content(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of());}
+        static Content empty(){return new Content(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),Map.of());}
     }
     private static <K,V> Map<K,List<V>> freezeLists(Map<K,List<V>> input){
         var copy=new HashMap<K,List<V>>();input.forEach((key,value)->copy.put(key,List.copyOf(value)));return Map.copyOf(copy);
@@ -306,6 +306,14 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                         } catch(java.io.IOException ex) {
                             throw new IllegalArgumentException("Cannot read cultivation data",ex);
                         }
+                    }
+                    if(id.equals("tyr_progression:core") && !net.neoforged.fml.ModList.get()
+                            .getModContainerById("psitweaks").map(m->m.getModInfo().getVersion().toString())
+                            .filter(io.github.heatwaveqc.tyr.progression.runtime.Ideaspace.VERSION::equals).isPresent()){
+                        base.getAsJsonArray("skills").asList().removeIf(e->
+                            e.getAsJsonObject().get("id").getAsString().equals("tyr_progression:ideaspace"));
+                        base.getAsJsonArray("milestones").asList().removeIf(e->
+                            e.getAsJsonObject().get("id").getAsString().startsWith("tyr_progression:ideaspace/"));
                     }
                     merged.put(key,base);
                 } else if (merged.putIfAbsent(key, row) != null)
@@ -509,7 +517,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             modes,triggers,nextGates,nextActivations,nextPurchase,nextRankPurchase,nextLiveRanks,attackPreviews);
         var economyConfig=new Economy(config,economy,newTraining,xpPolicies,newEconomyGates,newSourceGates);
         var content=new Content(mutations,timed,rites,offerings,completions,nextCriterionGrants,nextPresentation,
-            nextGenerated,nextHuds,nextFalls,nextObserved,expirationTargets(next,systems));
+            nextGenerated,nextHuds,nextFalls,nextObserved,expirationTargets(next,systems),
+            io.github.heatwaveqc.tyr.progression.core.RankFeedback.index(config));
         return new Snapshot(next,compilation.finish(),null,access,economyConfig,content,new Catalogs(externalOffers,resourceCatalog));
     }
 }

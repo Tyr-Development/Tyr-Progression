@@ -1,0 +1,4 @@
+{
+  "replace": false,
+  "values": ["minecraft:minecart", "minecraft:boat", "minecraft:chest_boat", "minecraft:pig"]
+}

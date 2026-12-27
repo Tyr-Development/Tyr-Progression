@@ -32,6 +32,7 @@ final class PostDamageRuntime {
         var source=event.getSource();
         if(!(source.getEntity() instanceof LivingEntity attacker)||attacker==owner||attacker instanceof Player||
             owner.isAlliedTo(attacker)||attacker instanceof TamableAnimal tame&&tame.isTame())return;
+        DepthsAttunement.survived(owner,attacker);
         EffectHandlers.dispatchLocated(owner,EffectHandlers.POST_HURT,(h,a)->{
             var fx=a.effect();
             if(!Selectors.entity(fx.selector(),attacker)||!Selectors.damageSource(fx.damageTag(),source))return;

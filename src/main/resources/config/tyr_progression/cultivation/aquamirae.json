@@ -1,0 +1,115 @@
+{
+  "disciplines": [
+    {
+      "mod": "aquamirae",
+      "name": "Aquatic Attunement",
+      "independent": true,
+      "skills": [
+        {
+          "id": "depths_fury",
+          "title": "Depths Fury",
+          "description": "Defeat creatures affected by Depths Fury unarmed. Requires Flowing Water I, V, X, XV and XX. Toggle for +10% of base per rank. Sea Dragon form already supplies rank V.",
+          "activation": {
+            "mode": "toggle"
+          },
+          "requires_skills": [
+            "tyr_progression:unlimited/flowing_water"
+          ],
+          "offers": [
+            {
+              "event": "unarmed_kill",
+              "target": "#aquamirae:affected_by_depths_fury",
+              "count": 1,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/1"
+            },
+            {
+              "event": "unarmed_kill",
+              "target": "#aquamirae:affected_by_depths_fury",
+              "count": 2,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/5"
+            },
+            {
+              "event": "unarmed_kill",
+              "target": "#aquamirae:affected_by_depths_fury",
+              "count": 3,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/10"
+            },
+            {
+              "event": "unarmed_kill",
+              "target": "#aquamirae:affected_by_depths_fury",
+              "count": 4,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/15"
+            },
+            {
+              "event": "unarmed_kill",
+              "target": "#aquamirae:affected_by_depths_fury",
+              "count": 5,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/20"
+            }
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "aquamirae:depths_fury",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.1,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "depths_resilience",
+          "title": "Depths Resilience",
+          "description": "Survive damaging hits from creatures affected by Depths Resilience. Requires Flowing Water I, V, X, XV and XX. Toggle for +10% of base per rank. Sea Dragon form already supplies rank V.",
+          "activation": {
+            "mode": "toggle"
+          },
+          "requires_skills": [
+            "tyr_progression:unlimited/flowing_water"
+          ],
+          "offers": [
+            {
+              "event": "external",
+              "target": "tyr_progression:practice/depths_survival",
+              "count": 2,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/1"
+            },
+            {
+              "event": "external",
+              "target": "tyr_progression:practice/depths_survival",
+              "count": 4,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/5"
+            },
+            {
+              "event": "external",
+              "target": "tyr_progression:practice/depths_survival",
+              "count": 6,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/10"
+            },
+            {
+              "event": "external",
+              "target": "tyr_progression:practice/depths_survival",
+              "count": 8,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/15"
+            },
+            {
+              "event": "external",
+              "target": "tyr_progression:practice/depths_survival",
+              "count": 10,
+              "requires_deed": "tyr_progression:unlimited/practice/flowing_water/20"
+            }
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "aquamirae:depths_resilience",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.1,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -35,7 +35,7 @@ public final class ChallengeHudRuntime {
                 var path=PathRegistry.get(entry.getKey());
                 if(path==null||!PathRegistry.eligible(p,path.id()))continue;
                 var track=ProgressionApi.track(p,path.id());
-                for(var row:ChallengeHudSpec.select(path,track,entry.getValue())){
+                for(var row:ChallengeHudSpec.sidebar(path,track,entry.getValue())){
                     if(rows.size()==ChallengeHudSpec.MAX_ROWS)break;
                     rows.add(row);
                 }

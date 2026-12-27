@@ -46,7 +46,13 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.WallClimbing.register();
         io.github.heatwaveqc.tyr.progression.runtime.WaterWalking.register();
         io.github.heatwaveqc.tyr.progression.runtime.ApothicTechniques.register();
+        io.github.heatwaveqc.tyr.progression.runtime.ForbiddenPrisms.register();
         io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.register();
+        io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.register();
+        io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.register();
+        modBus.addListener(io.github.heatwaveqc.tyr.progression.runtime.MalumAttunement::setup);
+        io.github.heatwaveqc.tyr.progression.runtime.curios.EidolonAccessories.register();
+        modBus.addListener(io.github.heatwaveqc.tyr.progression.runtime.relics.RelicNetwork::register);
         io.github.heatwaveqc.tyr.progression.runtime.HoverRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.AppearanceRuntime.register();
         HunterItems.ITEMS.register(modBus);
@@ -86,6 +92,7 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.DomesticPaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GrovePaths.register();
+        io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.night.NightPaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths.register();
@@ -105,6 +112,8 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceHealingRuntime.register();
         modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) ->
             io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceShieldRuntime.invalidate());
+        modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) ->
+            io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.invalidate());
         io.github.heatwaveqc.tyr.progression.runtime.LethalRescue.register();
         io.github.heatwaveqc.tyr.progression.runtime.ChallengeHudRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.register();

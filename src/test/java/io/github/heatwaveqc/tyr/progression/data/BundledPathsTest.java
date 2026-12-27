@@ -31,7 +31,7 @@ class BundledPathsTest {
     }
     @Test void shippedTreesAndAlternativesBalance() throws Exception {
         var raw=PathAssembly.configured(directory,catalog());
-        assertEquals(21,raw.size());
+        assertEquals(24,raw.size());
         var systems=ChannelConfig.definitions(Map.of(),1.02);
         var trees=new HashMap<String,Definition.Path>();
         for(var entry:raw.entrySet()){
@@ -66,7 +66,7 @@ class BundledPathsTest {
                 assertEquals(1568,sets);
             }else assertEquals(100,lanes.values().stream().mapToInt(i->i).sum(),id);
         }
-        assertEquals(13,trees.size());
+        assertEquals(16,trees.size());
         var config=ChannelConfig.bind(systems,trees,raw);
         String event=NS+"grove_hand_harvest";
         var dryad=config.subscribed(event,(NS+"dryad")::equals);
@@ -99,12 +99,46 @@ class BundledPathsTest {
         var override=directory.resolve("override.toml");
         Files.writeString(override,PathAssemblyTest.template());
         var paths=PathAssembly.configured(directory,catalog);
-        assertEquals(21,paths.size());
+        assertEquals(24,paths.size());
         assertEquals(4,paths.get(NS+"scholar").getAsJsonArray("skills").size());
         Files.writeString(override,PathAssemblyTest.template().replace("sneak_speed","bad_key"));
         assertThrows(IllegalArgumentException.class,()->PathAssembly.configured(directory,catalog));
         assertThrows(IllegalArgumentException.class,()->PathAssembly.include(catalog,resource(DATA.resolve("skill_catalog/dryad.json"))));
     }
+    @Test void forgeTreesBindTheirRitesAndAllowOnlyTheTwoApprovedPairs() throws Exception {
+        var raw=PathAssembly.configured(directory,catalog());
+        var policy=IdentityRules.read(resource(DATA.resolve("combinations.json")));
+        var forge=Set.of("dwarf","golem","smith");
+        var pairs=Set.of(Set.of("dwarf","smith"),Set.of("golem","smith"));
+        for (String name:forge) {
+            String id=NS+name;
+            var source=raw.get(id);
+            assertEquals(name.equals("smith"),source.has("profession") && source.get("profession").getAsBoolean());
+            assertEquals("manual",source.get("enrollment").getAsString());
+            var entry=source.getAsJsonObject("entry_when").getAsJsonArray("conditions");
+            assertEquals(1,entry.size());
+            assertEquals(id+"_rite",entry.get(0).getAsJsonObject().get("id").getAsString());
+            var skills=source.getAsJsonArray("skills");
+            assertEquals(11,skills.size());
+            for (int i=0;i<skills.size();i++) {
+                var row=skills.get(i).getAsJsonObject();
+                assertEquals(i==0 ? 0 : 1,row.get("base_cost").getAsInt());
+                assertEquals(i==0 ? 1 : 10,row.get("max_rank").getAsInt());
+                assertFalse(row.getAsJsonArray("effects").isEmpty());
+                assertEquals(i==0,row.has("auto_achievements"));
+            }
+            assertTrue(policy.identities().contains(name));
+            assertTrue(policy.permits(Set.of(),name,""));
+            for (String other:policy.identities()) if (!other.equals(name)) {
+                boolean allowed=pairs.contains(Set.of(name,other));
+                assertEquals(allowed,policy.permits(Set.of(name),other,""),name+" then "+other);
+                assertEquals(allowed,policy.permits(Set.of(other),name,""),other+" then "+name);
+            }
+        }
+        assertEquals(pairs,policy.combinations().stream().filter(group -> !Collections.disjoint(group,forge))
+            .collect(java.util.stream.Collectors.toSet()));
+    }
+
     @Test void everyApprovedGroupHasALegalRouteAndExceptionsAreDirectional() throws Exception {
         var policy=IdentityRules.read(resource(DATA.resolve("combinations.json")));
         var reached=new HashSet<Set<String>>();

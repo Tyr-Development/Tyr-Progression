@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ChallengeHudSpecTest {
     private static final String JSON="""
       {"schema":1,"rank_xp":[0],
-       "challenge_hud":[{"id":"journey","title":"Journey","title_key":"test.hud.journey"},{"id":"tools","title":"Tools"}],
+       "challenge_hud":[{"id":"journey","guided":true,"title":"Journey","title_key":"test.hud.journey"},{"id":"tools","title":"Tools"}],
        "milestones":[
         {"id":"test:first","strict_order":true,"criteria":[{"event":"external","target":"test:one","count":2}],
          "hud":{"group":"journey","objectives":[{"text":"First deed","key":"test.hud.first"}]}},
@@ -45,6 +45,7 @@ class ChallengeHudSpecTest {
         var track=Track.empty().joinedAtRankOne(0);
         assertTrue(ChallengeHudSpec.select(path,Track.empty(),lanes).isEmpty());
         var rows=ChallengeHudSpec.select(path,track,lanes);
+        assertEquals(List.of(rows.getFirst()),ChallengeHudSpec.sidebar(path,track,lanes));
         assertEquals(2,rows.size());assertEquals("First deed",rows.getFirst().objective().text());
         assertEquals("test.hud.first",rows.getFirst().objective().key());
         assertEquals(20,rows.getLast().total());
@@ -53,11 +54,12 @@ class ChallengeHudSpecTest {
         track=track.complete("test:first");
         assertEquals("Second deed",ChallengeHudSpec.select(path,track,lanes).getFirst().objective().text());
         track=track.complete("test:second");
+        assertTrue(ChallengeHudSpec.sidebar(path,track,lanes).isEmpty());
         assertEquals("Tools",ChallengeHudSpec.select(path,track,lanes).getFirst().title().text());
         assertTrue(ChallengeHudSpec.select(path,track.complete("test:tool"),lanes).isEmpty());
     }
     @Test void badGroupOrObjectiveCountsFailClosed(){
-        for(String bad:List.of(JSON.replace("\"group\":\"journey\"","\"group\":\"unknown\""),
+        for(String bad:List.of(JSON.replace("\"guided\":true","\"guided\":1"),JSON.replace("\"group\":\"journey\"","\"group\":\"unknown\""),
             JSON.replace("[{\"text\":\"Second deed\"}]","[]"))){
             var raw=JsonParser.parseString(bad).getAsJsonObject();
             var path=TestPaths.read("test:path",raw);

@@ -58,7 +58,7 @@ public final class Cultivation {
             String name = module.getAsString();
             if (!name.matches("[a-z0-9_-]+") || !names.add(name))
                 throw new IllegalArgumentException("Invalid or duplicate cultivation module " + name);
-            if (name.equals("ars") && !"5.14.0".equals(version.apply("ars_nouveau"))) continue;
+            if ((name.equals("ars") || name.equals("ars_powers")) && !"5.14.0".equals(version.apply("ars_nouveau"))) continue;
             var file = directory.resolve(name + ".json");
             var bundled = "/config/tyr_progression/cultivation/" + name + ".json";
             try (var input = Files.exists(file) ? Files.newInputStream(file) : Cultivation.class.getResourceAsStream(bundled)) {
@@ -72,6 +72,8 @@ public final class Cultivation {
                     RealmOfferings.apply(path);
                 }
                 if (config.has("practice")) PracticeRanks.apply(path, config, version.apply("artifacts") != null);
+                if (config.has("relics"))
+                    discipline(path, RelicDiscipline.build(config.getAsJsonArray("relics"),version), templates, major, inherited, version);
                 if (config.has("disciplines")) for (var row : config.getAsJsonArray("disciplines"))
                     discipline(path, row.getAsJsonObject(), templates, major, inherited, version);
             }
@@ -88,14 +90,21 @@ public final class Cultivation {
             List<List<String>> major, Set<String> inherited, Function<String,String> version) {
         String mod = row.get("mod").getAsString();
         String installed=version.apply(mod);
-        if (installed == null) return;
+        if (installed == null || row.has("version") && !installed.equals(row.get("version").getAsString())) return;
+        if (row.has("accessories") && row.get("accessories").getAsBoolean() && version.apply("curios") == null) return;
+        if (row.has("accessories") && (mod.equals("malum") || mod.equals("gaze"))
+                && (!"1.8.2".equals(version.apply("malum")) || !"1.8.2".equals(version.apply("lodestone")))) return;
         // Only gate integrations with a specific native callback or item implementation.
         boolean supported = switch (mod) {
+            case "aquamirae" -> "7.2.13".equals(installed);
             case "witchery" -> io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.arthanaSupported(installed);
             case "rootsclassic" -> installed.equals("1.21.1-1.5.10");
             case "hexcasting" -> installed.equals("0.11.1-19+neoforge.1.21.1");
+            case "theurgy" -> installed.equals("1.79.0");
             case "occultism" -> installed.equals("1.227.0");
             case "botania" -> installed.equals("3.0.1");
+            case "extrabotany" -> installed.equals("1.0.4") && "3.0.1".equals(version.apply("botania"));
+            case "psitweaks" -> installed.equals("1.21.1-0.10.10-hotfix") && "1.21.1-110".equals(version.apply("psi"));
             case "apothic_enchanting" -> EnchantingProviderPolicy.techniques(version);
             default -> true;
         };
@@ -105,6 +114,7 @@ public final class Cultivation {
         boolean independent = row.has("independent") && row.get("independent").getAsBoolean();
         for (var entry : row.getAsJsonArray("skills")) {
             var skill = entry.getAsJsonObject().deepCopy();
+            if(skill.has("native_version") && !installed.equals(skill.remove("native_version").getAsString()))continue;
             String namespace = skill.has("namespace") ? skill.remove("namespace").getAsString() : mod;
             if (version.apply(namespace) == null) continue;
             String id = ROOT + skill.get("id").getAsString();
@@ -112,6 +122,23 @@ public final class Cultivation {
             skill.addProperty("lane", name);
             skill.addProperty("phase", "unlimited");
             skill.addProperty("base_cost", 0);
+            // One physical sacrifice may unlock both a reservoir and its optional focus.
+            // Never issue a second receipt for the same implement.
+            if (skill.has("share_challenge")) {
+                String receipt = ROOT + skill.remove("share_challenge").getAsString();
+                if (path.getAsJsonArray("milestones").asList().stream()
+                        .noneMatch(deed -> deed.getAsJsonObject().get("id").getAsString().equals(receipt))) {
+                    if (required.isEmpty()) return;
+                    throw new IllegalArgumentException("Missing shared sacrifice " + receipt);
+                }
+                var shared = new JsonArray();
+                shared.add(receipt);
+                skill.add("auto_achievements", shared);
+                skill.addProperty("max_rank", 1);
+                path.getAsJsonArray("skills").add(skill);
+                required.add(receipt);
+                continue;
+            }
             var offers = skill.remove("offers").getAsJsonArray();
             boolean all = skill.has("requires_all") && skill.remove("requires_all").getAsBoolean();
             int steps = skill.has("offers_per_rank")
@@ -130,6 +157,9 @@ public final class Cultivation {
                 int part = ++i % steps;
                 String receipt = id + "_" + (all ? i : rank + (part == 0 ? "" : "_part_" + part));
                 var deed = milestone(receipt, previous, skill.get("title").getAsString(), criterion);
+                // Optional cross-branch gates belong on the receipt, before any counting.
+                if(criterion.has("requires_deed"))
+                    deed.getAsJsonArray("after").add(criterion.remove("requires_deed"));
                 var frontier = new JsonObject();
                 frontier.addProperty("type", "advancement");
                 frontier.addProperty("id", "apotheosis:progression/frontier");
@@ -238,7 +268,11 @@ public final class Cultivation {
         public boolean meets(List<String> receipts, boolean pinnacle) {
             if (groups.size() < 4 && !pinnacle) return false;
             var done = new HashSet<>(receipts);
-            return groups.stream().filter(done::containsAll).count() >= Math.min(4, groups.size());
+            return groups.stream().filter(group -> {
+                if (group.isEmpty() || !group.getFirst().startsWith(RelicDiscipline.ROOT)) return done.containsAll(group);
+                return group.stream().filter(key -> key.startsWith(RelicDiscipline.ROOT)).distinct()
+                        .filter(done::contains).limit(RelicDiscipline.MASTERY).count() == RelicDiscipline.MASTERY;
+            }).count() >= Math.min(4, groups.size());
         }
         public String receipt() { return GRAND_MASTER; }
     }

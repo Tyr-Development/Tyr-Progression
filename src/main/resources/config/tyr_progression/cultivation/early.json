@@ -85,12 +85,57 @@
         {
           "id": "mahou_wellspring",
           "title": "Flowing Circuit",
-          "description": "Cultivate mana circuits to amplify positive Mahou recovery. Hunger, rest and ley lines still matter.",
+          "description": "Cultivate mana circuits to improve Mahou recovery and lower the initial cost of personal scroll spells. Hunger, rest and ley lines still matter.",
           "offers": [
             {"target":"mahoutsukai:mana_circuit"},
             {"target":"mahoutsukai:mana_circuit_magitech"}
           ],
+          "also_inherit": {"mahoutsukai":"perfect_efficiency"},
           "inherit": "eternal_wellspring"
+        },
+        {
+          "id": "consolidation_stance",
+          "native_version": "1.21.1-v1.36.31",
+          "title": "Consolidation Stance",
+          "description": "Offer Caliburn to pursue undead, or Morgan for villagers. The choice is permanent. Toggle on to pay Mahou for unarmed or owned Drain Life kills. Paid Withers needed for your next rank forfeit their drops. Toggle off for ordinary loot.",
+          "activation": {"mode": "toggle"},
+          "offers": [{"target":"#tyr_progression:consolidation_swords"}],
+          "effects": [{"type":"path_power","per_rank":1,"unarmored":true,"params":{"power":"consolidation_stance"}}]
+        },
+        {
+          "id": "power_consolidation",
+          "native_version": "1.21.1-v1.36.31",
+          "title": "Power Consolidation",
+          "description": "Train in Consolidation Stance. Once the paid kills and Wither gates are met, spend the XP points for enough separate Smite V applications to raise your fist damage toward the native sword limit. Replaces weaker weapon foundations.",
+          "requires_skills": ["tyr_progression:unlimited/consolidation_stance"],
+          "offers": [
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation"}
+          ],
+          "effects": [{"type":"path_power","per_rank":1,"empty_hand":true,"unarmored":true,"params":{"power":"power_consolidation"}}]
         }
       ]
     },
@@ -454,6 +499,23 @@
           ]
         },
         {
+          "id": "arcane_charges",
+          "title": "Mnemonic Charges",
+          "native_version": "1.8.2",
+          "description": "Train native staff capacity, charge recovery and Arcane Resonance. Resonance affects spirit collection effects.",
+          "offers": [
+            {"target":"malum:arcane_spirit"},
+            {"target":"malum:erosion_scepter"},
+            {"target":"malum:mnemonic_hex_staff"},
+            {"target":"malum:totemic_staff"}
+          ],
+          "effects": [
+            {"type":"attribute","attribute":"malum:charge_capacity","operation":"add_multiplied_base","per_rank":0.20,"unarmored":true},
+            {"type":"attribute","attribute":"malum:charge_recovery_rate","per_rank":0.20,"unarmored":true},
+            {"type":"attribute","attribute":"malum:arcane_resonance","per_rank":0.40,"unarmored":true}
+          ]
+        },
+        {
           "id": "spirit_plunder",
           "title": "Spirit Plunder",
           "description": "Improve spirit spoils by one per book rank while unarmed. Spirit harvesting must still succeed.",
@@ -495,6 +557,32 @@
             {"target":"neovitae:blood_orb_transcendent"}
           ],
           "inherit": "perfect_efficiency"
+        }
+      ]
+    },
+    {
+      "mod":"eidolon_repraised", "version":"0.5.0.8", "name":"Eidolon", "independent":true,
+      "skills":[
+        {
+          "id":"eidolon_athame", "title":"Athame Palm",
+          "description":"Sneak-use eligible plants to forage. Direct fist blows deal 3.4 times damage to Endermen, Endermites and the Ender Dragon. Double earned fist Looting and add one level within its cap.",
+          "offers":[{"target":"eidolon_repraised:athame"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/eidolon_athame"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"eidolon_cleaving_axe", "title":"Cleaving Palm",
+          "description":"Direct fist kills can yield eligible heads through the Axe of Cleaving’s normal chance. Earned Looting improves the roll.",
+          "offers":[{"target":"eidolon_repraised:cleaving_axe"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/eidolon_cleaving_axe"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"eidolon_deathbringer", "title":"Deathbringer Palm",
+          "description":"Direct fist hits apply the scythe’s 45 seconds of Undeath to eligible living foes outside boss fights. Crystal Ritual soul harvesting remains separate.",
+          "offers":[{"target":"eidolon_repraised:deathbringer_scythe"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/eidolon_deathbringer"},"per_rank":1,"empty_hand":true,"unarmored":true}]
         }
       ]
     },

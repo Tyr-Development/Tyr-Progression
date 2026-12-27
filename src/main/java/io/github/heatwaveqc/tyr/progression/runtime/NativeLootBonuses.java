@@ -25,6 +25,10 @@ public final class NativeLootBonuses {
 
     private static final InvocationScope<LootContext> LOOT_FORMULA = new InvocationScope<>();
 
+    static LootContext currentFormula() {
+        return LOOT_FORMULA.current();
+    }
+
     public static <T> T inLootFormula(LootContext context, Supplier<T> formula) {
         return LOOT_FORMULA.around(context, formula);
     }
@@ -124,7 +128,9 @@ public final class NativeLootBonuses {
     public static int configuredLooting(ServerPlayer player,LootContext context){
         if(player.isCreative()||player.isSpectator()||NewbieMode.isNewbie(player)||
             !(context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof LivingEntity victim))return 0;
-        var source=context.getParamOrNull(LootContextParams.DAMAGE_SOURCE);
+        return configuredLooting(player,victim,context.getParamOrNull(LootContextParams.DAMAGE_SOURCE));
+    }
+    static int configuredLooting(ServerPlayer player,LivingEntity victim,DamageSource source){
         if(source==null||source.getEntity()!=player||victim instanceof net.minecraft.world.entity.player.Player)return 0;
         boolean direct=source.getDirectEntity()==player;
         var tool=direct?player.getMainHandItem():source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow?arrow.getWeaponItem():null;
@@ -139,6 +145,7 @@ public final class NativeLootBonuses {
                 Selectors.entity(fx.selector(),victim)&&(universal||Selectors.item(fx.weapon(),tool))&&Selectors.damageSource(fx.damageTag(),source))
                 {total+=fx.amountPerRank()*a.rank();cap=Math.max(cap,io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.integer(fx.params(),"max_total",8,1,32));}
         }
-        return io.github.heatwaveqc.tyr.progression.foundation.UtilityMath.virtualLevel(total,cap);
+        return io.github.heatwaveqc.tyr.progression.foundation.UtilityMath.virtualLevel(
+            EidolonTechniques.looting(player,source,total),cap);
     }
 }

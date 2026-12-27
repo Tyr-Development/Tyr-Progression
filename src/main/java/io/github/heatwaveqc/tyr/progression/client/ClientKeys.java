@@ -22,6 +22,9 @@ public final class ClientKeys {
     private static final String MONK = NativeSkillKeys.categoryForPath("tyr_progression:monk");
     private static final String DEMON = NativeSkillKeys.categoryForPath("tyr_progression:sexy_demon");
     public static final KeyMapping SKILLS = key("skills",GLFW.GLFW_KEY_K,GENERAL);
+    public static final KeyMapping WHEEL = key("focus_wheel",GLFW.GLFW_KEY_UNKNOWN,MONK);
+    public static final KeyMapping INNER_RELIC = key("inner_relic",GLFW.GLFW_KEY_UNKNOWN,MONK);
+    public static final KeyMapping FOCUS = key("focus_cast",GLFW.GLFW_KEY_UNKNOWN,MONK);
     public static final KeyMapping BLINK = key("blink",GLFW.GLFW_KEY_V,MONK);
     public static final KeyMapping ARMOR = key("armor",GLFW.GLFW_KEY_UNKNOWN,MONK);
     public static final KeyMapping TREASURE = key("treasure",GLFW.GLFW_KEY_UNKNOWN,MONK);
@@ -40,6 +43,9 @@ public final class ClientKeys {
     @SubscribeEvent public static void register(RegisterKeyMappingsEvent event) {
         event.register(SKILLS);
         event.register(BLINK);
+        event.register(FOCUS);
+        event.register(WHEEL);
+        event.register(INNER_RELIC);
         event.register(ARMOR);
         event.register(TREASURE);
         event.register(GLIDE);
@@ -56,17 +62,40 @@ public final class ClientKeys {
         private Game() {}
         private static net.minecraft.client.player.LocalPlayer lastPlayer;
         private static boolean nativeTaming;
+        private static String channel = "";
+        private static KeyMapping held;
+        private static void cast(String action,KeyMapping key) {
+            if (action.isEmpty() || !channel.isEmpty()) return;
+            if (io.github.heatwaveqc.tyr.progression.runtime.NativeWandFocus.channel(action) || io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.HAND.equals(action)) {
+                channel = action;
+                held = key;
+            }
+            PacketDistributor.sendToServer(new AbilityNetwork.Action(action));
+        }
         @SubscribeEvent public static void drawHex(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
             if (!event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
             var mc = Minecraft.getInstance();
             if (mc.screen != null || mc.hitResult == null || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.MISS
-                    || !io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.selected(mc.player)) return;
+                    || mc.player == null) return;
+            String action = io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.selected(mc.player)
+                    ? "hex_staff" : io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.clientAction(mc.player);
+            if (action.isEmpty()) return;
             event.setCanceled(true);
             event.setSwingHand(false);
-            PacketDistributor.sendToServer(new AbilityNetwork.Action("hex_staff"));
+            cast(action,mc.options.keyUse);
         }
         @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
             Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.player != lastPlayer) channel = "";
+            if (!channel.isEmpty()) {
+                if (minecraft.screen != null || !held.isDown()) {
+                    PacketDistributor.sendToServer(new AbilityNetwork.Action(
+                        io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.HAND.equals(channel)
+                            ? io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.RELEASE : "release/" + channel));
+                    channel = "";
+                } else if (!io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.HAND.equals(channel) && minecraft.player.tickCount % 5 == 0)
+                    PacketDistributor.sendToServer(new AbilityNetwork.Action("hold/" + channel));
+            }
             if (minecraft.player == null) { lastPlayer=null; NativeSkillKeys.tick(false); return; }
             // When the bindings coincide, keep the actual vanilla interaction pipeline.
             boolean nativeUse=!TAME.isUnbound() && TAME.getKey().equals(minecraft.options.keyUse.getKey())
@@ -81,12 +110,25 @@ public final class ClientKeys {
                 }
             }
             if (minecraft.screen != null) {
+                while(FOCUS.consumeClick()){}
+                while(WHEEL.consumeClick()){}
+                while(INNER_RELIC.consumeClick()){}
                 while(CHARM.consumeClick()){}
                 while(TAME.consumeClick()){}
                 while(FEIGN_DEATH.consumeClick()){}
                 NativeSkillKeys.tick(false);
                 return;
             }
+            if (WHEEL.consumeClick()) {
+                PacketDistributor.sendToServer(new AbilityNetwork.Action("focus_list"));
+                while(FOCUS.consumeClick()){}
+                return;
+            }
+            while (FOCUS.consumeClick()) {
+                var action = io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.clientAction(minecraft.player);
+                cast(action,FOCUS);
+            }
+            send(INNER_RELIC,"inner_relic");
             send(CHARM,"charm");
             while(TAME.consumeClick()) {
                 if(!nativeUse && minecraft.player.getMainHandItem().isEmpty())

@@ -257,6 +257,10 @@ public final class NativeHarvest {
             var enchants=level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
             tool.enchant(enchants.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE),fortune);
         }
+        if(cutting.isEmpty()&&HarvestAbilities.canHarvestBarehand(player,state)){
+            tool=PrimalRunes.harvest(player,state,tool);
+            tool=ForbiddenPrisms.smelter(player,tool);
+        }
         if(tool.isEmpty())return real;
         scope.virtual=tool;scope.silk=false;scope.fortuneMaterialized=fortune>0;
         return tool;

@@ -26,12 +26,30 @@
           "description": "Offer a witch hat, robe and boots. While you are unarmored, witches recognize you as kin and stop targeting you.",
           "requires_all": true,
           "offers": [
-            {"target": "hexerei:witch_helmet"},
+            {"target": "#tyr_progression:witch_hats"},
             {"target": "hexerei:witch_chestplate"},
             {"target": "hexerei:witch_boots"}
           ],
           "effects": [
             {"type": "faction_neutrality", "target": "minecraft:witch", "unarmored": true}
+          ]
+        },
+        {
+          "id": "witch_armor",
+          "title": "Witch Armor",
+          "description": "After Witch’s Kinship, complete paid spell casts. While unarmored, each rank reduces direct magic damage by 8%, boosts yours by 4% and heals 2.4% of the original qualifying hit.",
+          "requires_skills": ["tyr_progression:unlimited/witch_kinship"],
+          "offers": [
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 5},
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 10},
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 15},
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 20},
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 25}
+          ],
+          "effects": [
+            {"type": "post_armor_damage_reduction", "damage_tag": "minecraft:magic", "per_rank": 0.08, "unarmored": true},
+            {"type": "post_armor_damage_bonus", "damage_tag": "minecraft:magic", "per_rank": 0.04, "unarmored": true},
+            {"type": "heal_on_hit", "damage_tag": "minecraft:magic", "per_rank": 0.024, "unarmored": true, "params": {"basis": "original_damage"}}
           ]
         }
       ]
@@ -58,14 +76,65 @@
       "independent": true,
       "skills": [
         {
+          "id":"sea_prism","native_version":"2.6.1","title":"Sea Prism",
+          "description":"Recover two health every five seconds with your eyes underwater. Remove the airborne mining penalty there with an empty hand. Stable Footing applies only once.",
+          "offers":[{"target":"forbidden_arcanus:sea_prism"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/sea_prism"},"per_rank":1,"unarmored":true}]
+        },
+        {
+          "id":"smelter_prism","native_version":"2.6.1","title":"Smelter Prism",
+          "description":"Apply the native Fiery modifier to eligible barehanded drops. Silk Touch and shears take precedence.",
+          "offers":[{"target":"forbidden_arcanus:smelter_prism"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/smelter_prism"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"terrastomp_prism","native_version":"2.6.1","title":"Terrastomp Prism",
+          "description":"Sneak-mine a 3×3 plane of the same eligible block aligned with the struck face. Uses the shared area preview and mining protections.",
+          "offers":[{"target":"forbidden_arcanus:terrastomp_prism"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"radial_mining","target":"#tyr_progression:radial_mineable","params":{"same_block_only":true,"max_radius":1,"sneak_only":true},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"ferrognetic_mixture","native_version":"2.6.1","title":"Ferrognetic Mixture",
+          "description":"Collect visible items within 2.5 blocks horizontally and 1.5 vertically. Gathering Aura takes precedence. This technique leaves experience orbs alone.",
+          "offers":[{"target":"forbidden_arcanus:ferrognetic_mixture"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"magnet","target":"*","params":{"move_xp":false,"direct_pickup":true,"vertical_padding":1.5,"max_targets":16,"interval_ticks":5},"per_rank":2.5,"unarmored":true}]
+        },
+        {
           "id": "aureal_current",
           "title": "Aureal Current",
-          "description": "Offer a Magic Wand, then a bottle of Aureal, to improve natural Aureal recovery while unarmored.",
+          "description": "Offer a Magic Wand, then a bottle of Aureal, to improve natural Aureal recovery and reduce wand costs while unarmored.",
           "offers": [
             {"target": "forbidden_arcanus:magic_wand"},
             {"target": "forbidden_arcanus:aureal_bottle"}
           ],
-          "inherit": "eternal_wellspring"
+          "inherit": "eternal_wellspring",
+          "also_inherit": {"forbidden_arcanus": "perfect_efficiency"}
+        },
+        {
+          "id": "aureal_mastery",
+          "title": "Missile Mastery",
+          "description": "Offer an additional Magic Wand to strengthen Aureal Missiles and accelerate their charge.",
+          "offers": [{"target":"forbidden_arcanus:magic_wand"}],
+          "inherit":"transcendent_potency",
+          "also_inherit": {"forbidden_arcanus":"arcane_mastery"}
+        },
+        {
+          "id": "soul_looting",
+          "title": "Soul Looting",
+          "description": "Offer Soul Looting books in order. Toggle the native lost soul chance on direct fist kills while unarmored. Eligible creatures and soul types follow Forbidden & Arcanus.",
+          "activation": {"mode": "toggle"},
+          "offers": [
+            {"target":"forbidden_arcanus:soul_looting","event":"offer_book","count":1},
+            {"target":"forbidden_arcanus:soul_looting","event":"offer_book","count":2},
+            {"target":"forbidden_arcanus:soul_looting","event":"offer_book","count":3}
+          ],
+          "effects": [
+            {"type":"soul_looting","per_rank":1,"empty_hand":true,"unarmored":true}
+          ]
         },
         {
           "id": "spectral_eye",
@@ -80,10 +149,285 @@
       ]
     },
     {
+      "mod": "occultism",
+      "name": "Occultism",
+      "independent": true,
+      "skills": [
+        {
+          "id": "iesnium_butcher",
+          "title": "Iesnium Butcher",
+          "description": "Offer the Iesnium Butcher Knife. While unarmored, direct fist strikes deal triple damage to eligible spirits and qualify for the native tallow and creature head drops.",
+          "activation": {"mode": "toggle"},
+          "offers": [{"target":"occultism:iesnium_butcher_knife"}],
+          "effects": [{"type":"iesnium_butcher","per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id": "otherworld_divination",
+          "title": "Otherworld Attunement",
+          "description": "Offer the divination rod. Activate, empty both hands and sneak-use a valid block. Track the native Otherworld material within twelve blocks. The native configuration decides ore eligibility.",
+          "offers": [
+            {
+              "target": "occultism:divination_rod"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "occultism:divination_rod",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "occultism:divination_rod"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "mod": "theurgy",
       "name": "Theurgy",
       "independent": true,
       "skills": [
+        {
+          "id": "divination_rod_t1",
+          "title": "Stone Rod Attunement",
+          "description": "Offer a stone divination rod. Select this sense, empty both hands and sneak-use an eligible block to track its material within twelve blocks. Uses native tier and block tags.",
+          "offers": [
+            {
+              "target": "theurgy:divination_rod_t1"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:divination_rod_t1",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:divination_rod_t1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "divination_rod_t2",
+          "title": "Iron Rod Attunement",
+          "description": "Offer a iron divination rod. Select this sense, empty both hands and sneak-use an eligible block to track its material within twelve blocks. Uses native tier and block tags.",
+          "offers": [
+            {
+              "target": "theurgy:divination_rod_t2"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:divination_rod_t2",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:divination_rod_t2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "divination_rod_t3",
+          "title": "Diamond Rod Attunement",
+          "description": "Offer a diamond divination rod. Select this sense, empty both hands and sneak-use an eligible block to track its material within twelve blocks. Uses native tier and block tags.",
+          "offers": [
+            {
+              "target": "theurgy:divination_rod_t3"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:divination_rod_t3",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:divination_rod_t3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "divination_rod_t4",
+          "title": "Netherite Rod Attunement",
+          "description": "Offer a netherite divination rod. Select this sense, empty both hands and sneak-use an eligible block to track its material within twelve blocks. Uses native tier and block tags.",
+          "offers": [
+            {
+              "target": "theurgy:divination_rod_t4"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:divination_rod_t4",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:divination_rod_t4"
+              }
+            }
+          ]
+        },
+        {
+          "id": "abundant_sulfur_divination",
+          "title": "Abundant Sulfur Attunement",
+          "description": "Offer a linked abundant sulfur rod. Select this sense to track its crafted block or tag within twelve blocks. Offering a different link of this grade replaces the current link.",
+          "offers": [
+            {
+              "target": "theurgy:sulfur_attuned_divination_rod_abundant"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:sulfur_attuned_divination_rod_abundant",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:sulfur_attuned_divination_rod_abundant"
+              }
+            }
+          ]
+        },
+        {
+          "id": "common_sulfur_divination",
+          "title": "Common Sulfur Attunement",
+          "description": "Offer a linked common sulfur rod. Select this sense to track its crafted block or tag within twelve blocks. Offering a different link of this grade replaces the current link.",
+          "offers": [
+            {
+              "target": "theurgy:sulfur_attuned_divination_rod_common"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:sulfur_attuned_divination_rod_common",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:sulfur_attuned_divination_rod_common"
+              }
+            }
+          ]
+        },
+        {
+          "id": "rare_sulfur_divination",
+          "title": "Rare Sulfur Attunement",
+          "description": "Offer a linked rare sulfur rod. Select this sense to track its crafted block or tag within twelve blocks. Offering a different link of this grade replaces the current link.",
+          "offers": [
+            {
+              "target": "theurgy:sulfur_attuned_divination_rod_rare"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:sulfur_attuned_divination_rod_rare",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:sulfur_attuned_divination_rod_rare"
+              }
+            }
+          ]
+        },
+        {
+          "id": "precious_sulfur_divination",
+          "title": "Precious Sulfur Attunement",
+          "description": "Offer a linked precious sulfur rod. Select this sense to track its crafted block or tag within twelve blocks. Offering a different link of this grade replaces the current link.",
+          "offers": [
+            {
+              "target": "theurgy:sulfur_attuned_divination_rod_precious"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:sulfur_attuned_divination_rod_precious",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:sulfur_attuned_divination_rod_precious"
+              }
+            }
+          ]
+        },
+        {
+          "id": "budding_amethyst_divination",
+          "title": "Amethyst Attunement",
+          "description": "Offer a budding-amethyst-linked rod to track budding amethyst within twelve blocks.",
+          "offers": [
+            {
+              "target": "theurgy:amethyst_divination_rod"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:amethyst_divination_rod",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:amethyst_divination_rod"
+              }
+            }
+          ]
+        },
         {
           "id": "iron_divination",
           "title": "Iron Divination",
@@ -126,7 +470,7 @@
         {
           "id": "terra_reservoir",
           "title": "Terra Reservoir",
-          "description": "Offer a Crystal Staff to expand the Terra you can hold while unarmored.",
+          "description": "Offer a Crystal Staff to expand the Terra you can hold while unarmored. Imbue it first to keep its spells in your Inner Crystal Staff.",
           "offers": [{"target": "rootsclassic:crystal_staff"}],
           "inherit": "boundless_reservoir"
         },
@@ -147,7 +491,7 @@
         {
           "id": "sylvan_potency",
           "title": "Sylvan Potency",
-          "description": "Offer the complete Sylvan set to strengthen staff spells while unarmored.",
+          "description": "Offer the complete Sylvan set to strengthen staff spells and shorten staff preparation while unarmored.",
           "requires_all": true,
           "offers": [
             {"target": "rootsclassic:sylvan_hood"},
@@ -155,6 +499,7 @@
             {"target": "rootsclassic:sylvan_tunic"},
             {"target": "rootsclassic:sylvan_boots"}
           ],
+          "also_inherit": {"rootsclassic": "arcane_mastery"},
           "inherit": "transcendent_potency"
         },
         {
@@ -221,12 +566,13 @@
         {
           "id": "packaged_hex_timing",
           "title": "Recurrent Patterns",
-          "description": "Offer a Cypher, Trinket and Artifact to shorten the cooldown of packaged hexes. You still supply Media and cast the stored patterns.",
+          "description": "Offer a Cypher, Trinket and Artifact to shorten packaged cooldowns and reduce the Media price of fully funded personal hexes. You still supply Media and cast the stored patterns.",
           "offers": [
             {"target": "hexcasting:cypher"},
             {"target": "hexcasting:trinket"},
             {"target": "hexcasting:artifact"}
           ],
+          "also_inherit": {"hexcasting": "perfect_efficiency"},
           "inherit": "arcane_mastery"
         },
         {
@@ -236,6 +582,26 @@
           "offers": [{"target": "hexcasting:battery"}],
           "effects": [
             {"type": "path_power", "params": {"power": "monk/inner_phial"}, "unarmored": true, "per_rank": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "thaumaturge", "version": "1.1.1", "name": "Thaumaturge",
+      "skills": [
+        {
+          "id": "vis_discipline",
+          "title": "Vis Discipline",
+          "description": "Offer one focus of each tier. Personal wand spells use less Vis, gain power and recover sooner while unarmored. Research and aspect requirements still apply.",
+          "offers": [
+            {"target":"thaumaturge:focus_1"},
+            {"target":"thaumaturge:focus_2"},
+            {"target":"thaumaturge:focus_3"}
+          ],
+          "effects": [
+            {"type":"magic_cost_discount","target":"thaumaturge:focus","per_rank":0.16,"unarmored":true},
+            {"type":"magic_potency","target":"thaumaturge:focus","per_rank":0.5333333333333333,"unarmored":true},
+            {"type":"magic_cooldown_reduction","target":"thaumaturge:focus","per_rank":0.06,"unarmored":true}
           ]
         }
       ]

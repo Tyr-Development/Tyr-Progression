@@ -103,18 +103,11 @@ public final class Fieldwork {
         if (Kitchen.personal(p) && PathPowers.reward(p,FIELD+"container",id.toString(),1)) fresh(p);
     }
 
-    public static void opened(ServerPlayer p) {
-        if (!ModList.get().isLoaded("lootr") && Kitchen.personal(p) && PathPowers.active(p,SCHOLAR)) {
-            ProgressionApi.recordExternal(p,FIELD+"container");
-            fresh(p);
-        }
-    }
-
     // Primal's scan valuation can complete asynchronously. Mutable player state remains server-owned.
-    public static void knowledge(ServerPlayer p,String kind,int delta) {
+    public static void knowledge(ServerPlayer p,String provider,String kind,int delta) {
         var key=DomesticRules.knowledge(kind,delta);
-        if (key==null || !ModList.get().getModContainerById("primalmagick").map(mod ->
-                mod.getModInfo().getVersion().toString().equals("6.0.7")).orElse(false)) return;
+        if (key==null || !ModList.get().getModContainerById(provider).map(mod ->
+                DomesticRules.supportedResearch(provider,mod.getModInfo().getVersion().toString())).orElse(false)) return;
         p.server.execute(() -> {
             if (p.server.getPlayerList().getPlayer(p.getUUID())==p && Kitchen.personal(p)
                     && PathPowers.reward(p,FIELD+key,null,delta)) fresh(p);

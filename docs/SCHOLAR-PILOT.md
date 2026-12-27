@@ -1,6 +1,6 @@
 # Path configuration and playtest notes
 
-The [server templates](../src/main/resources/config/tyr_progression/paths) cover 21 Path IDs. A single Dragon tree represents all lineages. One Lich tree handles either lichdom and Archlich. Core, Newbie and Normie stay outside the specialist limit. The approved [profession](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Professions.md) and [form](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Forms.md) tables describe the intended balance.
+The [server templates](../src/main/resources/config/tyr_progression/paths) cover 24 Path IDs. A single Dragon tree represents all lineages. One Lich tree handles either lichdom and Archlich. Core, Newbie and Normie stay outside the specialist limit. The approved [profession](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Professions.md) and [form](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Forms.md) tables describe the intended balance.
 
 ## Configuration
 
@@ -14,11 +14,38 @@ The JAR includes defaults. To change one Path, copy only its TOML to the instanc
 
 Use `extends_existing = true` to reuse a [direct Path document](../src/main/resources/data/tyr_progression/tyr_progression/paths). The `include_skills` list selects original save IDs before any additional rows. Existing rites, counters, observations and generated harvest families survive this selection. A new skill row can use `requires = { soft_shoes = 2 }` for a minimum rank, or `requires_any` for alternatives. Every paid rank allocates one point on these new trees. Joining and unlocking free deeds preserve MXP. Leaving releases allocated points while retaining the earned total and deed history.
 
+## Dwarf, Golem and Smith
+
+Each tree has ten paid skills of ten ranks each. The entry deed is free. Smith is a profession compatible with Dwarf or Golem in either acquisition order. The two forms exclude one another. No other specialist combinations include these identities. Confirm that an incompatible offer leaves both hands unchanged.
+
+| Path | Enrollment | Native checks |
+|---|---|---|
+| Dwarf | Stand on bedrock in the bottom five layers holding a golden apple and run `/forgepath dwarf`. | Compare the floor with roof bedrock and check ordinary hits separately from void or administrative damage. Relative to the distance from sea level to the build floor, maximum Deep Roots mitigates 12.5%, 25% and 50% at one quarter, half and three quarters down. Iron Beard blocks direct and projectile hits every 60 to 15 seconds. |
+| Golem | Remove armor. Hold a carved pumpkin in the main hand and four iron blocks in the offhand, then run `/forgepath golem`. | Start at 100 HP. Check healing potions, natural regeneration, fire, freezing, cactus, berries, poison, wither and hunger. Fall damage still applies. Hold an iron ingot and use `/forgepath repair` for 8 to 28 HP. An undamaged Golem keeps the ingot. |
+| Smith | Craft an anvil, all iron armor, iron sword, pickaxe, axe, shovel and hoe. Run `/forgepath smith` to check missing crafts or enroll. | Compare a single result and shift-crafting. Check that previews, a full inventory and a repair recipe produce no extra equipment. Give the result to a non-Smith and check its durability and native enchantments. |
+
+Dwarf mounts and worked stone are selected by [entity type](../src/main/resources/data/tyr_progression/tags/entity_type/dwarf_mounts.json) and [block](../src/main/resources/data/tyr_progression/tags/block/worked_stone.json) tags. Test the one-block step, sprint versus walk exhaustion, leaving worked stone, the owner-only Stone Sense toggle and ore mining with and without Silk Touch.
+
+For Golem, hold a piece of armor and run `/forgepath install`. To remove a piece use `/forgepath remove head`, `chest`, `legs` or `feet`. Time both actions at 200 ticks. Test damage, changing the held item and disconnecting mid-fit. Each should leave the original stack in place. Check equipped armor, enchantments, gems, affixes and wear across relog and death with keepInventory both on and off. The existing death path respects Vanishing. With a fitted Mending chestplate, damage both equipment and the Golem. Native equipment repair spends orb XP first. Missing HP then consumes only the required whole points and the remainder goes to the player.
+
+Smith improvements are rolled at transfer on single, undamaged equipment made from materials. Test incompatible enchantments, native level caps, and Apotheosis 8.9.0 with different player tiers. With the provider absent, Arcane Forging can still add Mending. Compare vanilla and Smith costs on anvil repairs and repeated book merges. Check that conserving a material never returns books, a second tool or anything from a canceled preview.
+
 ## Shared rewards
 
 The Dryad catalog defines `tyr_progression:grove_hand_harvest` once. Dryad and Hearth Fae select it in their TOML subscriptions. The server observes the action once. At least one joined, eligible subscriber qualifies the player. Firsts use the reward identity and the committed target, independent of which eligible tree matched. Existing Monk advancement receipts retain their original scope. A suspended third profession never acts as the only qualifying subscriber.
 
-Scholar filters the existing advancement reward to the eight Witchery guidebook category requirements and six Botania Lexica progression gates. A Monk who is also a Scholar still earns one award per advancement, regardless of how many pages become available.
+Scholar filters the existing advancement reward to the eight Witchery guidebook category requirements and seven Botania Lexica main progression gates. A Monk who is also a Scholar still earns one award per advancement, regardless of how many pages become available.
+
+The #860 provider audit used the TMM integration pins at `0abdb302748e7910e20c78a0329fac29e263d965`. These are native source checks. Multiplayer and gameplay verification remain separate.
+
+| Scholar subscription | Server evidence and gameplay check |
+|---|---|
+| Container | Lootr 1.11.38.127 first personal opener branch, generated loot table, UUID and successful visible menu. Check two players independently. Reopening, refill of that UUID, reference inventories, hidden opens and failed menus give nothing. Without Lootr this subscription is dormant. |
+| Excavation | Vanilla and Lootr use separate successful final brush callbacks. Lootr also increments its general looted stat here, which cannot award a container. Test partial strokes and player handoff. |
+| Structure | Enter a valid loaded structure bounding box. First per structure type and dimension is permanent even after journal eviction. |
+| Enchantment | Enchant a book and an item through the enchanting menu. Require paid levels and changed resulting enchantments. Compare preview and rejected offers. |
+| Observation and theory | Primal Magick 6.0.7 and Thaumaturge 1.1.1 share the subscriptions. Count the positive whole-unit delta after the native write. Compare sublevel points, cancellation, multiple levels and knowledge spending. |
+| Chapter | Verify Witchery 0.5.42 guidebook gates and Botania Revived 3.0.1 Lexica main gates, including the Gaia ritual follow-up. Enchanted 4.2.7's Modopedia entries have no advancement conditions. Opening a book and unrelated challenge advancements grant nothing. |
 
 Bare Zerker’s [magical objects](../src/main/resources/data/tyr_progression/tags/block/magical_objects.json) default to monster spawners, trial spawners and sculk catalysts. The speed bonus applies to tagged blocks. Only tagged block entities observed during initial chunk generation can award MXP on a legal personal harvest. Existing chunks have no reliable original placement evidence.
 
@@ -64,3 +91,9 @@ challenges = ["tyr_progression:classic/three_fist_finishes", "tyr_progression:cl
 ```
 
 This shortened example needs matching catalog entries. Use a full milestone object in `challenges` to preserve an existing receipt ID. Its `after` array references other catalog deeds. The loader includes each dependency once. Set `strict_order` to true to reject early progress. Without it, a player can bank progress before qualifying for completion. An explicit `skill_id` keeps the existing skill save key. The original single `challenge` with a criteria array keeps its local receipt. A Path can select `harvest_families` by ID for the existing tool survey. The regression test assembles the seven real Classic combat candidates in isolation. The separate [Classic practice conversion](https://github.com/Tyr-Development/Tyr-Progression/issues/114) still owns migration of the live Monk schedule.
+
+### Departure and restoration
+
+Test Smith through normal enrollment as well as `/forgepath smith`. The apprenticeship must precede either route. Dwarf and Golem require the matching petition even after voluntary departure. The body deed survives, while the ordinary economy policy handles purchased ranks. Depart mid-fitting and immediately rejoin to check that an unfinished fitting cannot resume. Depart while wearing plating and verify that the same items become removable and maximum health reconciles immediately.
+
+The two approved pairs have no dependency on any third identity. Either partner can continue alone after the other leaves. A temporary eligibility failure must suppress effects and preserve ownership and the fitted item markers. Restoring eligibility should not require another initiation. Test entering a conflicting native transformation in both directions. The shared native form checks should reject the acquisition before any offering is consumed.

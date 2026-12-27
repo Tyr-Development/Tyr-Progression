@@ -44,7 +44,7 @@ public final class MiningUtilities {
     }
     private static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
         &&p.getServer()!=null&&p.getServer().getPlayerList().getPlayer(p.getUUID())==p;}
-    private static boolean allowed(ServerPlayer p,ServerLevel level,BlockPos pos,boolean reveal){
+    static boolean allowed(ServerPlayer p,ServerLevel level,BlockPos pos,boolean reveal){
         if(!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos)||!level.mayInteract(p,pos))return false;
         return guardsPermit(p,pos,reveal);
     }
@@ -84,13 +84,15 @@ public final class MiningUtilities {
         if(hit.getType()!=HitResult.Type.BLOCK||!permitted(p,center,true))return null;
         var origin=level.getBlockState(center);
         var a=powers.stream().filter(x->x.effect().amountPerRank()>0&&harvest(p,center,origin,x))
-            .min(Comparator.comparingInt((EffectRuntime.Active x)->x.effect().type().equals("vein_mining")?0:1)
+            .min(Comparator.comparingInt((EffectRuntime.Active x)->x.effect().type().equals("vein_mining")?0:
+                    MechanicalSpec.bool(x.effect().params(),"same_block_only",false)?1:2)
                 .thenComparing(EffectRuntime.Active::id)).orElse(null);
         if(a==null)return null;
         float hardness=origin.getDestroySpeed(level,center);
         if(!Float.isFinite(hardness)||hardness<=0)return null;
         var fx=a.effect();
         boolean radial=fx.type().equals("radial_mining");
+        boolean sameBlock=!radial||MechanicalSpec.bool(fx.params(),"same_block_only",false);
         var blocks=new LinkedHashMap<BlockPos,BlockState>();
         var total=new DoubleSummaryStatistics();
         total.accept(hardness);
@@ -100,7 +102,7 @@ public final class MiningUtilities {
         java.util.function.Predicate<BlockPos> add=pos->{
             if(!permitted(p,pos,true))return false;
             var state=level.getBlockState(pos);
-            if((!radial&&state.getBlock()!=origin.getBlock())||!harvest(p,pos,state,a))return false;
+            if((sameBlock&&state.getBlock()!=origin.getBlock())||!harvest(p,pos,state,a))return false;
             float h=state.getDestroySpeed(level,pos);
             if(!Float.isFinite(h)||h<0||radial&&!BoundedVein.radialHardness(hardness,h,ratio))return false;
             total.accept(h);
@@ -241,11 +243,27 @@ public final class MiningUtilities {
             scan(p,a);break;
         }
     }
+    static void attune(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event){
+        if(event.isCanceled()||!(event.getEntity() instanceof ServerPlayer p)||!usable(p)
+                ||event.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND||!p.isShiftKeyDown()
+                ||!p.getMainHandItem().isEmpty()||!p.getOffhandItem().isEmpty()
+                ||!allowed(p,p.serverLevel(),event.getPos(),true))return;
+        for(var power:ActiveEffects.type(p,"ore_sense")){
+            String rod=power.effect().params().get("rod");
+            if(rod==null||!Divination.attune(p,rod,p.serverLevel().getBlockState(event.getPos())))return;
+            p.displayClientMessage(Component.literal(Divination.status(p,rod)),true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+    }
     private record Seen(BlockPos pos,double distance){}
     private static void scan(ServerPlayer p,EffectRuntime.Active a){
         var level=p.serverLevel();var center=p.blockPosition();var fx=a.effect();
         int radius=(int)MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),12);
         if(radius<1)return;
+        var matches=Divination.targets(p,fx);
+        if(matches==null)return;
         int cap=MechanicalSpec.integer(fx.params(),"max_targets",8,1,16);
         var nearest=new PriorityQueue<Seen>(Comparator.comparingDouble(Seen::distance).reversed());
         for(var cursor:BlockPos.betweenClosed(center.offset(-radius,-radius,-radius),center.offset(radius,radius,radius))){
@@ -253,11 +271,11 @@ public final class MiningUtilities {
             if(d>radius*radius||level.isOutsideBuildHeight(cursor)||!level.hasChunkAt(cursor))continue;
             if(nearest.size()==cap&&nearest.peek().distance()<=d)continue;
             var state=level.getBlockState(cursor);
-            if(!state.is(Tags.Blocks.ORES)||!Selectors.block(fx.selector(),state)||!allowed(p,level,cursor,true))continue;
+            if(state.isAir()||!matches.test(state)||!allowed(p,level,cursor,true))continue;
             if(nearest.size()==cap)nearest.remove();
             nearest.add(new Seen(cursor.immutable(),d));
         }
-        if(nearest.isEmpty()){p.displayClientMessage(Component.literal("Ore sense: no matching ore nearby"),true);return;}
+        if(nearest.isEmpty()){p.displayClientMessage(Component.literal("No matching material nearby"),true);return;}
         var sorted=nearest.stream().sorted(Comparator.comparingDouble(Seen::distance)).toList();
         for(var seen:sorted){
             var pos=seen.pos();
@@ -270,6 +288,6 @@ public final class MiningUtilities {
             var point=eye.add(vector.scale(n*.4));
             level.sendParticles(p,ParticleTypes.END_ROD,true,point.x,point.y,point.z,1,0,0,0,0);
         }
-        p.displayClientMessage(Component.literal("Ore sense: nearest at "+first.getX()+", "+first.getY()+", "+first.getZ()),true);
+        p.displayClientMessage(Component.literal("Nearest material at "+first.getX()+", "+first.getY()+", "+first.getZ()),true);
     }
 }

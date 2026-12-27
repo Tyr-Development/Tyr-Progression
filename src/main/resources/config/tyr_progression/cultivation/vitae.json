@@ -1,0 +1,278 @@
+{
+  "disciplines": [
+    {
+      "mod": "neovitae",
+      "version": "1.1.55",
+      "name": "Neo Vitae",
+      "independent": true,
+      "skills": [
+        {
+          "id": "vitae_fists",
+          "title": "Sentient Fists",
+          "description": "Offer a Sentient Sword. Toggle barehanded Spiritus harvesting and aspect attacks using carried Spiritus Gems. The largest reserve determines the aspect and pays native drain.",
+          "offers": [
+            {
+              "target": "neovitae:sentient_sword"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_fists"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "vitae_damned",
+          "title": "Sigil of the Damned",
+          "description": "Offer a Sigil of the Damned bound to you. Gain its native harvest, sacrifice, Blood Siphon and kill healing while unarmored.",
+          "offers": [
+            {
+              "target": "neovitae:sigil_damned"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_damned"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "neovitae",
+      "version": "1.1.55",
+      "name": "Neo Vitae",
+      "independent": false,
+      "skills": [
+        {
+          "id": "vitae_vessel",
+          "title": "Sentient Vessel",
+          "description": "Offer the full set to retain the plate’s capacity and training. Unlock and toggle specific tome effects. Use /vitae status to check costs or /vitae replace to sacrifice an evolved plate or stronger tome.",
+          "offers": [
+            {
+              "target": "neovitae:sentient_helmet"
+            },
+            {
+              "target": "neovitae:sentient_plate"
+            },
+            {
+              "target": "neovitae:sentient_leggings"
+            },
+            {
+              "target": "neovitae:sentient_boots"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_vessel"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "requires_all": true
+        },
+        {
+          "id": "vitae_deus_sanguinis",
+          "title": "Deus Sanguinis",
+          "description": "Offer the Deus Sanguinis Upgrade Tome. Toggle to spend capacity at the stronger of the plate and tome levels. A Hellforged plate is required. Blood Shield and Blood Siphon use native caps, costs and network checks.",
+          "offers": [
+            {
+              "target": "neovitae:upgrade_tome"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_deus_sanguinis"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "vitae_experienced",
+          "title": "Experienced",
+          "description": "Offer the Experienced Upgrade Tome. Toggle to spend capacity at the stronger of the plate and tome levels. Gain additional vanilla experience from picked-up orbs.",
+          "offers": [
+            {
+              "target": "neovitae:upgrade_tome"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_experienced"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "vitae_sprint_attack",
+          "title": "Charging Strike",
+          "description": "Offer the Charging Strike Upgrade Tome. Toggle to spend capacity at the stronger of the plate and tome levels. Gain sprint attack damage and knockback.",
+          "offers": [
+            {
+              "target": "neovitae:upgrade_tome"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_sprint_attack"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "vitae_physical_protect",
+          "title": "Tough",
+          "description": "Offer the Tough Upgrade Tome. Toggle to spend capacity at the stronger of the plate and tome levels. Resist qualifying damage with the native bypass exceptions.",
+          "offers": [
+            {
+              "target": "neovitae:upgrade_tome"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_physical_protect"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "vitae_melee_damage",
+          "title": "Fierce Strike",
+          "description": "Offer the Fierce Strike Upgrade Tome. Toggle to spend capacity at the stronger of the plate and tome levels. Improve melee attack damage.",
+          "offers": [
+            {
+              "target": "neovitae:upgrade_tome"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_melee_damage"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "vitae_health",
+          "title": "Healthy",
+          "description": "Offer the Healthy Upgrade Tome. Toggle to spend capacity at the stronger of the plate and tome levels. Increase maximum health.",
+          "offers": [
+            {
+              "target": "neovitae:upgrade_tome"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_health"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "vitae_self_sacrifice",
+          "title": "Tough Palms",
+          "description": "Offer the Tough Palms Upgrade Tome. Toggle to spend capacity at the stronger of the plate and tome levels. Increase the native self-sacrifice multiplier.",
+          "offers": [
+            {
+              "target": "neovitae:upgrade_tome"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_self_sacrifice"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "vitae_netherite_protect",
+          "title": "Brilliance",
+          "description": "Offer the Brilliance Upgrade Tome. Toggle to spend capacity at the stronger of the plate and tome levels. Gain armor and armor toughness.",
+          "offers": [
+            {
+              "target": "neovitae:upgrade_tome"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/vitae_netherite_protect"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        }
+      ]
+    }
+  ]
+}

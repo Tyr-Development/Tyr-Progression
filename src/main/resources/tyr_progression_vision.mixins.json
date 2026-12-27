@@ -14,6 +14,9 @@
   "mixins": [
     "OccultismOtherworldHarvestMixin",
     "OccultismFractureSoulMixin",
+    "OccultismKnifeCombatMixin",
+    "OccultismKnifeLootMixin",
+    "ForbiddenSoulLootingMixin",
     "TreeChopFellLootMixin"
   ]
 }

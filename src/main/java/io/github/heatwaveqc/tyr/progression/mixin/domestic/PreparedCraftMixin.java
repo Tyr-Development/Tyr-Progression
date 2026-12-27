@@ -36,7 +36,11 @@ abstract class PreparedCraftMixin {
             int count=before.getCount();
             original.call(slot,button,type,player);
             var after=stand.getItem(3);
-            if (!after.isEmpty() && (after!=before || after.getCount()>count)) {
+            if (after.isEmpty() && count>0) {
+                stand.getPersistentData().remove("tyr_progression:brewer");
+                stand.getPersistentData().remove("tyr_progression:ingredient");
+                stand.setChanged();
+            } else if (!after.isEmpty() && (after!=before || after.getCount()>count)) {
                 stand.getPersistentData().putUUID("tyr_progression:brewer",p.getUUID());
                 stand.getPersistentData().putString("tyr_progression:ingredient",after.getItem().toString());
                 stand.setChanged();

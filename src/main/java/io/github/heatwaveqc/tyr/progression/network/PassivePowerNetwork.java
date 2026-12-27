@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.network;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.client.ClientPassivePowers;
+import io.github.heatwaveqc.tyr.progression.foundation.DragonRates;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,8 +23,17 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class PassivePowerNetwork {
     private PassivePowerNetwork() {}
 
+    public record SpellPreview(Map<ResourceLocation,Integer> affinities, DragonRates dragon, int aurealTicks) {
+        static final StreamCodec<RegistryFriendlyByteBuf, SpellPreview> CODEC=StreamCodec.composite(
+            ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.VAR_INT), SpellPreview::affinities,
+            ByteBufCodecs.DOUBLE, preview->preview.dragon().discount(),
+            ByteBufCodecs.DOUBLE, preview->preview.dragon().quickening(),
+            ByteBufCodecs.VAR_INT, SpellPreview::aurealTicks,
+            (bonuses,discount,speed,ticks)->new SpellPreview(bonuses,new DragonRates(discount,speed),ticks));
+    }
+
     public record Snapshot(String dimension, String active,String mutations,String mining,
-                           Map<ResourceLocation,Double> attackPreviews) implements CustomPacketPayload {
+                           Map<ResourceLocation,Double> attackPreviews, SpellPreview spells) implements CustomPacketPayload {
         public static final Type<Snapshot> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID, "passive_powers"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> CODEC =
@@ -33,6 +43,7 @@ public final class PassivePowerNetwork {
                         ByteBufCodecs.stringUtf8(io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy.MAX_ENCODED), Snapshot::mutations,
                         ByteBufCodecs.stringUtf8(io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.MAX_ENCODED), Snapshot::mining,
                         ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.DOUBLE), Snapshot::attackPreviews,
+                        SpellPreview.CODEC, Snapshot::spells,
                         Snapshot::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
@@ -51,7 +62,7 @@ public final class PassivePowerNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(Palm.TYPE,Palm.CODEC,(payload,context)->
             context.enqueueWork(()->ClientPassivePowers.preview(payload)));
-        event.registrar("5").playToClient(Snapshot.TYPE, Snapshot.CODEC, (payload, context) ->
+        event.registrar("7").playToClient(Snapshot.TYPE, Snapshot.CODEC, (payload, context) ->
                 context.enqueueWork(() -> ClientPassivePowers.accept(payload)));
     }
     public static void send(ServerPlayer player, Snapshot value) {

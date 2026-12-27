@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.mxp.mixin;
 
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MagicCostPolicy;
+import io.github.heatwaveqc.tyr.progression.runtime.BotanicalPowers;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPortableManaHook;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -19,13 +20,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "velrondevs.botania.common.impl.mana.ManaItemHandlerImpl", remap = false)
 public abstract class MxpBotaniaManaMixin {
+    @Inject(method="hasProficiency",at=@At("RETURN"),cancellable=true,remap=false,require=0)
+    private void tyr$rods(Player player,ItemStack tool,CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValueZ() && BotanicalPowers.proficiency(player)) cir.setReturnValue(true);
+    }
+
     // The same native quote serves simulation, exact payment and invocation counts.
     // Keep native discounts, positive costs and non-tool mana transfers intact.
     @Inject(method="discountManaForTool", at=@At("RETURN"), cancellable=true, remap=false, require=0)
     private void tyr$toolThrift(ItemStack tool, Player player, int amount, CallbackInfoReturnable<Integer> cir) {
         if (player instanceof ServerPlayer actor && cir.getReturnValueI() > 0) {
             int quote = cir.getReturnValueI();
-            int adjusted = MagicCostPolicy.quote(actor, "botania:tool", quote);
+            int adjusted = MagicCostPolicy.discounted(quote, BotanicalPowers.rate(actor,MagicCostPolicy.rate(actor,"botania:tool")));
             if (adjusted != quote) cir.setReturnValue(adjusted);
         }
     }

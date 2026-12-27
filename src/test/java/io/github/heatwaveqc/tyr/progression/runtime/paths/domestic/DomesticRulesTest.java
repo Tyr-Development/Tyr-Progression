@@ -52,6 +52,17 @@ class DomesticRulesTest {
         assertEquals(.3,DomesticRules.sherdChance(5),1e-8);
     }
 
+    @Test void nativeKnowledgeRequiresReviewedProvidersAndActualBookGates() {
+        assertTrue(DomesticRules.supportedResearch("thaumaturge","1.1.1"));
+        assertTrue(DomesticRules.supportedResearch("primalmagick","6.0.7"));
+        assertFalse(DomesticRules.supportedResearch("thaumaturge","1.1.0"));
+        assertFalse(DomesticRules.supportedResearch("unrelated","6.0.7"));
+        assertFalse(DomesticRules.advancementTags("botania:main/gaia_guardian_kill").isEmpty());
+        assertFalse(DomesticRules.advancementTags("witchery:werewolf_altar").isEmpty());
+        assertTrue(DomesticRules.advancementTags("botania:challenge/gaia_guardian_hardmode").isEmpty());
+        assertTrue(DomesticRules.advancementTags("enchanted:recipes/brewing").isEmpty());
+    }
+
     @Test void onlyPositiveCompletedNativeKnowledgeCounts() {
         assertNull(DomesticRules.knowledge("OBSERVATION",0));
         assertNull(DomesticRules.knowledge("THEORY",-1));

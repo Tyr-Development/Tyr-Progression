@@ -2052,6 +2052,7 @@
   "challenge_hud": [
     {
       "id": "golden_journey",
+      "guided": true,
       "title": "Golden Journey",
       "menu_side": "left"
     }

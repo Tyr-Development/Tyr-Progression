@@ -43,7 +43,11 @@ public final class ReactiveCapabilities {
         public EffectHandlers.Handler bind(ReactivePolicy.Heal c){return new HealHitBound(c);}
     }
     private record HealHitBound(ReactivePolicy.Heal config) implements EffectHandlers.Handler{
-        @Override public void postHit(ServerPlayer p,LivingDamageEvent.Post e,String id,int rank){ReactiveNative.heal(p,e.getEntity(),e.getNewDamage(),id,rank,config);}
+        @Override public void postHit(ServerPlayer p,LivingDamageEvent.Post e,String id,int rank){
+            boolean original=config.basis()==ReactivePolicy.Basis.ORIGINAL_DAMAGE;
+            if(original&&e.getSource().getEntity()!=p)return;
+            ReactiveNative.heal(p,e.getEntity(),original?e.getOriginalDamage():e.getNewDamage(),id,rank,config);
+        }
     }
     public static final class HealKill extends Ranked<ReactivePolicy.Heal>{
         @Override public CapabilityContext context(){return CapabilityContext.FORM_SOURCE_AWARE;}

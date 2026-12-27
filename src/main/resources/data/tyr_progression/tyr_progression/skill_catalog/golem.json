@@ -1,0 +1,204 @@
+{
+  "conditions": {
+    "tyr_progression:golem_rite": {
+      "type": "flag",
+      "id": "tyr_progression:golem_rite"
+    }
+  },
+  "abilities": {
+    "tyr_progression:golem/body": {
+      "title": "Iron Body",
+      "description": "Start at 100 HP. Resist fire, freezing, hunger, poison, wither and pricks. Ordinary healing fails. Use /forgepath repair with iron or fit a Mending chestplate to spend leftover XP. Use /forgepath install or remove to fit armor in ten uninterrupted seconds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "golem/body"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 80
+        },
+        {
+          "type": "fire_immunity",
+          "per_rank": 1
+        },
+        {
+          "type": "status_immunity",
+          "params": {
+            "effect": "minecraft:poison",
+            "harmful_only": true
+          }
+        },
+        {
+          "type": "status_immunity",
+          "params": {
+            "effect": "minecraft:wither",
+            "harmful_only": true
+          }
+        },
+        {
+          "type": "status_immunity",
+          "params": {
+            "effect": "minecraft:hunger",
+            "harmful_only": true
+          }
+        }
+      ]
+    },
+    "tyr_progression:golem/chassis": {
+      "title": "Reinforced Chassis",
+      "description": "+4 maximum health per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 4
+        }
+      ]
+    },
+    "tyr_progression:golem/tempered_shell": {
+      "title": "Tempered Shell",
+      "description": "+1 armor per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    "tyr_progression:golem/integrity": {
+      "title": "Structural Integrity",
+      "description": "+0.5 armor toughness per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "operation": "add_value",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    "tyr_progression:golem/siege": {
+      "title": "Siege Construction",
+      "description": "Reduce explosion damage after armor by 4% per rank.",
+      "effects": [
+        {
+          "type": "post_armor_damage_reduction",
+          "damage_tag": "#minecraft:is_explosion",
+          "per_rank": 0.04
+        }
+      ]
+    },
+    "tyr_progression:golem/insulation": {
+      "title": "Arcane Insulation",
+      "description": "Reduce magic and indirect magic damage after armor by 3% per rank.",
+      "effects": [
+        {
+          "type": "post_armor_damage_reduction",
+          "damage_tag": "minecraft:magic",
+          "per_rank": 0.03
+        },
+        {
+          "type": "post_armor_damage_reduction",
+          "damage_tag": "minecraft:indirect_magic",
+          "per_rank": 0.03
+        }
+      ]
+    },
+    "tyr_progression:golem/heavy_hands": {
+      "title": "Heavy Hands",
+      "description": "+1 empty-handed attack damage per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_value",
+          "per_rank": 1,
+          "empty_hand": true
+        }
+      ]
+    },
+    "tyr_progression:golem/crushing_grip": {
+      "title": "Crushing Grip",
+      "description": "+0.2 melee attack knockback per rank. With Apothic Attributes, player strikes pierce one armor point per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_knockback",
+          "operation": "add_value",
+          "per_rank": 0.2
+        },
+        {
+          "type": "scoped_armor_pierce",
+          "damage_tag": "minecraft:player_attack",
+          "per_rank": 1
+        }
+      ]
+    },
+    "tyr_progression:golem/anchor": {
+      "title": "Anchored Frame",
+      "description": "+5% knockback resistance per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.knockback_resistance",
+          "operation": "add_value",
+          "per_rank": 0.05
+        }
+      ]
+    },
+    "tyr_progression:golem/efficient_repairs": {
+      "title": "Efficient Maintenance",
+      "description": "Repair 8 HP with one iron ingot, plus 2 HP per rank.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "golem/efficient_repairs"
+          }
+        }
+      ]
+    },
+    "tyr_progression:golem/self_repair": {
+      "title": "Self-Repair",
+      "description": "A fitted Mending chestplate repairs 1 HP per spare XP, plus 0.2 HP per rank. Equipment mends first.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "golem/self_repair"
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:golem/body": {
+      "title": "Iron Body",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:golem/body",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:first_plating": {
+      "event": "external",
+      "target": "tyr_progression:first_plating",
+      "base_mxp": 100
+    }
+  }
+}

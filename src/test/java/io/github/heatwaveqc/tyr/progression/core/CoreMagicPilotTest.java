@@ -85,6 +85,23 @@ class CoreMagicPilotTest {
                 java.util.Map.entry("magic_cost_discount/psi:cad_cast",.3d),
                 java.util.Map.entry("magic_cost_discount/botania:tool",.3d),
                 java.util.Map.entry("psitweaks:spell_damage_factor",1d),
+                java.util.Map.entry("magic_cost_discount/hexcasting:media",.3d),
+                java.util.Map.entry("magic_cost_discount/mahoutsukai:scroll",.3d),
+                java.util.Map.entry("magic_cost_discount/thaumaturge:focus",.3d),
+                java.util.Map.entry("magic_potency/thaumaturge:focus",1d),
+                java.util.Map.entry("magic_cooldown_reduction/thaumaturge:focus",.5d),
+                java.util.Map.entry("magic_cast_time_reduction/rootsclassic:terra",.5d),
+                java.util.Map.entry("magic_resource_capacity/dragonsurvival:personal_mana",1d),
+                java.util.Map.entry("dragonsurvival:mana_regeneration",1d),
+                java.util.Map.entry("dragonsurvival:dragon_ability_damage",1d),
+                java.util.Map.entry("magic_cost_discount/dragonsurvival:ability",.3d),
+                java.util.Map.entry("magic_cooldown_reduction/dragonsurvival:ability",.5d),
+                java.util.Map.entry("magic_cost_discount/forbidden_arcanus:magic_wand",.3d),
+                java.util.Map.entry("magic_potency/forbidden_arcanus:magic_wand",1d),
+                java.util.Map.entry("magic_cast_time_reduction/forbidden_arcanus:magic_wand",.5d),
+                java.util.Map.entry("malum:charge_capacity",1d),
+                java.util.Map.entry("malum:charge_recovery_rate",1d),
+                java.util.Map.entry("malum:arcane_resonance",1d),
                 java.util.Map.entry("magic_resource_capacity/mahoutsukai:personal_mana",1d),
                 java.util.Map.entry("magic_resource_recovery/mahoutsukai:personal_mana",1d),
                 java.util.Map.entry("magic_resource_capacity/rootsclassic:terra",1d),
@@ -128,7 +145,7 @@ class CoreMagicPilotTest {
                 io.github.heatwaveqc.tyr.progression.data.ChannelConfig.treeInput(parsed,systems));
             io.github.heatwaveqc.tyr.progression.data.ChannelConfig.bind(systems,
                 java.util.Map.of(definition.id(),definition),java.util.Map.of(definition.id(),parsed));
-            assertEquals(27,definition.skills().size());
+            assertEquals(28,definition.skills().size());
             var expected=java.util.Map.ofEntries(
                 java.util.Map.entry("core_health_boost", 5),
                 java.util.Map.entry("core_block_reach", 2),
@@ -201,6 +218,19 @@ class CoreMagicPilotTest {
                 var skill=entry.getAsJsonObject();
                 String id=skill.get("id").getAsString().substring("tyr_progression:".length());
                 assertTrue(seen.add(id),id);
+                if(id.equals("ideaspace")){
+                    assertEquals(0,skill.get("base_cost").getAsInt());
+                    assertEquals(4,skill.get("max_rank").getAsInt());
+                    var grants=skill.getAsJsonArray("auto_achievements");
+                    assertEquals(4,grants.size());
+                    for(int i=0;i<4;i++){
+                        String key="tyr_progression:ideaspace/"+(i+1);
+                        assertEquals(key,grants.get(i).getAsString());
+                        assertTrue(definition.milestones().stream().anyMatch(deed->deed.id().equals(key)
+                            && deed.xp()==0 && deed.points()==0 && deed.criteria().getFirst().selector().equals(key)));
+                    }
+                    continue;
+                }
                 int ranks=skill.get("max_rank").getAsInt();
                 assertEquals(ranks,skill.getAsJsonArray("rank_costs").size(),id);
                 for(var cost:skill.getAsJsonArray("rank_costs")){assertEquals(1,cost.getAsInt(),id);points++;}

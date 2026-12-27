@@ -19,6 +19,15 @@ public final class SkillActivation {
     private static String groupKey(String path,String group){
         return "tyr_progression:activation_group/"+UUID.nameUUIDFromBytes((path+"|"+group).getBytes(StandardCharsets.UTF_8));
     }
+    /** Build the reverse lookup once for a fixed set of selectable implements.
+     * Stored mode values remain identical to the ordinary exclusive toggle. */
+    static java.util.function.Function<ServerPlayer,String> groupSelection(String path, String group,
+            java.util.Set<String> members, String fallback) {
+        var key = groupKey(path,group);
+        var byId = members.stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                SkillActivation::member, java.util.function.Function.identity()));
+        return p -> byId.getOrDefault(ProgressionApi.mode(p,key,"off"),fallback);
+    }
     private static String member(String skill){
         return UUID.nameUUIDFromBytes(skill.getBytes(StandardCharsets.UTF_8)).toString();
     }
@@ -43,7 +52,7 @@ public final class SkillActivation {
         String saved=ProgressionApi.mode(p,key(path,skill),null);
         return spec==null?ActivationSpec.State.decode(saved):spec.selection(saved);
     }
-    private static boolean owned(ServerPlayer p,String path,String skill){return owned(p,path,skill,PathRegistry.snapshot());}
+    static boolean owned(ServerPlayer p,String path,String skill){return owned(p,path,skill,PathRegistry.snapshot());}
     private static boolean owned(ServerPlayer p,String path,String skill,PathRegistry.Snapshot snapshot){
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
             &&snapshot.access().skillEligible(p,path,skill)&&ProgressionApi.track(p,path,snapshot).skillRank(skill)>0;
@@ -59,8 +68,15 @@ public final class SkillActivation {
         var spec=PathRegistry.activation(path,skill);
         if(spec==null||ClothingApi.powersSuspended(p,path)||!owned(p,path,skill)||!io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationUseful(p,spec))return false;
         var before=get(p,path,skill);
-        if(ArsThreadSlots.thread(path,skill)&&!before.active(now(p))&&freeSlot(p,path)==0)return false;
+        if(IntrinsicFocus.GROUP.equals(spec.exclusiveGroup())&&(!IntrinsicFocus.mayChange(p)
+                ||!before.active(now(p))&&!p.getMainHandItem().isEmpty()))return false;
+        if(ArsThreadSlots.thread(path,skill)&&!before.active(now(p))){
+            int free=freeSlot(p,path);
+            if(free==0 || skill.equals("tyr_progression:unlimited/ars_thread_undying")
+                    && ArsThreadSlots.tier(ProgressionApi.track(p,path),free)<3)return false;
+        }
         if(!before.active(now(p))&&!ActivationHooks.mayStart(p,path,skill))return false;
+        if(!before.active(now(p))&&!SentientPowers.mayStart(p,path,skill))return false;
         var next=before.request(spec,now(p));
         return !next.equals(before)&&io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationAffordable(p,spec,()->before.active(now(p)));
     }
@@ -81,9 +97,9 @@ public final class SkillActivation {
             }
             if(!spec.exclusiveGroup().isEmpty()){
                 // Atomic single selection; switching to a different form implicitly disables the old one.
-                var group=groupKey(path,spec.exclusiveGroup());
-                return ProgressionApi.setMode(p,group,ActivationSpec.toggleSelection(
-                    ProgressionApi.mode(p,group,"off"),member(skill)));
+                if(IntrinsicFocus.GROUP.equals(spec.exclusiveGroup())&&IntrinsicFocus.handles(path,skill))
+                    return IntrinsicFocus.toggle(p,skill);
+                return toggleExclusive(p,path,spec.exclusiveGroup(),skill);
             }
             // Paid timed activation only. No spell credit here: the existing native
             // BloodPoolHandler receipt is the sole source of eligible MXP.
@@ -94,6 +110,11 @@ public final class SkillActivation {
             ActivationHooks.changed(p,path,skill);
             return true;
         }finally{REQUESTING.remove();}
+    }
+    static boolean toggleExclusive(ServerPlayer p,String path,String exclusive,String skill){
+        var group=groupKey(path,exclusive);
+        return ProgressionApi.setMode(p,group,ActivationSpec.toggleSelection(
+            ProgressionApi.mode(p,group,"off"),member(skill)));
     }
     /** Scoped operator recovery through the same state owner; does not activate or pay a skill. */
     public static String adminState(ServerPlayer p,String path,String skill){

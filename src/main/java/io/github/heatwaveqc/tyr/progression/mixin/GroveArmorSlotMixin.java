@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mixin;
 
+import io.github.heatwaveqc.tyr.progression.runtime.paths.forge.Plating;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.grove.Absorption;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.grove.Pixie;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,11 +21,12 @@ abstract class GroveArmorSlotMixin {
     @Shadow @Final private LivingEntity owner;
     @Inject(method="mayPickup",at=@At("HEAD"),cancellable=true)
     private void tyr$bind(Player player, CallbackInfoReturnable<Boolean> result) {
-        if (owner instanceof ServerPlayer p && Absorption.bound(p,((Slot)(Object)this).getItem(),false))
+        if (owner instanceof ServerPlayer p && (Absorption.bound(p,((Slot)(Object)this).getItem(),false)
+                || Plating.bound(p,((Slot)(Object)this).getItem())))
             result.setReturnValue(false);
     }
     @Inject(method="mayPlace",at=@At("HEAD"),cancellable=true)
     private void tyr$clothing(ItemStack stack, CallbackInfoReturnable<Boolean> result) {
-        if (owner instanceof ServerPlayer p && Pixie.forbiddenArmor(p,stack)) result.setReturnValue(false);
+        if (owner instanceof ServerPlayer p && (Plating.active(p) || Pixie.forbiddenArmor(p,stack))) result.setReturnValue(false);
     }
 }

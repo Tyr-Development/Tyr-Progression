@@ -10,6 +10,16 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
 import io.github.heatwaveqc.tyr.progression.runtime.SourceCooldownRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
+import io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation;
+import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
+import io.github.heatwaveqc.tyr.progression.runtime.ArsFocus;
+import io.github.heatwaveqc.tyr.progression.runtime.BotanicalPowers;
+import io.github.heatwaveqc.tyr.progression.runtime.AstralBindings;
+import io.github.heatwaveqc.tyr.progression.runtime.SentientPowers;
+import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
+import io.github.heatwaveqc.tyr.progression.runtime.EngravedFist;
+import io.github.heatwaveqc.tyr.progression.runtime.RootsFocus;
+import io.github.heatwaveqc.tyr.progression.runtime.Divination;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.Discoveries;
 import io.github.heatwaveqc.tyr.progression.state.Modes;
@@ -119,6 +129,7 @@ public final class ProgressionApi {
         }
         player.setData(ProgressionAttachments.LEDGER.get(),next);
         DedicatedHuman.afterChange(player,next,pathId);
+        io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.afterJoin(player,pathId);
         return true;
     }
 
@@ -140,6 +151,7 @@ public final class ProgressionApi {
         player.setData(ProgressionAttachments.LEDGER.get(),changed);
         DedicatedHuman.afterChange(player,changed,"");
         io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.afterLeave(player,pathId);
+        io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.afterLeave(player,pathId);
         clearPathDiscoveries(player,pathId);
         io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,pathId);
         return true;
@@ -169,6 +181,7 @@ public final class ProgressionApi {
         DedicatedHuman.afterChange(player,next,"");
         for(String id:departed){
             io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.afterLeave(player,id);
+            io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.afterLeave(player,id);
             clearPathDiscoveries(player,id);
             io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,id);
         }
@@ -216,12 +229,45 @@ public final class ProgressionApi {
     /** The request identifies one displayed deed, never an item, level, price or reward.
      * Re-resolve it against the live Path so a duplicate request cannot pay the next rank. */
     public static boolean offer(ServerPlayer player, String pathId, String skillId, String deedId) {
-        if (!eligibleEarner(player)) return false;
+        if (!eligibleEarner(player) || !player.isAlive()) return false;
         var path = PathRegistry.get(pathId);
         var skill = path == null ? null : path.skill(skillId);
         if (skill == null || !PathRegistry.skillEligible(player, pathId, skillId)) return false;
         var before = player.getData(ProgressionAttachments.LEDGER.get());
         var state = track(player, pathId);
+        boolean affinity = IronAssimilation.affinity(pathId, skillId);
+        if (affinity && state.skillRank(skillId) > 0) {
+            if (!state.joined() || !IronAssimilation.repeat(player).equals(deedId)
+                    || !ProgressionMath.meetsPrerequisites(path,state,skill)
+                    || !PathRegistry.milestoneEligible(player,pathId,skillId + "_1")
+                    || !IronAssimilation.pay(player)) return false;
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
+        if (EngravedFist.OFFER.equals(deedId)) {
+            if (!state.joined() || state.skillRank(skillId) < 1 || !EngravedFist.matches(pathId,skillId)
+                    || !EngravedFist.remember(player,deedId)) return false;
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
+        if (RootsFocus.REPLACE.equals(deedId)) {
+            if (!state.joined() || state.skillRank(skillId) < 1 || !RootsFocus.matches(pathId,skillId)
+                    || !RootsFocus.canReplace(player)) return false;
+            RootsFocus.remember(player,deedId,player.getMainHandItem());
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
+        String rod=Divination.rod(skill);
+        if(Divination.REPLACE.equals(deedId)){
+            if(!state.joined()||state.skillRank(skillId)<1||!Divination.canReplace(player,rod)
+                    ||!Divination.capture(player,rod))return false;
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
         boolean phial = HexPhial.matches(pathId, skillId);
         if (phial && HexPhial.REPLACE.equals(deedId)) {
             if (!state.joined() || state.skillRank(skillId) < 1 || !HexPhial.bind(player)) return false;
@@ -248,16 +294,61 @@ public final class ProgressionApi {
         }
         int count = SkillChallenges.payment(cost, hand.getCount(),
                 cost.event().equals("offer_item") && Selectors.item(cost.selector(), hand), level);
-        if (count == 0) {
+        boolean advance=cost.event().equals("offer_consolidation");
+        if(advance && (!skillId.equals(PowerConsolidation.POWER)
+                || !PowerConsolidation.canAdvance(player,state)))return false;
+        if (!io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skillId, hand)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                skillId.equals(io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.BRANCH)
+                    ? "Anoint the Ent Twig with Mystic Ungent at a ritual circle first."
+                    : "Offer a Hag’s Ring with the matching cauldron infusion."), true);
+            return false;
+        }
+        if (!advance && count == 0) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(challenges.describe(deed)), true);
             return false;
         }
+        if (!io.github.heatwaveqc.tyr.progression.runtime.MahouFocus.accepts(player,skillId,hand)) return false;
+        if (!BotanicalPowers.accepts(player,skillId,hand)) return false;
+        if (!AstralBindings.accepts(player,skillId,hand)) return false;
+        if (!SentientPowers.accepts(player,skillId,hand)) return false;
         // Prepare the immutable result before consuming. No callbacks or external rewards between writes.
         var earned = before.get(pathId).withCounter(ProgressionMath.counterKey(deedId, 0), cost.count());
+        if(skillId.equals(PowerConsolidation.STANCE)){
+            int kind=PowerConsolidation.lineage(hand);
+            if(kind==0 || count!=1)return false;
+            earned=PowerConsolidation.initiate(earned,kind);
+        }
         var next = before.with(pathId, ProgressionMath.completeMilestone(earned, deed))
                 .withEconomy(before.economy().withAchievement(deedId), PathRegistry.economyCatalog());
-        if (phial && (count != 1 || !HexPhial.bind(player))) return false;
-        hand.shrink(count);
+        if (skillId.startsWith(io.github.heatwaveqc.tyr.progression.data.RelicDiscipline.ROOT)
+                || skillId.startsWith(io.github.heatwaveqc.tyr.progression.runtime.relics.ArsAccessories.ROOT)
+                || skillId.startsWith(io.github.heatwaveqc.tyr.progression.runtime.relics.GoetyGarments.ROOT)) {
+            if (count != 1 || !io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.pay(
+                    player,skillId,cost.purchasedSlot())) return false;
+        } else if (skillId.startsWith(io.github.heatwaveqc.tyr.progression.runtime.curios.EidolonAccessories.ROOT)) {
+            if (count != 1 || !io.github.heatwaveqc.tyr.progression.runtime.curios.EidolonAccessories.pay(
+                    player,skillId,cost.purchasedSlot())) return false;
+        } else if (affinity) {
+            if (count != 1 || !cost.purchasedSlot().equals("ring") || !IronAssimilation.pay(player)) return false;
+        } else if (phial) {
+            if (count != 1 || !cost.purchasedSlot().isEmpty() || !HexPhial.bind(player)) return false;
+        } else if (!cost.purchasedSlot().isEmpty() && !CurioAccess.payOffering(player, cost.purchasedSlot())) return false;
+        if(advance){
+            if(!PowerConsolidation.pay(player,state))return false;
+        }
+        else {
+            if (!Divination.capture(player,rod))return false;
+            if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
+            BotanicalPowers.remember(player,skillId,hand);
+            AstralBindings.remember(player,skillId,hand);
+            SentientPowers.remember(player,skillId,hand);
+            ArsFocus.remember(player, deedId, hand);
+            io.github.heatwaveqc.tyr.progression.runtime.PrimalFocus.remember(player,deedId,hand);
+            if (!EngravedFist.remember(player,deedId)) return false;
+            RootsFocus.remember(player, deedId, hand);
+            hand.shrink(count);
+        }
         player.setData(ProgressionAttachments.LEDGER.get(), next);
         player.getInventory().setChanged();
         return true;
@@ -379,6 +470,7 @@ public final class ProgressionApi {
         Ledger next = ledger;
         MilestoneFeedback.Notice progressNotice = null;
         String noticePath="";
+        var advances=new java.util.ArrayList<RankFeedback.Advance>();
         for(var system:PathRegistry.economies().values()){
             if(system.magic()||!PathRegistry.economyEligible(player,system.id()))continue;
             if(!PathRegistry.config().usesNative(system.id(),id->{
@@ -490,6 +582,10 @@ public final class ProgressionApi {
                     progressNotice=candidate;noticePath=path.id();
                 }
                 next=ChannelEngine.ownership(next,path,state,channels,profile.contributions(next));
+                // Re-project effective rank only when a receipt actually changed.
+                var projected=state.milestones().equals(initial.milestones())?state:
+                    ChannelEngine.view(next,path,channels,snapshot.economy().catalog(),profile.contributions(next));
+                advances.addAll(RankFeedback.changed(path,initial,projected,snapshot.content().rankFeedback()));
             }
         }
         if (next != ledger) {
@@ -497,6 +593,7 @@ public final class ProgressionApi {
             player.setData(ProgressionAttachments.LEDGER.get(),next);
             io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.committed(player,ledger,next);
         }
+        if(next!=ledger)io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.ranks(player,advances);
         // Notifications follow committed server-side state; they never issue XP.
         if(progressNotice!=null){
             var message=net.minecraft.network.chat.Component.literal(progressNotice.message());

@@ -141,7 +141,7 @@ public final class PathJson {
                     throw new IllegalArgumentException("Material trial requires strict_order and an exact representative tool ID");
                 if(kind.equals("submerged_barehand_harvest")&&!strictFlag(j,"strict_order"))
                     throw new IllegalArgumentException("Submerged harvest trial requires strict_order");
-                criteria.add(new Definition.Criterion(kind,target,n));
+                criteria.add(new Definition.Criterion(kind,target,n,str(c,"sacrifice_purchased_slot","")));
             }
             if (criteria.isEmpty()) throw new IllegalArgumentException("No criteria for " + mid);
             long xp = j.has("xp") ? j.get("xp").getAsLong() : 0;

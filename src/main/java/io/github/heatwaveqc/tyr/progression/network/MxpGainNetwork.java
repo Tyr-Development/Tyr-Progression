@@ -20,8 +20,17 @@ public final class MxpGainNetwork {
             ByteBufCodecs.VAR_LONG,Gain::level,ByteBufCodecs.DOUBLE,Gain::fraction,ByteBufCodecs.stringUtf8(64),Gain::amount,Gain::new);
         @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
+    public record Rank(String key,String title,int rank,int current,int required) implements CustomPacketPayload{
+        public static final Type<Rank> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID,"rank_gain"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,Rank> CODEC=StreamCodec.composite(
+            ByteBufCodecs.stringUtf8(512),Rank::key,ByteBufCodecs.stringUtf8(120),Rank::title,
+            ByteBufCodecs.VAR_INT,Rank::rank,ByteBufCodecs.VAR_INT,Rank::current,ByteBufCodecs.VAR_INT,Rank::required,Rank::new);
+        @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
+    }
     public static void register(RegisterPayloadHandlersEvent event){
+        event.registrar("1").playToClient(Rank.TYPE,Rank.CODEC,(payload,context)->context.enqueueWork(()->MxpGainHud.accept(payload)));
         event.registrar("1").playToClient(Gain.TYPE,Gain.CODEC,(payload,context)->context.enqueueWork(()->MxpGainHud.accept(payload)));
     }
+    public static void send(ServerPlayer player,Rank rank){PacketDistributor.sendToPlayer(player,rank);}
     public static void send(ServerPlayer player,Gain gain){PacketDistributor.sendToPlayer(player,gain);}
 }

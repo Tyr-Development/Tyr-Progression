@@ -19,3 +19,6 @@ monk.toml
 newbie.toml
 normie.toml
 sexy_demon.toml
+dwarf.toml
+golem.toml
+smith.toml

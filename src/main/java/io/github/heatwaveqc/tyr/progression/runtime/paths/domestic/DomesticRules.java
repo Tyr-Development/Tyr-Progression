@@ -5,14 +5,15 @@ public final class DomesticRules {
     private DomesticRules() {}
 
     // Category conditions in Witchery 0.5.42's Modonomicon guidebook and
-    // the six progression gates shared by Botania Revived 3.0.1 Lexica entries.
+    // the seven main progression gates shared by Botania Revived 3.0.1 Lexica entries.
     // A gate is one discovery regardless of how many pages it opens.
     private static final java.util.Set<String> CHAPTERS = java.util.Set.of(
         "witchery:cauldron", "witchery:spirit_world", "witchery:vampire/1", "witchery:tarot",
         "witchery:chalk", "witchery:symbology", "witchery:brazier", "witchery:werewolf_altar",
         "botania:main/flower_pickup_lexicon", "botania:main/pure_daisy_pickup",
         "botania:main/mana_pool_pickup_lexicon", "botania:main/runic_altar_pickup",
-        "botania:main/terrasteel_pickup_lexicon", "botania:main/elf_lexicon_pickup");
+        "botania:main/terrasteel_pickup_lexicon", "botania:main/elf_lexicon_pickup",
+        "botania:main/gaia_guardian_kill");
 
     public static java.util.Set<String> advancementTags(String id) {
         return CHAPTERS.contains(id) ? java.util.Set.of("tyr_progression:research_chapters") : java.util.Set.of();
@@ -41,6 +42,14 @@ public final class DomesticRules {
 
     static double saturation(double base,int rank) {
         return base*(1+.3*rank);
+    }
+
+    static boolean supportedResearch(String provider,String version) {
+        return switch(provider) {
+            case "primalmagick" -> "6.0.7".equals(version);
+            case "thaumaturge" -> "1.1.1".equals(version);
+            default -> false;
+        };
     }
 
     static String knowledge(String kind,int delta) {

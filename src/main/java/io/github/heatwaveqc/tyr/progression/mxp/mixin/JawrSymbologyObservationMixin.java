@@ -16,6 +16,12 @@ import net.minecraft.world.phys.Vec3;
 @Mixin(targets="dev.sterner.witchery.network.payload.c2s.SymbologyCastC2SPayload",remap=false)
 public abstract class JawrSymbologyObservationMixin {
     @WrapOperation(method="handleOnServer(Lnet/neoforged/neoforge/network/handling/IPayloadContext;)V",
+        at=@At(value="INVOKE",target="Lnet/minecraft/server/level/ServerPlayer;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"),require=0,remap=false)
+    private net.minecraft.world.item.ItemStack tyr$branchCheck(ServerPlayer player,Operation<net.minecraft.world.item.ItemStack> original){
+        return io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.branchCheck(player,original.call(player));
+    }
+
+    @WrapOperation(method="handleOnServer(Lnet/neoforged/neoforge/network/handling/IPayloadContext;)V",
         at=@At(value="INVOKE",target="Ldev/sterner/witchery/core/api/SymbologySpell;onUse(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;I)V"),require=0,remap=false)
     private void tyr$symbology(@Coerce Object spell,ServerLevel level,ServerPlayer player,Vec3 aim,int rank,Operation<Void> original){
         original.call(spell,level,player,aim,rank);

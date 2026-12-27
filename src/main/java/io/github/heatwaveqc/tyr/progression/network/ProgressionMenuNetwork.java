@@ -13,8 +13,13 @@ import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.foundation.TreeSnapshot;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
+import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
+import io.github.heatwaveqc.tyr.progression.runtime.EngravedFist;
+import io.github.heatwaveqc.tyr.progression.runtime.RootsFocus;
+import io.github.heatwaveqc.tyr.progression.runtime.Divination;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -60,11 +65,14 @@ public final class ProgressionMenuNetwork {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record Snapshot(String json) implements CustomPacketPayload {
+    public record Snapshot(byte[] bytes) implements CustomPacketPayload {
+        Snapshot(String json) { this(TreeSnapshot.encode(json)); }
+        String json() { return TreeSnapshot.decode(bytes); }
         public static final Type<Snapshot> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID, "menu_snapshot"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> CODEC =
-                StreamCodec.composite(ByteBufCodecs.stringUtf8(262144), Snapshot::json, Snapshot::new);
+                StreamCodec.of((buf,data)->buf.writeByteArray(data.bytes()),
+                    buf->new Snapshot(buf.readByteArray(TreeSnapshot.WIRE_LIMIT)));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -73,7 +81,7 @@ public final class ProgressionMenuNetwork {
     private static final Map<UUID, Long> LAST_MUTATION = new HashMap<>();
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1")
+        event.registrar("2")
                 .playToServer(Request.TYPE, Request.CODEC, (payload, context) -> {
                     if (!(context.player() instanceof ServerPlayer player)) return;
                     context.enqueueWork(() -> send(player, payload.path(), true));
@@ -302,16 +310,48 @@ public final class ProgressionMenuNetwork {
             boolean practice = training != null && training.masteryRank();
             var deed = !practice && owned < skill.maxRank() ? challenges.next(achievements) : null;
             if (deed != null) {
-                item.addProperty("objective", challenges.describe(deed));
-                if (eligible && challenges.payable(deed) && ProgressionMath.meetsPrerequisites(path, state, skill)
+                var cost=deed.criteria().getFirst();
+                boolean growth=cost.event().equals("offer_consolidation");
+                item.addProperty("objective", growth
+                    ? io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.objective(player,state)
+                    : challenges.describe(deed));
+                if (io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.BRANCH.equals(skill.id()))
+                    item.addProperty("objective","Offer a Mystic Branch (an Ent Twig anointed with Mystic Ungent).");
+                if (eligible && challenges.payable(deed)
+                        && io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skill.id(),player.getMainHandItem())
+                        && (!growth || io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.canAdvance(player,state))
+                        && ProgressionMath.meetsPrerequisites(path, state, skill)
                         && PathRegistry.milestoneEligible(player, pathId, deed.id()))
                     item.addProperty("offer", deed.id());
+            }
+            if (owned > 0 && eligible && state.joined() && IronAssimilation.affinity(pathId,skill.id())
+                    && PathRegistry.milestoneEligible(player,pathId,skill.id() + "_1")) {
+                item.addProperty("objective","Offer another tuned Ring of Affinity and permanently sacrifice one purchased ring slot.");
+                item.addProperty("offer",IronAssimilation.repeat(player));
             }
             if (owned > 0 && eligible && state.joined() && HexPhial.matches(pathId, skill.id())) {
                 boolean replacing = HexPhial.canBind(player);
                 item.addProperty("objective", HexPhial.status(player)
                     + (replacing ? " — Offer the larger Phial to replace both charge and capacity." : ""));
                 if (replacing) item.addProperty("offer", HexPhial.REPLACE);
+            }
+            if(owned>0&&eligible&&state.joined()){
+                if (EngravedFist.matches(pathId,skill.id())) {
+                    boolean learn = EngravedFist.improves(player);
+                    item.addProperty("objective",EngravedFist.status(player) + (learn ? " Offer this blade to learn and select its engravings." : ""));
+                    if (learn) item.addProperty("offer",EngravedFist.OFFER);
+                }
+                if (RootsFocus.matches(pathId,skill.id())) {
+                    boolean replace = RootsFocus.canReplace(player);
+                    item.addProperty("objective",RootsFocus.status(player) + (replace ? " Offer this staff to replace all four slots." : ""));
+                    if (replace) item.addProperty("offer",RootsFocus.REPLACE);
+                }
+                String rod=Divination.rod(skill);
+                if(!rod.isEmpty()){
+                    boolean replace=Divination.canReplace(player,rod);
+                    item.addProperty("objective",Divination.status(player,rod)+(replace?" — Offer this rod to replace the current link.":""));
+                    if(replace)item.addProperty("offer",Divination.REPLACE);
+                }
             }
             if(practice && owned<skill.maxRank())
                 item.add("practice",strings(challenges.practice(achievements,instructions)));
@@ -403,14 +443,13 @@ public final class ProgressionMenuNetwork {
             }
         }
         json.add("skills", skills);
-        String payload=json.toString();
-        if(payload.length()>262144){
-            // Optional numerical previews must not prevent the ordinary tree from opening.
-            for(var entry:skills)entry.getAsJsonObject().remove("effect_preview");
-            payload=json.toString();
+        try {
+            PacketDistributor.sendToPlayer(player,new Snapshot(json.toString()));
+        } catch (IllegalArgumentException tooLarge) {
+            ProgressionMod.LOGGER.warn("Cannot send skill tree {}",pathId,tooLarge);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Unable to open this tree. Check the server log."),true);
+            return;
         }
-        if(payload.length()>262144){ProgressionMod.LOGGER.warn("Tree snapshot too large: {}",pathId);return;}
-        PacketDistributor.sendToPlayer(player, new Snapshot(payload));
         LAST_VIEW.put(player.getUUID(),pathId);
         if(browsing)player.setData(preference,pathId);
     }

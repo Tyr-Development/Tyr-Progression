@@ -4,6 +4,7 @@ import io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions;
 import io.github.heatwaveqc.tyr.library.compat.ProviderVersions;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import java.util.Set;
+import io.github.heatwaveqc.tyr.progression.foundation.IntrinsicCasting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,11 +13,20 @@ import net.minecraft.world.entity.player.Player;
 
 /** The native staff opens Hex's own VM and pattern screen. Neither hand is replaced.
  * The focus is selected through normal exclusive skill activation. */
-public final class HexStaffFocus {
+
+public final class HexStaffFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
     private static final String POWER = "tyr_progression:hex_staff";
     private static final ResourceLocation STAFF = ResourceLocation.parse("hexcasting:staff/oak");
     private static boolean supported;
-    private HexStaffFocus() {}
+    HexStaffFocus() {}
+    @Override public String id(){ return IntrinsicFocus.ROOT+"hex_staff"; }
+    @Override public boolean supports(IntrinsicCasting.Input input){ return input==IntrinsicCasting.Input.DEDICATED_KEY; }
+    @Override public boolean available(ServerPlayer player){ return supported; }
+    @Override public boolean initiate(ServerPlayer player, IntrinsicCasting.Input input){
+        if(!selected(player))return false;
+        open(player);
+        return true;
+    }
 
     public static void register() {
         supported = ProviderVersions.from(NeoForgeProviderVersions.runtime())

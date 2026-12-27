@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tmm.transformations.mixin;
 
 import io.github.heatwaveqc.tmm.transformations.core.NativeSpeciesJoinGuard;
+import io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags;
 import io.github.heatwaveqc.tmm.transformations.core.ProviderState;
 import io.github.heatwaveqc.tmm.transformations.dracolich.DracolichAcquisitionGuard;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,5 +26,11 @@ public abstract class ForbiddenMagicDracolichAcquisitionMixin {
                 "Forbidden Magic"))) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "setLevel(Lnet/minecraft/server/level/ServerPlayer;I)V",
+            at = @At("RETURN"), remap = false)
+    private void tyr$afterForbiddenMagicLichChange(ServerPlayer player, int level, CallbackInfo ci) {
+        ProviderFlags.changed(player);
     }
 }

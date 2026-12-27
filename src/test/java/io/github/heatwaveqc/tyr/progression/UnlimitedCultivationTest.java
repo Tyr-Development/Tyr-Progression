@@ -36,16 +36,118 @@ class UnlimitedCultivationTest {
 
     static String installed(String mod){
         return switch(mod){
+            case "theurgy" -> "1.79.0";
+            case "aquamirae" -> "7.2.13";
             case "apotheosis" -> "8.9.0";
             case "apothic_enchanting" -> "1.6.4";
             case "rootsclassic" -> "1.21.1-1.5.10";
             case "witchery" -> "0.5.42";
+            case "forbidden_arcanus" -> "2.6.1";
+            case "eidolon_repraised" -> "0.5.0.8";
             case "botania" -> "3.0.1";
+            case "extrabotany" -> "1.0.4";
+            case "astralsorcery" -> "2.0.3";
+            case "neovitae" -> "1.1.55";
             case "ars_nouveau" -> "5.14.0";
+            case "psi" -> "1.21.1-110";
+            case "psitweaks" -> "1.21.1-0.10.10-hotfix";
             case "hexcasting" -> "0.11.1-19+neoforge.1.21.1";
             case "occultism" -> "1.227.0";
+            case "thaumaturge" -> "1.1.1";
+            case "malum","lodestone" -> "1.8.2";
+            case "gaze" -> "1.1.7.1";
+            case "evilcraft" -> "1.2.103";
+            case "mahoutsukai" -> "1.21.1-v1.36.31";
             default -> "1";
         };
+    }
+
+    @Test void soulLootingIsThreeIndependentBookLevelsAndDirectUnarmoredFists() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var skill=path.skill(ROOT+"soul_looting");
+        assertEquals(3,skill.maxRank());
+        var fx=skill.effects().getFirst();
+        assertTrue(fx.emptyHand()&&fx.unarmored());
+        assertEquals("soul_looting",fx.type());
+        for(int i=1;i<=3;i++){
+            String id=skill.id()+"_"+i;
+            var deed=path.milestones().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+            assertEquals(new io.github.heatwaveqc.tyr.progression.model.Definition.Criterion(
+                "offer_book","forbidden_arcanus:soul_looting",i),deed.criteria().getFirst());
+        }
+    }
+
+    @Test void allTenRodsUseTheSharedGuardedSenseAndNativeAcquisition() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var path=TestPaths.read(MONK,raw);
+        var rods=new HashSet<String>();
+        for(var skill:path.skills())for(var fx:skill.effects()){
+            if(!fx.params().containsKey("rod"))continue;
+            String rod=fx.params().get("rod");
+            assertTrue(rods.add(rod));
+            assertEquals("ore_sense",fx.type());
+            assertTrue(fx.emptyHand()&&fx.unarmored());
+            assertEquals(12,fx.amountPerRank());
+            assertTrue(io.github.heatwaveqc.tyr.progression.foundation.DivinationPolicy.valid(rod));
+            var deed=path.milestones().stream().filter(d->d.id().equals(skill.id()+"_1")).findFirst().orElseThrow();
+            assertEquals("offer_item",deed.criteria().getFirst().event());
+            assertEquals(rod,deed.criteria().getFirst().selector());
+        }
+        assertEquals(10,rods.size());
+        for(String id:List.of("tag:iron","minecraft:budding_amethyst","#c:ores/iron")){
+            var stored=io.github.heatwaveqc.tyr.progression.foundation.DivinationPolicy.encode(id);
+            assertEquals(id,io.github.heatwaveqc.tyr.progression.foundation.DivinationPolicy.decode(stored));
+        }
+    }
+
+    @Test void witchArmorFollowsCompleteKinshipAndOnlyEnhancesNativeMagic() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var first=path.milestones().stream().filter(d->d.id().equals(ROOT+"witch_armor_1")).findFirst().orElseThrow();
+        assertEquals(List.of(ROOT+"witch_kinship_3"),first.after());
+        var skill=path.skill(ROOT+"witch_armor");
+        assertEquals(5,skill.maxRank());
+        for(var fx:skill.effects()){
+            assertEquals("minecraft:magic",fx.damageTag());
+            assertTrue(fx.unarmored());
+        }
+        assertEquals(.4,skill.effects().get(0).amountPerRank()*5,1e-8);
+        assertEquals(.2,skill.effects().get(1).amountPerRank()*5,1e-8);
+        var healing=io.github.heatwaveqc.tyr.progression.foundation.ReactivePolicy.Heal.decode(skill.effects().get(2),false);
+        assertEquals(12,healing.healing(5,80,100),1e-8);
+        assertThrows(IllegalArgumentException.class,()->io.github.heatwaveqc.tyr.progression.foundation.ReactivePolicy.Heal.decode(skill.effects().get(2),true));
+    }
+
+    @Test void depthsRequiresNativeProviderSeparateDeedsAndFlowingWater() throws Exception {
+        var tree=assembled(UnlimitedCultivationTest::installed);
+        var path=TestPaths.read(MONK,tree);
+        var disabled=TestPaths.read(MONK,assembled(mod->mod.equals("aquamirae")?"7.2.7":installed(mod)));
+        int[] water={1,5,10,15,20};
+        for(String name:List.of("depths_fury","depths_resilience")){
+            assertNull(disabled.skill(ROOT+name));
+            var skill=path.skill(ROOT+name);
+            assertEquals(5,skill.maxRank());
+            assertEquals(0,skill.baseCost());
+            assertEquals(List.of(ROOT+"flowing_water"),skill.requiresSkills());
+            var effect=skill.effects().getFirst();
+            assertEquals("aquamirae:"+name,effect.attribute());
+            assertEquals("add_multiplied_base",effect.operation());
+            assertEquals(.5,effect.amountPerRank()*skill.maxRank(),1e-8);
+            var raw=tree.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+                .filter(s->s.get("id").getAsString().equals(skill.id())).findFirst().orElseThrow();
+            var toggle=ActivationSpec.read(raw);
+            assertEquals("toggle",toggle.mode());
+            assertFalse(toggle.defaultOn());
+            for(int rank=1;rank<=5;rank++){
+                String id=ROOT+name+"_"+rank;
+                var deed=path.milestones().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+                assertTrue(deed.strictOrder());
+                assertEquals(List.of(rank==1?"tyr_progression:classic/unlimited_unlocked":ROOT+name+"_"+(rank-1),
+                    ROOT+"practice/flowing_water/"+water[rank-1]),deed.after());
+                var criterion=deed.criteria().getFirst();
+                assertEquals(name.endsWith("fury")?"unarmed_kill":"external",criterion.event());
+                assertEquals(name.endsWith("fury")?"#aquamirae:affected_by_depths_fury":"tyr_progression:practice/depths_survival",criterion.selector());
+            }
+        }
     }
 
     @Test void reapingPalmsApplyToLivestockWithoutAwardingHostilePractice() throws Exception {
@@ -81,7 +183,7 @@ class UnlimitedCultivationTest {
     @Test void assembledDiscountsUseThePersonalQuoteOnceAndPreserveRankUnits() throws Exception {
         var full=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
         var classic=full.skill("tyr_progression:classic/inner_thrift");
-        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra")){
+        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media","mahoutsukai:scroll","thaumaturge:focus","forbidden_arcanus:magic_wand")){
             var grants=classic.effects().stream().filter(e->e.selector().equals(target)).toList();
             assertEquals(1,grants.size(),target);
             var effect=grants.getFirst();
@@ -101,6 +203,221 @@ class UnlimitedCultivationTest {
         assertEquals(1.6,power.getFirst().amountPerRank()*psi.maxRank(),1e-9);
         var bare=TestPaths.read(MONK,assembled(mod->mod.equals("psitweaks")?null:installed(mod)));
         assertTrue(bare.skill(ROOT+"psi_recovery").effects().stream().noneMatch(e->e.attribute().startsWith("psitweaks:")));
+    }
+
+    @Test void prismsUseSharedMiningAndProtectedItemOnlyPickup() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var plane=path.skill(ROOT+"terrastomp_prism").effects().getFirst();
+        assertEquals("radial_mining",plane.type());
+        assertEquals("true",plane.params().get("same_block_only"));
+        assertTrue(plane.emptyHand() && plane.unarmored());
+        var pickup=io.github.heatwaveqc.tyr.progression.foundation.AreaPolicy.Magnet.decode(
+            path.skill(ROOT+"ferrognetic_mixture").effects().getFirst());
+        assertEquals(2.5,pickup.radius(1));
+        assertEquals(1.5,pickup.verticalPadding());
+        assertTrue(pickup.directPickup());
+        assertFalse(pickup.moveXp());
+        var stale=assembled(id->id.equals("forbidden_arcanus")?"2.6.0":installed(id));
+        for(var row:stale.getAsJsonArray("skills"))
+            assertFalse(Set.of(ROOT+"smelter_prism",ROOT+"terrastomp_prism",ROOT+"sea_prism",ROOT+"ferrognetic_mixture")
+                .contains(row.getAsJsonObject().get("id").getAsString()));
+    }
+
+    @Test void eidolonToolsAreIndependentDirectFistPowers() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        for (String id:List.of("athame","cleaving_axe","deathbringer")) {
+            var fx=path.skill(ROOT+"eidolon_"+id).effects().getFirst();
+            assertTrue(fx.emptyHand() && fx.unarmored());
+            assertEquals("monk/eidolon_"+id,fx.params().get("power"));
+        }
+    }
+
+    @Test void eidolonConsumesOneExactSlotPerAccessoryAndSharesTheThreeTargetingModes() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var slots=new HashMap<String,String>();
+        for(var row:raw.getAsJsonArray("milestones")){
+            var criterion=row.getAsJsonObject().getAsJsonArray("criteria").get(0).getAsJsonObject();
+            if (criterion.has("sacrifice_purchased_slot") && criterion.get("target").getAsString().startsWith("eidolon_repraised:"))
+                assertNull(slots.put(criterion.get("target").getAsString(),criterion.get("sacrifice_purchased_slot").getAsString()));
+        }
+        assertEquals(11,slots.size());
+        assertEquals("charm",slots.get("eidolon_repraised:prestigious_palm"));
+        assertEquals("necklace",slots.get("eidolon_repraised:sanguine_amulet"));
+        assertEquals("ring",slots.get("eidolon_repraised:angels_sight"));
+        int modes=0;
+        for(var row:raw.getAsJsonArray("skills")){
+            var skill=row.getAsJsonObject();
+            if(!skill.get("id").getAsString().startsWith(ROOT+"eidolon_curio_angels_sight"))continue;
+            assertEquals(ROOT+"eidolon_curio_angels_sight_1",skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+            assertEquals("tyr_progression:angels_sight",skill.getAsJsonObject("activation").get("exclusive_group").getAsString());
+            modes++;
+        }
+        assertEquals(3,modes);
+        var absent=assembled(id -> id.equals("curios") ? null : installed(id));
+        for(var row:absent.getAsJsonArray("skills"))
+            assertFalse(row.getAsJsonObject().get("id").getAsString().startsWith(ROOT+"eidolon_curio_"));
+    }
+
+    @Test void witcheryDevicesRequireFiveSeparateSlotSacrificesAndExactProvider() throws Exception {
+        var full=assembled(UnlimitedCultivationTest::installed);
+        var receipts=new HashMap<String,String>();
+        for (var entry:full.getAsJsonArray("milestones")) {
+            var deed=entry.getAsJsonObject();
+            String id=deed.get("id").getAsString();
+            if (!id.startsWith(ROOT+"witchery_")) continue;
+            var price=deed.getAsJsonArray("criteria").get(0).getAsJsonObject();
+            receipts.put(id,price.get("target").getAsString()+"/"+price.get("sacrifice_purchased_slot").getAsString());
+        }
+        assertEquals(Map.of(ROOT+"witchery_bark_1","witchery:bark_belt/belt",
+            ROOT+"witchery_gulg_1","witchery:gulgs_gurdle/belt",
+            ROOT+"witchery_hag_miner_1","witchery:hags_ring/ring",
+            ROOT+"witchery_hag_lumber_1","witchery:hags_ring/ring",
+            ROOT+"witchery_hag_reach_1","witchery:hags_ring/ring"),receipts);
+        for (String missing:List.of("curios","witchery")) {
+            var absent=assembled(mod->mod.equals(missing)?null:installed(mod));
+            for (var row:absent.getAsJsonArray("skills"))
+                assertFalse(row.getAsJsonObject().get("id").getAsString().startsWith(ROOT+"witchery_"));
+        }
+    }
+
+    @Test void witcheryFocusOffersRequireIndependentNativeTools() throws Exception {
+        var full=assembled(UnlimitedCultivationTest::installed);
+        var absent=assembled(mod->mod.equals("witchery")?"0.5.41":installed(mod));
+        for(String id:List.of("witches_hand","mystic_branch")){
+            var skill=full.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+                .filter(row->row.get("id").getAsString().equals(ROOT+id)).findFirst().orElseThrow();
+            assertEquals(ROOT+id+"_1",skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+            assertEquals("tyr_progression:intrinsic_focus",skill.getAsJsonObject("activation").get("exclusive_group").getAsString());
+            for (var row:absent.getAsJsonArray("skills"))
+                assertNotEquals(ROOT+id,row.getAsJsonObject().get("id").getAsString());
+        }
+    }
+
+    @Test void rootsFocusSharesTheFirstStaffAndRequiresThePinnedProvider() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var skill=java.util.stream.StreamSupport.stream(raw.getAsJsonArray("skills").spliterator(),false)
+            .map(row->row.getAsJsonObject()).filter(row->row.get("id").getAsString().equals(ROOT+"roots_focus"))
+            .findFirst().orElseThrow();
+        assertEquals(ROOT+"terra_reservoir_1",skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+        assertEquals("tyr_progression:intrinsic_focus",skill.getAsJsonObject("activation").get("exclusive_group").getAsString());
+        var unsupported=assembled(id -> id.equals("rootsclassic") ? "1.21.1-1.5.9" : installed(id));
+        for (var row:unsupported.getAsJsonArray("skills"))
+            assertNotEquals(ROOT+"roots_focus",row.getAsJsonObject().get("id").getAsString());
+    }
+
+    @Test void psiFocusSharesTheCadAndGatesBothSetsOnTheirFourthPiece() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var skills=new HashMap<String,JsonObject>();
+        raw.getAsJsonArray("skills").forEach(entry -> {
+            var row=entry.getAsJsonObject();
+            skills.put(row.get("id").getAsString(),row);
+        });
+        var focus=skills.get(ROOT+"psi_focus");
+        assertEquals(ROOT+"psi_reservoir_1",focus.getAsJsonArray("auto_achievements").get(0).getAsString());
+        assertEquals("tyr_progression:intrinsic_focus",focus.getAsJsonObject("activation").get("exclusive_group").getAsString());
+        for (String id:List.of("psi_exosuit","psi_moval")) {
+            var grants=skills.get(ROOT+id).getAsJsonArray("auto_achievements");
+            assertEquals(1,grants.size());
+            assertEquals(ROOT+id+"_4",grants.get(0).getAsString());
+        }
+        var unsupported=assembled(id -> id.equals("psi") ? "1.21.1-109" : installed(id));
+        for (var row:unsupported.getAsJsonArray("skills")) {
+            String id=row.getAsJsonObject().get("id").getAsString();
+            assertFalse(Set.of(ROOT+"psi_focus",ROOT+"psi_exosuit",ROOT+"psi_moval",ROOT+"psi_augmentation").contains(id));
+        }
+    }
+
+    @Test void psiToolsUseOneDeedAndDevicesConsumeOnePurchasedSlotEach() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var deeds=new HashMap<String,JsonObject>();
+        var skills=new HashMap<String,JsonObject>();
+        for (var entry:raw.getAsJsonArray("milestones")) {
+            var deed=entry.getAsJsonObject();
+            deeds.put(deed.get("id").getAsString(),deed);
+        }
+        for (var entry:raw.getAsJsonArray("skills")) {
+            var skill=entry.getAsJsonObject();
+            skills.put(skill.get("id").getAsString(),skill);
+        }
+        for (String tool:List.of("sword","pickaxe","axe","shovel")) {
+            var skill=skills.get(ROOT+"psi_tool_"+tool);
+            assertEquals(1,skill.getAsJsonArray("auto_achievements").size());
+            var deed=deeds.get(skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+            var price=deed.getAsJsonArray("criteria").get(0).getAsJsonObject();
+            assertEquals("psi:psimetal_"+tool,price.get("target").getAsString());
+            assertFalse(price.has("sacrifice_purchased_slot"));
+        }
+        var devices=List.of("auto_caster_tick","auto_caster_custom_tick","third_eye_device",
+            "interference_range_extender","sorcery_booster");
+        for (String device:devices) {
+            var skill=skills.get(ROOT+"psi_"+device);
+            assertEquals(1,skill.getAsJsonArray("auto_achievements").size());
+            var deed=deeds.get(skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+            var price=deed.getAsJsonArray("criteria").get(0).getAsJsonObject();
+            assertEquals("psitweaks:"+device,price.get("target").getAsString());
+            assertEquals("curio",price.get("sacrifice_purchased_slot").getAsString());
+            var exclusion=skill.getAsJsonArray("effects").get(1).getAsJsonObject();
+            assertEquals("equipment_exclusion",exclusion.get("type").getAsString());
+            assertEquals(price.get("target"),exclusion.get("target"));
+        }
+        for (String missing:List.of("psi","curios","psitweaks")) {
+            var reduced=assembled(id -> id.equals(missing) ? null : installed(id));
+            for (var entry:reduced.getAsJsonArray("skills")) {
+                String id=entry.getAsJsonObject().get("id").getAsString();
+                assertFalse(devices.stream().anyMatch(device -> id.equals(ROOT+"psi_"+device)));
+            }
+        }
+    }
+
+    @Test void botanicalsSharePaidArmorMilestonesAndRequireSupportedBase() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var modes=new HashMap<String,JsonObject>();
+        for (var entry:raw.getAsJsonArray("skills")) {
+            var row=entry.getAsJsonObject();
+            String id=row.get("id").getAsString();
+            if (!id.startsWith(ROOT+"botanical_") || !row.has("activation")) continue;
+            assertEquals("tyr_progression:botanical_armor",row.getAsJsonObject("activation").get("exclusive_group").getAsString());
+            modes.put(id,row);
+        }
+        assertEquals(11,modes.size());
+        assertEquals(ROOT+"terrasteel_weave_4",modes.get(ROOT+"botanical_terrasteel").getAsJsonArray("auto_achievements").get(0).getAsString());
+        assertEquals(ROOT+"manaweave_4",modes.get(ROOT+"botanical_manaweave").getAsJsonArray("auto_achievements").get(0).getAsString());
+        var unsupported=assembled(id -> id.equals("botania") ? "3.0.0" : installed(id));
+        for (var row:unsupported.getAsJsonArray("skills"))
+            assertFalse(row.getAsJsonObject().get("id").getAsString().startsWith(ROOT+"botanical_"));
+    }
+
+    @Test void astralKeepsSightAndSeparatesTheFiveBindingsFromSingleSacrifices() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var ranks=new HashMap<String,Integer>();
+        for (var entry:raw.getAsJsonArray("skills")) {
+            var row=entry.getAsJsonObject();
+            if (row.has("lane") && "Astral Sorcery".equals(row.get("lane").getAsString()))
+                ranks.put(row.get("id").getAsString(),row.get("max_rank").getAsInt());
+        }
+        assertEquals(Map.of(ROOT+"iridescent_sight",1, ROOT+"lumen_capacity",5,
+            ROOT+"celestial_strike",1, ROOT+"resplendent_prism",1),ranks);
+    }
+
+    @Test void sentientTrainingWaitsForSetAndLeavesOrbRankIdsAlone() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var nodes=new HashMap<String,JsonObject>();
+        for (var entry:raw.getAsJsonArray("skills")) {
+            var row=entry.getAsJsonObject();
+            if (row.get("id").getAsString().startsWith(ROOT+"vitae_"))
+                nodes.put(row.get("id").getAsString(),row);
+        }
+        assertEquals(6,nodes.get(ROOT+"vitae_thrift").getAsJsonArray("auto_achievements").size());
+        assertEquals(ROOT+"vitae_vessel_4",nodes.get(ROOT+"vitae_vessel").getAsJsonArray("auto_achievements").get(0).getAsString());
+        for (var tome:io.github.heatwaveqc.tyr.progression.foundation.SentientLoadout.TOMES) {
+            var node=nodes.get(ROOT+"vitae_"+tome);
+            assertEquals("toggle",node.getAsJsonObject("activation").get("mode").getAsString());
+        }
+        var unsupported=assembled(id -> id.equals("neovitae") ? "1.1.54" : installed(id));
+        for (var entry:unsupported.getAsJsonArray("skills")) {
+            var id=entry.getAsJsonObject().get("id").getAsString();
+            if (id.startsWith(ROOT+"vitae_")) assertEquals(ROOT+"vitae_thrift",id);
+        }
     }
 
     @Test void allChallengesAreBoundAndReachableWithoutSpending() throws Exception {
@@ -185,5 +502,101 @@ class UnlimitedCultivationTest {
         var many=new Cultivation.Mastery(List.of(List.of("A","B"),List.of("C"),List.of("D"),List.of("E"),List.of("F")));
         assertFalse(many.meets(List.of("A","C","D","E"),true));
         assertTrue(many.meets(List.of("C","D","E","F"),false));
+    }
+
+    @Test void allRunesConsumeTheirOwnItemAndPurchasedSlot() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var ids=new java.util.HashSet<String>();
+        for (var skill:path.skills()) for (var fx:skill.effects()) {
+            if (!"malum_accessory".equals(fx.params().get("power"))) continue;
+            String item=fx.params().get("item");
+            if (!item.contains(":rune_of_")) continue;
+            assertTrue(ids.add(item));
+            assertTrue(fx.unarmored());
+            var deed=path.milestones().stream().filter(d->d.id().equals(skill.id()+"_1")).findFirst().orElseThrow();
+            assertEquals(new io.github.heatwaveqc.tyr.progression.model.Definition.Criterion(
+                "offer_item",item,1,"curio"),deed.criteria().getFirst());
+        }
+        assertEquals(24,ids.stream().filter(id->id.startsWith("malum:")).count());
+        assertEquals(8,ids.stream().filter(id->id.startsWith("gaze:")).count());
+        var missing=TestPaths.read(MONK,assembled(mod->mod.equals("lodestone")?null:installed(mod)));
+        assertNull(missing.skill(ROOT+"malum/rune_of_culling"));
+        assertNull(missing.skill(ROOT+"gaze/rune_of_ymir"));
+    }
+
+    @Test void mahouFocusConsumesExactlyTheScrollItCasts() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var scrolls=path.skills().stream().filter(s->s.id().startsWith(ROOT+"mahou/scroll_")).toList();
+        assertEquals(12,scrolls.size());
+        for (var skill:scrolls) {
+            var deed=path.milestones().stream().filter(d->d.id().equals(skill.id()+"_1")).findFirst().orElseThrow();
+            assertEquals("mahoutsukai:"+skill.id().substring((ROOT+"mahou/").length()),deed.criteria().getFirst().selector());
+            var effect=skill.effects().getFirst();
+            assertTrue(effect.emptyHand() && effect.unarmored());
+            assertEquals("monk/"+skill.id().substring(ROOT.length()),effect.params().get("power"));
+        }
+    }
+
+    /** Exercise all versions at once. An isolated provider test cannot catch
+     * conflicting receipt keys, or menu size when every family is enabled. */
+    @Test void installedProviderMatrixAndFullTreeTransport() throws Exception {
+        var raw=assembled(mod->switch(mod) {
+            case "irons_spellbooks" -> "1.21.1-3.16.4";
+            case "goety" -> "3.2.3";
+            case "primalmagick" -> "6.0.7";
+            case "ars_conflux" -> "0.1.56";
+            case "ars_elemental" -> "0.7.11.3";
+            case "ars_elemancy" -> "1.18.3";
+            case "ars_additions" -> "1.21.1-21.3.0";
+            case "relics" -> "0.12.9";
+            case "artifacts" -> "13.2.5";
+            case "reliquified_artifacts" -> "1.0.9";
+            case "reliquified_ars_nouveau" -> "0.8.2";
+            default -> installed(mod);
+        });
+        var path=TestPaths.read(MONK,raw);
+        var powers=path.skills().stream().filter(s->s.id().startsWith(RelicDiscipline.ROOT)).toList();
+        assertEquals(74,powers.size());
+        var receipts=powers.stream().map(s->s.id()+"_1").toList();
+        var mastery=new Cultivation.Mastery(List.of(receipts));
+        assertFalse(mastery.meets(receipts.subList(0,9),true));
+        assertFalse(mastery.meets(Collections.nCopies(10,receipts.getFirst()),true));
+        assertTrue(mastery.meets(receipts.subList(0,10),true));
+        String json=raw.toString();
+        byte[] encoded=io.github.heatwaveqc.tyr.progression.foundation.TreeSnapshot.encode(json);
+        assertEquals(json,io.github.heatwaveqc.tyr.progression.foundation.TreeSnapshot.decode(encoded));
+
+        var core=new TreeSet<String>();
+        for(var row:read("paths/core.json").getAsJsonArray("skills")){
+            var skill=row.getAsJsonObject();
+            if(!skill.get("id").getAsString().startsWith("tyr_progression:tmm_magic_"))continue;
+            for(var element:skill.getAsJsonArray("effects")){
+                var fx=element.getAsJsonObject();
+                String target=fx.get(fx.has("attribute")?"attribute":"target").getAsString();
+                assertTrue(core.add(fx.get("type").getAsString()+"/"+target),target);
+            }
+        }
+        assertEquals(55,core.size());
+        var classic=new TreeSet<String>();
+        var unlimited=new TreeSet<String>();
+        for(var skill:path.skills()) for(var fx:skill.effects()){
+            String target=fx.type().equals("attribute")?fx.attribute():fx.selector();
+            String binding=fx.type()+"/"+target;
+            if(!core.contains(binding))continue;
+            if(skill.id().startsWith(ROOT))unlimited.add(binding);
+            else if(Set.of("inner_reservoir","inner_wellspring","inner_thrift","inner_potency","arcane_attunement")
+                    .contains(skill.id().substring(skill.id().lastIndexOf('/')+1))) {
+                assertTrue(fx.unarmored(),binding);
+                assertTrue(classic.add(binding),binding);
+            }
+        }
+        assertEquals(core,classic);
+        // These general abilities do not have a separate Unlimited improvement.
+        core.removeIf(id->id.contains("/dragonsurvival:") || id.contains("/scriptor:") || id.contains("/voidscape:")
+            || id.contains("/witchery:") || id.equals("magic_potency/eidolon_repraised:frost"));
+        assertTrue(unlimited.containsAll(core),()->{
+            var missing=new TreeSet<>(core);missing.removeAll(unlimited);
+            return "Missing Unlimited provider grants "+missing;
+        });
     }
 }

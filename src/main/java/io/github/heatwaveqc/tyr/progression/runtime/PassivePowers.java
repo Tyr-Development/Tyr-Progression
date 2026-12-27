@@ -40,16 +40,21 @@ public final class PassivePowers {
     public static boolean active(ServerPlayer player, String power) {
         if (player == null || player instanceof net.neoforged.neoforge.common.util.FakePlayer || !player.isAlive() || player.isSpectator() || player.isCreative())
             return false;
+        if (IntrinsicFocus.handles(IntrinsicFocus.MONK,power)) return power.equals(IntrinsicFocus.projected(player));
         var resolver = PROVIDERS.get(power);
         return resolver != null && !resolver.apply(player).isEmpty();
     }
 
     private static PassivePowerGrants calculate(ServerPlayer player) {
-        PassivePowerGrants powers = PassivePowerGrants.empty();
-        if (!player.isAlive() || player.isCreative() || player.isSpectator()) return powers;
-        for (var entry : PROVIDERS.entrySet())
-            powers = powers.withSources(entry.getKey(), entry.getValue().apply(player));
-        return powers;
+        if (!player.isAlive() || player.isCreative() || player.isSpectator()) return PassivePowerGrants.empty();
+        var grants = new HashMap<String, Set<String>>();
+        PROVIDERS.forEach((power, resolve) -> {
+            var sources = resolve.apply(player);
+            if (sources != null && !sources.isEmpty()) grants.put(power,sources);
+        });
+        String focus = IntrinsicFocus.projected(player);
+        if (focus != null) grants.put(focus,Set.of(focus));
+        return new PassivePowerGrants(grants);
     }
 
     /** Send on change, dimension change, first sight or recovery heartbeat; only mining prediction expires. */
@@ -59,7 +64,8 @@ public final class PassivePowers {
         String encoded = calculate(player).encodeActive();
         String mutations=MutationPowerPolicy.encode(PermanentBuffs.active(player));
         String mining=MiningPrediction.encode(player);
-        var value = new Snapshot(dimension,encoded,mutations,mining,ActiveEffects.attackPreviews(player));
+        var value = new Snapshot(dimension,encoded,mutations,mining,ActiveEffects.attackPreviews(player),new PassivePowerNetwork.SpellPreview(
+            IronAssimilation.bonuses(player),io.github.heatwaveqc.tyr.progression.runtime.forms.DragonManaCapacity.rates(player),AurealFocus.ticks(player)));
         var old = LAST_SENT.put(player.getUUID(), value);
         if (force || !value.equals(old) || player.tickCount % 20 == 0)
             PassivePowerNetwork.send(player,value);

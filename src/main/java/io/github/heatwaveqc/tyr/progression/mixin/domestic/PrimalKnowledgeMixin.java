@@ -20,6 +20,6 @@ abstract class PrimalKnowledgeMixin {
             Player actor,@Coerce Object knowledge,int points,boolean scheduleSync) {
         original.call(player,stat,delta);
         if (actor==player && player instanceof ServerPlayer p && points>0 && delta>0 && knowledge instanceof Enum<?> type)
-            Fieldwork.knowledge(p,type.name(),delta);
+            Fieldwork.knowledge(p,"primalmagick",type.name(),delta);
     }
 }

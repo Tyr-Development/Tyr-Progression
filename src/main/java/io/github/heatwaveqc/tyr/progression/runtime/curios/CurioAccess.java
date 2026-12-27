@@ -28,12 +28,16 @@ public final class CurioAccess {
         }
     }
     private static final class Api {
-        final Method inventory, find, stack, stacks, size, active, modifiers, add, remove;
+        final java.lang.reflect.Constructor<?> context;
+        final Method valid, inventory, find, stack, stacks, size, active, modifiers, add, remove;
         Api() throws ReflectiveOperationException {
             Class<?> curios = Class.forName("top.theillusivec4.curios.api.CuriosApi");
             Class<?> handler = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
             Class<?> slot = Class.forName("top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler");
             Class<?> result = Class.forName("top.theillusivec4.curios.api.SlotResult");
+            Class<?> slotContext = Class.forName("top.theillusivec4.curios.api.SlotContext");
+            context = slotContext.getConstructor(String.class,LivingEntity.class,int.class,boolean.class,boolean.class);
+            valid = curios.getMethod("isStackValid",slotContext,ItemStack.class);
             inventory = curios.getMethod("getCuriosInventory", LivingEntity.class);
             find = handler.getMethod("findCurio", String.class, int.class);
             stack = result.getMethod("stack");
@@ -73,6 +77,40 @@ public final class CurioAccess {
                 && (boolean) api.active.invoke(inventory, slot, index);
         } catch (ReflectiveOperationException | RuntimeException e) { report(e); return false; }
     }
+    /** Query just the spellbook handler, including active slots provided outside Progression. */
+    public static int spellbookSlots(Player player) {
+        Api api=Binding.API;
+        if(api==null)return 0;
+        try{
+            Object inventory=api.inventory(player);
+            if(inventory==null)return 0;
+            Object handler=((Optional<?>)api.stacks.invoke(inventory,"spellbook")).orElse(null);
+            return handler==null?0:(int)api.size.invoke(handler);
+        }catch(ReflectiveOperationException | RuntimeException e){report(e);return 0;}
+    }
+
+    public static boolean payOffering(net.minecraft.server.level.ServerPlayer player, String slot) {
+        if (sacrifice(player,slot)) return true;
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                "Requires a purchased " + slot + " slot. Empty its last equipment and cosmetic positions first."), true);
+        return false;
+    }
+    private static boolean sacrifice(net.minecraft.server.level.ServerPlayer player, String slot) {
+        Api api = Binding.API;
+        if (api == null || player.getServer() == null || !player.getServer().isSameThread()) return false;
+        try {
+            Object inventory = api.inventory(player);
+            if (inventory == null) return false;
+            Object handler = ((Optional<?>) api.stacks.invoke(inventory, slot)).orElse(null);
+            if (handler == null) return false;
+            int last = (int) api.size.invoke(handler) - 1;
+            // Curios also accepts tagged accessories in a universal "curio"
+            // slot. Ask about the actual slot being removed, including datapack rules.
+            return last >= 0 && (boolean) api.active.invoke(inventory, slot, last)
+                && (boolean) api.valid.invoke(null,api.context.newInstance(slot,player,last,false,false),player.getMainHandItem())
+                && new PurchasedSlot(handler).pay(player, slot);
+        } catch (ReflectiveOperationException | RuntimeException e) { report(e); return false; }
+    }
     /** Native tooltip lookup is primary-only. For the selected secondary
      * book, return the exact equipped stack and never a copy or another book. */
     public static ItemStack selectedSpellbookForTooltip(Player player) {
@@ -84,7 +122,7 @@ public final class CurioAccess {
                 Object option = manager.getClass().getMethod("getSelection").invoke(manager);
                 if (option != null) {
                     String id = (String) option.getClass().getField("slot").get(option);
-                    index = switch (id) { case "spellbook" -> 0; case "spellbook_1" -> 1; case "spellbook_2" -> 2; default -> -1; };
+                    index = io.github.heatwaveqc.tyr.progression.foundation.CurioCapacityMath.bookSlot(id);
                 }
             }
         } catch (ReflectiveOperationException | RuntimeException e) { report(e); return ItemStack.EMPTY; }

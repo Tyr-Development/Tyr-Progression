@@ -23,7 +23,14 @@ public final class Definition {
     }
     /** event: kill, block_break, external; selector: namespaced ID or #tag. */
     public record Activity(String event, String selector, long xp, int cooldownTicks) {}
-    public record Criterion(String event, String selector, int count) {}
+    public record Criterion(String event, String selector, int count, String purchasedSlot) {
+        public Criterion(String event, String selector, int count) { this(event, selector, count, ""); }
+        public Criterion {
+            if (!purchasedSlot.isEmpty() && (!event.equals("offer_item") || count != 1
+                    || selector.startsWith("#") || selector.equals("*") || !purchasedSlot.matches("[a-z0-9_]{1,64}")))
+                throw new IllegalArgumentException("A Curio sacrifice requires one exact accessory and a compatible slot");
+        }
+    }
     public record Milestone(String id, List<Criterion> criteria, List<String> after,
                              long xp, int points, String title, boolean notifyProgress,
                              String fixedRewardSystem, long fixedRewardXp, boolean strictOrder, List<String> completionAliases) {

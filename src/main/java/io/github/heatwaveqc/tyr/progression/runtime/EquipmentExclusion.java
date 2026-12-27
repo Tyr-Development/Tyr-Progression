@@ -70,7 +70,9 @@ public final class EquipmentExclusion {
     }
     /** Used only by a skill carrying its own equipment_exclusion effects. */
     public static boolean conflicts(ServerPlayer p,Definition.Skill skill){
-        var ids=selectors(skill);
+        return wearing(p,selectors(skill));
+    }
+    public static boolean wearing(ServerPlayer p,List<String> ids){
         if(ids.isEmpty())return false;
         for(var slot:ARMOR)if(matches(ids,p.getItemBySlot(slot)))return true;
         var h=curios(p);

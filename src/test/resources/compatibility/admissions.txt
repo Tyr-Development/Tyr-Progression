@@ -1,0 +1,89 @@
+# TMM #916 owner approvals, Nov 29-30 and Dec 17 2026, plus approved #232 Smith pairs.
+# Each row names one whole set. A column containing commas means alternatives.
+# Professional pairs and Dedicated Human triples are listed separately below.
+# Membership does not override order, mastery, native vetoes, faction or capacity.
+# Two transformations
+vampire werewolf,sexy_demon,spawn,hearth_fae
+werewolf spawn,dryad
+goety_lich forbidden_magic_lich
+goety_lich,forbidden_magic_lich cave_dragon,forest_dragon,sea_dragon,gilded
+cave_dragon forest_dragon,sea_dragon,sexy_demon,gilded
+forest_dragon sea_dragon,dryad,hearth_fae
+sea_dragon spawn
+sexy_demon spawn,gilded,hearth_fae
+gilded hearth_fae
+dryad sapient_slime
+pixie hearth_fae,dryad,sexy_demon,vampire,gilded,sapient_slime
+# One profession and one transformation
+bare_zerker vampire,werewolf,gilded,dryad,sexy_demon,spawn,hearth_fae
+hunter gilded,hearth_fae,goety_lich,forbidden_magic_lich
+monk vampire,dryad,hearth_fae,sexy_demon,cave_dragon,forest_dragon,sea_dragon
+scholar,hearthkeeper,beastfriend vampire,werewolf,cave_dragon,forest_dragon,sea_dragon,dryad,sexy_demon,sapient_slime,spawn,hearth_fae,pixie
+scholar,beastfriend goety_lich,forbidden_magic_lich
+hearthkeeper,beastfriend gilded
+ronin vampire,werewolf,goety_lich,forbidden_magic_lich,gilded,dryad,sexy_demon,hearth_fae
+smith dwarf,golem
+# Two professions
+hunter hearthkeeper,beastfriend,scholar,monk,ronin,bare_zerker
+hearthkeeper beastfriend,scholar,monk,ronin,bare_zerker
+beastfriend scholar,monk,ronin,bare_zerker
+scholar monk,ronin,bare_zerker
+# Third profession only via Dedicated Human
+hunter hearthkeeper beastfriend,scholar,monk,ronin,bare_zerker
+hunter beastfriend scholar,monk,ronin,bare_zerker
+hunter scholar monk,ronin,bare_zerker
+hearthkeeper beastfriend scholar,monk,ronin,bare_zerker
+hearthkeeper scholar monk,ronin,bare_zerker
+beastfriend scholar monk,ronin,bare_zerker
+# Three transformations
+gilded goety_lich forbidden_magic_lich
+cave_dragon forest_dragon sea_dragon
+vampire werewolf spawn
+cave_dragon,forest_dragon,sea_dragon goety_lich,forbidden_magic_lich sapient_slime
+vampire sexy_demon spawn,hearth_fae
+gilded sexy_demon cave_dragon,hearth_fae
+pixie dryad sapient_slime
+pixie gilded hearth_fae
+pixie vampire sexy_demon
+# Two transformations plus a profession
+vampire werewolf bare_zerker
+goety_lich forbidden_magic_lich scholar,beastfriend,ronin
+gilded goety_lich,forbidden_magic_lich hunter,ronin
+cave_dragon,forest_dragon,sea_dragon goety_lich,forbidden_magic_lich scholar,beastfriend
+vampire sexy_demon bare_zerker,beastfriend,hearthkeeper,ronin
+vampire spawn scholar,bare_zerker
+werewolf spawn bare_zerker
+werewolf dryad bare_zerker,beastfriend,ronin
+cave_dragon gilded hearthkeeper
+cave_dragon sexy_demon monk,beastfriend
+forest_dragon dryad,hearth_fae monk,hearthkeeper,beastfriend
+sea_dragon spawn scholar,beastfriend
+cave_dragon forest_dragon,sea_dragon monk
+forest_dragon sea_dragon monk
+gilded sexy_demon hearthkeeper,bare_zerker,beastfriend,ronin
+dryad sapient_slime hearthkeeper
+hearth_fae vampire,sexy_demon hearthkeeper,beastfriend,ronin
+hearth_fae gilded hearthkeeper,ronin
+sexy_demon spawn scholar,bare_zerker
+pixie hearth_fae,dryad hearthkeeper,beastfriend
+pixie sexy_demon,vampire scholar
+pixie gilded hearthkeeper,bare_zerker
+pixie sapient_slime beastfriend
+# One transformation plus two professions
+hearth_fae hearthkeeper beastfriend,monk,ronin
+werewolf bare_zerker beastfriend
+goety_lich,forbidden_magic_lich scholar beastfriend,ronin
+dryad beastfriend hearthkeeper,ronin
+vampire hearthkeeper bare_zerker
+pixie beastfriend hearthkeeper,scholar
+goety_lich,forbidden_magic_lich,gilded hunter ronin
+hearth_fae beastfriend ronin
+# Four identities
+vampire werewolf spawn bare_zerker
+gilded goety_lich forbidden_magic_lich scholar,beastfriend,ronin
+cave_dragon forest_dragon sea_dragon monk
+cave_dragon gilded sexy_demon beastfriend
+vampire sexy_demon hearth_fae hearthkeeper
+cave_dragon,forest_dragon,sea_dragon goety_lich,forbidden_magic_lich sapient_slime beastfriend
+pixie hearth_fae hearthkeeper beastfriend
+gilded sexy_demon hearth_fae ronin

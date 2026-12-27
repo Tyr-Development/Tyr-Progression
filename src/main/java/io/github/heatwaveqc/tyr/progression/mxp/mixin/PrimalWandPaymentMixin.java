@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.PrimalPaidCast;
+import io.github.heatwaveqc.tyr.progression.runtime.NativeWandFocus;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -17,9 +18,17 @@ import net.minecraft.world.level.Level;
 @Pseudo
 @Mixin(targets="com.verdantartifice.primalmagick.common.items.wands.AbstractWandItem",remap=false)
 public abstract class PrimalWandPaymentMixin {
+    @WrapOperation(method="use",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/player/Player;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"),require=0,remap=false)
+    private ItemStack tyr$implement(Player player,InteractionHand hand,Operation<ItemStack> original) {
+        return NativeWandFocus.primal(player,original.call(player,hand));
+    }
+    @WrapOperation(method="use",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/player/Player;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"),require=0,remap=false)
+    private ItemStack tyr$package(Player player,Operation<ItemStack> original) {
+        return NativeWandFocus.primal(player,original.call(player));
+    }
     @WrapMethod(method="use",require=0,remap=false)
     private InteractionResultHolder<ItemStack> tmm$use(Level level,Player player,InteractionHand hand,Operation<InteractionResultHolder<ItemStack>> original){
-        return PrimalPaidCast.use(player,player.getItemInHand(hand),()->original.call(level,player,hand));
+        return PrimalPaidCast.use(player,NativeWandFocus.primal(player,player.getItemInHand(hand)),()->original.call(level,player,hand));
     }
     @WrapOperation(method="use",at=@At(value="INVOKE",target="Lcom/verdantartifice/primalmagick/common/spells/SpellPackage;cast(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)V"),require=0,remap=false)
     private void tyr$actualPackage(@Coerce Object spellPackage,Level level,net.minecraft.world.entity.LivingEntity player,ItemStack wand,Operation<Void> original){

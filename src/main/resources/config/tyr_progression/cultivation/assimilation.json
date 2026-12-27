@@ -1,0 +1,830 @@
+{
+  "disciplines": [
+    {
+      "mod":"evilcraft", "version":"1.2.103", "name":"EvilCraft","independent":true,
+      "skills":[
+        {"id":"spectral_sight","title":"Spectral Enlightenment",
+         "description":"Offer Spectral Glasses to reveal Vengeance Spirits while unarmored. This does not pacify them.",
+         "offers":[{"target":"evilcraft:spectral_glasses"}],
+         "effects":[{"type":"path_power","params":{"power":"spectral_sight"},"per_rank":1,"unarmored":true}]},
+        {"id":"bloody_palm","title":"Bloody Palm",
+         "description":"Offer a Vein Sword to use its blood multiplier on barehanded strikes. Carry a working Blood Extractor.",
+         "offers":[{"target":"evilcraft:vein_sword"}],
+         "effects":[{"type":"path_power","params":{"power":"bloody_palm"},"per_rank":1,"unarmored":true,"empty_hand":true}]}
+      ]
+    },
+    {
+      "mod":"evilcraft", "version":"1.2.103", "name":"EvilCraft","accessories":true,
+      "skills":[
+        {"id":"invite_vengeance","title":"Invitation of Vengeance",
+         "description":"Offer a Vengeance Ring and one purchased ring slot. Toggle its native powers, attracting and summoning spirits.",
+         "offers":[{"target":"evilcraft:vengeance_ring","sacrifice_purchased_slot":"ring"}],
+         "activation":{"mode":"toggle"},
+         "effects":[{"type":"path_power","params":{"power":"invite_vengeance"},"per_rank":1,"unarmored":true},
+                    {"type":"equipment_exclusion","target":"evilcraft:vengeance_ring","params":{"passive":true}}]}
+      ]
+    },
+    {
+      "mod":"hexcasting", "version":"0.11.1-19+neoforge.1.21.1", "accessories":true, "name":"Hexcasting",
+      "skills":[{
+        "id":"scrying_lens","title":"Scrying Lens",
+        "description":"Offer your Lens and a purchased head slot. Toggle native scrying overlays and a 33% denser casting grid.",
+        "requires_skills":["tyr_progression:unlimited/hex_staff"],
+        "offers":[{"target":"hexcasting:lens","sacrifice_purchased_slot":"head"}],
+        "activation":{"mode":"toggle"},
+        "effects":[
+          {"type":"attribute","attribute":"hexcasting:scry_sight","per_rank":1,"unarmored":true},
+          {"type":"attribute","attribute":"hexcasting:grid_zoom","operation":"add_multiplied_base","per_rank":0.33,"unarmored":true},
+          {"type":"equipment_exclusion","target":"hexcasting:lens","params":{"passive":true}}
+        ]
+      }]
+    },
+    {
+      "mod": "irons_spellbooks",
+      "version": "1.21.1-3.16.4",
+      "accessories": true,
+      "name": "Iron’s Spells",
+      "independent": true,
+      "skills": [
+        {
+          "id": "iron_affinity_ring",
+          "title": "Inner Affinity",
+          "description": "Permanently add this attuned Ring of Affinity’s bonus to its spell. Repeat for any spell, including the same one. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:affinity_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_affinity_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:affinity_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_concentration_amulet",
+          "title": "Unbroken Concentration",
+          "description": "Long casts resist interruption. Each offering consumes the item and one purchased necklace slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:concentration_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_concentration_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:concentration_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_teleportation_amulet",
+          "title": "Veil Step",
+          "description": "Gain three seconds of Evasion after an eligible spell teleport. Requires over 125% Ender spell power. Each offering consumes the item and one purchased necklace slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:teleportation_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_teleportation_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:teleportation_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_greater_conjurers_talisman",
+          "title": "Greater Conjury",
+          "description": "Summons gain 15% damage. Let them expire naturally to skip the native cooldown. Each offering consumes the item and one purchased necklace slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:greater_conjurers_talisman",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_greater_conjurers_talisman"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:greater_conjurers_talisman",
+              "params": {
+                "passive": true
+              }
+            },
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:summon_damage",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.15,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_betrayer_signet",
+          "title": "Betrayer’s Mark",
+          "description": "Gain 10% Eldritch spell power and deal extra damage to mages on the native cooldown. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:betrayer_signet",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_betrayer_signet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:betrayer_signet",
+              "params": {
+                "passive": true
+              }
+            },
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:eldritch_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.1,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_wicked_bone_ring",
+          "title": "Ricochet",
+          "description": "Eligible magical projectiles ricochet one additional time. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:wicked_bone_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_wicked_bone_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:wicked_bone_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_lurker_ring",
+          "title": "Lurking Strike",
+          "description": "Strike from invisibility for the Lurker Ring’s bonus damage on its native cooldown. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:lurker_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_lurker_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:lurker_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_expulsion_ring",
+          "title": "Repelling Aura",
+          "description": "Repel nearby attackers when harmed, subject to the native Expulsion cooldown. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:expulsion_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_expulsion_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:expulsion_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_infernal_sorcerer_chestplate",
+          "title": "Immolation",
+          "description": "Offer the Infernal Sorcerer chestplate. Fire magic applies native Immolation, which erupts on its third stack.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:infernal_sorcerer_chestplate"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_infernal_sorcerer_chestplate"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mod":"malum","version":"1.8.2","name":"Malum","independent":true,"accessories":true,
+      "skills":[
+        {"id":"malum/rune_of_vitality","title":"Rune of Vitality","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_vitality","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_vitality"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_vitality","params":{"passive":true}}]},
+        {"id":"malum/rune_of_culling","title":"Rune of Culling","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_culling","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_culling"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_culling","params":{"passive":true}}]},
+        {"id":"malum/rune_of_reinforcement","title":"Rune of Reinforcement","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_reinforcement","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_reinforcement"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_reinforcement","params":{"passive":true}}]},
+        {"id":"malum/rune_of_volatile_distortion","title":"Rune of Volatile Distortion","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_volatile_distortion","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_volatile_distortion"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_volatile_distortion","params":{"passive":true}}]},
+        {"id":"malum/rune_of_dexterity","title":"Rune of Dexterity","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_dexterity","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_dexterity"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_dexterity","params":{"passive":true}}]},
+        {"id":"malum/rune_of_ailment_cleansing","title":"Rune of Ailment Cleansing","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_ailment_cleansing","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_ailment_cleansing"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_ailment_cleansing","params":{"passive":true}}]},
+        {"id":"malum/rune_of_protection","title":"Rune of Protection","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_protection","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_protection"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_protection","params":{"passive":true}}]},
+        {"id":"malum/rune_of_scorching","title":"Rune of Scorching","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_scorching","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_scorching"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_scorching","params":{"passive":true}}]},
+        {"id":"malum/rune_of_howling_gale","title":"Rune of Howling Gale","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_howling_gale","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_howling_gale"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_howling_gale","params":{"passive":true}}]},
+        {"id":"malum/rune_of_flowing_grasp","title":"Rune of Flowing Grasp","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_flowing_grasp","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_flowing_grasp"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_flowing_grasp","params":{"passive":true}}]},
+        {"id":"malum/rune_of_stone_ward","title":"Rune of Stone Ward","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_stone_ward","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_stone_ward"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_stone_ward","params":{"passive":true}}]},
+        {"id":"malum/rune_of_burning_fervor","title":"Rune of Burning Fervor","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_burning_fervor","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_burning_fervor"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_burning_fervor","params":{"passive":true}}]},
+        {"id":"malum/rune_of_sky_tether","title":"Rune of Sky Tether","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_sky_tether","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_sky_tether"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_sky_tether","params":{"passive":true}}]},
+        {"id":"malum/rune_of_good_tides","title":"Rune of Good Tides","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_good_tides","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_good_tides"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_good_tides","params":{"passive":true}}]},
+        {"id":"malum/rune_of_oaken_might","title":"Rune of Oaken Might","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_oaken_might","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_oaken_might"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_oaken_might","params":{"passive":true}}]},
+        {"id":"malum/rune_of_fiery_embrace","title":"Rune of Fiery Embrace","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_fiery_embrace","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_fiery_embrace"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_fiery_embrace","params":{"passive":true}}]},
+        {"id":"malum/rune_of_bolstering","title":"Rune of Bolstering","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_bolstering","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_bolstering"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_bolstering","params":{"passive":true}}]},
+        {"id":"malum/rune_of_radial_empowerment","title":"Rune of Radial Empowerment","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_radial_empowerment","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_radial_empowerment"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_radial_empowerment","params":{"passive":true}}]},
+        {"id":"malum/rune_of_spell_mastery","title":"Rune of Spell Mastery","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_spell_mastery","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_spell_mastery"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_spell_mastery","params":{"passive":true}}]},
+        {"id":"malum/rune_of_heresy","title":"Rune of Heresy","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_heresy","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_heresy"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_heresy","params":{"passive":true}}]},
+        {"id":"malum/rune_of_unnatural_stamina","title":"Rune of Unnatural Stamina","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_unnatural_stamina","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_unnatural_stamina"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_unnatural_stamina","params":{"passive":true}}]},
+        {"id":"malum/rune_of_twinned_duration","title":"Rune of Twinned Duration","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_twinned_duration","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_twinned_duration"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_twinned_duration","params":{"passive":true}}]},
+        {"id":"malum/rune_of_indomitability","title":"Rune of Indomitability","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_indomitability","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_indomitability"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_indomitability","params":{"passive":true}}]},
+        {"id":"malum/rune_of_igneous_solace","title":"Rune of Igneous Solace","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"malum:rune_of_igneous_solace","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:rune_of_igneous_solace"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:rune_of_igneous_solace","params":{"passive":true}}]}
+      ]
+    },
+    {
+      "mod":"gaze","version":"1.1.7.1","name":"Malum","independent":true,"accessories":true,
+      "skills":[
+        {"id":"gaze/rune_of_beyond_the_veil","title":"Rune of Mimir","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_beyond_the_veil","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_beyond_the_veil"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_beyond_the_veil","params":{"passive":true}}]},
+        {"id":"gaze/rune_of_out_of_phase","title":"Rune of Svalinn","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_out_of_phase","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_out_of_phase"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_out_of_phase","params":{"passive":true}}]},
+        {"id":"gaze/rune_of_blighted_presence","title":"Rune of Hodr","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_blighted_presence","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_blighted_presence"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_blighted_presence","params":{"passive":true}}]},
+        {"id":"gaze/rune_of_touch_of_void","title":"Rune of Nott","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_touch_of_void","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_touch_of_void"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_touch_of_void","params":{"passive":true}}]},
+        {"id":"gaze/rune_of_gymir","title":"Rune of Gymir","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_gymir","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_gymir"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_gymir","params":{"passive":true}}]},
+        {"id":"gaze/rune_of_ymir","title":"Rune of Ymir","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_ymir","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_ymir"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_ymir","params":{"passive":true}}]},
+        {"id":"gaze/rune_of_fafnir","title":"Rune of Fafnir","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_fafnir","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_fafnir"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_fafnir","params":{"passive":true}}]},
+        {"id":"gaze/rune_of_eir","title":"Rune of Eir","description":"Offer the rune and a permanently purchased universal Curio slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_eir","sacrifice_purchased_slot":"curio"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:rune_of_eir"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_eir","params":{"passive":true}}]}
+      ]
+    },
+    {
+      "mod": "eidolon_repraised",
+      "version": "0.5.0.8",
+      "accessories": true,
+      "name": "Eidolon",
+      "independent": true,
+      "skills": [
+        {
+          "id": "eidolon_curio_soulbone_amulet",
+          "title": "Soulbone Heart",
+          "description": "Restore two soul health on kills. Eidolon controls ethereal health, its growth and the cap.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:soulbone_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_soulbone_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:soulbone_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_sanguine_amulet",
+          "title": "Sanguine Reserve",
+          "description": "Store up to 40 health when full and well fed. The native amulet consumes food to fill its reserve and spends it to heal you.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:sanguine_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_sanguine_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:sanguine_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_glass_hand",
+          "title": "Glass Hand",
+          "description": "Deal 80% more damage. While active, you take five times as much damage from every source.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:glass_hand",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_glass_hand"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:glass_hand",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_void_amulet",
+          "title": "Void Refuge",
+          "description": "Cancel a projectile hit. The native amulet must recover for 100 active ticks before it can protect you again.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:void_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_void_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:void_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_mind_shielding_plate",
+          "title": "Shielded Mind",
+          "description": "Prevent nausea and use the native plate’s experience retention on death.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:mind_shielding_plate",
+              "sacrifice_purchased_slot": "head"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_mind_shielding_plate"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:mind_shielding_plate",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_warded_mail",
+          "title": "Warded Body",
+          "description": "Convert witch-resistant damage to ordinary damage. This uses Eidolon’s native conversion, which removes the original attack source.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:warded_mail",
+              "sacrifice_purchased_slot": "body"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_warded_mail"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:warded_mail",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_gravity_belt",
+          "title": "Light Step",
+          "description": "Reduce base gravity by 48% and apply the native belt’s reduced fall distance.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:gravity_belt",
+              "sacrifice_purchased_slot": "belt"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_gravity_belt"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.gravity",
+              "operation": "add_multiplied_base",
+              "per_rank": -0.48,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:gravity_belt",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_resolute_belt",
+          "title": "Resolute Stance",
+          "description": "Gain 0.8 knockback resistance and repel living attackers on impact.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:resolute_belt",
+              "sacrifice_purchased_slot": "belt"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_resolute_belt"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.knockback_resistance",
+              "operation": "add_value",
+              "per_rank": 0.8,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:resolute_belt",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_prestigious_palm",
+          "title": "Prestigious Palm",
+          "description": "Reach blocks 3.2 blocks farther. This does not extend attack reach.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:prestigious_palm",
+              "sacrifice_purchased_slot": "charm"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "minecraft:player.block_interaction_range",
+              "operation": "add_value",
+              "per_rank": 3.2,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:prestigious_palm",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_enervating_ring",
+          "title": "Enervating Chant",
+          "description": "Increase native chanting speed by 40%. Signs, prayers and costs stay with Eidolon.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:enervating_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "eidolon_repraised:chanting_speed",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.4,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:enervating_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_angels_sight",
+          "title": "Archangel’s Sight • All",
+          "description": "Direct eligible projectiles toward living targets, including players. The ring also unlocks two narrower targeting modes.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:angels_sight",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:angels_sight"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_angels_sight"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:angels_sight",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_angels_sight_nonplayer",
+          "title": "Archangel’s Sight • Creatures",
+          "description": "Direct eligible projectiles toward living targets other than players.",
+          "share_challenge": "eidolon_curio_angels_sight_1",
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:angels_sight"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_angels_sight_nonplayer"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:angels_sight",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_angels_sight_hostile",
+          "title": "Archangel’s Sight • Hostile",
+          "description": "Direct eligible projectiles toward enemies only.",
+          "share_challenge": "eidolon_curio_angels_sight_1",
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:angels_sight"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_angels_sight_hostile"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:angels_sight",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mod":"malum","version":"1.8.2","name":"Malum","independent":true,"accessories":true,
+      "skills":[
+        {"id":"malum/belt_of_the_starved","title":"Belt of the Starved","description":"Offer the accessory and one purchased belt slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:belt_of_the_starved","sacrifice_purchased_slot":"belt"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:belt_of_the_starved"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:belt_of_the_starved","params":{"passive":true}}]},
+        {"id":"malum/belt_of_the_magebane","title":"Belt of the Magebane","description":"Offer the accessory and one purchased belt slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:belt_of_the_magebane","sacrifice_purchased_slot":"belt"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:belt_of_the_magebane"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:belt_of_the_magebane","params":{"passive":true}}]},
+        {"id":"malum/belt_of_the_limitless","title":"Belt of the Limitless","description":"Offer the accessory and one purchased belt slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:belt_of_the_limitless","sacrifice_purchased_slot":"belt"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:belt_of_the_limitless"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:belt_of_the_limitless","params":{"passive":true}}]},
+        {"id":"malum/necklace_of_the_mystic_mirror","title":"Necklace of the Mystic Mirror","description":"Offer the accessory and one purchased necklace slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:necklace_of_the_mystic_mirror","sacrifice_purchased_slot":"necklace"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:necklace_of_the_mystic_mirror"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:necklace_of_the_mystic_mirror","params":{"passive":true}}]},
+        {"id":"malum/necklace_of_the_narrow_edge","title":"Necklace of the Narrow Edge","description":"Offer the accessory and one purchased necklace slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:necklace_of_the_narrow_edge","sacrifice_purchased_slot":"necklace"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:necklace_of_the_narrow_edge"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:necklace_of_the_narrow_edge","params":{"passive":true}}]},
+        {"id":"malum/necklace_of_blissful_harmony","title":"Necklace of Blissful Harmony","description":"Offer the accessory and one purchased necklace slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:necklace_of_blissful_harmony","sacrifice_purchased_slot":"necklace"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:necklace_of_blissful_harmony"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:necklace_of_blissful_harmony","params":{"passive":true}}]},
+        {"id":"malum/necklace_of_the_hidden_blade","title":"Necklace of the Hidden Blade","description":"Offer the accessory and one purchased necklace slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:necklace_of_the_hidden_blade","sacrifice_purchased_slot":"necklace"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:necklace_of_the_hidden_blade"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:necklace_of_the_hidden_blade","params":{"passive":true}}]},
+        {"id":"malum/necklace_of_the_watcher","title":"Necklace of the Watcher","description":"Offer the accessory and one purchased necklace slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:necklace_of_the_watcher","sacrifice_purchased_slot":"necklace"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:necklace_of_the_watcher"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:necklace_of_the_watcher","params":{"passive":true}}]},
+        {"id":"malum/ring_of_esoteric_spoils","title":"Ring of Esoteric Spoils","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_esoteric_spoils","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_esoteric_spoils"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_esoteric_spoils","params":{"passive":true}}]},
+        {"id":"malum/ring_of_curative_talent","title":"Ring of Curative Talent","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_curative_talent","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_curative_talent"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_curative_talent","params":{"passive":true}}]},
+        {"id":"malum/ring_of_arcane_prowess","title":"Ring of Arcane Prowess","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_arcane_prowess","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_arcane_prowess"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_arcane_prowess","params":{"passive":true}}]},
+        {"id":"malum/ring_of_manaweaving","title":"Ring of Manaweaving","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_manaweaving","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_manaweaving"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_manaweaving","params":{"passive":true}}]},
+        {"id":"malum/ring_of_alchemical_mastery","title":"Ring of Alchemical Mastery","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_alchemical_mastery","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_alchemical_mastery"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_alchemical_mastery","params":{"passive":true}}]},
+        {"id":"malum/ring_of_desperate_voracity","title":"Ring of Desperate Voracity","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_desperate_voracity","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_desperate_voracity"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_desperate_voracity","params":{"passive":true}}]},
+        {"id":"malum/ring_of_the_hoarder","title":"Ring of the Hoarder","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_the_hoarder","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_the_hoarder"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_the_hoarder","params":{"passive":true}}]},
+        {"id":"malum/ring_of_the_demolitionist","title":"Ring of the Demolitionist","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_the_demolitionist","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_the_demolitionist"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_the_demolitionist","params":{"passive":true}}]},
+        {"id":"malum/ring_of_the_endless_well","title":"Ring of the Endless Well","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_the_endless_well","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_the_endless_well"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_the_endless_well","params":{"passive":true}}]},
+        {"id":"malum/ring_of_echoing_arcana","title":"Ring of Echoing Arcana","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_echoing_arcana","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_echoing_arcana"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_echoing_arcana","params":{"passive":true}}]},
+        {"id":"malum/ring_of_growing_flesh","title":"Ring of Growing Flesh","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_growing_flesh","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_growing_flesh"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_growing_flesh","params":{"passive":true}}]},
+        {"id":"malum/ring_of_gruesome_concentration","title":"Ring of Gruesome Concentration","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"malum:ring_of_gruesome_concentration","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"malum:ring_of_gruesome_concentration"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"malum:ring_of_gruesome_concentration","params":{"passive":true}}]}
+      ]
+    },
+    {
+      "mod":"gaze","version":"1.1.7.1","name":"Malum","independent":true,"accessories":true,
+      "skills":[
+        {"id":"gaze/charge_necklace","title":"Necklace of Arcane Charge","description":"Offer the accessory and one purchased necklace slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"gaze:charge_necklace","sacrifice_purchased_slot":"necklace"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:charge_necklace"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:charge_necklace","params":{"passive":true}}]},
+        {"id":"gaze/meditation_ring","title":"Ring of Idle Meditation","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"gaze:meditation_ring","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:meditation_ring"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:meditation_ring","params":{"passive":true}}]},
+        {"id":"gaze/compromise_ring","title":"Ring of Mage Ethics","description":"Offer the accessory and one purchased ring slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"gaze:compromise_ring","sacrifice_purchased_slot":"ring"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:compromise_ring"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:compromise_ring","params":{"passive":true}}]},
+        {"id":"gaze/adaptive_wheel","title":"Replica Dharmachakra","description":"Offer the accessory and one purchased head slot. Its native conditions, resource costs and drawbacks apply while active and unarmored.","offers":[{"target":"gaze:adaptive_wheel","sacrifice_purchased_slot":"head"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"malum_accessory","item":"gaze:adaptive_wheel"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:adaptive_wheel","params":{"passive":true}}]}
+      ]
+    }
+  ]
+}

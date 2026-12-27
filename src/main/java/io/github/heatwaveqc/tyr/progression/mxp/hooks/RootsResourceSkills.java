@@ -23,6 +23,10 @@ public final class RootsResourceSkills {
         return ModList.get().getModContainerById("rootsclassic")
             .filter(c->c.getModInfo().getVersion().toString().equals("1.21.1-1.5.10")).isPresent();
     }
+    /** Both 1.5.10 staffs require remaining < 71988 within a 72000 tick use. */
+    public static int charge(net.minecraft.world.entity.LivingEntity player) {
+        return supported()?1+NativeSpellTiming.strictCastThreshold(player,SOURCE,12):13;
+    }
     public static double potency(Object component,net.minecraft.world.entity.Entity caster,double nativeValue){
         if(!supported())return nativeValue;
         double bonus=caster instanceof ServerPlayer p

@@ -137,6 +137,8 @@ class CompatibilityMatrixTest {
         Files.writeString(out.resolve("summary.md"), """
             # Offline compatibility filters · [TMM #916](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/916)
 
+            This is the legacy JSON-only comparison. For effective TOML overlays, shared native
+            identities and whole-set order gates see identity-summary.md and identity-cases.tsv.
             MATCH covers only a pair filter or control. ORDER_GAP includes coincidental agreement.
             Path IDs are trees. Uppercase forms are independent native observations.
             TREE_ONLY shows shared Dragon/Lich tree filters without inferring species.

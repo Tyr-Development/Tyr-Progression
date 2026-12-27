@@ -14,8 +14,8 @@ final class HarvestSchemas {
     static void register(SpecializedSchemas.Builder catalog){
         catalog.add(false,false,fx->{
             if(!fx.emptyHand() || !fx.unarmored() || !fx.weapon().isEmpty() || fx.amountPerRank()!=1)
-                throw new IllegalArgumentException("Fracture Soul requires one native level per unarmored fist rank");
-        },"fracture_soul");
+                throw new IllegalArgumentException("Soul harvest requires one native level per unarmored fist rank");
+        },"fracture_soul","soul_looting","iesnium_butcher");
         catalog.add(true,false,CapabilityContext.FORM_MINING,fx->{
             bounded(fx.amountPerRank(),0,1000);
             if(!fx.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||!fx.attribute().isEmpty()||!fx.damageTag().isEmpty()||fx.params().containsKey("trial_milestone"))
@@ -43,11 +43,14 @@ final class HarvestSchemas {
             if(fx.weapon().isEmpty()&&!fx.emptyHand()||fx.weapon().equals("*"))
             throw new IllegalArgumentException("Radial mining needs a scoped tool or empty hand");
             integer(p,"max_radius",3,1,3);number(p,"hardness_multiplier",3,1,3);
-            bool(p,"limit_hardness",true);bool(p,"grounded_wall_anchor",false);
+            bool(p,"limit_hardness",true);bool(p,"grounded_wall_anchor",false);bool(p,"same_block_only",false);
             integer(p,"cooldown_ticks",20,0,200);bool(p,"sneak_only",true);
         },"radial_mining");
         catalog.add(true,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
+            if(p.containsKey("rod")&&(!fx.emptyHand()||!fx.unarmored()||!fx.selector().equals(p.get("rod"))
+                    ||!io.github.heatwaveqc.tyr.progression.foundation.DivinationPolicy.valid(fx.selector())))
+                throw new IllegalArgumentException("Invalid native rod selection");
             bounded(a,0,12);scoped(fx);integer(p,"interval_ticks",60,40,200);integer(p,"max_targets",8,1,16);
         },"ore_sense");
         catalog.add(false,false,fx->{
