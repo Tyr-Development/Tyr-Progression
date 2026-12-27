@@ -83,6 +83,12 @@ public final class ProgressionApi {
         return BaselinePaths.hasSpecialist(ledger);
     }
 
+    private static final String HUNTER="tyr_progression:hunter";
+    private static boolean replacesHunter(ServerPlayer player,String path,Ledger ledger){
+        return ledger.get(HUNTER).joined()
+            && io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.spawnRite(player,path);
+    }
+
     /** Read-only operator-facing diagnosis, shared with the actual join gate. */
     public static String joinBlocker(ServerPlayer player,String pathId){
         if(BaselinePaths.isBaseline(pathId))return "Baseline requires graduation/stage gateway";
@@ -96,11 +102,17 @@ public final class ProgressionApi {
         if(!BaselinePaths.isCore(pathId)){
             String blocker=DedicatedHuman.joinBlocker(player,pathId,ledger);
             if(!blocker.isEmpty())return blocker;
+            boolean replace=replacesHunter(player,pathId,ledger);
+            if(replace){
+                String leave=leaveBlocker(player,HUNTER);
+                if(!leave.isEmpty())return leave;
+            }
             for(var veto:JOIN_VETOES)if(!veto.test(player,pathId))return "Registered join veto rejected";
             // A new profession must still be compatible when the reserved slot resumes.
             boolean profession=PathRegistry.snapshot().access().compatibility().professions().contains(pathId);
             for(var other:PathRegistry.all().values())
-                if(!pathId.equals(other.id())&&ledger.get(other.id()).joined()
+                if(!(replace&&HUNTER.equals(other.id()))
+                        &&!pathId.equals(other.id())&&ledger.get(other.id()).joined()
                         &&(profession||!DedicatedHuman.suspended(player,other.id()))
                         &&!PathRegistry.canCoexist(pathId,other.id()))return "Incompatible joined path: "+other.id();
         }
@@ -120,15 +132,20 @@ public final class ProgressionApi {
         var channel=PathRegistry.channel(pathId);
         Ledger ledger=player.getData(ProgressionAttachments.LEDGER.get());
         if(ledger.get(pathId).joined())return true;
-        Ledger next=ChannelEngine.join(ledger,path,channel,PathRegistry.economyCatalog());
+        // All gates passed. Build the replacement immutably and publish only the final ledger.
+        boolean replace=replacesHunter(player,pathId,ledger);
+        var catalog=PathRegistry.economyCatalog();
+        if(replace)ledger=ChannelEngine.depart(ledger,PathRegistry.get(HUNTER),catalog);
+        Ledger next=ChannelEngine.join(ledger,path,channel,catalog);
         if(!BaselinePaths.isCore(pathId)) {
             // Apply only the configured transition policy. Ordinary enrollment preserves MXP.
-            next=ChannelEngine.pathChange(next,java.util.Set.of(),PathRegistry.economyCatalog());
+            if(!replace)next=ChannelEngine.pathChange(next,java.util.Set.of(),catalog);
             // Normie is only the graduated, unspecialized fallback.
             next=BaselinePaths.reconcile(next,false);
         }
         player.setData(ProgressionAttachments.LEDGER.get(),next);
         DedicatedHuman.afterChange(player,next,pathId);
+        if(replace)afterLeave(player,HUNTER);
         io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.afterJoin(player,pathId);
         return true;
     }
@@ -150,11 +167,14 @@ public final class ProgressionApi {
         changed=BaselinePaths.reconcile(changed,false);
         player.setData(ProgressionAttachments.LEDGER.get(),changed);
         DedicatedHuman.afterChange(player,changed,"");
+        afterLeave(player,pathId);
+        return true;
+    }
+    private static void afterLeave(ServerPlayer player,String pathId){
         io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.afterLeave(player,pathId);
         io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.afterLeave(player,pathId);
         clearPathDiscoveries(player,pathId);
         io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,pathId);
-        return true;
     }
 
     /**

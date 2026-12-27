@@ -35,6 +35,7 @@ public final class RoninFactions {
     }
 
     static boolean matches(ServerPlayer p,LivingEntity target,String relation) {
+        if (!io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers.active(p, MartialPaths.RONIN)) return false;
         var type=target.getType();
         if (type.is(tag(relation,"ronin"))) return true;
         // Avoid provider reads for creatures with no identity-specific faction evidence.

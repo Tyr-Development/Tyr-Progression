@@ -48,7 +48,7 @@ pixie vampire sexy_demon
 # Two transformations plus a profession
 vampire werewolf bare_zerker
 goety_lich forbidden_magic_lich scholar,beastfriend,ronin
-gilded goety_lich,forbidden_magic_lich hunter,ronin
+gilded goety_lich,forbidden_magic_lich hunter,ronin,beastfriend
 cave_dragon,forest_dragon,sea_dragon goety_lich,forbidden_magic_lich scholar,beastfriend
 vampire sexy_demon bare_zerker,beastfriend,hearthkeeper,ronin
 vampire spawn scholar,bare_zerker

@@ -103,6 +103,11 @@ public final class AberrationPaths {
             && !(target instanceof net.minecraft.world.entity.OwnableEntity owned && owned.getOwnerUUID() != null);
     }
 
+    /** Only the validated catalyst interaction can replace Hunter. */
+    public static boolean spawnRite(ServerPlayer p, String path) {
+        return SPAWN.equals(path) && SPAWN.equals(p.getPersistentData().getString(RITE));
+    }
+
     static boolean join(ServerPlayer p, String path) {
         if (!actor(p) || !NewbieMode.mayInitiate(p) || ProgressionApi.track(p, path).joined()) return false;
         p.getPersistentData().putString(RITE, path);
