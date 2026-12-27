@@ -44,6 +44,7 @@ public final class PsiFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
         tweaks=compatibleTweaks;
         adapters.add(new PsiFocus());
         NeoForge.EVENT_BUS.addListener(PsiProgramming::commands);
+        PsiTriggers.register();
     }
 
     @Override public String id() { return FOCUS; }
@@ -122,6 +123,7 @@ public final class PsiFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
             return false;
         }
         if (deed.startsWith(ROOT+"exosuit_") || deed.startsWith(ROOT+"moval_")
+                || deed.startsWith(ROOT+"tool_") || deed.startsWith(ROOT+"auto_caster_")
                 || deed.startsWith(ROOT+"reservoir_") || deed.startsWith(ROOT+"recovery_")) {
             var parts=new HashMap<>(saved(p));
             parts.put(item(hand),hand.copyWithCount(1));
@@ -175,6 +177,9 @@ public final class PsiFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
 
     static String equipment(ServerPlayer p,String part) {
         if (part.equals("cad")) return CAD;
+        if (TOOLS.contains(part)) return PathPowers.rank(p,"monk/psi_tool_"+part)>0 ? "psi:psimetal_"+part : "";
+        if (AUTO.contains(part)) return tweaks && PathPowers.rank(p,"monk/psi_"+part)>0 ? "psitweaks:"+part : "";
+        if (!ARMOR.contains(part)) return "";
         boolean moval=tweaks && PathPowers.rank(p,"monk/psi_moval")>0;
         if (!moval && PathPowers.rank(p,"monk/psi_exosuit")==0) return "";
         return io.github.heatwaveqc.tyr.progression.foundation.PsiHardware.armor(part,moval);
@@ -184,14 +189,33 @@ public final class PsiFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
         ProgressionApi.setMode(p,MODE+part,enabled ? "enabled" : "disabled");
     }
 
+    static boolean enabled(ServerPlayer p,String part) {
+        return ProgressionApi.mode(p,MODE+part,"disabled").equals("enabled");
+    }
+
+    static ItemStack trigger(ServerPlayer p,String part) {
+        if (!enabled(p,part)) return ItemStack.EMPTY;
+        var piece=saved(p).get(equipment(p,part));
+        if (piece==null || p.getCooldowns().isOnCooldown(piece.getItem())) return ItemStack.EMPTY;
+        return call(socket(piece),"getSelectedBullet") instanceof ItemStack bullet && programmed(bullet)
+            ? piece : ItemStack.EMPTY;
+    }
+
+    /** Supply only the native range checks. Preserve all other spell constraints. */
+    public static boolean accessory(Player actor,Class<?> type) {
+        if (!tweaks || type==null || !(actor instanceof ServerPlayer p) || p.getServer()==null
+                || !p.getServer().isSameThread() || !NewbieMode.mayInitiate(p)) return false;
+        return switch (type.getName()) {
+            case "com.moratan251.psitweaks.common.items.curios.ItemInterferenceRangeExtender" ->
+                PathPowers.rank(p,"monk/psi_interference_range_extender")>0;
+            case "com.moratan251.psitweaks.common.items.curios.ItemThirdEyeDevice" ->
+                PathPowers.rank(p,"monk/psi_third_eye_device")>0;
+            default -> false;
+        };
+    }
+
     public static void armor(Object event) {
         if (cadType==null || !(call(event,"getPlayer") instanceof ServerPlayer p) || resolve(p).isEmpty()) return;
-        var gear=saved(p);
-        for (String part:ARMOR) {
-            var piece=gear.get(equipment(p,part));
-            if (piece==null || !ProgressionApi.mode(p,MODE+part,"disabled").equals("enabled")) continue;
-            if (call(socket(piece),"getSelectedBullet") instanceof ItemStack bullet && programmed(bullet))
-                call(piece.getItem(),"onEvent",piece,event);
-        }
+        PsiTriggers.armor(p,event,tweaks);
     }
 }

@@ -8,6 +8,11 @@ import java.util.Set;
 public final class PsiHardware {
     public static final String CAD="psi:cad";
     public static final List<String> ARMOR=List.of("boots","leggings","chestplate","helmet");
+    public static final List<String> TOOLS=List.of("sword","pickaxe","axe","shovel");
+    public static final String CUSTOM="auto_caster_custom_tick";
+    public static final List<String> AUTO=List.of("auto_caster_tick",CUSTOM);
+    public static final List<String> PROGRAMMABLE=java.util.stream.Stream.of(List.of("cad"),ARMOR,TOOLS,AUTO)
+        .flatMap(List::stream).toList();
     public static final List<String> SLOTS=List.of("ASSEMBLY","CORE","SOCKET","BATTERY");
     private static final Map<String,Set<String>> COMPONENTS=Map.of(
         "ASSEMBLY",Set.of("psi:cad_assembly_iron","psi:cad_assembly_gold","psi:cad_assembly_psimetal",
@@ -25,6 +30,18 @@ public final class PsiHardware {
 
     public static boolean allowed(String slot,String item,boolean tweaks) {
         return (tweaks || item.startsWith("psi:")) && COMPONENTS.getOrDefault(slot,Set.of()).contains(item);
+    }
+
+    public static int sockets(String part) {
+        if (part.equals("cad")) return 12;
+        if (ARMOR.contains(part) || TOOLS.contains(part)) return 3;
+        if (AUTO.contains(part)) return 7;
+        return 0;
+    }
+
+    /** A multiply tagged harvest must never fan out to multiple tools. */
+    public static String harvest(boolean pickaxe,boolean axe,boolean shovel) {
+        return pickaxe ? "pickaxe" : axe ? "axe" : shovel ? "shovel" : "";
     }
 
     public static String armor(String part,boolean moval) {

@@ -20,6 +20,20 @@ class PsiHardwareTest {
         assertFalse(PsiHardware.functional(parts,true));
     }
 
+    @Test void programmableRolesBoundSocketNumbersAndChooseOnlyOneHarvestTool() {
+        assertEquals(11,PsiHardware.PROGRAMMABLE.size());
+        assertEquals(11L,PsiHardware.PROGRAMMABLE.stream().distinct().count());
+        assertEquals(12,PsiHardware.sockets("cad"));
+        for (String part:PsiHardware.ARMOR) assertEquals(3,PsiHardware.sockets(part));
+        for (String part:PsiHardware.TOOLS) assertEquals(3,PsiHardware.sockets(part));
+        for (String part:PsiHardware.AUTO) assertEquals(7,PsiHardware.sockets(part));
+        assertEquals(0,PsiHardware.sockets("sorcery_booster"));
+        assertEquals("",PsiHardware.harvest(false,false,false));
+        assertEquals("axe",PsiHardware.harvest(false,true,true));
+        assertEquals("pickaxe",PsiHardware.harvest(true,true,true));
+        assertEquals("shovel",PsiHardware.harvest(false,false,true));
+    }
+
     @Test void addedHardwareUsesOneNativeSlotPerProfile() {
         var parts=Map.of("ASSEMBLY","psitweaks:cad_assembly_psycheonic_metal",
             "CORE","psitweaks:cad_core_absorptive","BATTERY","psitweaks:cad_battery_quantum",

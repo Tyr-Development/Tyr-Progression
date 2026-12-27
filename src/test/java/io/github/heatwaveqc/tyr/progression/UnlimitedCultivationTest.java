@@ -305,6 +305,48 @@ class UnlimitedCultivationTest {
         }
     }
 
+    @Test void psiToolsUseOneDeedAndDevicesConsumeOnePurchasedSlotEach() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var deeds=new HashMap<String,JsonObject>();
+        var skills=new HashMap<String,JsonObject>();
+        for (var entry:raw.getAsJsonArray("milestones")) {
+            var deed=entry.getAsJsonObject();
+            deeds.put(deed.get("id").getAsString(),deed);
+        }
+        for (var entry:raw.getAsJsonArray("skills")) {
+            var skill=entry.getAsJsonObject();
+            skills.put(skill.get("id").getAsString(),skill);
+        }
+        for (String tool:List.of("sword","pickaxe","axe","shovel")) {
+            var skill=skills.get(ROOT+"psi_tool_"+tool);
+            assertEquals(1,skill.getAsJsonArray("auto_achievements").size());
+            var deed=deeds.get(skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+            var price=deed.getAsJsonArray("criteria").get(0).getAsJsonObject();
+            assertEquals("psi:psimetal_"+tool,price.get("target").getAsString());
+            assertFalse(price.has("sacrifice_purchased_slot"));
+        }
+        var devices=List.of("auto_caster_tick","auto_caster_custom_tick","third_eye_device",
+            "interference_range_extender","sorcery_booster");
+        for (String device:devices) {
+            var skill=skills.get(ROOT+"psi_"+device);
+            assertEquals(1,skill.getAsJsonArray("auto_achievements").size());
+            var deed=deeds.get(skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+            var price=deed.getAsJsonArray("criteria").get(0).getAsJsonObject();
+            assertEquals("psitweaks:"+device,price.get("target").getAsString());
+            assertEquals("curio",price.get("sacrifice_purchased_slot").getAsString());
+            var exclusion=skill.getAsJsonArray("effects").get(1).getAsJsonObject();
+            assertEquals("equipment_exclusion",exclusion.get("type").getAsString());
+            assertEquals(price.get("target"),exclusion.get("target"));
+        }
+        for (String missing:List.of("psi","curios","psitweaks")) {
+            var reduced=assembled(id -> id.equals(missing) ? null : installed(id));
+            for (var entry:reduced.getAsJsonArray("skills")) {
+                String id=entry.getAsJsonObject().get("id").getAsString();
+                assertFalse(devices.stream().anyMatch(device -> id.equals(ROOT+"psi_"+device)));
+            }
+        }
+    }
+
     @Test void botanicalsSharePaidArmorMilestonesAndRequireSupportedBase() throws Exception {
         var raw=assembled(UnlimitedCultivationTest::installed);
         var modes=new HashMap<String,JsonObject>();

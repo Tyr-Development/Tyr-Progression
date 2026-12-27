@@ -93,6 +93,82 @@
       ]
     },
     {
+      "mod":"psi", "version":"1.21.1-110", "name":"Psi", "independent":true,
+      "skills":[
+        {
+          "id":"psi_tool_sword", "title":"Inner Psimetal Sword",
+          "description":"Offer a Psimetal sword. With Inner CAD selected, use /psifocus load sword 1 to cast a paid program on a successful bare-handed melee hit. Select from three sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_sword"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_tool_sword"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        },
+        {
+          "id":"psi_tool_pickaxe", "title":"Inner Psimetal Pickaxe",
+          "description":"Offer a Psimetal pickaxe. With Inner CAD selected, use /psifocus load pickaxe 1 to cast a paid program on a successful bare-handed pickaxe harvest. Select from three sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_pickaxe"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_tool_pickaxe"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        },
+        {
+          "id":"psi_tool_axe", "title":"Inner Psimetal Axe",
+          "description":"Offer a Psimetal axe. With Inner CAD selected, use /psifocus load axe 1 to cast a paid program on a successful bare-handed axe harvest. Select from three sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_axe"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_tool_axe"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        },
+        {
+          "id":"psi_tool_shovel", "title":"Inner Psimetal Shovel",
+          "description":"Offer a Psimetal shovel. With Inner CAD selected, use /psifocus load shovel 1 to cast a paid program on a successful bare-handed shovel harvest. Select from three sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_shovel"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_tool_shovel"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        }
+      ]
+    },
+    {
+      "mod":"psitweaks", "version":"1.21.1-0.10.10-hotfix", "name":"Psi", "independent":true, "accessories":true,
+      "skills":[
+        {
+          "id":"psi_auto_caster_tick", "title":"Tick Auto Caster",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. With Inner CAD selected, use /psifocus load auto_caster_tick 1 to enable paid tick casts. Select from seven sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:auto_caster_tick","sacrifice_purchased_slot":"curio"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_auto_caster_tick"},"per_rank":1,"unarmored":true,"empty_hand":true},{"type":"equipment_exclusion","target":"psitweaks:auto_caster_tick","params":{"passive":true}}]
+        },
+        {
+          "id":"psi_auto_caster_custom_tick", "title":"Custom Tick Auto Caster",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. With Inner CAD selected, use /psifocus load auto_caster_custom_tick 1 for paid casts. Set /psifocus interval from 1 to 1200 ticks. Select from seven sockets or disable the trigger.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:auto_caster_custom_tick","sacrifice_purchased_slot":"curio"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_auto_caster_custom_tick"},"per_rank":1,"unarmored":true,"empty_hand":true},{"type":"equipment_exclusion","target":"psitweaks:auto_caster_custom_tick","params":{"passive":true}}]
+        },
+        {
+          "id":"psi_interference_range_extender", "title":"Interference Range Extender",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. Toggle the calculation area from 32 to 64 blocks while unarmored.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:interference_range_extender","sacrifice_purchased_slot":"curio"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_interference_range_extender"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"psitweaks:interference_range_extender","params":{"passive":true}}]
+        },
+        {
+          "id":"psi_third_eye_device", "title":"Third Eye Device",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. Toggle the calculation area distance bypass while unarmored. The native 256-block raycast and other spell constraints still apply.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:third_eye_device","sacrifice_purchased_slot":"curio"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_third_eye_device"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"psitweaks:third_eye_device","params":{"passive":true}}]
+        },
+        {
+          "id":"psi_sorcery_booster", "title":"Sorcery Booster",
+          "description":"Offer this device and permanently spend one purchased universal Curio slot. Toggle an extra 0.24 spell damage factor while unarmored.",
+          "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psitweaks:sorcery_booster","sacrifice_purchased_slot":"curio"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"attribute","attribute":"psitweaks:spell_damage_factor","operation":"add_value","per_rank":0.24,"unarmored":true},{"type":"equipment_exclusion","target":"psitweaks:sorcery_booster","params":{"passive":true}}]
+        }
+      ]
+    },
+    {
       "mod":"psitweaks", "version":"1.21.1-0.10.10-hotfix", "name":"Psi",
       "skills":[
         {

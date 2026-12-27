@@ -2,12 +2,12 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 
 import static io.github.heatwaveqc.tyr.progression.foundation.PsiHardware.*;
 import static io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect.call;
+import static io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect.staticCall;
 import static io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.*;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Set;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -19,6 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * actual sacrifice. Selection addresses only retained slots, never client item data. */
 final class PsiProgramming {
     private PsiProgramming() {}
+    private static final String INTERVAL="com.moratan251.psitweaks.common.items.curios.ItemAutoCasterCustomTick";
     private static final Set<String> SENSORS=Set.of("psi:exosuit_sensor_heat","psi:exosuit_sensor_light",
         "psi:exosuit_sensor_stress","psi:exosuit_sensor_trigger","psi:exosuit_sensor_water");
 
@@ -30,12 +31,14 @@ final class PsiProgramming {
             .then(Commands.literal("component").executes(c -> profile(c.getSource().getPlayerOrException(),null)))
             .then(Commands.literal("profile").then(Commands.argument("item",StringArgumentType.greedyString())
                 .executes(c -> profile(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"item")))))
+            .then(Commands.literal("interval").then(Commands.argument("ticks",IntegerArgumentType.integer(1,1200))
+                .executes(c -> interval(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"ticks")))))
             .then(Commands.literal("sensor").executes(c -> sensor(c.getSource().getPlayerOrException())));
         var load=Commands.literal("load");
         var select=Commands.literal("select");
         var disable=Commands.literal("disable");
-        for (String part:List.of("cad","helmet","chestplate","leggings","boots")) {
-            int max=part.equals("cad") ? 12 : 3;
+        for (String part:PROGRAMMABLE) {
+            int max=sockets(part);
             load.then(Commands.literal(part).then(Commands.argument("slot",IntegerArgumentType.integer(1,max))
                 .executes(c -> program(c.getSource().getPlayerOrException(),part,IntegerArgumentType.getInteger(c,"slot")-1,true))));
             select.then(Commands.literal(part).then(Commands.argument("slot",IntegerArgumentType.integer(1,max))
@@ -65,6 +68,13 @@ final class PsiProgramming {
         for (var slot:SLOTS) {
             var part=component(cad,slot);
             result(p,slot+" "+(part.isEmpty() ? "empty" : item(part)),true);
+        }
+        for (String part:PROGRAMMABLE) {
+            var piece=parts.get(equipment(p,part));
+            if (piece==null || !(call(socket(piece),"getSelectedSlot") instanceof Integer index)) continue;
+            String state=part.equals("cad") || enabled(p,part) ? "selected" : "disabled";
+            String interval=part.equals(CUSTOM) ? " every "+staticCall(INTERVAL,"getCastInterval",piece)+" ticks" : "";
+            result(p,part+" socket "+(index+1)+" "+state+interval,true);
         }
         return result(p,"Known components "+parts.keySet().stream().filter(id -> id.contains(":cad_")).sorted().toList(),true);
     }
@@ -116,6 +126,19 @@ final class PsiProgramming {
         return result(p,"Sensor installed.",true);
     }
 
+    private static int interval(ServerPlayer p,int ticks) {
+        if (!editable(p)) return 0;
+        String key=equipment(p,CUSTOM);
+        var parts=new HashMap<>(saved(p));
+        if (!parts.containsKey(key)) return result(p,"Offer a Custom Tick Auto Caster first.",false);
+        var caster=parts.get(key).copy();
+        staticCall(INTERVAL,"setCastInterval",caster,ticks);
+        if (!Integer.valueOf(ticks).equals(staticCall(INTERVAL,"getCastInterval",caster))) return 0;
+        parts.put(key,caster);
+        save(p,parts);
+        return result(p,"Custom interval set to "+ticks+" ticks.",true);
+    }
+
     private static int disable(ServerPlayer p,String part) {
         if (!selected(p)) return 0;
         enable(p,part,false);
@@ -126,7 +149,7 @@ final class PsiProgramming {
         if (!editable(p)) return 0;
         String key=equipment(p,part);
         var parts=new HashMap<>(saved(p));
-        if (!parts.containsKey(key)) return result(p,"Offer a complete exosuit first.",false);
+        if (!parts.containsKey(key)) return result(p,"Offer the matching equipment first.",false);
         var gear=parts.get(key).copy();
         var sockets=socket(gear);
         if (!Boolean.TRUE.equals(call(sockets,"isSocketSlotAvailable",index)))

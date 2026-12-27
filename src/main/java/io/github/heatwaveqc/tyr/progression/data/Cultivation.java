@@ -104,6 +104,7 @@ public final class Cultivation {
             case "occultism" -> installed.equals("1.227.0");
             case "botania" -> installed.equals("3.0.1");
             case "extrabotany" -> installed.equals("1.0.4") && "3.0.1".equals(version.apply("botania"));
+            case "psitweaks" -> installed.equals("1.21.1-0.10.10-hotfix") && "1.21.1-110".equals(version.apply("psi"));
             case "apothic_enchanting" -> EnchantingProviderPolicy.techniques(version);
             default -> true;
         };

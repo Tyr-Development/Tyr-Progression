@@ -88,6 +88,7 @@
     "PsiItemCadMixin",
     "PsiIntrinsicCadMixin",
     "PsiIntrinsicArmorMixin",
+    "PsiIntrinsicRangeMixin",
     "PsiSpellCastEventMixin",
     "PsiLoopcastMixin",
     "AnsArsThriftMixin",

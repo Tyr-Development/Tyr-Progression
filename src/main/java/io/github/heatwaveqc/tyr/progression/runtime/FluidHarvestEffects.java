@@ -68,6 +68,7 @@ public final class FluidHarvestEffects {
             if(parent==null)HARVEST.remove();else HARVEST.set(parent);
         }
         if(frame!=null&&frame.confirmed&&usable(p)&&p.serverLevel()==level){
+            PsiTriggers.harvest(p,state);
             var block=Selectors.blockBreak(state);
             io.github.heatwaveqc.tyr.progression.core.ProgressionApi.record(p,
                 new io.github.heatwaveqc.tyr.progression.core.Signal("native_harvest_success",block.target(),block.tags()));
