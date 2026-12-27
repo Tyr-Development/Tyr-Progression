@@ -3,7 +3,6 @@ package io.github.heatwaveqc.tyr.progression.runtime.paths.aberration;
 import static io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.*;
 import static io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.Anatomy.*;
 
-import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
@@ -77,11 +76,6 @@ final class OrganTrials {
         if (!p.isShiftKeyDown() || !p.getMainHandItem().is(Items.ECHO_SHARD)
             || !p.level().getBlockState(pos).is(Blocks.SCULK_CATALYST)
             || !p.level().getBiome(p.blockPosition()).is(Biomes.DEEP_DARK)) return false;
-        if (ProgressionApi.track(p, "tyr_progression:hunter").joined()) {
-            p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                "Surrender Hunter powers with /tyrprogress leave tyr_progression:hunter before accepting Spawn."));
-            return true;
-        }
         if (!p.hasEffect(MobEffects.DARKNESS) && !immuneRite(p)) {
             fail(p, "You need Darkness. If immune, stand beside a shrieker you just triggered.");
             return true;

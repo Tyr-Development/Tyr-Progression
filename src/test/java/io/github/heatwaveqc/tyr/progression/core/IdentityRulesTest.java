@@ -8,6 +8,7 @@ import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.nio.file.Files;
 import java.util.EnumMap;
 import java.util.Set;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -49,6 +50,45 @@ class IdentityRulesTest {
         assertEquals(OWNED,classic.get(monk));
         assertEquals(4,unlimited.get(monk).skillRank("test:art"));
         assertEquals(7,unlimited.get(monk).criterionCount("test:receipt"));
+    }
+
+    @Test void onlyTheRiteReplacesHunterAndAllRemainingIdentitiesStillMatter() throws Exception {
+        var rules=policy();
+        var pair=Set.of("hunter","beastfriend");
+        assertFalse(rules.permitsJoin(pair,"spawn","",false));
+        assertTrue(rules.permitsJoin(pair,"spawn","",true));
+        assertTrue(rules.permitsJoin(Set.of("hunter"),"spawn","",true));
+        assertFalse(rules.permitsJoin(Set.of("hunter","monk"),"spawn","",true));
+        assertFalse(rules.permitsJoin(Set.of("hunter"),"vampire","",true));
+        assertFalse(rules.permits(Set.of("spawn"),"hunter",""));
+    }
+
+    @Test void beastfriendSurvivesEitherCureAndRestorationInEveryOrder() throws Exception {
+        var rules=policy();
+        var members=List.of("gilded","goety_lich","forbidden_magic_lich","beastfriend");
+        for(int bits=0;bits<16;bits++){
+            var held=new java.util.HashSet<String>();
+            for(int i=0;i<4;i++)if((bits & (1<<i))!=0)held.add(members.get(i));
+            for(String next:members)if(!held.contains(next))
+                assertTrue(rules.permits(held,next,""),held+" + "+next);
+        }
+    }
+
+    @Test void shippedAllegiancesUseVillageRaidersAndActualGildedKin() throws Exception {
+        var root=TestFiles.processed("data/tyr_progression/tags/entity_type/ronin_allies.json").getParent();
+        var groups=new java.util.HashMap<String,Set<String>>();
+        for(String name:List.of("ronin_allies","ronin_enemies","ronin_allies/gilded","gilded_piglin_allies")){
+            var tag=JsonParser.parseString(Files.readString(root.resolve(name+".json"))).getAsJsonObject();
+            var values=new java.util.HashSet<String>();
+            for(var value:tag.getAsJsonArray("values"))assertTrue(values.add(value.getAsString()));
+            groups.put(name,values);
+        }
+        assertTrue(groups.get("ronin_allies").containsAll(Set.of("minecraft:villager","minecraft:iron_golem")));
+        assertTrue(groups.get("ronin_enemies").containsAll(Set.of("minecraft:pillager","minecraft:ravager")));
+        assertTrue(java.util.Collections.disjoint(groups.get("ronin_allies"),groups.get("ronin_enemies")));
+        assertEquals(Set.of("#tyr_progression:gilded_piglin_allies"),groups.get("ronin_allies/gilded"));
+        assertTrue(groups.get("gilded_piglin_allies").contains("minecraft:piglin"));
+        assertTrue(java.util.Collections.disjoint(groups.get("gilded_piglin_allies"),groups.get("ronin_enemies")));
     }
 
     @Test void lossOfEitherLichdomRequiresRestorationAndCannotAuthorizeFreshScholar() throws Exception {

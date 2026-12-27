@@ -136,6 +136,15 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
         return permits(jobs, local(path), "");
     }
 
+    // Replacement is distinct from permanent Hunter + Spawn membership.
+    boolean permitsJoin(Set<String> held,String request,String family,boolean spawnRite) {
+        if(spawnRite && request.equals("spawn") && held.contains("hunter")){
+            held=new HashSet<>(held);
+            held.remove("hunter");
+        }
+        return !RoninFactions.conflict(held,request) && permits(held,request,family);
+    }
+
     public boolean join(ServerPlayer p,String path,Snapshot forms) {
         if(!BaselinePaths.isSpecialist(path))return true;
         if(unlimitedBlocks(p.getData(ProgressionAttachments.LEDGER.get()),path))return false;
@@ -143,9 +152,9 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
                 &&!canUnlockUnlimited(p))return false;
         var held=current(p,forms);
         var requested=local(path);
-        if(RoninFactions.conflict(held,NATIVE.contains(requested) ? "" : requested))return false;
-        if(NATIVE.contains(requested))return held.size()<2||combinations.contains(held);
-        return permits(held,requested,AberrationPaths.family(p));
+        if(NATIVE.contains(requested))return !RoninFactions.conflict(held,"")
+            && (held.size()<2||combinations.contains(held));
+        return permitsJoin(held,requested,AberrationPaths.family(p),AberrationPaths.spawnRite(p,path));
     }
     public boolean acquire(ServerPlayer p,Snapshot forms,Form form) {
         var held=current(p,forms);

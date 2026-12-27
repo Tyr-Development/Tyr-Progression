@@ -28,6 +28,8 @@ public final class AscensionPaths {
     private AscensionPaths() {}
     static final String PATH = "tyr_progression:dragon";
     private static final String SAVE = "tyr_progression:lineages";
+    private static final String MONK = "tyr_progression:monk";
+    private static final String CLASSIC_FIRST = "classic_before_dragon";
     static final List<String> SPECIES = List.of("cave", "sea", "forest");
     static final List<String> PAIRS = List.of("cave_sea", "cave_forest", "sea_forest");
 
@@ -106,6 +108,24 @@ public final class AscensionPaths {
         var persisted = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         persisted.put(SAVE, tag);
         p.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+    }
+
+    /** Only a completed native transition from no body can establish this ordering.
+     * A species refresh, Path enrollment or later investment cannot backfill the proof. */
+    public static void firstBody(ServerPlayer p, String species) {
+        var tag = data(p);
+        boolean monk = ProgressionApi.track(p, MONK).joined();
+        recordOrder(tag, species, monk, monk ? ProgressionApi.investedRanks(p, MONK) : 0);
+        save(p, tag);
+    }
+
+    static void recordOrder(CompoundTag tag, String species, boolean monk, long ranks) {
+        if (monk && ranks >= 125) tag.putString(CLASSIC_FIRST, species);
+        else tag.remove(CLASSIC_FIRST);
+    }
+
+    static boolean classicFirst(CompoundTag tag, String species, long ranks) {
+        return ranks >= 125 && nativeId(species).equals(tag.getString(CLASSIC_FIRST));
     }
 
     static String origin(ServerPlayer p) {
@@ -216,9 +236,8 @@ public final class AscensionPaths {
                 learned.containsAll(List.of(pair.split("_"))) && pairMastered(track, pair)))
             return reject(p, "Master the foundation, all learned lineages and the current pair first.");
         var ledger = p.getData(ProgressionAttachments.LEDGER.get());
-        String monk = "tyr_progression:monk";
-        if (ledger.get(monk).joined() && ProgressionApi.investedRanks(p, monk) < 125)
-            return reject(p, "Finish Classic Monk before evolving.");
+        if (ledger.get(MONK).joined() && !classicFirst(tag, body, ProgressionApi.investedRanks(p, MONK)))
+            return reject(p, "Master Classic Monk before taking your first Dragon form. If needed, cure and reacquire that form after mastery.");
         if (!IdentityRules.canAscend(p, target + "_dragon"))
             return reject(p, "This lineage conflicts with your existing forms or their acquisition order.");
         var heart = p.getMainHandItem();

@@ -12,6 +12,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Verify the pure body gates, independent breath histories and leased mining projection. */
 class AscensionPathsTest {
+    @Test void laterMasteryDoesNotQualifyTheFirstDragonBody() {
+        var data = new net.minecraft.nbt.CompoundTag();
+        assertFalse(AscensionPaths.classicFirst(data, "sea", 125)); // unproven legacy order
+        AscensionPaths.recordOrder(data, AscensionPaths.nativeId("sea"), true, 124);
+        assertFalse(AscensionPaths.classicFirst(data, "sea", 125));
+        AscensionPaths.recordOrder(data, AscensionPaths.nativeId("sea"), true, 125);
+        var restored = data.copy();
+        assertTrue(AscensionPaths.classicFirst(restored, "sea", 125));
+        assertFalse(AscensionPaths.classicFirst(restored, "sea", 124));
+        assertFalse(AscensionPaths.classicFirst(restored, "forest", 125));
+        AscensionPaths.recordOrder(restored, AscensionPaths.nativeId("sea"), false, 125);
+        assertFalse(AscensionPaths.classicFirst(restored, "sea", 125));
+    }
+
     @Test void extensionPreservesNativeGateAndAddsOnlyTheMatchingRite() throws Exception {
         var raw = JsonParser.parseString(Files.readString(TestFiles.source(
             "src/main/resources/data/tyr_progression/tyr_progression/paths/dragon.json"))).getAsJsonObject();
