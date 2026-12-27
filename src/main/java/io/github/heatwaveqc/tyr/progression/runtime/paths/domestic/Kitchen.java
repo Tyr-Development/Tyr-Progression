@@ -101,7 +101,7 @@ public final class Kitchen {
                 for (Direction side:Direction.Plane.HORIZONTAL) {
                     if (!lit(p.serverLevel(),cake.relative(side))) continue;
                     state.putBoolean("open",true);
-                    p.sendSystemMessage(Component.literal("Hearth opened. Enroll with /tyrprogress enroll tyr_progression:hearthkeeper"));
+                    p.sendSystemMessage(Component.literal("Hearth opened. Choose Hearthkeeper under Core → Join Path."));
                     break;
                 }
             }

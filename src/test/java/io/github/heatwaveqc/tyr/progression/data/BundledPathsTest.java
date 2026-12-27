@@ -5,6 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.TestFiles;
 import io.github.heatwaveqc.tyr.progression.core.IdentityRules;
+import io.github.heatwaveqc.tyr.progression.core.ChannelEngine;
+import io.github.heatwaveqc.tyr.progression.core.ExperienceEconomy;
+import io.github.heatwaveqc.tyr.progression.state.Ledger;
+import io.github.heatwaveqc.tyr.progression.state.Track;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.model.XpChannel;
 import java.nio.file.Files;
@@ -30,6 +34,22 @@ class BundledPathsTest {
         }
         return catalog;
     }
+    @Test void priorScholarPaymentsCoverOnlyTheirOwnSteps() throws Exception {
+        String path=NS+"scholar",skill=path+"/comparative_magic";
+        var source=PathAssembly.configured(directory,catalog()).get(path);
+        var systems=ChannelConfig.definitions(Map.of(),1.02);
+        var tree=PathJson.read(path,ChannelConfig.treeInput(source,systems));
+        var config=ChannelConfig.bind(systems,Map.of(path,tree),Map.of(path,source));
+        var deeds=config.achievements().get(new ChannelConfig.SkillKey(path,skill));
+        var payment=new ExperienceEconomy.PaidRank(path,skill,NS+"mxp",1);
+        var economy=new ExperienceEconomy.Ledger(Map.of(),List.of(payment,payment),Set.of(),Set.of(),Set.of());
+        var track=Track.empty().joinedAtRankOne(0).complete(deeds.get(2));
+        var ledger=new Ledger(Map.of(path,track),Map.of(),Map.of(),economy);
+        assertEquals(3,ChannelEngine.investedRanks(ledger,path,config));
+        assertEquals(3,ChannelEngine.investedRanks(ledger.with(path,track.complete(deeds.getFirst())),path,config));
+        assertEquals(1,ChannelEngine.investedRanks(new Ledger(ledger.paths()),path,config));
+    }
+
     @Test void shippedTreesAndAlternativesBalance() throws Exception {
         var raw=PathAssembly.configured(directory,catalog());
         assertEquals(24,raw.size());

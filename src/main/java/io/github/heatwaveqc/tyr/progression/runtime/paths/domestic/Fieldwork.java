@@ -3,6 +3,8 @@ package io.github.heatwaveqc.tyr.progression.runtime.paths.domestic;
 import static io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.DomesticPaths.*;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.data.ChannelConfig;
+import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import java.util.List;
 import java.util.UUID;
@@ -120,10 +122,12 @@ public final class Fieldwork {
         var track=ProgressionApi.track(p,SCHOLAR);
         var journal=data(p);
         String key="comparison/"+provider;
-        int next=DomesticRules.comparison(track,journal.getBoolean(key));
+        var skill=new ChannelConfig.SkillKey(SCHOLAR,FIELD+"comparative_magic");
+        var deeds=PathRegistry.config().achievements().getOrDefault(skill,List.of());
+        int next=DomesticRules.comparison(track,journal.getBoolean(key),deeds);
         if (next==0) return;
         ProgressionApi.recordExternal(p,FIELD+"comparison_"+next);
-        if (ProgressionApi.track(p,SCHOLAR).skillRank(FIELD+"comparative_magic")>=next)
+        if (ProgressionApi.track(p,SCHOLAR).completed(deeds.get(next-1)))
             journal.putBoolean(key,true);
     }
 

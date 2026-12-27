@@ -10,13 +10,20 @@ class DomesticRulesTest {
         var student=io.github.heatwaveqc.tyr.progression.state.Track.empty().joinedAtRankOne(0);
         var notes=student.withSkill(prefix+"marginalia",3,0);
         var scholar=notes.withSkill(prefix+"expanded_catalogue",1,0);
-        assertEquals(0,DomesticRules.comparison(student,false));
-        assertEquals(0,DomesticRules.comparison(notes,false));
-        for (int i=0;i<=5;i++) {
-            var track=scholar.withSkill(prefix+"comparative_magic",i,0);
-            assertEquals(0,DomesticRules.comparison(track,true));
-            assertEquals(i==5?0:i+1,DomesticRules.comparison(track,false));
+        var deeds=java.util.List.of("one","two","three","four","five");
+        assertEquals(0,DomesticRules.comparison(student,false,deeds));
+        assertEquals(0,DomesticRules.comparison(notes,false,deeds));
+        assertEquals(0,DomesticRules.comparison(scholar,false,java.util.List.of()));
+        var track=scholar;
+        for (int i=0;i<5;i++) {
+            assertEquals(0,DomesticRules.comparison(track,true,deeds));
+            assertEquals(i+1,DomesticRules.comparison(track,false,deeds));
+            track=track.complete(deeds.get(i));
         }
+        assertEquals(0,DomesticRules.comparison(track,false,deeds));
+        var refunded=scholar.complete("three");
+        assertEquals(1,DomesticRules.comparison(refunded,false,deeds));
+        assertEquals(4,DomesticRules.comparison(refunded.complete("one").complete("two"),false,deeds));
     }
 
     @Test void offlineDinersSettleOncePerDishAndDayAcrossReload() {

@@ -169,7 +169,12 @@ public final class ChannelEngine {
             var binding=config.skills().get(key);
             if(binding==null||!binding.masteryRank())continue;
             int paid=purchases.rank(path,key.skill());
-            count+=Math.max(0,earnedRanks(ledger,ledger.get(path),row.getValue())-paid);
+            var keys=row.getValue();
+            // A migrated payment already covers its projected prefix. A later
+            // ritual contributes even if the earlier steps are still paid.
+            if(paid>0 && key.skill().equals(binding.legacyPaidSkill())){
+                count+=earnedRanks(ledger,ledger.get(path),keys.subList(Math.min(paid,keys.size()),keys.size()));
+            }else count+=Math.max(0,earnedRanks(ledger,ledger.get(path),keys)-paid);
         }
         // Native currencies have no economy receipt; their payment receipts are disjoint.
         String prefix=path+"|";
