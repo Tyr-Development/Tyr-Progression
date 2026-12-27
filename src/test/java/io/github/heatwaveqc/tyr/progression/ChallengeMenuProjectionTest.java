@@ -22,12 +22,15 @@ class ChallengeMenuProjectionTest {
             new ChallengeHudSpec.Objective("t:b",List.of(new ChallengeHudSpec.Text("Second deed","")))),"left");
         var track=Track.empty().joinedAtRankOne(0).withCounter(ProgressionMath.counterKey("t:a",0),2);
         var rows=ChallengeMenuProjection.project(path,track,List.of(lane)).get(0).getAsJsonObject().getAsJsonArray("entries");
+        assertTrue(rows.get(0).getAsJsonObject().get("started").getAsBoolean());
+        assertFalse(rows.get(1).getAsJsonObject().get("started").getAsBoolean());
         assertEquals("active",rows.get(0).getAsJsonObject().get("status").getAsString());
         assertEquals(2,rows.get(0).getAsJsonObject().getAsJsonArray("criteria").get(0).getAsJsonObject().get("current").getAsInt());
         assertEquals("locked",rows.get(1).getAsJsonObject().get("status").getAsString());
         rows=ChallengeMenuProjection.project(path,track.complete("t:a"),List.of(lane)).get(0).getAsJsonObject().getAsJsonArray("entries");
         assertEquals("complete",rows.get(0).getAsJsonObject().get("status").getAsString());
         assertEquals(5,rows.get(0).getAsJsonObject().getAsJsonArray("criteria").get(0).getAsJsonObject().get("current").getAsInt());
+        assertFalse(rows.get(1).getAsJsonObject().get("started").getAsBoolean());
         assertEquals("active",rows.get(1).getAsJsonObject().get("status").getAsString());
         assertTrue(ChallengeMenuProjection.project(path,Track.empty(),List.of(lane)).isEmpty());
     }

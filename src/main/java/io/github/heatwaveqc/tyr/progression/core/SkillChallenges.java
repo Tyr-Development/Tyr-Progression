@@ -59,6 +59,27 @@ public final class SkillChallenges {
         return null;
     }
 
+    /** Count a paid installment, never the completed prerequisite of another skill. */
+    public boolean started(List<String> ranks, Milestone next) {
+        for (String id : ranks) {
+            if (done.contains(id)) return true;
+            var deed = deeds.get(id);
+            if (deed == null) continue;
+            for (int i = 0; i < deed.criteria().size(); i++)
+                if (state.criterionCount(ProgressionMath.counterKey(id, i)) > 0) return true;
+        }
+        // next() already followed any unbound installments. A bound parent unlocks
+        // this skill but represents work on its own node.
+        if (next != null && isOffering(next.criteria().getFirst().event())) {
+            for (String parent : next.after()) {
+                var part = deeds.get(parent);
+                if (part != null && !bound.contains(parent) && done.contains(parent)
+                        && isOffering(part.criteria().getFirst().event())) return true;
+            }
+        }
+        return false;
+    }
+
     public boolean payable(Milestone deed) {
         return state.joined() && deed != null && isOffering(deed.criteria().getFirst().event())
                 && !done.contains(deed.id()) && done.containsAll(deed.after());

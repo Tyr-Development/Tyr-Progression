@@ -91,6 +91,9 @@ public final class PowerConsolidation {
         player.totalExperience=Math.max(0,player.totalExperience-cost);
         return true;
     }
+    public static boolean started(Track state) {
+        return state.criterionCount(KILLS) > 0 || state.criterionCount(BOSSES) > 0;
+    }
     public static String objective(ServerPlayer player,Track state){
         int rank=state.skillRank(POWER);
         var ladder=schedule();

@@ -33,6 +33,7 @@ public final class PracticeRanks {
             boolean item = artifacts && plan.has("artifact");
             if (item) {
                 skill.addProperty("lane", "Artifacts & Relics");
+                skill.addProperty("page", "relics");
                 if (plan.has("artifact_effects")) {
                     skill.getAsJsonArray("effects").addAll(plan.getAsJsonArray("artifact_effects").deepCopy());
                     skill.add("description", plan.get("artifact_description"));

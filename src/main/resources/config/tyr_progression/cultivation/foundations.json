@@ -1,7 +1,7 @@
 {
   "disciplines": [
     {
-      "mod": "forbidden_arcanus",
+      "mod": "forbidden_arcanus", "page": "",
       "name": "Foundation Cultivation",
       "independent": true,
       "skills": [
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "mod": "rootsclassic",
+      "mod": "rootsclassic", "page": "",
       "name": "Foundation Cultivation",
       "independent": true,
       "skills": [
