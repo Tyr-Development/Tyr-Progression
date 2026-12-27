@@ -1,6 +1,18 @@
 {
   "disciplines": [
     {
+      "mod":"rootsclassic", "version":"1.21.1-1.5.10", "name":"Roots Classic",
+      "skills":[
+        {
+          "id":"roots_focus", "title":"Inner Crystal Staff",
+          "description":"Imbue a Crystal Staff at the altar before offering it to Terra Reservoir. Cast with an empty main hand and stay ready for 13 ticks. Sneak and cast to cycle filled slots. Offer another imbued staff here to replace all spells.",
+          "share_challenge":"terra_reservoir_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/roots_focus"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        }
+      ]
+    },
+    {
       "mod": "irons_spellbooks", "version": "1.21.1-3.16.4", "name": "Iron’s Spells",
       "skills": [
         {

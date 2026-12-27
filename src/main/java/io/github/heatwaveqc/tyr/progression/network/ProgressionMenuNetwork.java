@@ -16,6 +16,7 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
+import io.github.heatwaveqc.tyr.progression.runtime.RootsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.Divination;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.state.Track;
@@ -327,6 +328,11 @@ public final class ProgressionMenuNetwork {
                 if (replacing) item.addProperty("offer", HexPhial.REPLACE);
             }
             if(owned>0&&eligible&&state.joined()){
+                if (RootsFocus.matches(pathId,skill.id())) {
+                    boolean replace = RootsFocus.canReplace(player);
+                    item.addProperty("objective",RootsFocus.status(player) + (replace ? " Offer this staff to replace all four slots." : ""));
+                    if (replace) item.addProperty("offer",RootsFocus.REPLACE);
+                }
                 String rod=Divination.rod(skill);
                 if(!rod.isEmpty()){
                     boolean replace=Divination.canReplace(player,rod);

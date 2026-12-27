@@ -54,3 +54,9 @@ Theurgy 1.79.0 and Occultism 1.227.0 use the existing exclusive sense, twelve-bl
 - Select a general rod technique, empty both hands and sneak-use the block to attune. A Theurgy rod checks the live incorrect-tool, allowed and disallowed block tags, then uses the native variant mapping. The four tiers stay independently selectable because their tags can diverge on reload. Occultism resolves its native Otherworld mappings with the actual server ore setting and no creative bypass.
 - Offer the actual linked sulfur or amethyst rod. An unbound stack cannot complete that offering. A different linked sulfur rod of the same grade may be offered later to replace the saved link. The native recipe determines the block or tag, including custom sulfur source mappings.
 - For gameplay verification, compare each native rod and its matching sense with a stone, a log, a permitted and a denied ore and a material above tier. Check custom tag changes, rebinding, no scan through claim protection, a chunk boundary, relog and provider removal.
+
+### Inner Crystal Staff
+
+Roots Classic 1.21.1-1.5.10 shares Terra Reservoir’s first offering. Imbue the staff at the real altar before offering it to retain its four slots. Existing graduates and owners of blank staffs can offer an imbued staff on Inner Crystal Staff. A replacement consumes the new staff and replaces all slots, including their native potency, efficiency and size.
+
+Select the focus, empty your main hand and tap Cast Intrinsic Focus. Sneak and tap to cycle populated slots. A normal tap runs thirteen native use ticks and one release. Equipping a weapon, changing dimension, suspending the focus or opening a container interrupts the channel. Verify held effects and insufficient Terra separately. Only the existing measured Terra debit plus completed native effect can earn a release receipt.

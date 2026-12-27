@@ -198,6 +198,18 @@ class UnlimitedCultivationTest {
         assertTrue(bare.skill(ROOT+"psi_recovery").effects().stream().noneMatch(e->e.attribute().startsWith("psitweaks:")));
     }
 
+    @Test void rootsFocusSharesTheFirstStaffAndRequiresThePinnedProvider() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var skill=java.util.stream.StreamSupport.stream(raw.getAsJsonArray("skills").spliterator(),false)
+            .map(row->row.getAsJsonObject()).filter(row->row.get("id").getAsString().equals(ROOT+"roots_focus"))
+            .findFirst().orElseThrow();
+        assertEquals(ROOT+"terra_reservoir_1",skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+        assertEquals("tyr_progression:intrinsic_focus",skill.getAsJsonObject("activation").get("exclusive_group").getAsString());
+        var unsupported=assembled(id -> id.equals("rootsclassic") ? "1.21.1-1.5.9" : installed(id));
+        for (var row:unsupported.getAsJsonArray("skills"))
+            assertNotEquals(ROOT+"roots_focus",row.getAsJsonObject().get("id").getAsString());
+    }
+
     @Test void psiFocusSharesTheCadAndGatesBothSetsOnTheirFourthPiece() throws Exception {
         var raw=assembled(UnlimitedCultivationTest::installed);
         var skills=new HashMap<String,JsonObject>();

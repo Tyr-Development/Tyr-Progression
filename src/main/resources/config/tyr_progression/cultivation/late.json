@@ -433,7 +433,7 @@
         {
           "id": "terra_reservoir",
           "title": "Terra Reservoir",
-          "description": "Offer a Crystal Staff to expand the Terra you can hold while unarmored.",
+          "description": "Offer a Crystal Staff to expand the Terra you can hold while unarmored. Imbue it first to keep its spells in your Inner Crystal Staff.",
           "offers": [{"target": "rootsclassic:crystal_staff"}],
           "inherit": "boundless_reservoir"
         },

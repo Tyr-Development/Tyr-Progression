@@ -41,6 +41,9 @@ public final class ProgressionAttachments {
         ATTACHMENTS.register("inner_psi", () -> AttachmentType.builder(() -> java.util.Map.<String,ItemStack>of())
             .serialize(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
                 ItemStack.CODEC)).copyOnDeath().build());
+    public static final Supplier<AttachmentType<ItemStack>> INNER_STAFF =
+        ATTACHMENTS.register("inner_staff", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
+            .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<ItemStack>> INNER_SPELLBOOK =
         ATTACHMENTS.register("inner_spellbook", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
             .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());

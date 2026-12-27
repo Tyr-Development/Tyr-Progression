@@ -14,6 +14,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
 import io.github.heatwaveqc.tyr.progression.runtime.ArsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
+import io.github.heatwaveqc.tyr.progression.runtime.RootsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.Divination;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.Discoveries;
@@ -237,6 +238,14 @@ public final class ProgressionApi {
             player.getInventory().setChanged();
             return true;
         }
+        if (RootsFocus.REPLACE.equals(deedId)) {
+            if (!state.joined() || state.skillRank(skillId) < 1 || !RootsFocus.matches(pathId,skillId)
+                    || !RootsFocus.canReplace(player)) return false;
+            RootsFocus.remember(player,deedId,player.getMainHandItem());
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
         String rod=Divination.rod(skill);
         if(Divination.REPLACE.equals(deedId)){
             if(!state.joined()||state.skillRank(skillId)<1||!Divination.canReplace(player,rod)
@@ -302,6 +311,7 @@ public final class ProgressionApi {
             if (!Divination.capture(player,rod))return false;
             if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
             ArsFocus.remember(player, deedId, hand);
+            RootsFocus.remember(player, deedId, hand);
             hand.shrink(count);
         }
         player.setData(ProgressionAttachments.LEDGER.get(), next);
