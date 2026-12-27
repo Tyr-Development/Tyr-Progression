@@ -48,7 +48,7 @@ The [integration index](https://github.com/Tyr-Development/Too-Much-Magic-Modpac
 | Primal Magick 6.0.7 · 165a849fe2 | Use a two-source package with a real wand and Inner Primal Wand. After native wand modifiers, reduce each positive cost separately. Underfund just one source. Check no cast, no partial approval and no change to the stored package. Compare refill and ritual controls. |
 | Malum 1.8.2 · dd9ccc1dea and Lodestone 1.8.2 · 6917080339 | Compare the windup and release fraction of Hex Staff, Erosion Scepter and Unwinding Chaos. Check each projectile's native damage with and without equipment. Charges, durability, instant casts and the geas penalty stay native. |
 | Eidolon Repraised 0.5.0.8 · 12a816c11a | Compare Frost, Heal, Fire Touch, Light and Water. Test insufficient patron mana and the final delay after the last sign. Keep the sign cadence, prayer, conversion and command costs unchanged. Check healing on a second player. |
-| Scriptor 2.0.14-1.21.1 · 32fece570d | Test Heal and Harm on a living player and on undead. Keep inversion and native descriptors. No item damage or repair increase. Do not infer a caster from the recipient. |
+| Scriptor 2.0.14-1.21.1 · 32fece570d | Test spoken, book and artifact Heal and Harm on a living player and on undead. Compare a lectern as a control. Keep inversion and native descriptors. No item damage or repair increase. Do not infer a caster from the recipient. |
 
 Only the owner receives the extra prediction values. Both sides require the same Progression build with snapshot protocol 8. Test removing the provider, a stale prediction, armor changes and respec. A disabled MXP source must not switch off the corresponding skill.
 

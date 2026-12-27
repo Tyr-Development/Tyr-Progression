@@ -38,9 +38,18 @@ public final class ChantMagic {
         return player instanceof ServerPlayer p && Versions.EIDOLON
             ? (float)MagicSkillRuntime.potency(p,"eidolon_repraised:heal",amount,4) : amount;
     }
+    // SpellbookHelper and Artifact pass a SpellbookTargetable, whose
+    // ItemTargetable superclass passes the actual player to EntityTargetable.
+    static boolean playerCarrier(String name){
+        return switch(name){
+            case "com.ssblur.scriptor.helpers.targetable.EntityTargetable",
+                "com.ssblur.scriptor.helpers.targetable.ItemTargetable",
+                "com.ssblur.scriptor.helpers.targetable.SpellbookTargetable" -> true;
+            default -> false;
+        };
+    }
     public static float written(Object caster,float amount){
-        if(!Versions.SCRIPTOR || caster==null || !caster.getClass().getName().equals(
-                "com.ssblur.scriptor.helpers.targetable.EntityTargetable"))return amount;
+        if(!Versions.SCRIPTOR || caster==null || !playerCarrier(caster.getClass().getName()))return amount;
         return MxpReflect.call(caster,"getTargetEntity") instanceof ServerPlayer p
             ? (float)MagicSkillRuntime.potency(p,"scriptor:personal_spell",amount,4) : amount;
     }

@@ -12,6 +12,14 @@ class PersonalToolTest {
         assertFalse(MahouDirectActions.codeItem("mahoutsukai:mystic_staff"));
         assertFalse(MahouDirectActions.codeItem("other:mystic_code"));
     }
+    @Test void scriptorChecksCasterForVerbalBookAndArtifactActions(){
+        String prefix="com.ssblur.scriptor.helpers.targetable.";
+        assertTrue(ChantMagic.playerCarrier(prefix+"EntityTargetable"));
+        assertTrue(ChantMagic.playerCarrier(prefix+"ItemTargetable"));
+        assertTrue(ChantMagic.playerCarrier(prefix+"SpellbookTargetable"));
+        assertFalse(ChantMagic.playerCarrier(prefix+"LecternTargetable"));
+        assertFalse(ChantMagic.playerCarrier(prefix+"InventoryTargetable"));
+    }
     @Test void noPatronDiscountOnPrayerConversionOrCommands(){
         String prefix="alexthw.eidolon_repraised.common.spell.";
         assertTrue(ChantMagic.personal(prefix+"HealSpell"));
