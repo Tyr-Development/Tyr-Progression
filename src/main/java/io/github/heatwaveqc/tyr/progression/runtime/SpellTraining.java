@@ -27,7 +27,7 @@ public final class SpellTraining {
     private static final Map<Object,UUID> PSI=new WeakHashMap<>();
     private record Blast(ServerPlayer player, Entity focal) {}
     private static final InvocationScope<Blast> EXPLOSION=new InvocationScope<>();
-    private static final NativeAttackScope SPELL_LOOT=new NativeAttackScope<>();
+    private static final NativeAttackScope SPELL_LOOT=new NativeAttackScope();
     private static final NativeAttackScope DAMAGE=new NativeAttackScope();
 
     // AbstractCaster supplies the real hand. SpellContext clones both tag and caster tool.
