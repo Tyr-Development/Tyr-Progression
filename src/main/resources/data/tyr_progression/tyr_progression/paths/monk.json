@@ -617,8 +617,43 @@
       "criteria": [
         {
           "event": "external",
-          "target": "tyr_progression:malum_spirit_collection",
-          "count": 1
+          "target": "tyr_progression:combat_spirit/aerial",
+          "count": 5
+        },
+        {
+          "event": "external",
+          "target": "tyr_progression:combat_spirit/aqueous",
+          "count": 5
+        },
+        {
+          "event": "external",
+          "target": "tyr_progression:combat_spirit/arcane",
+          "count": 5
+        },
+        {
+          "event": "external",
+          "target": "tyr_progression:combat_spirit/earthen",
+          "count": 5
+        },
+        {
+          "event": "external",
+          "target": "tyr_progression:combat_spirit/eldritch",
+          "count": 5
+        },
+        {
+          "event": "external",
+          "target": "tyr_progression:combat_spirit/infernal",
+          "count": 5
+        },
+        {
+          "event": "external",
+          "target": "tyr_progression:combat_spirit/sacred",
+          "count": 5
+        },
+        {
+          "event": "external",
+          "target": "tyr_progression:combat_spirit/wicked",
+          "count": 5
         }
       ],
       "xp": 0,
@@ -1422,7 +1457,7 @@
       "id": "tyr_progression:classic/reaping_palm",
       "title": "Reaping Palm",
       "lane": "Martial Arts",
-      "description": "Gain one Looting level per rank on barehanded kills. Each creature’s loot table decides which drops benefit.",
+      "description": "Gain one Looting level per rank on direct fist kills and verified personal spell kills while unarmed. Each creature’s loot table decides which drops benefit.",
       "max_rank": 3,
       "base_cost": 0,
       "mastery_rank": true,
@@ -1438,6 +1473,7 @@
           "damage_tag": "minecraft:player_attack",
           "params": {
             "direct_melee": true,
+            "unarmed_spell": true,
             "max_total": 3
           }
         }
@@ -2437,7 +2473,7 @@
       "title": "Greater Reaping Palm",
       "lane": "Martial Arts",
       "phase": "unlimited",
-      "description": "Add one Looting level per rank to Reaping Palm, up to Looting X on eligible barehanded kills.",
+      "description": "Add one Looting level per rank to Reaping Palm, up to Looting X on eligible fist and unarmed personal spell kills.",
       "max_rank": 7,
       "base_cost": 1,
       "step_cost": 0,
@@ -2453,6 +2489,7 @@
           "damage_tag": "minecraft:player_attack",
           "params": {
             "direct_melee": true,
+            "unarmed_spell": true,
             "max_total": 10
           }
         }
@@ -4822,7 +4859,7 @@
       "id": "tyr_progression:classic/soul_shattering_palm",
       "title": "Soul-Shattering Palm",
       "lane": "Magical Cultivation",
-      "description": "Collect five of each of the nine Malum spirits. Genuine empty-hand lethal strikes then harvest native spirits.",
+      "description": "Collect five of each ordinary Malum spirit from combat. Spend or store them as you go. Once trained, empty-hand lethal strikes harvest native spirits.",
       "max_rank": 1,
       "base_cost": 0,
       "auto_achievements": [

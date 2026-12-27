@@ -5,6 +5,9 @@ import io.github.heatwaveqc.tyr.progression.core.RankFeedback;
 import io.github.heatwaveqc.tyr.progression.data.ChannelConfig;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
+import io.github.heatwaveqc.tyr.progression.core.Signal;
+import io.github.heatwaveqc.tyr.progression.core.SkillChallenges;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -36,6 +39,36 @@ class RankFeedbackTest {
             RankFeedback.changed(PATH,earned,earned.withCounter(second,1),INDEX));
         assertTrue(RankFeedback.changed(PATH,earned,earned,INDEX).isEmpty());
         assertTrue(RankFeedback.changed(PATH,Track.empty(),earned,INDEX).isEmpty());
+    }
+
+    @Test void namedCombatChecklistCapsEachKindAndOnlyCelebratesAnEarnedRank(){
+        var types=List.of("aerial","aqueous","arcane","earthen","eldritch","infernal","sacred","wicked");
+        var criteria=types.stream().map(name->new Definition.Criterion("external",
+            "tyr_progression:combat_spirit/"+name,5)).toList();
+        var deed=new Definition.Milestone("test:one",criteria,List.of(),0,0);
+        var path=new Definition.Path(PATH.id(),"",List.of(0L),0,List.of(),List.of(deed),List.of());
+        var state=START;
+        for(var c:criteria)
+            state=ProgressionMath.collectMilestoneCriteria(path,state,
+                new Signal("external",c.selector(),Set.of(),null,c==criteria.getLast()?4:12));
+        var feedback=RankFeedback.changed(path,START,state,INDEX).getFirst();
+        assertEquals(39,feedback.current());
+        assertEquals(40,feedback.required());
+        assertFalse(feedback.complete());
+        var tooltip=new SkillChallenges(path,state,Set.of(),List.of()).describe(deed);
+        for(var type:types)assertTrue(tooltip.contains(type+(type.equals("wicked")?" 4/5":" 5/5")),tooltip);
+        assertFalse(tooltip.contains("umbral"));
+        for(String unrelated:List.of("tyr_progression:combat_spirit/umbral","tyr_progression:malum_spirit_collection"))
+            assertEquals(state,ProgressionMath.collectMilestoneCriteria(path,state,Signal.external(unrelated)));
+        var last=Signal.external(criteria.getLast().selector());
+        var full=ProgressionMath.collectMilestoneCriteria(path,state,last);
+        assertTrue(RankFeedback.changed(path,state,full,INDEX).isEmpty());
+        var earned=full.complete(deed.id()).withSkill("test:power",1,0);
+        assertEquals(List.of(new RankFeedback.Advance(PATH.id(),"test:power",1,40,40)),
+            RankFeedback.changed(path,state,earned,INDEX));
+        var legacy=START.complete(deed.id()).withSkill("test:power",1,0);
+        assertEquals(legacy,ProgressionMath.collectMilestoneCriteria(path,legacy,last));
+        assertEquals(START.xp(),earned.xp());
     }
 
     @Test void binaryOnlyShowsActualCompletion(){

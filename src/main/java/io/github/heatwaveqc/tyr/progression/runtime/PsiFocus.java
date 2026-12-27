@@ -166,7 +166,7 @@ public final class PsiFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
             return false;
         }
         Consumer<Object> context=spell -> {
-            try { castFrom.set(spell,InteractionHand.MAIN_HAND); }
+            try { castFrom.set(spell,InteractionHand.MAIN_HAND); SpellTraining.psiCast(p,spell); }
             catch (IllegalAccessException unavailable) { throw new IllegalStateException(unavailable); }
         };
         // Same overload and defaults as ItemCAD.use. SpellCache validates research, then

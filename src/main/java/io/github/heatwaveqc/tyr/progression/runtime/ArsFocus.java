@@ -91,7 +91,7 @@ public final class ArsFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
         // Native server use updates the player's real mana-tier and glyph bonuses.
         // The cast then follows PacketCastSpell's native resolver, with the real empty hand.
         item.use(player.level(),player,InteractionHand.MAIN_HAND);
-        return call(caster,"castSpell",player.level(),player,InteractionHand.MAIN_HAND,
-                Component.translatable("ars_nouveau.invalid_spell"),spell) != null;
+        return SpellTraining.intrinsicBook(player,()->call(caster,"castSpell",player.level(),player,InteractionHand.MAIN_HAND,
+                Component.translatable("ars_nouveau.invalid_spell"),spell) != null);
     }
 }
