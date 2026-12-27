@@ -31,3 +31,19 @@ The TMM integration pins at `0abdb302748e7910e20c78a0329fac29e263d965` were chec
 Progression preserves actual indexed identities, gives the first available book priority over other Curio implements when the primary is missing and refreshes native client selection after local stack, active state, capacity or full inventory sync. No stack write, slot grant or new cast path is involved. Changes to Corail's restore ordering belong with the shared compatibility owner.
 
 For gameplay acceptance, use a disposable player with one, two and three legal slots. Compare normal equip, empty primary, inactive secondaries, a lone last book, duplicate spells at different tiers, other casting implements and multiple distinct books. Die and recover with Keep Inventory disabled, then repeat with it enabled. Record active slot counts, indexed stacks, selected spell, tier, exact highlighted book, mana debit and cooldown. Repeat after respec, relog, dimension travel and with another player nearby. Check that removing the only book invalidates its selection and does not move, duplicate or delete any stack.
+
+## Forge rites
+
+Each of the three new paths has 100 purchasable ranks. The innate body and deed rewards spend none. Start after Newbie graduation.
+
+| Path | Enrollment | First comparison |
+|---|---|---|
+| Dwarf | Stand directly on bedrock within the bottom five layers, hold a golden apple and run `/forgepath dwarf`. | Try the same rite mounted and one layer too high. Compare stone movement, ore extraction with and without Silk Touch, and incoming damage with depth. |
+| Golem | Remove armor. Hold a carved pumpkin in the main hand and four iron blocks in the offhand. Run `/forgepath golem`. | Try a missing block and occupied armor slot first. An accepted rite consumes the five items. |
+| Smith | Personally craft an anvil, four iron armor pieces, iron sword, pickaxe, axe, hoe and shovel. Run `/forgepath smith` to see missing work or enroll. | Compare a new craft, shift-clicking with full inventory, a failed take, repair, transfer to another player, and an ordinary crafter. |
+
+For Golem, hold a valid armor piece and run `/forgepath install`. Run `/forgepath remove chest` to remove chest plating. Each operation takes 200 server ticks. Take damage before completion and verify cancellation leaves one unchanged item in its original location. Check Binding, changes to held items and a second fitting. Confirm installed plating survives death with keep inventory off, cannot simultaneously enter a grave, and returns once on voluntary departure. Use `/forgepath repair` with an iron ingot. Test a Mending chest piece, another damaged item and an orb of known value. Gear receives Mending first. Only the remaining XP pays for missing health. Repeat at full health.
+
+## Ideaspace
+
+Use a native PsiTweaks Ideaspace program with two owners. Store 256, 512, 1,024 and 2,048 distinct types, checking effective limits of 512, 1,024, 2,048 and 4,096 respectively. The four free Core deeds use committed changes. A screen read, a simulated insertion or more items of the same type must give no extra rank. Test an offline owner's connector at different ranks before and after restart. Check owners never share a limit, a higher configured limit is preserved, and losing entitlement limits new insertions without deleting stored items or blocking withdrawal. Bulk counts, fluids, energy and the native Psi unlock remain independent.
