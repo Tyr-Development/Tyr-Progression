@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 public abstract class HexPaymentPriceMixin {
     @WrapOperation(method="extractMedia",at=@At(value="INVOKE",target="Lat/petrak/hexcasting/api/casting/eval/CastingEnvironment;extractMediaEnvironment(J)J"),require=0,remap=false)
     private long tmm$price(@Coerce Object env,long cost,Operation<Long> original){
-        NativePaidSources.Hex.price(env,cost);
-        return original.call(env,cost);
+        return original.call(env,NativePaidSources.Hex.price(env,cost));
     }
 }

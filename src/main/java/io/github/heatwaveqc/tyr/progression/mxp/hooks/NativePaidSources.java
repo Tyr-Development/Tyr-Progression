@@ -30,7 +30,7 @@ public final class NativePaidSources {
         }
         public static long cast(Object env,long cost,java.util.function.LongSupplier run){
             Object caster=MxpReflect.call(env,"getCaster");
-            if(!(caster instanceof ServerPlayer p)||!eligible(p)||cost<=0||MxpSourceConfig.HEX_MEDIA_POOL.get()<=0||
+            if(!(caster instanceof ServerPlayer p)||!eligible(p)||cost<=0||
                 !isPersonal(env))return run.getAsLong();
             Scope outer=CURRENT.get();
             if(outer!=null){outer.valid=false;return run.getAsLong();}
@@ -49,9 +49,36 @@ public final class NativePaidSources {
             return name.equals("at.petrak.hexcasting.api.casting.eval.env.StaffCastEnv")
                 ||name.equals("at.petrak.hexcasting.api.casting.eval.env.PackagedItemCastEnv");
         }
-        public static void price(Object env,long price){
+        public static long price(Object env,long price){
             Scope s=CURRENT.get();
-            if(s!=null&&s.environment==env)s.price=price;
+            if(s==null||s.environment!=env||!s.valid||price<=0)return price;
+            s.price=price;
+            if(net.neoforged.fml.ModList.get().getModContainerById("hexcasting")
+                    .filter(m->"0.11.1-19+neoforge.1.21.1".equals(m.getModInfo().getVersion().toString())).isEmpty())return price;
+            long reduced=io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.reduce(
+                price,MagicCostPolicy.rate(s.player,"hexcasting:media"),.95);
+            if(reduced<price && funded(s,reduced))s.price=reduced;
+            return s.price;
+        }
+        // Quote only actual Media. A short inventory must enter native health overcasting at full price.
+        private static boolean funded(Scope s,long required){
+            if(s.environment.getClass().getName().endsWith(".PackagedItemCastEnv")){
+                if(required>Integer.MAX_VALUE || !(MxpReflect.call(s.environment,"getCastingHand")
+                        instanceof net.minecraft.world.InteractionHand hand))return false;
+                Object api=MxpReflect.staticCall("at.petrak.hexcasting.api.HexAPI","instance");
+                if(api==null)return false;
+                Object holder=MxpReflect.call(api,"findMediaHolder",s.player.getItemInHand(hand));
+                return holder!=null && MxpReflect.call(holder,"withdrawMedia",required,true) instanceof Long paid && paid>=required;
+            }
+            String helper="at.petrak.hexcasting.api.utils.MediaHelper";
+            Object raw=MxpReflect.staticCall(helper,"scanPlayerForMediaStuff",s.player);
+            if(!(raw instanceof java.util.List<?> list))return false;
+            for(var holder:io.github.heatwaveqc.tyr.progression.runtime.HexPhial.withReserve(s.environment,list)){
+                if(!(MxpReflect.staticCall(helper,"extractMedia",holder,required,false,true) instanceof Long paid))return false;
+                if(paid>=required)return true;
+                if(paid>0)required-=paid;
+            }
+            return false;
         }
         public static double before(Object holder){
             Scope s=CURRENT.get();if(s==null)return Double.NaN;

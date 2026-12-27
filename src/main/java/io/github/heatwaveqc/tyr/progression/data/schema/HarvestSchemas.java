@@ -14,8 +14,8 @@ final class HarvestSchemas {
     static void register(SpecializedSchemas.Builder catalog){
         catalog.add(false,false,fx->{
             if(!fx.emptyHand() || !fx.unarmored() || !fx.weapon().isEmpty() || fx.amountPerRank()!=1)
-                throw new IllegalArgumentException("Fracture Soul requires one native level per unarmored fist rank");
-        },"fracture_soul");
+                throw new IllegalArgumentException("Soul harvest requires one native level per unarmored fist rank");
+        },"fracture_soul","soul_looting","iesnium_butcher");
         catalog.add(true,false,CapabilityContext.FORM_MINING,fx->{
             bounded(fx.amountPerRank(),0,1000);
             if(!fx.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||!fx.attribute().isEmpty()||!fx.damageTag().isEmpty()||fx.params().containsKey("trial_milestone"))

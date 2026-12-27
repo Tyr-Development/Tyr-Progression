@@ -6,6 +6,8 @@
   "refmap": "tyr_progression_mxp.refmap.json",
   "mixins": [
     "ArsRecoveryMixin",
+    "EvilBloodExtractorMixin",
+    "VengeanceSpiritMixin",
     "ArsRitualPracticeMixin",
     "IronRecoveryMixin",
     "MxpArsResolverMixin",
@@ -315,6 +317,7 @@
   },
   "client": [
     "HexStaffGridMixin",
+    "SpectralSightMixin",
     "CurioSpellbookSyncMixin",
     "IronSpellbookTooltipMixin"
   ]

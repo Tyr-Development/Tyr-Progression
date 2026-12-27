@@ -48,9 +48,26 @@ class UnlimitedCultivationTest {
             case "psitweaks" -> "1.21.1-0.10.10-hotfix";
             case "hexcasting" -> "0.11.1-19+neoforge.1.21.1";
             case "occultism" -> "1.227.0";
+            case "malum" -> "1.8.2";
+            case "evilcraft" -> "1.2.103";
             case "mahoutsukai" -> "1.21.1-v1.36.31";
             default -> "1";
         };
+    }
+
+    @Test void soulLootingIsThreeIndependentBookLevelsAndDirectUnarmoredFists() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var skill=path.skill(ROOT+"soul_looting");
+        assertEquals(3,skill.maxRank());
+        var fx=skill.effects().getFirst();
+        assertTrue(fx.emptyHand()&&fx.unarmored());
+        assertEquals("soul_looting",fx.type());
+        for(int i=1;i<=3;i++){
+            String id=skill.id()+"_"+i;
+            var deed=path.milestones().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+            assertEquals(new io.github.heatwaveqc.tyr.progression.model.Definition.Criterion(
+                "offer_book","forbidden_arcanus:soul_looting",i),deed.criteria().getFirst());
+        }
     }
 
     @Test void allTenRodsUseTheSharedGuardedSenseAndNativeAcquisition() throws Exception {
@@ -159,7 +176,7 @@ class UnlimitedCultivationTest {
     @Test void assembledDiscountsUseThePersonalQuoteOnceAndPreserveRankUnits() throws Exception {
         var full=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
         var classic=full.skill("tyr_progression:classic/inner_thrift");
-        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra")){
+        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media")){
             var grants=classic.effects().stream().filter(e->e.selector().equals(target)).toList();
             assertEquals(1,grants.size(),target);
             var effect=grants.getFirst();

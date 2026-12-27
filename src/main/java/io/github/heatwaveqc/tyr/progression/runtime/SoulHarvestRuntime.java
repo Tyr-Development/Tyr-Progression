@@ -40,6 +40,26 @@ public final class SoulHarvestRuntime {
         return v!=p&&!(v instanceof Player)&&v.level()==p.level()&&!p.isAlliedTo(v)&&
             !(v instanceof OwnableEntity owned&&owned.getOwnerUUID()!=null);
     }
+    public static boolean knife(LivingEntity victim,DamageSource source){
+        if(!(source.getEntity() instanceof ServerPlayer p)||!Selectors.directFist(p,source)
+                ||!actor(p)||!victim(p,victim)||!supported("occultism","1.227.0"))return false;
+        var weapon=source.getWeaponItem();
+        return (weapon==null||weapon.isEmpty())&&ActiveEffects.has(p,"iesnium_butcher");
+    }
+
+    public static ItemStack lostSoulWeapon(ItemStack original,LivingEntity victim,DamageSource source){
+        if(original!=null&&!original.isEmpty()||!(source.getEntity() instanceof ServerPlayer p)
+                ||!actor(p)||!victim(p,victim)||!Selectors.directFist(p,source)||!supported("forbidden_arcanus","2.6.1"))return original;
+        int level=ActiveEffects.type(p,"soul_looting").stream().mapToInt(EffectRuntime.Active::rank).max().orElse(0);
+        if(level<1)return original;
+        var holder=p.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+            .getHolder(ResourceLocation.parse("forbidden_arcanus:soul_looting"));
+        if(holder.isEmpty())return original;
+        var context=new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+        context.enchant(holder.get(),Math.min(3,level));
+        return context;
+    }
+
     public static boolean allowed(String type,LivingEntity victim,DamageSource source){
         // Existing native hooks each reach their admission predicate exactly once.
         // They independently roll only if the original native predicate failed.

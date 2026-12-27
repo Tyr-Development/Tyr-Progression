@@ -1886,7 +1886,8 @@
           "target": "witchery:player_blood",
           "rank_values": [0.2,0.4,0.6,0.8,1],
           "unarmored": true
-        }
+        },
+        {"type": "attribute","attribute": "malum:charge_capacity","operation": "add_multiplied_base","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
       ],
       "phase": "classic"
     },
@@ -1946,7 +1947,8 @@
           "target": "witchery:player_blood",
           "rank_values": [0.2,0.4,0.6,0.8,1],
           "unarmored": true
-        }
+        },
+        {"type": "attribute","attribute": "malum:charge_recovery_rate","operation": "add_value","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
       ],
       "phase": "classic"
     },
@@ -1984,7 +1986,8 @@
         {"type": "magic_cost_discount","target": "ars_nouveau:spell","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "irons_spellbooks:spell","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "psi:cad_cast","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
-        {"type": "magic_cost_discount","target": "botania:tool","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]}
+        {"type": "magic_cost_discount","target": "botania:tool","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "hexcasting:media","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]}
       ],
       "phase": "classic"
     },
@@ -2032,7 +2035,8 @@
           "unarmored": true,
           "rank_values": [0.2,0.4,0.6,0.8,1]
         },
-        {"type": "attribute","attribute": "psitweaks:spell_damage_factor","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1],"unarmored": true}
+        {"type": "attribute","attribute": "psitweaks:spell_damage_factor","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1],"unarmored": true},
+        {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
       ],
       "phase": "classic"
     },
@@ -3666,7 +3670,8 @@
           "target": "rootsclassic:terra",
           "unarmored": true,
           "per_rank": 0.025
-        }
+        },
+        {"type": "attribute","attribute": "malum:charge_capacity","operation": "add_multiplied_base","unarmored": true,"per_rank": 0.025}
       ],
       "rank_invested_requirements": [125,125,125,125,175,175,175,175,225,225,225,225,300,300,300,300,375,375,375,450,450,450,550,550,550,550,625,625,625,700,700,700,800,800,800,875,875,875,950,950],
       "rank_purchase_when": [
@@ -3763,7 +3768,8 @@
           "target": "rootsclassic:terra",
           "unarmored": true,
           "per_rank": 0.025
-        }
+        },
+        {"type": "attribute","attribute": "malum:charge_recovery_rate","operation": "add_value","unarmored": true,"per_rank": 0.025}
       ],
       "rank_invested_requirements": [125,125,125,125,175,175,175,175,225,225,225,225,300,300,300,300,375,375,375,450,450,450,550,550,550,550,625,625,625,700,700,700,800,800,800,875,875,875,950,950],
       "rank_purchase_when": [
@@ -3844,7 +3850,8 @@
         {"type": "magic_cost_discount","target": "ars_nouveau:spell","unarmored": true,"per_rank": 0.03},
         {"type": "magic_cost_discount","target": "irons_spellbooks:spell","unarmored": true,"per_rank": 0.03},
         {"type": "magic_cost_discount","target": "psi:cad_cast","unarmored": true,"per_rank": 0.03},
-        {"type": "magic_cost_discount","target": "botania:tool","unarmored": true,"per_rank": 0.03}
+        {"type": "magic_cost_discount","target": "botania:tool","unarmored": true,"per_rank": 0.03},
+        {"type": "magic_cost_discount","target": "hexcasting:media","unarmored": true,"per_rank": 0.03}
       ],
       "rank_invested_requirements": [125,125,175,175,225,225,300,300,375,375,450,550,550,625,625,700,800,800,875,950],
       "rank_purchase_when": [
@@ -3909,7 +3916,8 @@
           "unarmored": true,
           "per_rank": 0.05
         },
-        {"type": "attribute","attribute": "psitweaks:spell_damage_factor","operation": "add_value","unarmored": true,"per_rank": 0.05}
+        {"type": "attribute","attribute": "psitweaks:spell_damage_factor","operation": "add_value","unarmored": true,"per_rank": 0.05},
+        {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","unarmored": true,"per_rank": 0.05}
       ],
       "rank_invested_requirements": [125,125,125,125,175,175,175,175,225,225,225,225,300,300,300,300,375,375,375,450,450,450,550,550,550,550,625,625,625,700,700,700,800,800,800,875,875,875,950,950],
       "rank_purchase_when": [

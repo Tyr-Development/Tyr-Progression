@@ -335,6 +335,7 @@ public final class ProgressionEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (player.tickCount % 10 == 0) { SkillActivation.reconcile(player); AttributeRuntime.reconcile(player); }
             Enrollment.tick(player);
+            EvilCraftPowers.tick(player);
             MasteryCompletionRuntime.tick(player);
             ObservedTrials.tick(player);
             if (player.tickCount % 20 == 0) HunterMutations.tick(player);

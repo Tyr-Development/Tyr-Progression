@@ -86,6 +86,20 @@
           "inherit": "eternal_wellspring"
         },
         {
+          "id": "soul_looting",
+          "title": "Soul Looting",
+          "description": "Offer Soul Looting books in order. Toggle the native lost soul chance on direct fist kills while unarmored. Eligible creatures and soul types follow Forbidden & Arcanus.",
+          "activation": {"mode": "toggle"},
+          "offers": [
+            {"target":"forbidden_arcanus:soul_looting","event":"offer_book","count":1},
+            {"target":"forbidden_arcanus:soul_looting","event":"offer_book","count":2},
+            {"target":"forbidden_arcanus:soul_looting","event":"offer_book","count":3}
+          ],
+          "effects": [
+            {"type":"soul_looting","per_rank":1,"empty_hand":true,"unarmored":true}
+          ]
+        },
+        {
           "id": "spectral_eye",
           "title": "Spectral Eye",
           "description": "Offer a Spectral Eye Amulet. Toggle Spectral Vision to see the outlines of creatures susceptible to it.",
@@ -102,6 +116,14 @@
       "name": "Occultism",
       "independent": true,
       "skills": [
+        {
+          "id": "iesnium_butcher",
+          "title": "Iesnium Butcher",
+          "description": "Offer the Iesnium Butcher Knife. While unarmored, direct fist strikes deal triple damage to eligible spirits and qualify for the native tallow and creature head drops.",
+          "activation": {"mode": "toggle"},
+          "offers": [{"target":"occultism:iesnium_butcher_knife"}],
+          "effects": [{"type":"iesnium_butcher","per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
         {
           "id": "otherworld_divination",
           "title": "Otherworld Attunement",
@@ -506,12 +528,13 @@
         {
           "id": "packaged_hex_timing",
           "title": "Recurrent Patterns",
-          "description": "Offer a Cypher, Trinket and Artifact to shorten the cooldown of packaged hexes. You still supply Media and cast the stored patterns.",
+          "description": "Offer a Cypher, Trinket and Artifact to shorten packaged cooldowns and reduce the Media price of fully funded personal hexes. You still supply Media and cast the stored patterns.",
           "offers": [
             {"target": "hexcasting:cypher"},
             {"target": "hexcasting:trinket"},
             {"target": "hexcasting:artifact"}
           ],
+          "also_inherit": {"hexcasting": "perfect_efficiency"},
           "inherit": "arcane_mastery"
         },
         {

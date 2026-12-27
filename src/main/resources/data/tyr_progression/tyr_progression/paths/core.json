@@ -166,7 +166,8 @@
             0.8,
             1
           ]
-        }
+        },
+        {"type": "attribute","attribute": "malum:charge_capacity","operation": "add_multiplied_base","rank_values": [0.2,0.4,0.6,0.8,1]}
       ]
     },
     {
@@ -265,7 +266,8 @@
             0.8,
             1
           ]
-        }
+        },
+        {"type": "attribute","attribute": "malum:charge_recovery_rate","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]}
       ]
     },
     {
@@ -362,7 +364,8 @@
             0.24,
             0.3
           ]
-        }
+        },
+        {"type": "magic_cost_discount","target": "hexcasting:media","rank_values": [0.06,0.12,0.18,0.24,0.3]}
       ]
     },
     {
@@ -450,7 +453,8 @@
             0.8,
             1
           ]
-        }
+        },
+        {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]}
       ]
     },
     {

@@ -94,7 +94,7 @@ class UnlimitedMonkRecoveryTest {
                     roots.addProperty("target","rootsclassic:terra");
                     effects.add(roots);
                     if(thrift){
-                        for(String source:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool")){
+                        for(String source:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","hexcasting:media")){
                             var quote=roots.deepCopy();
                             quote.addProperty("target",source);
                             effects.add(quote);
@@ -106,6 +106,22 @@ class UnlimitedMonkRecoveryTest {
                         psi.addProperty("attribute","psitweaks:spell_damage_factor");
                         effects.add(psi);
                     }
+                }
+                String staffStat=switch(id.substring(id.lastIndexOf('/')+1)){
+                    case "inner_reservoir","boundless_reservoir" -> "charge_capacity";
+                    case "inner_wellspring","eternal_wellspring" -> "charge_recovery_rate";
+                    case "inner_potency","transcendent_potency" -> "arcane_resonance";
+                    default -> "";
+                };
+                if(!staffStat.isEmpty()){
+                    var effect=new JsonObject();
+                    effect.addProperty("type","attribute");
+                    effect.addProperty("attribute","malum:"+staffStat);
+                    effect.addProperty("operation",staffStat.equals("charge_capacity")?"add_multiplied_base":"add_value");
+                    effect.addProperty("unarmored",true);
+                    if(id.contains("unlimited/"))effect.addProperty("per_rank",staffStat.equals("arcane_resonance")?.05:.025);
+                    else effect.add("rank_values",JsonParser.parseString("[0.2,0.4,0.6,0.8,1]"));
+                    skill.getAsJsonArray("effects").add(effect);
                 }
                 for(var element:skill.getAsJsonArray("effects")){
                     var fx=element.getAsJsonObject();
