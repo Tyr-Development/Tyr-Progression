@@ -84,13 +84,15 @@ public final class MiningUtilities {
         if(hit.getType()!=HitResult.Type.BLOCK||!permitted(p,center,true))return null;
         var origin=level.getBlockState(center);
         var a=powers.stream().filter(x->x.effect().amountPerRank()>0&&harvest(p,center,origin,x))
-            .min(Comparator.comparingInt((EffectRuntime.Active x)->x.effect().type().equals("vein_mining")?0:1)
+            .min(Comparator.comparingInt((EffectRuntime.Active x)->x.effect().type().equals("vein_mining")?0:
+                    MechanicalSpec.bool(x.effect().params(),"same_block_only",false)?1:2)
                 .thenComparing(EffectRuntime.Active::id)).orElse(null);
         if(a==null)return null;
         float hardness=origin.getDestroySpeed(level,center);
         if(!Float.isFinite(hardness)||hardness<=0)return null;
         var fx=a.effect();
         boolean radial=fx.type().equals("radial_mining");
+        boolean sameBlock=!radial||MechanicalSpec.bool(fx.params(),"same_block_only",false);
         var blocks=new LinkedHashMap<BlockPos,BlockState>();
         var total=new DoubleSummaryStatistics();
         total.accept(hardness);
@@ -100,7 +102,7 @@ public final class MiningUtilities {
         java.util.function.Predicate<BlockPos> add=pos->{
             if(!permitted(p,pos,true))return false;
             var state=level.getBlockState(pos);
-            if((!radial&&state.getBlock()!=origin.getBlock())||!harvest(p,pos,state,a))return false;
+            if((sameBlock&&state.getBlock()!=origin.getBlock())||!harvest(p,pos,state,a))return false;
             float h=state.getDestroySpeed(level,pos);
             if(!Float.isFinite(h)||h<0||radial&&!BoundedVein.radialHardness(hardness,h,ratio))return false;
             total.accept(h);

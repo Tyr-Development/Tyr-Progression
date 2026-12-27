@@ -43,7 +43,7 @@ final class HarvestSchemas {
             if(fx.weapon().isEmpty()&&!fx.emptyHand()||fx.weapon().equals("*"))
             throw new IllegalArgumentException("Radial mining needs a scoped tool or empty hand");
             integer(p,"max_radius",3,1,3);number(p,"hardness_multiplier",3,1,3);
-            bool(p,"limit_hardness",true);bool(p,"grounded_wall_anchor",false);
+            bool(p,"limit_hardness",true);bool(p,"grounded_wall_anchor",false);bool(p,"same_block_only",false);
             integer(p,"cooldown_ticks",20,0,200);bool(p,"sneak_only",true);
         },"radial_mining");
         catalog.add(true,false,fx->{

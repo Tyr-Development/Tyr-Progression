@@ -25,15 +25,18 @@ public final class RelicDiscipline {
         row.add("skills",skills);
         boolean converted = "13.2.5".equals(version.apply("artifacts"))
                 && "1.0.9".equals(version.apply("reliquified_artifacts"));
+        boolean ars = "5.14.0".equals(version.apply("ars_nouveau"))
+                && "0.8.2".equals(version.apply("reliquified_ars_nouveau"));
         var seen = new HashSet<String>();
         for (var entry : catalogue) {
             var relic = entry.getAsJsonObject();
             String item = relic.get("item").getAsString(), slot = relic.get("slot").getAsString();
-            if (!item.matches("(relics|artifacts):[a-z0-9_]+") || !seen.add(item)
+            if (!item.matches("(relics|artifacts|reliquified_ars_nouveau):[a-z0-9_]+") || !seen.add(item)
                     || item.equals("relics:experience_disperser") || !slot.matches("[a-z0-9_]+"))
                 throw new IllegalArgumentException("Invalid or duplicate wearable relic " + item);
             if (item.startsWith("artifacts:") && !converted) continue;
 
+            if (item.startsWith("reliquified_ars_nouveau:") && !ars) continue;
             var skill = new JsonObject();
             skill.addProperty("id","relic/" + key(item));
             skill.addProperty("title",relic.get("name").getAsString());

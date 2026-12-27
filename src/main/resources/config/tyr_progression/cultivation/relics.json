@@ -58,6 +58,21 @@
     {"item": "artifacts:strider_shoes", "slot": "feet", "name": "Strider Shoes"},
     {"item": "artifacts:helium_flamingo", "slot": "belt", "name": "Helium Flamingo"},
     {"item": "artifacts:withered_bracelet", "slot": "bracelet", "name": "Withered Bracelet"},
-    {"item": "artifacts:onion_ring", "slot": "bracelet", "name": "Onion Ring"}
+    {"item": "artifacts:onion_ring", "slot": "bracelet", "name": "Onion Ring"},
+    {"item": "reliquified_ars_nouveau:cloak_of_concealment", "slot": "back", "name": "Cloak of Concealment"},
+    {"item": "reliquified_ars_nouveau:spiked_cloak", "slot": "back", "name": "Spiked Cloak"},
+    {"item": "reliquified_ars_nouveau:illusionists_mantle", "slot": "back", "name": "Illusionist's Mantle"},
+    {"item": "reliquified_ars_nouveau:wing_of_the_wild_stalker", "slot": "body", "name": "Wing of the Wild Stalker"},
+    {"item": "reliquified_ars_nouveau:flaming_bracer", "slot": "bracelet", "name": "Flaming Bracer"},
+    {"item": "reliquified_ars_nouveau:ballistarian_bracer", "slot": "bracelet", "name": "Ballistarian Bracer"},
+    {"item": "reliquified_ars_nouveau:emblem_of_defense", "slot": "charm", "name": "Emblem of Defense"},
+    {"item": "reliquified_ars_nouveau:emblem_of_assault", "slot": "charm", "name": "Emblem of Assault"},
+    {"item": "reliquified_ars_nouveau:emblem_of_devotion", "slot": "charm", "name": "Emblem of Devotion"},
+    {"item": "reliquified_ars_nouveau:archmage_glove", "slot": "hands", "name": "Archmage Glove"},
+    {"item": "reliquified_ars_nouveau:quantum_bubble", "slot": "head", "name": "Quantum Bubble"},
+    {"item": "reliquified_ars_nouveau:horn_of_the_wild_hunter", "slot": "head", "name": "Horn of the Wild Hunter"},
+    {"item": "reliquified_ars_nouveau:mana_ring", "slot": "ring", "name": "Mana Ring"},
+    {"item": "reliquified_ars_nouveau:ring_of_thrift", "slot": "ring", "name": "Ring of Thrift"},
+    {"item": "reliquified_ars_nouveau:ring_of_last_will", "slot": "ring", "name": "Ring of Last Will"}
   ]
 }

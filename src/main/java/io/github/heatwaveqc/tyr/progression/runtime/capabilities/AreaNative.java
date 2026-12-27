@@ -68,9 +68,14 @@ final class AreaNative {
     static int magnet(ServerPlayer p,int rank,AreaPolicy.Magnet c,int limit){
         if(!c.directPickup()&&p.isCrouching())return 0;
         double r=c.radius(rank);if(r<=0)return 0;
-        var box=p.getBoundingBox().inflate(r);var items=new ArrayList<ItemEntity>();
+        boolean rectangular=c.verticalPadding()>0;
+        // Gathering Aura already performs a larger item pickup. Never run a second touch pass for the same pile.
+        if(rectangular && io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects.type(p,"magnet").stream()
+                .anyMatch(a->"true".equals(a.effect().params().get("direct_pickup"))
+                    && !a.effect().params().containsKey("vertical_padding") && a.effect().amountPerRank()>=r))return 0;
+        var box=p.getBoundingBox().inflate(r,rectangular?c.verticalPadding():r,r);var items=new ArrayList<ItemEntity>();
         p.serverLevel().getEntities(EntityTypeTest.forClass(ItemEntity.class),box,
-            item->item.isAlive()&&!item.hasPickUpDelay()&&item.distanceToSqr(p)<=r*r
+            item->item.isAlive()&&!item.hasPickUpDelay()&&(rectangular||item.distanceToSqr(p)<=r*r)
               &&(item.getTarget()==null||item.getTarget().equals(p.getUUID()))
               &&Selectors.item(c.selector(),item.getItem())&&AreaGuards.magnetAllowed(p,item),items,limit);
         for(var item:items)collect(p,item,c.directPickup());

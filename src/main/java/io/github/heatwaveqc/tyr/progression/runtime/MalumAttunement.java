@@ -29,10 +29,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** One virtual item per learned rune. Only the native responder, tick and modifier
+/** One virtual item per learned Malum accessory. Only the native responder, tick and modifier
  * callbacks see these stacks. They are never writable Curios inventory. */
-public final class MalumRunes {
-    private MalumRunes() {}
+public final class MalumAttunement {
+    private MalumAttunement() {}
     private static final ResourceLocation STAMINA=ResourceLocation.parse("malum:rune_of_unnatural_stamina");
     private static final Map<ServerPlayer, Map<ResourceLocation,ItemStack>> equipped=new HashMap<>();
     private static Binding api;
@@ -40,20 +40,20 @@ public final class MalumRunes {
     private static final class Binding {
         final Constructor<?> context;
         final Method tick,remove,attributes;
-        final Class<?> rune;
+        final Class<?> accessory;
         Binding() throws ReflectiveOperationException {
             var slot=Class.forName("top.theillusivec4.curios.api.SlotContext");
             context=slot.getConstructor(String.class,LivingEntity.class,int.class,boolean.class,boolean.class);
-            rune=Class.forName("com.sammy.malum.common.item.curiosities.curios.runes.AbstractRuneCurioItem");
-            tick=rune.getMethod("curioTick",slot,ItemStack.class);
-            remove=rune.getMethod("onUnequip",slot,ItemStack.class,ItemStack.class);
-            attributes=rune.getMethod("addAttributeModifiers",Multimap.class,slot,ItemStack.class);
+            accessory=Class.forName("com.sammy.malum.common.item.curiosities.curios.MalumCurioItem");
+            tick=accessory.getMethod("curioTick",slot,ItemStack.class);
+            remove=accessory.getMethod("onUnequip",slot,ItemStack.class,ItemStack.class);
+            attributes=accessory.getMethod("addAttributeModifiers",Multimap.class,slot,ItemStack.class);
             var handler=Class.forName("team.lodestar.lodestone.handlers.ItemEventHandler");
             var type=Class.forName(handler.getName()+"$EventResponderSource");
             Function<LivingEntity,Collection<ItemStack>> view=entity -> entity instanceof ServerPlayer p
                     ? equipped.getOrDefault(p, Map.of()).values() : List.of();
             var source=type.getConstructor(ResourceLocation.class,Function.class)
-                .newInstance(ResourceLocation.parse("tyr_progression:internal_runes"),view);
+                .newInstance(ResourceLocation.parse("tyr_progression:malum_accessories"),view);
             handler.getMethod("registerLookup",type).invoke(null,source);
         }
     }
@@ -64,7 +64,7 @@ public final class MalumRunes {
         event.enqueueWork(() -> {
             try {
                 api=new Binding();
-                NeoForge.EVENT_BUS.addListener(MalumRunes::tick);
+                NeoForge.EVENT_BUS.addListener(MalumAttunement::tick);
                 NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e)->clear(e.getEntity()));
                 NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone e)->clear(e.getOriginal()));
             } catch (ReflectiveOperationException | LinkageError missing) {
@@ -74,24 +74,24 @@ public final class MalumRunes {
     }
 
     private static void clear(LivingEntity entity) {
-        if (entity instanceof ServerPlayer p && equipped.containsKey(p)) update(p,List.of());
+        if (entity instanceof ServerPlayer p && equipped.containsKey(p)) update(p,List.of(),false);
     }
 
     private static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
-        var active=ActiveEffects.type(p,"path_power/internal_rune");
-        if (!active.isEmpty() || equipped.containsKey(p)) update(p,active);
+        var active=ActiveEffects.type(p,"path_power/malum_accessory");
+        if (!active.isEmpty() || equipped.containsKey(p)) update(p,active,true);
     }
 
-    private static void update(ServerPlayer p,List<EffectRuntime.Active> active) {
+    private static void update(ServerPlayer p,List<EffectRuntime.Active> active,boolean reconcile) {
         var old=equipped.getOrDefault(p,Map.of());
         var next=new LinkedHashMap<ResourceLocation,ItemStack>();
         for (var effect:active) {
-            var id=ResourceLocation.parse(effect.effect().params().get("rune"));
+            var id=ResourceLocation.parse(effect.effect().params().get("item"));
             var stack=old.get(id);
             if (stack==null) {
                 var item=BuiltInRegistries.ITEM.getOptional(id).orElse(null);
-                if (!api.rune.isInstance(item)) continue;
+                if (!api.accessory.isInstance(item)) continue;
                 stack=new ItemStack(item);
             }
             next.put(id,stack);
@@ -99,16 +99,28 @@ public final class MalumRunes {
         if (next.isEmpty()) equipped.remove(p);
         else equipped.put(p,next);
         try {
-            Object slot=api.context.newInstance("rune",p,0,false,false);
+
             for (var entry:old.entrySet()) if (!next.containsKey(entry.getKey())) {
                 var stack=entry.getValue();
-                api.remove.invoke(stack.getItem(),slot,ItemStack.EMPTY,stack);
+                api.remove.invoke(stack.getItem(),context(p,stack),ItemStack.EMPTY,stack);
             }
-            for (var stack:next.values()) api.tick.invoke(stack.getItem(),slot,stack);
+            for (var stack:next.values()) api.tick.invoke(stack.getItem(),context(p,stack),stack);
         } catch (ReflectiveOperationException failure) {
-            ProgressionMod.LOGGER.error("Native rune callback failed",failure);
+            ProgressionMod.LOGGER.error("Native accessory callback failed",failure);
         }
-        if (!next.keySet().equals(old.keySet())) AttributeRuntime.reconcile(p);
+        if (reconcile && !next.keySet().equals(old.keySet())) AttributeRuntime.reconcile(p);
+    }
+
+    private static Object context(ServerPlayer p,ItemStack stack) throws ReflectiveOperationException {
+        String slot=stack.getTags().map(tag->tag.location())
+            .filter(id->id.getNamespace().equals("curios") && !id.getPath().equals("curio"))
+            .map(ResourceLocation::getPath).findFirst().orElse("curio");
+        return api.context.newInstance(slot,p,0,false,false);
+    }
+
+    public static boolean owns(LivingEntity entity,ItemStack stack) {
+        return entity instanceof ServerPlayer p && !stack.isEmpty()
+            && equipped.getOrDefault(p,Map.of()).get(BuiltInRegistries.ITEM.getKey(stack.getItem()))==stack;
     }
 
     public static boolean stamina(ServerPlayer p) {
@@ -116,7 +128,7 @@ public final class MalumRunes {
     }
 
     public static boolean has(LivingEntity entity,Item item) {
-        if (api==null || !api.rune.isInstance(item)) return false;
+        if (api==null || !api.accessory.isInstance(item)) return false;
         var key=BuiltInRegistries.ITEM.getKey(item);
         if (entity instanceof ServerPlayer p) return equipped.getOrDefault(p,Map.of()).containsKey(key);
         return entity.level().isClientSide && STAMINA.equals(key)
@@ -127,21 +139,21 @@ public final class MalumRunes {
         var runes=equipped.get(p);
         if (runes==null) return;
         try {
-            Object slot=api.context.newInstance("rune",p,0,false,false);
+
             for (var entry:runes.entrySet()) {
                 var stack=entry.getValue();
                 var values=LinkedHashMultimap.<Holder<Attribute>,AttributeModifier>create();
-                api.attributes.invoke(stack.getItem(),values,slot,stack);
+                api.attributes.invoke(stack.getItem(),values,context(p,stack),stack);
                 for (var attr:values.entries()) {
                     var key=BuiltInRegistries.ATTRIBUTE.getKey(attr.getKey().value());
                     var mod=attr.getValue();
-                    String id="runes/"+entry.getKey().toString().replace(':','/')+"/"+mod.id().toString().replace(':','/');
+                    String id="malum_accessories/"+entry.getKey().toString().replace(':','/')+"/"+mod.id().toString().replace(':','/');
                     project.accept(new AttributeProjectionPolicy.Contribution(id,key.toString(),
                         mod.operation().name(),mod.amount()));
                 }
             }
         } catch (ReflectiveOperationException failure) {
-            ProgressionMod.LOGGER.error("Cannot read native rune modifiers",failure);
+            ProgressionMod.LOGGER.error("Cannot read native accessory modifiers",failure);
         }
     }
 }

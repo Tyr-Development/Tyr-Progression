@@ -162,10 +162,12 @@ public final class RelicAssimilation {
         var data = call(call(ability,"getAbilitiesData"),"getRelicData");
         if (!(call(data,"getEntity") instanceof Player player) || !(call(data,"getStack") instanceof ItemStack stack)
                 || stack.isEmpty() || find(player,stack.getItem()) != stack) return value;
-        var bounds = call(call(stat,"getTemplate"),"getThresholdValue");
+        var template = call(stat,"getTemplate");
+        var bounds = call(template,"getThresholdValue");
         if (call(bounds,"getMinValue") instanceof Number min && call(bounds,"getMaxValue") instanceof Number max
-                && call(stat,"getValueForLevel",0) instanceof Number initial)
-            return RelicMastery.scale(value,initial.doubleValue(),min.doubleValue(),max.doubleValue());
+                && call(call(template,"getInitialValue"),"getMaxValue") instanceof Number initial
+                && call(call(template,"getTargetValue"),"getTargetValue") instanceof Number target)
+            return RelicMastery.scale(value,initial.doubleValue(),target.doubleValue(),min.doubleValue(),max.doubleValue());
         return value;
     }
 

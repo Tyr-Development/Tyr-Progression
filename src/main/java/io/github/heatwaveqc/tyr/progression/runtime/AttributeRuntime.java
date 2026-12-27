@@ -64,7 +64,7 @@ public final class AttributeRuntime {
         snapshot.capabilities().dispatchLocated(EffectHandlers.ATTRIBUTE_PROJECTION,attributes,(handler,active)->
             selected.accept(active.effect(),handler.attributeContribution(active.id(),active.rank())));
         selected.finish();
-        MalumRunes.attributes(player,project);
+        MalumAttunement.attributes(player,project);
         // Dynamic native reference: one syncable DS attribute contribution, so
         // the native HUD, reserve checks and storage clamp see the same capacity.
         double dragonMana=io.github.heatwaveqc.tyr.progression.runtime.forms.DragonManaCapacity.bonus(player);

@@ -36,6 +36,7 @@ public final class ApothicTechniques {
     }
 
     public static boolean stableFooting(Player player) {
+        if (ForbiddenPrisms.seaFooting(player)) return true;
         if (player instanceof ServerPlayer server) return PassivePowers.active(server, FOOTING);
         return ClientPowerSnapshot.leased(player, FOOTING) && player.getMainHandItem().isEmpty()
             && ClothingApi.isUnarmored(player);

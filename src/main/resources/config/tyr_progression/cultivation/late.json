@@ -76,6 +76,34 @@
       "independent": true,
       "skills": [
         {
+          "id":"sea_prism","native_version":"2.6.1","title":"Sea Prism",
+          "description":"Recover two health every five seconds with your eyes underwater. Remove the airborne mining penalty there with an empty hand. Stable Footing applies only once.",
+          "offers":[{"target":"forbidden_arcanus:sea_prism"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/sea_prism"},"per_rank":1,"unarmored":true}]
+        },
+        {
+          "id":"smelter_prism","native_version":"2.6.1","title":"Smelter Prism",
+          "description":"Apply the native Fiery modifier to eligible barehanded drops. Silk Touch and shears take precedence.",
+          "offers":[{"target":"forbidden_arcanus:smelter_prism"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/smelter_prism"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"terrastomp_prism","native_version":"2.6.1","title":"Terrastomp Prism",
+          "description":"Sneak-mine a 3×3 plane of the same eligible block aligned with the struck face. Uses the shared area preview and mining protections.",
+          "offers":[{"target":"forbidden_arcanus:terrastomp_prism"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"radial_mining","target":"#tyr_progression:radial_mineable","params":{"same_block_only":true,"max_radius":1,"sneak_only":true},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"ferrognetic_mixture","native_version":"2.6.1","title":"Ferrognetic Mixture",
+          "description":"Collect visible items within 2.5 blocks horizontally and 1.5 vertically. Gathering Aura takes precedence. This technique leaves experience orbs alone.",
+          "offers":[{"target":"forbidden_arcanus:ferrognetic_mixture"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"magnet","target":"*","params":{"move_xp":false,"direct_pickup":true,"vertical_padding":1.5,"max_targets":16,"interval_ticks":5},"per_rank":2.5,"unarmored":true}]
+        },
+        {
           "id": "aureal_current",
           "title": "Aureal Current",
           "description": "Offer a Magic Wand, then a bottle of Aureal, to improve natural Aureal recovery while unarmored.",

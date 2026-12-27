@@ -8,6 +8,7 @@
     "ArsRecoveryMixin",
     "EvilBloodExtractorMixin",
     "LodestoneRuneMixin",
+    "GazeWheelMixin",
     "VengeanceSpiritMixin",
     "ArsRitualPracticeMixin",
     "IronRecoveryMixin",

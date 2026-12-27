@@ -27,8 +27,9 @@ class MonkAssimilationTest {
         var raw = JsonParser.parseString(Files.readString(input)).getAsJsonObject();
         var modules = new JsonArray();
         List.of("realms","practice","early","intrinsic","assimilation","relics","wands").forEach(modules::add);
-        var versions = Map.of("apotheosis","8.9.0","irons_spellbooks","1.21.1-3.16.4","ars_nouveau","5.14.0",
-                "goety","3.2.3","primalmagick","6.0.7","curios","9.6.1+1.21.1","relics","0.12.9","artifacts","13.2.5","reliquified_artifacts",conversion);
+        var versions = new java.util.HashMap<>(Map.of("apotheosis","8.9.0","irons_spellbooks","1.21.1-3.16.4","ars_nouveau","5.14.0",
+                "goety","3.2.3","primalmagick","6.0.7","curios","9.6.1+1.21.1","relics","0.12.9","artifacts","13.2.5","reliquified_artifacts",conversion));
+        if (conversion.equals("1.0.9")) versions.put("reliquified_ars_nouveau","0.8.2");
         Cultivation.assemble(raw,modules,directory,versions::get);
         return raw;
     }
@@ -70,7 +71,7 @@ class MonkAssimilationTest {
                 assertFalse(cost.get("sacrifice_purchased_slot").getAsString().isEmpty());
                 assertEquals(item,skill.getAsJsonArray("effects").get(1).getAsJsonObject().get("target").getAsString());
             }
-            assertEquals(version.equals("1.0.9") ? 59 : 14,items.size());
+            assertEquals(version.equals("1.0.9") ? 74 : 14,items.size());
             assertFalse(items.contains("relics:experience_disperser"));
             var rule = new Cultivation.Mastery(List.of(ids));
             var receipts = new ArrayList<>(ids.subList(0,9));
@@ -148,11 +149,15 @@ class MonkAssimilationTest {
     }
 
     @Test void improvementFollowsNativeScalingDirectionAndCaps() {
-        assertEquals(11,RelicMastery.scale(10,1,0,20),1e-8);
-        assertEquals(10,RelicMastery.scale(11,20,0,30),1e-8);
-        assertEquals(1,RelicMastery.scale(.99,.5,0,1),1e-8);
-        assertEquals(.25,RelicMastery.scale(.25,.75,.25,1),1e-8);
-        assertEquals(0,RelicMastery.scale(0,2,0,4),1e-8);
+        assertEquals(11,RelicMastery.scale(10,1,10,0,20),1e-8);
+        assertEquals(10,RelicMastery.scale(11,20,10,0,30),1e-8);
+        assertEquals(1,RelicMastery.scale(.99,.5,1,0,1),1e-8);
+        assertEquals(.25,RelicMastery.scale(.25,.75,.25,.25,1),1e-8);
+        assertEquals(0,RelicMastery.scale(0,2,0,0,4),1e-8);
+        assertEquals(5,RelicMastery.scale(5,10,2,5,10),1e-8);
+        assertEquals(2.75,RelicMastery.scale(2.5,.25,2.5,0,10),1e-8);
+        assertEquals(10,RelicMastery.scale(11,15,5,0,100),1e-8);
+        assertEquals(11,RelicMastery.scale(11,15,Double.NaN,0,100),1e-8);
         assertThrows(IllegalArgumentException.class,() -> new Definition.Criterion("offer_item","#curios:ring",1,"ring"));
         assertThrows(IllegalArgumentException.class,() -> new Definition.Criterion("offer_item","artifacts:onion_ring",2,"bracelet"));
     }

@@ -42,6 +42,7 @@ class UnlimitedCultivationTest {
             case "apothic_enchanting" -> "1.6.4";
             case "rootsclassic" -> "1.21.1-1.5.10";
             case "witchery" -> "0.5.42";
+            case "forbidden_arcanus" -> "2.6.1";
             case "eidolon_repraised" -> "0.5.0.8";
             case "botania" -> "3.0.1";
             case "extrabotany" -> "1.0.4";
@@ -200,6 +201,24 @@ class UnlimitedCultivationTest {
         assertEquals(1.6,power.getFirst().amountPerRank()*psi.maxRank(),1e-9);
         var bare=TestPaths.read(MONK,assembled(mod->mod.equals("psitweaks")?null:installed(mod)));
         assertTrue(bare.skill(ROOT+"psi_recovery").effects().stream().noneMatch(e->e.attribute().startsWith("psitweaks:")));
+    }
+
+    @Test void prismsUseSharedMiningAndProtectedItemOnlyPickup() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var plane=path.skill(ROOT+"terrastomp_prism").effects().getFirst();
+        assertEquals("radial_mining",plane.type());
+        assertEquals("true",plane.params().get("same_block_only"));
+        assertTrue(plane.emptyHand() && plane.unarmored());
+        var pickup=io.github.heatwaveqc.tyr.progression.foundation.AreaPolicy.Magnet.decode(
+            path.skill(ROOT+"ferrognetic_mixture").effects().getFirst());
+        assertEquals(2.5,pickup.radius(1));
+        assertEquals(1.5,pickup.verticalPadding());
+        assertTrue(pickup.directPickup());
+        assertFalse(pickup.moveXp());
+        var stale=assembled(id->id.equals("forbidden_arcanus")?"2.6.0":installed(id));
+        for(var row:stale.getAsJsonArray("skills"))
+            assertFalse(Set.of(ROOT+"smelter_prism",ROOT+"terrastomp_prism",ROOT+"sea_prism",ROOT+"ferrognetic_mixture")
+                .contains(row.getAsJsonObject().get("id").getAsString()));
     }
 
     @Test void eidolonToolsAreIndependentDirectFistPowers() throws Exception {
@@ -402,13 +421,14 @@ class UnlimitedCultivationTest {
         var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
         var ids=new java.util.HashSet<String>();
         for (var skill:path.skills()) for (var fx:skill.effects()) {
-            if (!"internal_rune".equals(fx.params().get("power"))) continue;
-            String item=fx.params().get("rune");
+            if (!"malum_accessory".equals(fx.params().get("power"))) continue;
+            String item=fx.params().get("item");
+            if (!item.contains(":rune_of_")) continue;
             assertTrue(ids.add(item));
             assertTrue(fx.unarmored());
             var deed=path.milestones().stream().filter(d->d.id().equals(skill.id()+"_1")).findFirst().orElseThrow();
             assertEquals(new io.github.heatwaveqc.tyr.progression.model.Definition.Criterion(
-                "offer_item",item,1,"rune"),deed.criteria().getFirst());
+                "offer_item",item,1,"curio"),deed.criteria().getFirst());
         }
         assertEquals(24,ids.stream().filter(id->id.startsWith("malum:")).count());
         assertEquals(8,ids.stream().filter(id->id.startsWith("gaze:")).count());

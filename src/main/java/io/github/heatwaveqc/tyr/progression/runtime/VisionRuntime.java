@@ -33,7 +33,7 @@ public final class VisionRuntime {
         int mutation=PermanentBuffs.amplifier(player,NightVisionProjection.MUTATION_ID);
         return new Grant(NightVisionProjection.combine(night,mutation),lava,astralStage,
             sightTier(player),(ActiveEffects.has(player,"water_vision")?1:0) |
-            (io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers.rank(player,"spectral_sight")>0?2:0) | (MalumRunes.stamina(player)?4:0));
+            (io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers.rank(player,"spectral_sight")>0?2:0) | (MalumAttunement.stamina(player)?4:0));
     }
     private static int sightTier(ServerPlayer player){
         return ActiveEffects.type(player,"otherworld_sight").stream().mapToInt(a->a.effect().tier()).max().orElse(0);

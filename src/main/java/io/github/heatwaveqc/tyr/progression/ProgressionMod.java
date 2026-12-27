@@ -46,10 +46,11 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.WallClimbing.register();
         io.github.heatwaveqc.tyr.progression.runtime.WaterWalking.register();
         io.github.heatwaveqc.tyr.progression.runtime.ApothicTechniques.register();
+        io.github.heatwaveqc.tyr.progression.runtime.ForbiddenPrisms.register();
         io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.register();
         io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.register();
         io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.register();
-        modBus.addListener(io.github.heatwaveqc.tyr.progression.runtime.MalumRunes::setup);
+        modBus.addListener(io.github.heatwaveqc.tyr.progression.runtime.MalumAttunement::setup);
         io.github.heatwaveqc.tyr.progression.runtime.curios.EidolonAccessories.register();
         modBus.addListener(io.github.heatwaveqc.tyr.progression.runtime.relics.RelicNetwork::register);
         io.github.heatwaveqc.tyr.progression.runtime.HoverRuntime.register();
