@@ -20,9 +20,9 @@ Each of these three trees has ten paid skills of ten ranks each. The entry deed 
 
 | Path | Enrollment | Native checks |
 |---|---|---|
-| Dwarf | Eat a golden apple while standing on bedrock in the lowest five layers. | Compare the floor with roof bedrock and check ordinary hits separately from void or administrative damage. Relative to the distance from sea level to the build floor, maximum Deep Roots mitigates 12.5%, 25% and 50% at one quarter, half and three quarters down. Iron Beard blocks direct and projectile hits every 60 to 15 seconds. |
+| Dwarf | Stand on bedrock in the lowest five layers, crouch and offer a golden apple to that block. | Compare the floor with roof bedrock and check ordinary hits separately from void or administrative damage. Relative to the distance from sea level to the build floor, maximum Deep Roots mitigates 12.5%, 25% and 50% at one quarter, half and three quarters down. Iron Beard blocks direct and projectile hits every 60 to 15 seconds. |
 | Golem | Remove armor and use one Ancient Motive Core from Embers. Crafting an Ancient Codex takes a separate core. | Start at 100 HP. Check healing potions, natural regeneration, fire, freezing, cactus, berries, poison, wither and hunger. Fall damage still applies. Hold an iron ingot and use `/forgepath repair` for 8 to 28 HP. An undamaged Golem keeps the ingot. |
-| Smith | Craft an anvil and an iron hoe. Personally craft and reforge all four iron armor pieces, sword, pickaxe, axe and shovel to Apotheosis Uncommon or better. Select Smith under Core → Join Path and confirm. | Compare a single result and shift-crafting. Check that previews, a full inventory and a repair recipe produce no extra equipment. Give the result to a non-Smith and check its durability and native enchantments. |
+| Smith | Craft an anvil and an iron hoe. Personally craft and reforge all four iron armor pieces, sword, pickaxe, axe and shovel to Apotheosis Uncommon or better. Crouch and offer one iron ingot to an anvil. | Compare a single result and shift-crafting. Check that previews, a full inventory and a repair recipe produce no extra equipment. Give the result to a non-Smith and check its durability and native enchantments. |
 
 Dwarf mounts and worked stone are selected by [entity type](../src/main/resources/data/tyr_progression/tags/entity_type/dwarf_mounts.json) and [block](../src/main/resources/data/tyr_progression/tags/block/worked_stone.json) tags. Test the one-block step, sprint versus walk exhaustion, leaving worked stone, the owner-only Stone Sense toggle and ore mining with and without Silk Touch.
 
@@ -57,15 +57,15 @@ For Hearthkeeper, log out as the cook, eat two identical prepared meals as anoth
 
 ## Playing the new Paths
 
-After graduation, use Core → Join Path for Beastfriend, Bare Zerker, Hearthkeeper, Scholar and Smith. The server checks eligibility again when you confirm. A qualifying tenth bounty directly enrolls Rōnin. Successful native Vampire, Werewolf, Lich and Dragon transformations enroll their corresponding Paths. Cure and restore each form without buying the same ranks again.
+After graduation, Core → Path Rites explains each initiation. Complete the final action in the world. The server checks eligibility at the final act. A qualifying tenth bounty directly enrolls Rōnin. Successful native Vampire, Werewolf, Lich and Dragon transformations enroll their corresponding Paths. Cure and restore each form without buying the same ranks again.
 
 | Path | What to try |
 |---|---|
-| Scholar | Complete 15 suspicious sand or gravel excavations personally and earn Local Brewery and Enchanter. Structure boundaries and earlier broken blocks are irrelevant. Partial strokes never count. Check the four discoveries, 95 paid ranks and five Comparative Magic ranks. With Marginalia III and Expanded Catalogue I, complete a ritual from each of five different mods. Repeat rituals from one mod grant no extra rank. Refunding a prior purchase reopens its step and preserves later rituals. |
-| Hearthkeeper | Prepare bread, mushroom stew and cake. Place your cake beside a lit campfire, ring a bell, enroll, then light your kitchen. Pass finished food to a second player and verify the original bonuses. |
-| Beastfriend | Heal your companion or travel 500 blocks together. Test `/beastfriend rally` and a healed split returning its actual HP. |
+| Scholar | Complete 15 suspicious sand or gravel excavations personally and earn Local Brewery and Enchanter. Sign your own original book titled Thesis and place it on an empty lectern. Partial strokes never count. Check the four discoveries, 95 paid ranks and five Comparative Magic ranks. With Marginalia III and Expanded Catalogue I, complete a ritual from each of five different mods. Repeat rituals from one mod grant no extra rank. Refunding a prior purchase reopens its step and preserves later rituals. |
+| Hearthkeeper | Prepare bread, mushroom stew and cake. Place your cake beside a lit campfire, crouch and ring a bell within eight blocks of the cake, then light your kitchen. Pass finished food to a second player and verify the original bonuses. |
+| Beastfriend | Heal your companion or travel 500 blocks together. Crouch and offer it a poppy. Test `/beastfriend rally` and a healed split returning its actual HP. |
 | Rōnin | Finish ten qualifying contracts with a drink between each pair. Test `/ronin draw` and an allied kill. Its 250 MXP debt offsets future gains without revoking ranks. |
-| Bare Zerker | Win five unarmored sword or axe kills in one night, then apply blue dye. Test lethal hits at 50 and 51 pre-hit Fury. |
+| Bare Zerker | Win five unarmored sword or axe kills in one night, then crouch and use blue dye in the air before morning. Test lethal hits at 50 and 51 pre-hit Fury. |
 | Dryad | Grow oak, birch and spruce. Offer a flower at sunrise. Use `/grove absorb` to test repaired durability, binding, death and removal. |
 | Hearth Fae | Place cake beside a lit campfire with four planted flowers and offer honey. Check flight stages, fuel and `/grove home`. |
 | Pixie | Offer feather, glowstone dust and honey at a flowering azalea at night. Verify shears, brushes, axe and the restricted tool classes. |
@@ -94,6 +94,6 @@ This shortened example needs matching catalog entries. Use a full milestone obje
 
 ### Departure and restoration
 
-Test Smith with the Core confirmation button. Cancel a reforge, preview one, fail a transfer, try another player’s craft, and finish all eight upgrades on your own gear. Check the missing list after relog. Only your committed upgrades count. Nothing is surrendered at enrollment. Dwarf and Golem require the matching petition even after voluntary departure. The body deed survives, while the ordinary economy policy handles purchased ranks. Depart mid-fitting and immediately rejoin to check that an unfinished fitting cannot resume. Depart while wearing plating and verify that the same items become removable and maximum health reconciles immediately.
+Test Smith with an iron ingot at an anvil. Cancel a reforge, preview one, fail a transfer, try another player’s craft, and finish all eight upgrades on your own gear. Check the missing list after relog. Only your committed upgrades count. Only the offered ingot is consumed at enrollment. Dwarf and Golem require the matching petition even after voluntary departure. The body deed survives, while the ordinary economy policy handles purchased ranks. Depart mid-fitting and immediately rejoin to check that an unfinished fitting cannot resume. Depart while wearing plating and verify that the same items become removable and maximum health reconciles immediately.
 
 An approved pair does not need a third identity. Either partner can continue alone after the other leaves. A temporary eligibility failure must suppress effects and preserve ownership and the fitted item markers. Restoring eligibility should not require another initiation. Test entering a conflicting native transformation in both directions. The shared native form checks should reject the acquisition before any offering is consumed.

@@ -52,7 +52,7 @@ public final class ProgressionCommands {
                         "Paths: " + String.join(", ",PathRegistry.all().keySet())),false);
                     return 1;
                 }))
-            .then(Commands.literal("enroll")
+            .then(Commands.literal("enroll").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("path",ResourceLocationArgument.id())
                     .executes(ctx -> {
                         ServerPlayer player = ctx.getSource().getPlayerOrException();

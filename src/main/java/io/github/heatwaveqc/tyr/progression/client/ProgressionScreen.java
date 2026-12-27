@@ -355,7 +355,7 @@ public final class ProgressionScreen extends Screen {
                 capturePath=pathId;captureSkill=selection;bindingNotice="";
             }
         }).bounds(Math.max(12,width-150),6,138,20).build());
-        joinPath=addRenderableWidget(Button.builder(Component.literal("Join Path"),b->{
+        joinPath=addRenderableWidget(Button.builder(Component.literal("Path Rites"),b->{
             if(data!=null&&data.has("enrollment_options"))
                 Minecraft.getInstance().setScreen(new ProfessionScreen(this,data.getAsJsonArray("enrollment_options")));
         }).bounds(width-228,6,74,20).build());

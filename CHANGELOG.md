@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Learn the Dwarf, Smith, Scholar, Hearthkeeper, Beastfriend and Bare Zerker rites from Core → Path Rites. Perform them in survival. Rōnin can recover a completed, blocked oath at a bounty board.
+
 ## 0.1.10-dev — Path combinations, initiation and personal magic
 
 - Add Dwarf, Golem and Smith, including the approved pairs and triples. Eat a golden apple on bottom bedrock for Dwarf or use an Ancient Motive Core without armor for Golem.

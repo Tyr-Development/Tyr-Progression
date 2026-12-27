@@ -26,7 +26,6 @@ public final class Enrollment {
     private static final Map<UUID,Map<String,Contemplation>> sunsetTicks = new HashMap<>();
 
     public static boolean enrollManual(ServerPlayer player, String path) {
-        if (path.equals("tyr_progression:smith")) return false; // Confirmation belongs in the skill screen.
         if (!NewbieMode.mayInitiate(player) || !"manual".equals(PathRegistry.enrollment(path))) return false;
         return ProgressionApi.join(player,path);
     }
@@ -55,9 +54,39 @@ public final class Enrollment {
     }
 
     public static void completed(ServerPlayer player,String path){
-        if(!NewbieMode.mayInitiate(player)||PathRegistry.get(path)==null||ProgressionApi.track(player,path).joined())return;
-        if(enrollManual(player,path)) player.sendSystemMessage(Component.literal("Joined "+PathRegistry.presentation(path,"").title()+"."));
-        else player.sendSystemMessage(Component.literal(ProgressionApi.joinBlocker(player,path)));
+        if (NewbieMode.mayInitiate(player) && !ProgressionApi.track(player,path).joined()) finishRite(player,path);
+    }
+
+    /** Reserve the offering in its event handler. Only a new, successful join can spend it. */
+    public static boolean finishRite(ServerPlayer player,String path) {
+        if (!NewbieMode.mayInitiate(player) || !"manual".equals(PathRegistry.enrollment(path))) {
+            player.displayClientMessage(Component.literal("This rite requires an available Path and a graduated survival player."),false);
+            return false;
+        }
+        if (ProgressionApi.track(player,path).joined()) return false;
+        if (!ProgressionApi.join(player,path)) {
+            player.displayClientMessage(Component.literal(ProgressionApi.joinBlocker(player,path)),false);
+            return false;
+        }
+        player.sendSystemMessage(Component.literal("Joined "+PathRegistry.presentation(path,"").title()+"."));
+        return true;
+    }
+
+    /** A final act can prove an entry flag during the join. Preserve prior saves on rejection. */
+    public static boolean finishRite(ServerPlayer player,String path,net.minecraft.nbt.CompoundTag state,String flag) {
+        return withEntryFlag(state,flag,() -> finishRite(player,path));
+    }
+
+    static boolean withEntryFlag(net.minecraft.nbt.CompoundTag state,String flag,java.util.function.BooleanSupplier admission) {
+        boolean earned=state.getBoolean(flag);
+        if (!earned) state.putBoolean(flag,true);
+        boolean joined=false;
+        try {
+            joined=admission.getAsBoolean();
+            return joined;
+        } finally {
+            if (!joined && !earned) state.remove(flag);
+        }
     }
 
     /**

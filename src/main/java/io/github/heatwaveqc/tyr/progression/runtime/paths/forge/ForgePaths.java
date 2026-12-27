@@ -15,7 +15,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
+import io.github.heatwaveqc.tyr.progression.runtime.Enrollment;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import io.github.heatwaveqc.tyr.progression.runtime.Selectors;
 import net.neoforged.neoforge.common.NeoForge;
@@ -39,7 +41,7 @@ public final class ForgePaths {
             ? Condition.Result.PASS : Condition.Result.FAIL);
         var bus=NeoForge.EVENT_BUS;
         bus.addListener(ForgePaths::commands);
-        bus.addListener(EventPriority.LOWEST,ForgePaths::apple);
+        bus.addListener(EventPriority.LOWEST,ForgePaths::offering);
         bus.addListener(EventPriority.LOWEST,ForgePaths::core);
         bus.addListener(ForgePaths::tick);
         bus.addListener(Smithing::crafted);
@@ -71,13 +73,31 @@ public final class ForgePaths {
     }
 
     private static boolean ready(ServerPlayer p,String path) {
-        return petitioner==null && NewbieMode.mayInitiate(p) && !ProgressionApi.track(p,path).joined();
+        if (petitioner!=null || ProgressionApi.track(p,path).joined()) return false;
+        if (NewbieMode.mayInitiate(p)) return true;
+        notice(p,"Graduate and enter survival before performing this rite.",false);
+        return false;
     }
 
-    private static void apple(LivingEntityUseItemEvent.Finish e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !e.getItem().is(Items.GOLDEN_APPLE)
-                || e.getResultStack().getCount()>=e.getItem().getCount() || !ready(p,DWARF) || !Dwarf.bottom(p)) return;
-        petition(p,DWARF);
+    private static void offering(PlayerInteractEvent.RightClickBlock e) {
+        if (e.isCanceled() || !e.getEntity().isShiftKeyDown()) return;
+        var stack=e.getItemStack();
+        var target=e.getLevel().getBlockState(e.getPos());
+        boolean dwarf=stack.is(Items.GOLDEN_APPLE) && target.is(Blocks.BEDROCK);
+        if (!dwarf && !(stack.is(Items.IRON_INGOT) && target.is(BlockTags.ANVIL))) return;
+        // A matching gesture must not fall through to eating, opening the anvil or the other hand.
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        e.setCanceled(true);
+        if (!(e.getEntity() instanceof ServerPlayer p) || !ready(p,dwarf ? DWARF : SMITH)) return;
+        if (dwarf && (!e.getPos().equals(p.getOnPos()) || !Dwarf.bottom(p))) {
+            notice(p,"Offer the apple to the bottom bedrock directly beneath your feet.",false);
+            return;
+        }
+        if (!dwarf && !Smithing.qualified(p)) {
+            notice(p,"Smith still needs " + Smithing.missing(p),false);
+            return;
+        }
+        if (dwarf ? petition(p,DWARF) : Enrollment.finishRite(p,SMITH)) stack.consume(1,p);
     }
 
     private static void core(PlayerInteractEvent.RightClickItem e) {
@@ -100,16 +120,12 @@ public final class ForgePaths {
         try {
             petitioner=p;
             petition=path;
-            if (!ProgressionApi.join(p,path)) {
-                notice(p,ProgressionApi.joinBlocker(p,path),false);
-                return false;
-            }
+            if (!Enrollment.finishRite(p,path)) return false;
         } finally {
             petition=null;
             petitioner=null;
         }
         gift(p,path);
-        notice(p,"Joined "+path.substring(NS.length())+".",true);
         return true;
     }
 
