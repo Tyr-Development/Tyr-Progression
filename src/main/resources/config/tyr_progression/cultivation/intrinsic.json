@@ -41,6 +41,52 @@
           "effects":[{"type":"path_power","params":{"power":"monk/ars_archmage"},"per_rank":1,"unarmored":true}]
         }
       ]
+    },
+    {
+      "mod":"psi", "version":"1.21.1-110", "name":"Psi",
+      "skills":[
+        {
+          "id":"psi_focus", "title":"Inner CAD",
+          "description":"Offer a functional survival CAD for Psionic Reservoir. Select this focus and use Cast Intrinsic Focus with an empty main hand. Use /psifocus status to inspect hardware and /psifocus stop to end a loopcast.",
+          "share_challenge":"psi_reservoir_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_focus"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"psi_exosuit", "title":"Living Exosuit",
+          "description":"Offer all four Psimetal exosuit pieces. Use /psifocus load with an offhand programmed bullet for each sensor, damage, tick or jump trigger. Each uses the native program, cooldown and Psi cost.",
+          "requires_all":true, "requires_skills":["tyr_progression:unlimited/psi_focus"],
+          "offers":[{"target":"psi:psimetal_exosuit_helmet"},{"target":"psi:psimetal_exosuit_chestplate"},{"target":"psi:psimetal_exosuit_leggings"},{"target":"psi:psimetal_exosuit_boots"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/psi_exosuit"},"per_rank":1,"unarmored":true}]
+        }
+      ]
+    },
+    {
+      "mod":"psitweaks", "version":"1.21.1-0.10.10-hotfix", "name":"Psi",
+      "skills":[
+        {
+          "id":"psi_augmentation", "title":"Exosuit Augmentation",
+          "description":"Complete the Psimetal suit for 800 maximum Psi, 6.4 Psi regeneration and 16% spell damage while unarmored.",
+          "share_challenge":"psi_exosuit_4",
+          "effects":[
+            {"type":"attribute","attribute":"psi:total_psi","per_rank":800,"unarmored":true},
+            {"type":"attribute","attribute":"psi:regen","per_rank":6.4,"unarmored":true},
+            {"type":"attribute","attribute":"psitweaks:spell_damage_factor","per_rank":0.16,"unarmored":true}
+          ]
+        },
+        {
+          "id":"psi_moval", "title":"Living M.O.V.A.L.",
+          "description":"Replace your Psimetal programs with a full M.O.V.A.L. suit. The combined augmentation reaches 1600 maximum Psi, 16 Psi regeneration and 32% spell damage.",
+          "requires_all":true, "requires_skills":["tyr_progression:unlimited/psi_exosuit"],
+          "offers":[{"target":"psitweaks:moval_suit_helmet"},{"target":"psitweaks:moval_suit_chestplate"},{"target":"psitweaks:moval_suit_leggings"},{"target":"psitweaks:moval_suit_boots"}],
+          "effects":[
+            {"type":"path_power","params":{"power":"monk/psi_moval"},"per_rank":1,"unarmored":true},
+            {"type":"attribute","attribute":"psi:total_psi","per_rank":800,"unarmored":true},
+            {"type":"attribute","attribute":"psi:regen","per_rank":9.6,"unarmored":true},
+            {"type":"attribute","attribute":"psitweaks:spell_damage_factor","per_rank":0.16,"unarmored":true}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -17,6 +17,11 @@ final class CombatStatusSchemas {
             if(!fx.damageTag().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||!fx.attribute().isEmpty()||fx.params().containsKey("trial_milestone"))
                 throw new IllegalArgumentException("Scoped armor pierce requires explicit source ID/tag");
         },"scoped_armor_pierce");
+        catalog.add(true,false,CapabilityContext.FORM_SOURCE_AWARE,fx->{
+            bounded(fx.amountPerRank(),0,1);
+            if(!fx.damageTag().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+"))
+                throw new IllegalArgumentException("Post-armor bonus requires explicit damage type ID/tag");
+        },"post_armor_damage_bonus");
         catalog.add(false,false,fx->{
             bounded(fx.amountPerRank(),0,1);
             if(!fx.damageTag().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+"))

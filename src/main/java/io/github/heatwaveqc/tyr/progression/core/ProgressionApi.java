@@ -285,6 +285,7 @@ public final class ProgressionApi {
         } else if (!cost.purchasedSlot().isEmpty() && !CurioAccess.payOffering(player, cost.purchasedSlot())) return false;
         if(advance)player.giveExperienceLevels(-cost.count());
         else {
+            if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
             ArsFocus.remember(player, deedId, hand);
             hand.shrink(count);
         }

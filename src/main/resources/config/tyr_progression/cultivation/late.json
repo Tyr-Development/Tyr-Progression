@@ -26,12 +26,30 @@
           "description": "Offer a witch hat, robe and boots. While you are unarmored, witches recognize you as kin and stop targeting you.",
           "requires_all": true,
           "offers": [
-            {"target": "hexerei:witch_helmet"},
+            {"target": "#tyr_progression:witch_hats"},
             {"target": "hexerei:witch_chestplate"},
             {"target": "hexerei:witch_boots"}
           ],
           "effects": [
             {"type": "faction_neutrality", "target": "minecraft:witch", "unarmored": true}
+          ]
+        },
+        {
+          "id": "witch_armor",
+          "title": "Witch Armor",
+          "description": "After Witch’s Kinship, complete paid spell casts. While unarmored, each rank reduces direct magic damage by 8%, boosts yours by 4% and heals 2.4% of the original qualifying hit.",
+          "requires_skills": ["tyr_progression:unlimited/witch_kinship"],
+          "offers": [
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 5},
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 10},
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 15},
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 20},
+            {"event": "external", "target": "tyr_progression:practice/cast", "count": 25}
+          ],
+          "effects": [
+            {"type": "post_armor_damage_reduction", "damage_tag": "minecraft:magic", "per_rank": 0.08, "unarmored": true},
+            {"type": "post_armor_damage_bonus", "damage_tag": "minecraft:magic", "per_rank": 0.04, "unarmored": true},
+            {"type": "heal_on_hit", "damage_tag": "minecraft:magic", "per_rank": 0.024, "unarmored": true, "params": {"basis": "original_damage"}}
           ]
         }
       ]

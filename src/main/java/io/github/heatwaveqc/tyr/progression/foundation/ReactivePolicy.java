@@ -35,7 +35,7 @@ public final class ReactivePolicy {
             return EffectMath.crossesBelow(before,after,threshold);
         }
     }
-    public enum Basis { FLAT,TARGET_HEALTH,OWNER_HEALTH,DAMAGE }
+    public enum Basis { FLAT,TARGET_HEALTH,OWNER_HEALTH,DAMAGE,ORIGINAL_DAMAGE }
     public record Heal(double perRank,ProcPolicy proc,Basis basis,double maxHeal){
         public static Heal decode(Definition.Effect e,boolean kill){
             String value=e.params().getOrDefault("basis",kill?"target_health":"damage");
@@ -44,11 +44,12 @@ public final class ReactivePolicy {
                 case "target_health"->Basis.TARGET_HEALTH;
                 case "owner_health"->Basis.OWNER_HEALTH;
                 case "damage"->Basis.DAMAGE;
+                case "original_damage"->Basis.ORIGINAL_DAMAGE;
                 default->throw new IllegalArgumentException("Invalid healing basis");
             };
-            if(kill&&basis==Basis.DAMAGE)throw new IllegalArgumentException("Kill event has no final damage amount");
+            if(kill&&(basis==Basis.DAMAGE||basis==Basis.ORIGINAL_DAMAGE))throw new IllegalArgumentException("Kill event has no final damage amount");
             // Owner percentages are bounded by the actual health pool, even on high-health builds.
-            double cap=basis==Basis.OWNER_HEALTH&&!e.params().containsKey("max_heal")
+            double cap=(basis==Basis.OWNER_HEALTH||basis==Basis.ORIGINAL_DAMAGE)&&!e.params().containsKey("max_heal")
                 ? Double.MAX_VALUE : ParameterValues.number(e.params(),"max_heal",20,.01,100);
             return new Heal(bounded(e,basis==Basis.FLAT?100:1,true),ProcPolicy.decode(e.params()),basis,cap);
         }
@@ -60,7 +61,7 @@ public final class ReactivePolicy {
                 case FLAT -> EffectMath.scaled(perRank,rank,maxHeal);
                 case TARGET_HEALTH -> EffectMath.heal(perRank,rank,targetMax,maxHeal);
                 case OWNER_HEALTH -> EffectMath.heal(perRank,rank,ownerMax,maxHeal);
-                case DAMAGE -> EffectMath.heal(perRank,rank,damage,maxHeal);
+                case DAMAGE,ORIGINAL_DAMAGE -> EffectMath.heal(perRank,rank,damage,maxHeal);
             };
         }
     }

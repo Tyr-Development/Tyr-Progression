@@ -43,11 +43,30 @@ class UnlimitedCultivationTest {
             case "witchery" -> "0.5.42";
             case "botania" -> "3.0.1";
             case "ars_nouveau" -> "5.14.0";
+            case "psi" -> "1.21.1-110";
+            case "psitweaks" -> "1.21.1-0.10.10-hotfix";
             case "hexcasting" -> "0.11.1-19+neoforge.1.21.1";
             case "occultism" -> "1.227.0";
             case "mahoutsukai" -> "1.21.1-v1.36.31";
             default -> "1";
         };
+    }
+
+    @Test void witchArmorFollowsCompleteKinshipAndOnlyEnhancesNativeMagic() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var first=path.milestones().stream().filter(d->d.id().equals(ROOT+"witch_armor_1")).findFirst().orElseThrow();
+        assertEquals(List.of(ROOT+"witch_kinship_3"),first.after());
+        var skill=path.skill(ROOT+"witch_armor");
+        assertEquals(5,skill.maxRank());
+        for(var fx:skill.effects()){
+            assertEquals("minecraft:magic",fx.damageTag());
+            assertTrue(fx.unarmored());
+        }
+        assertEquals(.4,skill.effects().get(0).amountPerRank()*5,1e-8);
+        assertEquals(.2,skill.effects().get(1).amountPerRank()*5,1e-8);
+        var healing=io.github.heatwaveqc.tyr.progression.foundation.ReactivePolicy.Heal.decode(skill.effects().get(2),false);
+        assertEquals(12,healing.healing(5,80,100),1e-8);
+        assertThrows(IllegalArgumentException.class,()->io.github.heatwaveqc.tyr.progression.foundation.ReactivePolicy.Heal.decode(skill.effects().get(2),true));
     }
 
     @Test void depthsRequiresNativeProviderSeparateDeedsAndFlowingWater() throws Exception {
@@ -136,6 +155,28 @@ class UnlimitedCultivationTest {
         assertEquals(1.6,power.getFirst().amountPerRank()*psi.maxRank(),1e-9);
         var bare=TestPaths.read(MONK,assembled(mod->mod.equals("psitweaks")?null:installed(mod)));
         assertTrue(bare.skill(ROOT+"psi_recovery").effects().stream().noneMatch(e->e.attribute().startsWith("psitweaks:")));
+    }
+
+    @Test void psiFocusSharesTheCadAndGatesBothSetsOnTheirFourthPiece() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var skills=new HashMap<String,JsonObject>();
+        raw.getAsJsonArray("skills").forEach(entry -> {
+            var row=entry.getAsJsonObject();
+            skills.put(row.get("id").getAsString(),row);
+        });
+        var focus=skills.get(ROOT+"psi_focus");
+        assertEquals(ROOT+"psi_reservoir_1",focus.getAsJsonArray("auto_achievements").get(0).getAsString());
+        assertEquals("tyr_progression:intrinsic_focus",focus.getAsJsonObject("activation").get("exclusive_group").getAsString());
+        for (String id:List.of("psi_exosuit","psi_moval")) {
+            var grants=skills.get(ROOT+id).getAsJsonArray("auto_achievements");
+            assertEquals(1,grants.size());
+            assertEquals(ROOT+id+"_4",grants.get(0).getAsString());
+        }
+        var unsupported=assembled(id -> id.equals("psi") ? "1.21.1-109" : installed(id));
+        for (var row:unsupported.getAsJsonArray("skills")) {
+            String id=row.getAsJsonObject().get("id").getAsString();
+            assertFalse(Set.of(ROOT+"psi_focus",ROOT+"psi_exosuit",ROOT+"psi_moval",ROOT+"psi_augmentation").contains(id));
+        }
     }
 
     @Test void allChallengesAreBoundAndReachableWithoutSpending() throws Exception {

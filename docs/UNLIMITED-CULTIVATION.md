@@ -18,7 +18,7 @@ The bundled config/tyr_progression/paths/monk.toml selects cultivation modules u
 
 For playtesting, inherited magic bonuses use 80% of the old per-rank values. Grand Master of Flowers requires four completed major disciplines among Mahou, Ars core, Iron’s, Malum and Goety. With fewer than four installed, complete all available groups and reach Pinnacle. These defaults need balance review.
 
-The disciplines cover specific abilities. Open work includes permanent Curio slot costs and the Scrying Lens, Mahou Power Consolidation, Botania personal mana storage, additional intrinsic casting implements, advanced Psi CAD profiles, extra Ars threads and component-specific Neo Vitae tome offerings. Test native effect ordering and actual progression in the pack before accepting gameplay parity.
+The disciplines cover specific abilities. Open work includes permanent Curio slot costs and the Scrying Lens, Mahou Power Consolidation, Botania personal mana storage, additional intrinsic casting implements, extra Ars threads and component-specific Neo Vitae tome offerings. Test native effect ordering and actual progression in the pack before accepting gameplay parity.
 
 See [Progression #159](https://github.com/Tyr-Development/Tyr-Progression/issues/159) and the [discipline survey](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/721).
 
@@ -29,3 +29,20 @@ With Aquamirae 7.2.13, two independent, unarmored toggles earn ranks at Flowing 
 The verified 7.2.13 archive (SHA-1 `9ecfe49fcdc9266d4e2d3c6a05b7374ebc5f6f45`) registers both attributes at base/minimum 1, maximum 2. Native effects use +0.1 multiplied base per level. Each toggle follows that scale. Sea Dragon form supplies V once, giving 1.5 on a clean character, independent of purchases. Switching out restores the active Monk contributions. Ordinary seafood or glyph modifiers stack through Aquamirae's native cap. Both combat tags reference `#aquamirae:ice_maze_creatures`. No player tag, combat formula, water condition or difficulty override is added.
 
 The JAR defaults to `BALANCED`. Check the generated server difficulty separately before testing full-strength behavior. Compare a tagged creature and an untagged control, dry and wet, at baseline, with food, toggles, Sea Dragon, and combined effects. Repeat after leaving form, toggling off, relog and death. Confirm base preservation, no duplicate modifiers, and zero benefit against ordinary players.
+## Inner CAD
+
+Psi 1.21.1-110 uses the first Psionic Reservoir sacrifice as a native CAD. Offer a survival assembly with a core and socket. A battery is optional. Characters who already paid before retention can use `/psifocus bind` once with a functional CAD in the offhand.
+
+Select Inner CAD, empty the main hand and store physical CADs outside your inventory. Use the intrinsic cast key or right-click open air. Psi checks research, compilation, structural limits and cost against one actual hardware profile. Use `/psifocus stop` to stop a loopcast. Equipment or focus changes must end virtual use.
+
+| Action | Server command |
+|---|---|
+| Inspect installed parts and stored alternatives | `/psifocus status` |
+| Sacrifice a new assembly, core, socket or battery from the offhand | `/psifocus component` |
+| Select one previously offered component | `/psifocus profile psi:cad_socket_huge` |
+| Sacrifice a programmed offhand bullet, replacing that socket | `/psifocus load cad 1` |
+| Select a loaded program | `/psifocus select cad 1` |
+| Sacrifice an offhand sensor for the current helmet | `/psifocus sensor` |
+| Disable one armor trigger | `/psifocus disable boots` |
+
+After a full exosuit offering, use `helmet`, `chestplate`, `leggings` or `boots` instead of `cad` in the load and select commands. Each supports its own three programs. Selecting or loading a program enables that piece. Test the configured helmet sensor, receiving damage, ticking and jumping separately. A full M.O.V.A.L. suit takes over those triggers on PsiTweaks 1.21.1-0.10.10-hotfix. Validate that incompatible batteries and armor tiers never contribute duplicate bonuses. Check program selection and actual outstanding Psi across swaps, death and relog. No sacrificed item can be withdrawn.

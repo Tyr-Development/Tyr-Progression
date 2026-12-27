@@ -10,6 +10,17 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 public final class EnvironmentalDefense {
     private EnvironmentalDefense(){}
     public static void reduce(LivingDamageEvent.Pre event){
+        // Preserve damage already modified by unrelated handlers. Require a real native source owner.
+        if(event.getNewDamage()>0&&event.getSource().getEntity() instanceof ServerPlayer caster
+                &&MechanicalCombatRuntime.usable(caster)){
+            for(var active:ActiveEffects.type(caster,"post_armor_damage_bonus")){
+                var fx=active.effect();
+                if(CombatMatch.match(caster,event.getEntity(),event.getSource(),fx)){
+                    double fraction=Math.clamp(fx.amountPerRank()*active.rank(),0,1);
+                    event.setNewDamage((float)Math.min(Float.MAX_VALUE,event.getNewDamage()*(1+fraction)));
+                }
+            }
+        }
         if(!(event.getEntity() instanceof ServerPlayer p)||!p.isAlive()||p.isCreative()||
             p.isSpectator()||NewbieMode.isNewbie(p)||event.getNewDamage()<=0||
             event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
