@@ -6,6 +6,8 @@
   "mixins": [
     "ApothicPersonalFilterMixin",
     "ApothicTechniqueMixin",
+    "CapturingMixin",
+    "TemptationMixin",
     "ApothicBoonMixin",
     "EidolonPersonalFilterMixin",
     "PortableEnchantingOpenMixin",

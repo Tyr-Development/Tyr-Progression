@@ -15,7 +15,8 @@ public final class ProgressionEnchantingMixinPlugin implements IMixinConfigPlugi
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (!mixinClassName.startsWith(PREFIX)) return false;
         return switch (mixinClassName.substring(PREFIX.length())) {
-            case "ApothicTechniqueMixin", "ApothicBoonMixin" ->
+            case "CapturingMixin" -> EnchantingProviderPolicy.spawners(NeoForgeProviderVersions.early());
+            case "TemptationMixin", "ApothicTechniqueMixin", "ApothicBoonMixin" ->
                 EnchantingProviderPolicy.techniques(NeoForgeProviderVersions.early());
             case "EidolonPersonalFilterMixin" -> EnchantingProviderPolicy.eidolon(NeoForgeProviderVersions.early());
             case "PortableAnvilOpenMixin" -> EnchantingProviderPolicy.anvil(NeoForgeProviderVersions.early());

@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.data;
 
+import java.util.function.ToIntFunction;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -30,6 +31,11 @@ public final class Cultivation {
     /** No provider classes are linked. An operator may replace individual bundled modules by name. */
     public static void assemble(JsonObject path, JsonArray modules, Path directory, Function<String,String> version)
             throws IOException {
+        assemble(path,modules,directory,version, id -> 0);
+    }
+
+    public static void assemble(JsonObject path, JsonArray modules, Path directory, Function<String,String> version,
+                                ToIntFunction<String> maxLevel) throws IOException {
         var skills = path.getAsJsonArray("skills");
         var templates = new HashMap<String,JsonObject>();
         for (var entry : skills) {
@@ -74,9 +80,9 @@ public final class Cultivation {
                 }
                 if (config.has("practice")) PracticeRanks.apply(path, config, version.apply("artifacts") != null);
                 if (config.has("relics"))
-                    discipline(path, RelicDiscipline.build(config.getAsJsonArray("relics"),version), templates, major, inherited, version);
+                    discipline(path, RelicDiscipline.build(config.getAsJsonArray("relics"),version), templates, major, inherited, version, maxLevel);
                 if (config.has("disciplines")) for (var row : config.getAsJsonArray("disciplines"))
-                    discipline(path, row.getAsJsonObject(), templates, major, inherited, version);
+                    discipline(path, row.getAsJsonObject(), templates, major, inherited, version, maxLevel);
             }
         }
         if (!names.containsAll(Set.of("realms","practice")))
@@ -88,7 +94,8 @@ public final class Cultivation {
     }
 
     private static void discipline(JsonObject path, JsonObject row, Map<String,JsonObject> templates,
-            List<List<String>> major, Set<String> inherited, Function<String,String> version) {
+            List<List<String>> major, Set<String> inherited, Function<String,String> version,
+            ToIntFunction<String> maxLevel) {
         String mod = row.get("mod").getAsString();
         String installed=version.apply(mod);
         if (installed == null || row.has("version") && !installed.equals(row.get("version").getAsString())) return;
@@ -120,6 +127,22 @@ public final class Cultivation {
             if(skill.has("native_version") && !installed.equals(skill.remove("native_version").getAsString()))continue;
             String namespace = skill.has("namespace") ? skill.remove("namespace").getAsString() : mod;
             if (version.apply(namespace) == null) continue;
+            if (skill.has("native_book")) {
+                String target=skill.remove("native_book").getAsString();
+                if (!target.equals(mod+":"+skill.get("id").getAsString()))
+                    throw new IllegalArgumentException("Mismatched native book "+target);
+                int cap=maxLevel.applyAsInt(target);
+                if (cap<1) continue;
+                var offers=new JsonArray();
+                for (int level=1;level<=cap;level++) {
+                    var cost=new JsonObject();
+                    cost.addProperty("event","offer_book");
+                    cost.addProperty("target",target);
+                    cost.addProperty("count",level);
+                    offers.add(cost);
+                }
+                skill.add("offers",offers);
+            }
             String id = ROOT + skill.get("id").getAsString();
             skill.addProperty("id", id);
             skill.addProperty("lane", name);

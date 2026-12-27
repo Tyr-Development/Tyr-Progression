@@ -99,6 +99,11 @@ public final class ToolForms {
         if(tool.isEmpty())return;
         USING.set(event);
         try{
+            if(tool.is(Items.IRON_HOE)&&ApothicTechniques.bless(p,tool,event.getPos())){
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+                return;
+            }
             if(tool.is(Items.SHEARS)&&state.is(Blocks.COBWEB)){
                 // Keep native BreakEvent, harvest checks, removal and loot in a single player break.
                 boolean cut=p.canInteractWithBlock(event.getPos(),0)&&p.gameMode.destroyBlock(event.getPos());
@@ -130,6 +135,7 @@ public final class ToolForms {
         var selector=active.effect().params().getOrDefault("entity_target","");
         if(selector.isEmpty()||!Selectors.entity(selector,target))return false;
         var tool=stack("shears");
+        if (target instanceof net.minecraft.world.entity.animal.Sheep) ApothicTechniques.shearing(p,tool);
         USING.set(event);
         try{
             var result=tool.getItem().interactLivingEntity(tool,p,target,InteractionHand.MAIN_HAND);

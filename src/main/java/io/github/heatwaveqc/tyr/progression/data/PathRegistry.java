@@ -1,5 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.data;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.RegistryAccess;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
@@ -227,21 +229,21 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             pending=new Pending(Map.copyOf(copied),manager);
             return;
         }
-        install(data,manager);
+        install(data,manager,null);
     }
 
     public static void tagsUpdated(net.neoforged.neoforge.event.TagsUpdatedEvent event){
         if(event.getUpdateCause()!=net.neoforged.neoforge.event.TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD)return;
         var ready=pending;pending=null;
-        if(ready!=null)install(ready.data(),ready.manager());
+        if(ready!=null)install(ready.data(),ready.manager(),event.getRegistryAccess());
     }
     public static void serverStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event){
         pending=null;
         ConfigurationRuntime.clear();
     }
 
-    private static void install(Map<ResourceLocation,JsonElement> data, ResourceManager manager){
-        var next=ConfigurationRuntime.reload(()->prepare(data,manager));
+    private static void install(Map<ResourceLocation,JsonElement> data, ResourceManager manager, RegistryAccess registries){
+        var next=ConfigurationRuntime.reload(()->prepare(data,manager,registries));
         ProgressionMod.LOGGER.info("Loaded {} progression path definitions",next.paths().size());
     }
 
@@ -256,10 +258,27 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         return targets;
     }
 
+    // Reliquary declares 2.0.87 for multiple builds. Resolve the reviewed patch from its archive.
+    private static String providerVersion(String mod) {
+        var container=net.neoforged.fml.ModList.get().getModContainerById(mod);
+        if (container.isEmpty()) return null;
+        var info=container.get().getModInfo();
+        String declared=info.getVersion().toString();
+        if (!mod.equals("reliquary") || !declared.equals("2.0.87")) return declared;
+        var file=info.getOwningFile().getFile().findResource("META-INF","MANIFEST.MF");
+        try (var input=java.nio.file.Files.newInputStream(file)) {
+            var manifest=new java.util.jar.Manifest(input);
+            String build=manifest.getMainAttributes().getValue("Implementation-Version");
+            return "1.21.1-2.0.87.1606".equals(build) ? "2.0.87.1606" : null;
+        } catch (java.io.IOException missing) {
+            return null;
+        }
+    }
+
     // TOML contributes ordinary source rows to the same pending reload. Never modify
     // the resource listener's input or let an operator file replace a datapack Path.
     private static Map<ResourceLocation,JsonElement> withConfiguredPaths(
-            Map<ResourceLocation,JsonElement> data, ResourceManager manager) {
+            Map<ResourceLocation,JsonElement> data, ResourceManager manager,RegistryAccess registries) {
         var directory = FMLPaths.CONFIGDIR.get().resolve("tyr_progression/paths");
         var catalog = ResourceLocation.parse("tyr_progression:tyr_progression/skill_catalog.json");
         var merged = new HashMap<>(data);
@@ -301,8 +320,9 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                     if(row.has("cultivation")){
                         try {
                             Cultivation.assemble(base, row.getAsJsonArray("cultivation"), directory.resolveSibling("cultivation"),
-                                    mod -> net.neoforged.fml.ModList.get().getModContainerById(mod)
-                                            .map(c -> c.getModInfo().getVersion().toString()).orElse(null));
+                                    PathRegistry::providerVersion, enchantmentId -> registries==null ? 0 : registries
+                                        .registryOrThrow(Registries.ENCHANTMENT)
+                                        .getHolder(ResourceLocation.parse(enchantmentId)).map(h -> h.value().getMaxLevel()).orElse(0));
                         } catch(java.io.IOException ex) {
                             throw new IllegalArgumentException("Cannot read cultivation data",ex);
                         }
@@ -326,7 +346,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     }
 
     /** No writes to live configuration or player state during candidate preparation. */
-    private static Snapshot prepare(Map<ResourceLocation,JsonElement> data,ResourceManager manager){
+    private static Snapshot prepare(Map<ResourceLocation,JsonElement> data,ResourceManager manager,RegistryAccess registries){
         var compilation=EffectHandlers.registry().beginCompilation();
         Map<String,Map<String,java.util.Set<String>>> nextGenerated=new HashMap<>();
         Map<String,java.util.List<ChallengeHudSpec.Lane>> nextHuds=new HashMap<>();
@@ -397,7 +417,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         try(var reader=magicResource.openAsReader()){
             magicStats=MagicCatalog.read(com.google.gson.JsonParser.parseReader(reader).getAsJsonObject());
         }catch(java.io.IOException e){throw new IllegalArgumentException("Cannot load magic stat catalog",e);}
-        var sourcesByPath = withConfiguredPaths(data, manager);
+        var sourcesByPath = withConfiguredPaths(data, manager,registries);
         sourcesByPath.forEach((key,element) -> {
             try {
                 var generated=HarvestGeneration.expand(key.toString(),element.getAsJsonObject(),

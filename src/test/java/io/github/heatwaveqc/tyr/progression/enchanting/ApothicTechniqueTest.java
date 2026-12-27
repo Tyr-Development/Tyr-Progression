@@ -22,7 +22,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ApothicTechniqueTest {
     private static final Set<String> TECHNIQUES = Set.of(
-            "boon_of_the_earth", "stable_footing", "scavenger", "knowledge_of_the_ages");
+            "boon_of_the_earth", "stable_footing", "scavenger", "knowledge_of_the_ages",
+            "natures_blessing","tempting","growth_serum","icy_thorns","rebounding");
+    private static final Map<String,Integer> DYNAMIC = Map.of(
+            "natures_blessing",3,"tempting",1,"growth_serum",1,"icy_thorns",3,"rebounding",3);
 
     @Test void eachNativeLevelRequiresItsOwnMatchingBook() throws IOException {
         var source = TestFiles.source("src/main/resources/config/tyr_progression/cultivation/enchantments.json");
@@ -41,12 +44,22 @@ class ApothicTechniqueTest {
                 var effect = skill.getAsJsonArray("effects").get(0).getAsJsonObject();
                 assertEquals("apothic_enchantment", effect.get("type").getAsString());
                 assertEquals("apothic_enchanting:" + id, effect.get("target").getAsString());
-                if (id.equals("knowledge_of_the_ages")) assertEquals("toggle", ActivationSpec.read(skill).mode());
-                var offers = skill.getAsJsonArray("offers");
+                if (Set.of("knowledge_of_the_ages","tempting","icy_thorns","rebounding").contains(id))
+                    assertEquals("toggle", ActivationSpec.read(skill).mode());
                 var nativeEntry = jar.getEntry("data/apothic_enchanting/enchantment/" + id + ".json");
+                int cap;
                 try (var in = new InputStreamReader(jar.getInputStream(nativeEntry), StandardCharsets.UTF_8)) {
-                    assertEquals(JsonParser.parseReader(in).getAsJsonObject().get("max_level").getAsInt(), offers.size(), id);
+                    cap=JsonParser.parseReader(in).getAsJsonObject().get("max_level").getAsInt();
                 }
+                if (DYNAMIC.containsKey(id)) {
+                    // UnlimitedCultivationTest verifies the assembled receipts with the supplied registry caps.
+                    assertEquals(effect.get("target"),skill.get("native_book"));
+                    assertEquals(DYNAMIC.get(id).intValue(),cap,id);
+                    assertFalse(skill.has("offers"));
+                    continue;
+                }
+                var offers = skill.getAsJsonArray("offers");
+                assertEquals(cap,offers.size(),id);
                 int level = 0;
                 for (var price : offers) {
                     var offer = price.getAsJsonObject();
@@ -76,15 +89,45 @@ class ApothicTechniqueTest {
         assertThrows(IllegalArgumentException.class, () -> path("life_mending", true, true));
     }
 
-    private record State(Track owned, boolean emptyHand, boolean unarmored, boolean enabled)
+    private record State(Track owned, boolean emptyHand, boolean unarmored, Set<String> enabled)
             implements EffectResolution.Live {
+        State(Track owned,boolean emptyHand,boolean unarmored,boolean on) {
+            this(owned,emptyHand,unarmored,on?Set.of("test:technique"):Set.of());
+        }
         public Track track(String path) { return owned; }
         public boolean pathEligible(String path) { return true; }
         public boolean hasActivation(String path, String skill) { return true; }
-        public boolean activationActive(String path, String skill) { return enabled; }
+        public boolean activationActive(String path, String skill) { return enabled.contains(skill); }
         public boolean effectEligible(String path, String skill, int index) { return true; }
         public boolean sprinting() { return false; }
         public boolean sneaking() { return false; }
+    }
+
+    @Test void eachSwitchOnlyControlsItsOwnEffect() {
+        var names=List.of("tempting","icy_thorns","rebounding");
+        var tree=JsonParser.parseString("{\"schema\":1,\"rank_xp\":[0,10],\"skills\":[]}").getAsJsonObject();
+        var track=Track.empty().joinedAtRankOne(0);
+        for (String name:names) {
+            tree.getAsJsonArray("skills").add(JsonParser.parseString("""
+                {"id":"test:%s","max_rank":1,"effects":[{"type":"apothic_enchantment",
+                  "target":"apothic_enchanting:%s","empty_hand":true,"unarmored":true,"per_rank":1}]}
+                """.formatted(name,name)));
+            track=track.withSkill("test:"+name,1,0);
+        }
+        var path=PathJson.read("test:monk",tree);
+        var effects=EffectIndex.build(Map.of(path.id(),path),type->null).type("apothic_enchantment");
+        for(int mask=0;mask<8;mask++){
+            var active=new HashSet<String>();
+            var expected=new HashSet<String>();
+            for(int i=0;i<3;i++) if((mask&(1<<i))!=0){
+                active.add("test:"+names.get(i));
+                expected.add("apothic_enchanting:"+names.get(i));
+            }
+            var selected=EffectResolution.resolve(effects,new State(track,true,true,active),
+                    (id,effect,rank)->effect.selector());
+            assertEquals(expected.size(),selected.size());
+            assertEquals(expected,Set.copyOf(selected));
+        }
     }
 
     @Test void knowledgeReadsTheLiveToggleAndEquipmentWithoutMintingLevels() {

@@ -8,9 +8,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 import io.github.heatwaveqc.tyr.progression.foundation.PhysicalMasteryMath;
 import io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects;
+import io.github.heatwaveqc.tyr.progression.runtime.ApothicTechniques;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,10 +41,14 @@ public abstract class VirtualEnchantmentMixin {
         return PrimalRunes.weapon(stack,target,source,true);
     }
 
+    @Inject(method="doPostAttackEffectsWithItemSource",at=@At("RETURN"))
+    private static void tyr$react(ServerLevel level, Entity victim, DamageSource source, ItemStack weapon, CallbackInfo callback) {
+        ApothicTechniques.defend(level,victim,source);
+    }
+
     @ModifyReturnValue(method="getEnchantmentLevel", at=@At("RETURN"))
     private static int tyr$effectiveLooting(int level, Holder<Enchantment> enchantment, LivingEntity attacker) {
-        return enchantment.is(Enchantments.LOOTING) ? NativeLootBonuses.lootingLevel(level, attacker)
-                : PrimalRunes.treasure(level,enchantment,attacker);
+        return NativeLootBonuses.weaponLevel(level,enchantment,attacker);
     }
 
     @Inject(method="getDamageProtection",at=@At("RETURN"),cancellable=true)

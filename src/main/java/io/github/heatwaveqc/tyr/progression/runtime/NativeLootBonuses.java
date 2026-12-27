@@ -1,5 +1,9 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.library.scope.InvocationScope;
 import io.github.heatwaveqc.tyr.progression.foundation.UndeadDominionPolicy;
@@ -22,6 +26,15 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  */
 public final class NativeLootBonuses {
     private NativeLootBonuses() {}
+
+    private static final ResourceKey<Enchantment> SEVERING =
+        ResourceKey.create(Registries.ENCHANTMENT,ResourceLocation.parse("reliquary:severing"));
+
+    public static int weaponLevel(int level,Holder<Enchantment> enchantment,LivingEntity attacker) {
+        if (enchantment.is(Enchantments.LOOTING)) return lootingLevel(level,attacker);
+        if (enchantment.is(SEVERING)) return ApothicTechniques.severing(level,enchantment,attacker);
+        return PrimalRunes.treasure(level,enchantment,attacker);
+    }
 
     private static final InvocationScope<LootContext> LOOT_FORMULA = new InvocationScope<>();
 

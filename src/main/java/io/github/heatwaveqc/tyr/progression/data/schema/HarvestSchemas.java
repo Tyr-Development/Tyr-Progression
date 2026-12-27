@@ -111,7 +111,10 @@ final class HarvestSchemas {
             if(!fx.emptyHand()||!fx.unarmored()||fx.amountPerRank()!=1
                 ||!fx.damageTag().isEmpty()||!fx.attribute().isEmpty()
                 ||!Set.of("apothic_enchanting:boon_of_the_earth","apothic_enchanting:stable_footing",
-                    "apothic_enchanting:knowledge_of_the_ages","apothic_enchanting:scavenger").contains(fx.selector()))
+                    "apothic_enchanting:knowledge_of_the_ages","apothic_enchanting:scavenger",
+                    "apothic_enchanting:natures_blessing","apothic_enchanting:tempting","apothic_enchanting:growth_serum",
+                    "apothic_enchanting:icy_thorns","apothic_enchanting:rebounding",
+                    "apothic_spawners:capturing","reliquary:severing").contains(fx.selector()))
                 throw new IllegalArgumentException("Expected one level of a supported barehand Apothic technique");
         },"apothic_enchantment");
     }
