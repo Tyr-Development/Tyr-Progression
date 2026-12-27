@@ -33,6 +33,9 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
         if (versions.exact("psi", "1.21.1-110"))
             PsiFocus.register(adapters, versions.exact("psitweaks", "1.21.1-0.10.10-hotfix"));
         if (versions.exact("rootsclassic","1.21.1-1.5.10")) RootsFocus.register(adapters);
+        NativeWandFocus.register(adapters,versions.exact("goety","3.2.3"),versions.exact("primalmagick","6.0.7"));
+        if (versions.exact("witchery","0.5.42") || versions.exact("witchery","0.5.42+mc1.21.1"))
+            JawrFocus.register(adapters);
         policy = new IntrinsicCasting<>(HOST, adapters);
         for (String id : policy.registered())
             PassivePowers.register(id, player -> enabled(player, id) ? Set.of(id) : Set.of());
@@ -73,7 +76,7 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
         return p.getServer() != null && p.getServer().isSameThread();
     }
     @Override public boolean emptyHand(ServerPlayer p) { return p.getMainHandItem().isEmpty(); }
-    @Override public boolean busy(ServerPlayer p) { return p.isUsingItem() || iron && IronFocus.casting(p) || PsiFocus.looping(p) || RootsFocus.busy(p); }
+    @Override public boolean busy(ServerPlayer p) { return p.isUsingItem() || NativeWandFocus.busy(p) || iron && IronFocus.casting(p) || PsiFocus.looping(p) || RootsFocus.busy(p) || JawrFocus.busy(p); }
     @Override public boolean granted(ServerPlayer p, String skill) {
         return SkillActivation.owned(p, MONK, skill) && !ClothingApi.powersSuspended(p, MONK);
     }

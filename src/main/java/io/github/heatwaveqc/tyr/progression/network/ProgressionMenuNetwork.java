@@ -310,7 +310,10 @@ public final class ProgressionMenuNetwork {
                 item.addProperty("objective", growth
                     ? io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.objective(player,state)
                     : challenges.describe(deed));
+                if (io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.BRANCH.equals(skill.id()))
+                    item.addProperty("objective","Offer a Mystic Branch (an Ent Twig anointed with Mystic Ungent).");
                 if (eligible && challenges.payable(deed)
+                        && io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skill.id(),player.getMainHandItem())
                         && (!growth || io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.canAdvance(player,state))
                         && ProgressionMath.meetsPrerequisites(path, state, skill)
                         && PathRegistry.milestoneEligible(player, pathId, deed.id()))

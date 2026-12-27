@@ -60,3 +60,9 @@ Theurgy 1.79.0 and Occultism 1.227.0 use the existing exclusive sense, twelve-bl
 Roots Classic 1.21.1-1.5.10 shares Terra Reservoir’s first offering. Imbue the staff at the real altar before offering it to retain its four slots. Existing graduates and owners of blank staffs can offer an imbued staff on Inner Crystal Staff. A replacement consumes the new staff and replaces all slots, including their native potency, efficiency and size.
 
 Select the focus, empty your main hand and tap Cast Intrinsic Focus. Sneak and tap to cycle populated slots. A normal tap runs thirteen native use ticks and one release. Equipping a weapon, changing dimension, suspending the focus or opening a container interrupts the channel. Verify held effects and insufficient Terra separately. Only the existing measured Terra debit plus completed native effect can earn a release receipt.
+
+### Witchery infusions and symbols
+
+JAWR 0.5.42 uses two independent offerings in the same exclusive focus group. Inner Witch’s Hand enables the native entity and attack handlers. Sneak-use a block to invoke its native block action. Hold and release Cast Intrinsic Focus to direct the current infusion, including its sneaking variant. Switching away or losing eligibility ends a channel.
+
+Inner Mystic Branch requires a ritual-anointed Ent Twig with the actual `witchery:has_ointment` component. Activate it with an empty main hand to open the native drawing screen. The server checks the selected focus again when the drawing arrives. In both modes JAWR still requires the infusion, learned symbols and charge. Test an untreated twig, a lost selection, an unknown symbol, insufficient charge and a physical offhand twig.

@@ -1,6 +1,25 @@
 {
   "disciplines": [
     {
+      "mod":"witchery", "name":"Witchery", "independent":true,
+      "skills":[
+        {
+          "id":"witches_hand", "title":"Inner Witch’s Hand",
+          "description":"Offer a Witch’s Hand. While focused, hold and release Cast Intrinsic Focus for your current infusion, or interact with creatures and sneak-use blocks. You still need the native rites and infusion charge.",
+          "offers":[{"target":"witchery:witches_hand"}],
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/witches_hand"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"mystic_branch", "title":"Inner Mystic Branch",
+          "description":"Anoint an Ent Twig with Mystic Ungent at the ritual circle and offer the resulting branch. Cast with an empty hand to draw a learned symbol using your current infusion charge.",
+          "offers":[{"target":"witchery:ent_twig"}],
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/mystic_branch"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        }
+      ]
+    },
+    {
       "mod":"rootsclassic", "version":"1.21.1-1.5.10", "name":"Roots Classic",
       "skills":[
         {

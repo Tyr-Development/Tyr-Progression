@@ -198,6 +198,19 @@ class UnlimitedCultivationTest {
         assertTrue(bare.skill(ROOT+"psi_recovery").effects().stream().noneMatch(e->e.attribute().startsWith("psitweaks:")));
     }
 
+    @Test void witcheryFocusOffersRequireIndependentNativeTools() throws Exception {
+        var full=assembled(UnlimitedCultivationTest::installed);
+        var absent=assembled(mod->mod.equals("witchery")?"0.5.41":installed(mod));
+        for(String id:List.of("witches_hand","mystic_branch")){
+            var skill=full.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+                .filter(row->row.get("id").getAsString().equals(ROOT+id)).findFirst().orElseThrow();
+            assertEquals(ROOT+id+"_1",skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+            assertEquals("tyr_progression:intrinsic_focus",skill.getAsJsonObject("activation").get("exclusive_group").getAsString());
+            for (var row:absent.getAsJsonArray("skills"))
+                assertNotEquals(ROOT+id,row.getAsJsonObject().get("id").getAsString());
+        }
+    }
+
     @Test void rootsFocusSharesTheFirstStaffAndRequiresThePinnedProvider() throws Exception {
         var raw=assembled(UnlimitedCultivationTest::installed);
         var skill=java.util.stream.StreamSupport.stream(raw.getAsJsonArray("skills").spliterator(),false)

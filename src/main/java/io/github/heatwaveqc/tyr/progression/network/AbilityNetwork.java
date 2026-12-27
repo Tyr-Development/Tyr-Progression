@@ -27,15 +27,29 @@ public final class AbilityNetwork {
             StreamCodec.composite(ByteBufCodecs.STRING_UTF8,Action::action,Action::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+    public record DrawBranch() implements CustomPacketPayload {
+        public static final Type<DrawBranch> TYPE = new Type<>(
+            ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID,"draw_branch"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,DrawBranch> CODEC = StreamCodec.unit(new DrawBranch());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
     public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(DrawBranch.TYPE,DrawBranch.CODEC,(payload,context) ->
+            context.enqueueWork(() -> io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.draw(context.player())));
         event.registrar("1").playToServer(Action.TYPE,Action.CODEC,(payload,context) -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             context.enqueueWork(() -> {
                 if (player.isSpectator() || player.isCreative()) return;
                 String action = payload.action();
+                if (io.github.heatwaveqc.tyr.progression.runtime.NativeWandFocus.control(player,action)) return;
                 // A client preference only selects delivery, never grants permission.
                 if(action.equals("tame_native_on")||action.equals("tame_native_off")){
                     TargetedAbilities.setNativeTaming(player,action.equals("tame_native_on"));
+                    return;
+                }
+                // A matching held channel can only end once, including a tap inside the start debounce.
+                if (io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.RELEASE.equals(action)) {
+                    io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.release(player);
                     return;
                 }
                 long now = player.serverLevel().getGameTime();

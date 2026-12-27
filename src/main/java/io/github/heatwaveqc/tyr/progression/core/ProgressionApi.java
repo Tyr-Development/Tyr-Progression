@@ -283,6 +283,10 @@ public final class ProgressionApi {
         boolean advance=cost.event().equals("offer_consolidation");
         if(advance && (!skillId.equals(PowerConsolidation.POWER)
                 || !PowerConsolidation.canAdvance(player,state)))return false;
+        if (!io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skillId, hand)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Anoint the Ent Twig with Mystic Ungent at a ritual circle first."), true);
+            return false;
+        }
         if (!advance && count == 0) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(challenges.describe(deed)), true);
             return false;
@@ -311,6 +315,7 @@ public final class ProgressionApi {
             if (!Divination.capture(player,rod))return false;
             if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
             ArsFocus.remember(player, deedId, hand);
+            io.github.heatwaveqc.tyr.progression.runtime.PrimalFocus.remember(player,deedId,hand);
             RootsFocus.remember(player, deedId, hand);
             hand.shrink(count);
         }

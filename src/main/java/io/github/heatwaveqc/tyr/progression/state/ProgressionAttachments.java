@@ -44,6 +44,9 @@ public final class ProgressionAttachments {
     public static final Supplier<AttachmentType<ItemStack>> INNER_STAFF =
         ATTACHMENTS.register("inner_staff", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
             .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<ItemStack>> INNER_WAND =
+        ATTACHMENTS.register("inner_wand", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
+            .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<ItemStack>> INNER_SPELLBOOK =
         ATTACHMENTS.register("inner_spellbook", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
             .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());

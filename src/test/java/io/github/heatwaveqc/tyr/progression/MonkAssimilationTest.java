@@ -26,9 +26,9 @@ class MonkAssimilationTest {
         var input = TestFiles.source("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
         var raw = JsonParser.parseString(Files.readString(input)).getAsJsonObject();
         var modules = new JsonArray();
-        List.of("realms","practice","early","intrinsic","assimilation","relics").forEach(modules::add);
+        List.of("realms","practice","early","intrinsic","assimilation","relics","wands").forEach(modules::add);
         var versions = Map.of("apotheosis","8.9.0","irons_spellbooks","1.21.1-3.16.4","ars_nouveau","5.14.0",
-                "curios","9.6.1+1.21.1","relics","0.12.9","artifacts","13.2.5","reliquified_artifacts",conversion);
+                "goety","3.2.3","primalmagick","6.0.7","curios","9.6.1+1.21.1","relics","0.12.9","artifacts","13.2.5","reliquified_artifacts",conversion);
         Cultivation.assemble(raw,modules,directory,versions::get);
         return raw;
     }
@@ -79,6 +79,35 @@ class MonkAssimilationTest {
             receipts.add(ids.get(9));
             assertTrue(rule.meets(receipts,true));
         }
+    }
+
+    @Test void goetyUsesEachPaidStaffOnceAndPrimalUsesMatchedCaps() throws Exception {
+        var tree = assemble("1.0.9");
+        var staffReceipts = new HashSet<String>();
+        int cores = 0, gems = 0, caps = 0;
+        for (var entry : tree.getAsJsonArray("skills")) {
+            var skill = entry.getAsJsonObject();
+            String id = skill.get("id").getAsString();
+            if (!id.startsWith(ROOT) || !skill.has("activation")) continue;
+            String receipt = skill.getAsJsonArray("auto_achievements").get(0).getAsString();
+            var price = find(tree,"milestones",receipt.substring(ROOT.length()))
+                    .getAsJsonArray("criteria").get(0).getAsJsonObject();
+            String group = ActivationSpec.read(skill).exclusiveGroup();
+            if (id.startsWith(ROOT + "goety_") && group.equals("tyr_progression:intrinsic_focus")) {
+                assertTrue(staffReceipts.add(receipt));
+                assertEquals("goety:" + id.substring((ROOT+"goety_").length()),price.get("target").getAsString());
+            }
+            if (group.equals("tyr_progression:primal_core")) cores++;
+            if (group.equals("tyr_progression:primal_gem")) gems++;
+            if (group.equals("tyr_progression:primal_cap")) {
+                caps++;
+                assertEquals(2,price.get("count").getAsInt());
+            }
+        }
+        assertEquals(12,staffReceipts.size());
+        assertEquals(12,cores);
+        assertEquals(4,gems);
+        assertEquals(5,caps);
     }
 
     @Test void improvementFollowsNativeScalingDirectionAndCaps() {
