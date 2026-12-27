@@ -47,6 +47,8 @@
     "MxpNeoNetworkMixin",
     "MxpBotaniaManaMixin",
     "BotaniaEquippedManaRepairMixin",
+    "IdeaStorageServiceMixin",
+    "PlayerIdeaStorageMixin",
     "PsiItemCadMixin",
     "PsiSpellCastEventMixin",
     "PsiLoopcastMixin",
@@ -306,6 +308,7 @@
   },
   "client": [
     "HexStaffGridMixin",
+    "CurioSpellbookSyncMixin",
     "IronSpellbookTooltipMixin"
   ]
 }

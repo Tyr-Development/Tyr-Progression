@@ -7,6 +7,7 @@ include_skills = [
   "tyr_progression:tmm_magic_thrift_1",
   "tyr_progression:tmm_magic_potency_1",
   "tyr_progression:expanded_library",
+  "tyr_progression:ideaspace",
   "tyr_progression:tmm_magic_quickening",
   "tyr_progression:core_health_boost",
   "tyr_progression:core_block_reach",

@@ -128,7 +128,7 @@ class CoreMagicPilotTest {
                 io.github.heatwaveqc.tyr.progression.data.ChannelConfig.treeInput(parsed,systems));
             io.github.heatwaveqc.tyr.progression.data.ChannelConfig.bind(systems,
                 java.util.Map.of(definition.id(),definition),java.util.Map.of(definition.id(),parsed));
-            assertEquals(27,definition.skills().size());
+            assertEquals(28,definition.skills().size());
             var expected=java.util.Map.ofEntries(
                 java.util.Map.entry("core_health_boost", 5),
                 java.util.Map.entry("core_block_reach", 2),
@@ -201,6 +201,19 @@ class CoreMagicPilotTest {
                 var skill=entry.getAsJsonObject();
                 String id=skill.get("id").getAsString().substring("tyr_progression:".length());
                 assertTrue(seen.add(id),id);
+                if(id.equals("ideaspace")){
+                    assertEquals(0,skill.get("base_cost").getAsInt());
+                    assertEquals(4,skill.get("max_rank").getAsInt());
+                    var grants=skill.getAsJsonArray("auto_achievements");
+                    assertEquals(4,grants.size());
+                    for(int i=0;i<4;i++){
+                        String key="tyr_progression:ideaspace/"+(i+1);
+                        assertEquals(key,grants.get(i).getAsString());
+                        assertTrue(definition.milestones().stream().anyMatch(deed->deed.id().equals(key)
+                            && deed.xp()==0 && deed.points()==0 && deed.criteria().getFirst().selector().equals(key)));
+                    }
+                    continue;
+                }
                 int ranks=skill.get("max_rank").getAsInt();
                 assertEquals(ranks,skill.getAsJsonArray("rank_costs").size(),id);
                 for(var cost:skill.getAsJsonArray("rank_costs")){assertEquals(1,cost.getAsInt(),id);points++;}

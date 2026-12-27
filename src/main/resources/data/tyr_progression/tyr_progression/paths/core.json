@@ -27,6 +27,58 @@
       ],
       "xp": 0,
       "points": 0
+    },
+    {
+      "id": "tyr_progression:ideaspace/1",
+      "title": "Store 256 different item types in Ideaspace",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:ideaspace/1",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:ideaspace/2",
+      "title": "Store 512 different item types in Ideaspace",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:ideaspace/2",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:ideaspace/3",
+      "title": "Store 1,024 different item types in Ideaspace",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:ideaspace/3",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:ideaspace/4",
+      "title": "Store 2,048 different item types in Ideaspace",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:ideaspace/4",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
     }
   ],
   "skills": [
@@ -267,10 +319,50 @@
             0.3
           ]
         },
-        {"type": "magic_cost_discount","target": "ars_nouveau:spell","rank_values": [0.06,0.12,0.18,0.24,0.3]},
-        {"type": "magic_cost_discount","target": "irons_spellbooks:spell","rank_values": [0.06,0.12,0.18,0.24,0.3]},
-        {"type": "magic_cost_discount","target": "psi:cad_cast","rank_values": [0.06,0.12,0.18,0.24,0.3]},
-        {"type": "magic_cost_discount","target": "botania:tool","rank_values": [0.06,0.12,0.18,0.24,0.3]}
+        {
+          "type": "magic_cost_discount",
+          "target": "ars_nouveau:spell",
+          "rank_values": [
+            0.06,
+            0.12,
+            0.18,
+            0.24,
+            0.3
+          ]
+        },
+        {
+          "type": "magic_cost_discount",
+          "target": "irons_spellbooks:spell",
+          "rank_values": [
+            0.06,
+            0.12,
+            0.18,
+            0.24,
+            0.3
+          ]
+        },
+        {
+          "type": "magic_cost_discount",
+          "target": "psi:cad_cast",
+          "rank_values": [
+            0.06,
+            0.12,
+            0.18,
+            0.24,
+            0.3
+          ]
+        },
+        {
+          "type": "magic_cost_discount",
+          "target": "botania:tool",
+          "rank_values": [
+            0.06,
+            0.12,
+            0.18,
+            0.24,
+            0.3
+          ]
+        }
       ]
     },
     {
@@ -347,7 +439,18 @@
             1
           ]
         },
-        {"type": "attribute","attribute": "psitweaks:spell_damage_factor","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]}
+        {
+          "type": "attribute",
+          "attribute": "psitweaks:spell_damage_factor",
+          "operation": "add_value",
+          "rank_values": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1
+          ]
+        }
       ]
     },
     {
@@ -1055,6 +1158,29 @@
           "attribute": "apothic_attributes:crit_damage",
           "operation": "add_value",
           "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:ideaspace",
+      "title": "Expanding Ideaspace",
+      "lane": "Magic",
+      "description": "Keep 256, 512, 1,024 and 2,048 different item types in your Ideaspace. Each challenge doubles your item variety limit, up to 4,096. Requires normal access to Ideaspace.",
+      "max_rank": 4,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:ideaspace/1",
+        "tyr_progression:ideaspace/2",
+        "tyr_progression:ideaspace/3",
+        "tyr_progression:ideaspace/4"
+      ],
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "ideaspace"
+          }
         }
       ]
     }

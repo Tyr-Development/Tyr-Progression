@@ -161,6 +161,11 @@ class UnlimitedMonkRecoveryTest {
             classic.remove(key);
             projection.remove(key);
         }
+        for(var lane:projection.getAsJsonArray("challenge_hud")){
+            var row=lane.getAsJsonObject();
+            if(List.of("journey","magic").contains(row.get("id").getAsString()))
+                assertEquals(new com.google.gson.JsonPrimitive(true),row.remove("guided"));
+        }
         assertEquals(classic,projection);
         assertEquals(donor.get("advancement_criterion_grants"),live.get("advancement_criterion_grants"));
         var authored=new HashMap<String,JsonObject>();

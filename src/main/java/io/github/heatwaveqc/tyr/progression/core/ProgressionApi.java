@@ -379,6 +379,7 @@ public final class ProgressionApi {
         Ledger next = ledger;
         MilestoneFeedback.Notice progressNotice = null;
         String noticePath="";
+        var advances=new java.util.ArrayList<RankFeedback.Advance>();
         for(var system:PathRegistry.economies().values()){
             if(system.magic()||!PathRegistry.economyEligible(player,system.id()))continue;
             if(!PathRegistry.config().usesNative(system.id(),id->{
@@ -490,6 +491,10 @@ public final class ProgressionApi {
                     progressNotice=candidate;noticePath=path.id();
                 }
                 next=ChannelEngine.ownership(next,path,state,channels,profile.contributions(next));
+                // Re-project effective rank only when a receipt actually changed.
+                var projected=state.milestones().equals(initial.milestones())?state:
+                    ChannelEngine.view(next,path,channels,snapshot.economy().catalog(),profile.contributions(next));
+                advances.addAll(RankFeedback.changed(path,initial,projected,snapshot.content().rankFeedback()));
             }
         }
         if (next != ledger) {
@@ -497,6 +502,7 @@ public final class ProgressionApi {
             player.setData(ProgressionAttachments.LEDGER.get(),next);
             io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.committed(player,ledger,next);
         }
+        if(next!=ledger)io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.ranks(player,advances);
         // Notifications follow committed server-side state; they never issue XP.
         if(progressNotice!=null){
             var message=net.minecraft.network.chat.Component.literal(progressNotice.message());

@@ -73,6 +73,18 @@ public final class CurioAccess {
                 && (boolean) api.active.invoke(inventory, slot, index);
         } catch (ReflectiveOperationException | RuntimeException e) { report(e); return false; }
     }
+    /** Query just the spellbook handler, including active slots provided outside Progression. */
+    public static int spellbookSlots(Player player) {
+        Api api=Binding.API;
+        if(api==null)return 0;
+        try{
+            Object inventory=api.inventory(player);
+            if(inventory==null)return 0;
+            Object handler=((Optional<?>)api.stacks.invoke(inventory,"spellbook")).orElse(null);
+            return handler==null?0:(int)api.size.invoke(handler);
+        }catch(ReflectiveOperationException | RuntimeException e){report(e);return 0;}
+    }
+
     /** Native tooltip lookup is primary-only. For the selected secondary
      * book, return the exact equipped stack and never a copy or another book. */
     public static ItemStack selectedSpellbookForTooltip(Player player) {
@@ -84,7 +96,7 @@ public final class CurioAccess {
                 Object option = manager.getClass().getMethod("getSelection").invoke(manager);
                 if (option != null) {
                     String id = (String) option.getClass().getField("slot").get(option);
-                    index = switch (id) { case "spellbook" -> 0; case "spellbook_1" -> 1; case "spellbook_2" -> 2; default -> -1; };
+                    index = io.github.heatwaveqc.tyr.progression.foundation.CurioCapacityMath.bookSlot(id);
                 }
             }
         } catch (ReflectiveOperationException | RuntimeException e) { report(e); return ItemStack.EMPTY; }

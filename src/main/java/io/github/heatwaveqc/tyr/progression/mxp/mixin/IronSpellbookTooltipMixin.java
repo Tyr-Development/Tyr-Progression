@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Iron's 3.16.3 client tooltip: preserve exact stack identity and local spell
+/** Iron's 3.16.4 client tooltip: preserve exact stack identity and local spell
  * index, accepting the selected indexed secondary book as a spellbook. */
 @Pseudo
 @Mixin(targets="io.redspace.ironsspellbooks.item.SpellBook",remap=false)
@@ -22,6 +22,6 @@ public abstract class IronSpellbookTooltipMixin {
     @Redirect(method="appendHoverText",at=@At(value="INVOKE",target="Ljava/lang/String;equals(Ljava/lang/Object;)Z"),require=1,remap=false)
     private boolean tyr$bookIdentity(String actual,Object expected) {
         return actual.equals(expected) || ("spellbook".equals(expected)
-            && ("spellbook_1".equals(actual)||"spellbook_2".equals(actual)));
+            && io.github.heatwaveqc.tyr.progression.foundation.CurioCapacityMath.bookSlot(actual)>0);
     }
 }

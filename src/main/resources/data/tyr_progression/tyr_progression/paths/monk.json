@@ -31,6 +31,7 @@
   "challenge_hud": [
     {
       "id": "journey",
+      "guided": true,
       "title": "Spiritual Journey",
       "menu_side": "left"
     },
@@ -46,6 +47,7 @@
     },
     {
       "id": "magic",
+      "guided": true,
       "title": "Otherworldly Discoveries",
       "menu_side": "left"
     }
