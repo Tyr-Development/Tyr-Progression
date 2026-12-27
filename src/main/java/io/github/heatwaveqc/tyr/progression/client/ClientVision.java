@@ -22,7 +22,7 @@ public final class ClientVision {
     private ClientVision(){}
     private static WeakReference<LocalPlayer> owner=new WeakReference<>(null);
     private static int lava,otherworld,astralStage;
-    private static boolean water,spectral;
+    private static boolean water,spectral,stamina;
     private static String dimension="";
     public static void accept(String dimension,int nightAmplifier,int range,int astral,int otherworldTier,int flags){
         LocalPlayer player=Minecraft.getInstance().player;
@@ -31,7 +31,7 @@ public final class ClientVision {
         owner=new WeakReference<>(player);lava=Math.max(0,Math.min(128,range));
         astralStage=Math.max(-1,Math.min(4,astral));
         otherworld=Math.max(0,Math.min(2,otherworldTier));
-        water=(flags&1)!=0; spectral=(flags&2)!=0;
+        water=(flags&1)!=0; spectral=(flags&2)!=0; stamina=(flags&4)!=0;
         ClientVision.dimension=dimension;
     }
     private static boolean entitled(LivingEntity entity){
@@ -43,10 +43,11 @@ public final class ClientVision {
         return entitled(entity)&&!entity.hasEffect(MobEffects.BLINDNESS)&&!entity.hasEffect(MobEffects.DARKNESS);
     }
     public static int otherworldTier(LivingEntity entity){return entitled(entity)?otherworld:0;}
+    public static boolean stamina(LivingEntity player){return stamina && entitled(player);}
     public static boolean spectral(){return spectral && valid(Minecraft.getInstance().player);}
     public static boolean night(LivingEntity entity){return ClientNightVision.amplifier(entity)>=0;}
     private static void clear(){
-        ClientNightVision.clear();owner=new WeakReference<>(null);lava=otherworld=astralStage=0;water=spectral=false;dimension="";
+        ClientNightVision.clear();owner=new WeakReference<>(null);lava=otherworld=astralStage=0;water=spectral=stamina=false;dimension="";
     }
     @SubscribeEvent public static void login(ClientPlayerNetworkEvent.LoggingIn event){clear();}
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){clear();}

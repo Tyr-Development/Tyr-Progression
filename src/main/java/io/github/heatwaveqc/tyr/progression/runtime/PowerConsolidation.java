@@ -105,9 +105,15 @@ public final class PowerConsolidation {
 
     /** Post-death drop collection only. Read the ledger after the native debit so its callbacks cannot be lost. */
     static void kill(LivingDropsEvent event){
-        if(event.isCanceled() || !(event.getSource().getEntity() instanceof ServerPlayer player)
-                || event.getSource().getDirectEntity()!=player || !event.getSource().is(DamageTypes.PLAYER_ATTACK)
-                || !player.getMainHandItem().isEmpty() || !SkillActivation.active(player,MONK,STANCE)
+        if(event.isCanceled())return;
+        var source=event.getSource();
+        ServerPlayer player=OwnedMagicDamage.boundaryOwner(event.getEntity(),source);
+        if(player==null) {
+            if(!(source.getEntity() instanceof ServerPlayer owner) || source.getDirectEntity()!=owner
+                    || !source.is(DamageTypes.PLAYER_ATTACK) || !owner.getMainHandItem().isEmpty())return;
+            player=owner;
+        }
+        if(!SkillActivation.active(player,MONK,STANCE)
                 || !TrainingRewards.eligible(player,MONK) || !ClothingApi.isUnarmored(player))return;
         var state=ProgressionApi.track(player,MONK);
         int kind=state.criterionCount(KIND);

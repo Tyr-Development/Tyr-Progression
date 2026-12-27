@@ -119,6 +119,7 @@ public final class MxpPortableManaHook {
         Map<ItemStack, Integer> found = new IdentityHashMap<>();
         for (ItemStack stack : player.getInventory().items) addIfEligible(found, stack, requester);
         for (ItemStack stack : player.getInventory().offhand) addIfEligible(found, stack, requester);
+        io.github.heatwaveqc.tyr.progression.runtime.BotanicalPowers.storage(player,stack -> addIfEligible(found,stack,requester));
         // This is Botania's *own* source for its getManaAccesories() path;
         // when Curios is installed, its implementation maps equipped Curios
         // into this Container. No backpack, storage network or world pool.

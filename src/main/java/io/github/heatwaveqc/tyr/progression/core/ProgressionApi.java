@@ -13,6 +13,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
 import io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
 import io.github.heatwaveqc.tyr.progression.runtime.ArsFocus;
+import io.github.heatwaveqc.tyr.progression.runtime.BotanicalPowers;
 import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
 import io.github.heatwaveqc.tyr.progression.runtime.RootsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.Divination;
@@ -291,6 +292,7 @@ public final class ProgressionApi {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(challenges.describe(deed)), true);
             return false;
         }
+        if (!BotanicalPowers.accepts(player,skillId,hand)) return false;
         // Prepare the immutable result before consuming. No callbacks or external rewards between writes.
         var earned = before.get(pathId).withCounter(ProgressionMath.counterKey(deedId, 0), cost.count());
         if(skillId.equals(PowerConsolidation.STANCE)){
@@ -314,6 +316,7 @@ public final class ProgressionApi {
         else {
             if (!Divination.capture(player,rod))return false;
             if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
+            BotanicalPowers.remember(player,skillId,hand);
             ArsFocus.remember(player, deedId, hand);
             io.github.heatwaveqc.tyr.progression.runtime.PrimalFocus.remember(player,deedId,hand);
             RootsFocus.remember(player, deedId, hand);

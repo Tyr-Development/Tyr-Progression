@@ -92,6 +92,8 @@ public final class Cultivation {
         String installed=version.apply(mod);
         if (installed == null || row.has("version") && !installed.equals(row.get("version").getAsString())) return;
         if (row.has("accessories") && row.get("accessories").getAsBoolean() && version.apply("curios") == null) return;
+        if (row.has("accessories") && (mod.equals("malum") || mod.equals("gaze"))
+                && (!"1.8.2".equals(version.apply("malum")) || !"1.8.2".equals(version.apply("lodestone")))) return;
         // Only gate integrations with a specific native callback or item implementation.
         boolean supported = switch (mod) {
             case "aquamirae" -> "7.2.13".equals(installed);
@@ -101,6 +103,7 @@ public final class Cultivation {
             case "theurgy" -> installed.equals("1.79.0");
             case "occultism" -> installed.equals("1.227.0");
             case "botania" -> installed.equals("3.0.1");
+            case "extrabotany" -> installed.equals("1.0.4") && "3.0.1".equals(version.apply("botania"));
             case "apothic_enchanting" -> EnchantingProviderPolicy.techniques(version);
             default -> true;
         };

@@ -36,6 +36,8 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
         NativeWandFocus.register(adapters,versions.exact("goety","3.2.3"),versions.exact("primalmagick","6.0.7"));
         if (versions.exact("witchery","0.5.42") || versions.exact("witchery","0.5.42+mc1.21.1"))
             JawrFocus.register(adapters);
+
+        if (versions.exact("botania", "3.0.1")) BotanicalPowers.register(versions.exact("extrabotany", "1.0.4"));
         policy = new IntrinsicCasting<>(HOST, adapters);
         for (String id : policy.registered())
             PassivePowers.register(id, player -> enabled(player, id) ? Set.of(id) : Set.of());

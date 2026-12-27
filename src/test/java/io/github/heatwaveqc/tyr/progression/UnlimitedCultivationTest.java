@@ -43,12 +43,14 @@ class UnlimitedCultivationTest {
             case "rootsclassic" -> "1.21.1-1.5.10";
             case "witchery" -> "0.5.42";
             case "botania" -> "3.0.1";
+            case "extrabotany" -> "1.0.4";
             case "ars_nouveau" -> "5.14.0";
             case "psi" -> "1.21.1-110";
             case "psitweaks" -> "1.21.1-0.10.10-hotfix";
             case "hexcasting" -> "0.11.1-19+neoforge.1.21.1";
             case "occultism" -> "1.227.0";
-            case "malum" -> "1.8.2";
+            case "malum","lodestone" -> "1.8.2";
+            case "gaze" -> "1.1.7.1";
             case "evilcraft" -> "1.2.103";
             case "mahoutsukai" -> "1.21.1-v1.36.31";
             default -> "1";
@@ -245,6 +247,24 @@ class UnlimitedCultivationTest {
         }
     }
 
+    @Test void botanicalsSharePaidArmorMilestonesAndRequireSupportedBase() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var modes=new HashMap<String,JsonObject>();
+        for (var entry:raw.getAsJsonArray("skills")) {
+            var row=entry.getAsJsonObject();
+            String id=row.get("id").getAsString();
+            if (!id.startsWith(ROOT+"botanical_") || !row.has("activation")) continue;
+            assertEquals("tyr_progression:botanical_armor",row.getAsJsonObject("activation").get("exclusive_group").getAsString());
+            modes.put(id,row);
+        }
+        assertEquals(11,modes.size());
+        assertEquals(ROOT+"terrasteel_weave_4",modes.get(ROOT+"botanical_terrasteel").getAsJsonArray("auto_achievements").get(0).getAsString());
+        assertEquals(ROOT+"manaweave_4",modes.get(ROOT+"botanical_manaweave").getAsJsonArray("auto_achievements").get(0).getAsString());
+        var unsupported=assembled(id -> id.equals("botania") ? "3.0.0" : installed(id));
+        for (var row:unsupported.getAsJsonArray("skills"))
+            assertFalse(row.getAsJsonObject().get("id").getAsString().startsWith(ROOT+"botanical_"));
+    }
+
     @Test void allChallengesAreBoundAndReachableWithoutSpending() throws Exception {
         var raw=assembled(UnlimitedCultivationTest::installed);
         var systems=ChannelConfig.definitions(Map.of(),1.02);
@@ -327,5 +347,24 @@ class UnlimitedCultivationTest {
         var many=new Cultivation.Mastery(List.of(List.of("A","B"),List.of("C"),List.of("D"),List.of("E"),List.of("F")));
         assertFalse(many.meets(List.of("A","C","D","E"),true));
         assertTrue(many.meets(List.of("C","D","E","F"),false));
+    }
+
+    @Test void allRunesConsumeTheirOwnItemAndPurchasedSlot() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var ids=new java.util.HashSet<String>();
+        for (var skill:path.skills()) for (var fx:skill.effects()) {
+            if (!"internal_rune".equals(fx.params().get("power"))) continue;
+            String item=fx.params().get("rune");
+            assertTrue(ids.add(item));
+            assertTrue(fx.unarmored());
+            var deed=path.milestones().stream().filter(d->d.id().equals(skill.id()+"_1")).findFirst().orElseThrow();
+            assertEquals(new io.github.heatwaveqc.tyr.progression.model.Definition.Criterion(
+                "offer_item",item,1,"rune"),deed.criteria().getFirst());
+        }
+        assertEquals(24,ids.stream().filter(id->id.startsWith("malum:")).count());
+        assertEquals(8,ids.stream().filter(id->id.startsWith("gaze:")).count());
+        var missing=TestPaths.read(MONK,assembled(mod->mod.equals("lodestone")?null:installed(mod)));
+        assertNull(missing.skill(ROOT+"malum/rune_of_culling"));
+        assertNull(missing.skill(ROOT+"gaze/rune_of_ymir"));
     }
 }

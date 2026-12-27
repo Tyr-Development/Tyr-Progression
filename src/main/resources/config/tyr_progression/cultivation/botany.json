@@ -1,0 +1,983 @@
+{
+  "disciplines": [
+    {
+      "mod": "botania",
+      "version": "3.0.1",
+      "name": "Botania",
+      "independent": true,
+      "skills": [
+        {
+          "id": "botanical_mana_tablet",
+          "title": "Living Mana Tablet",
+          "description": "Offer this mana storage. Its current mana and native capacity join your personal supply while unarmored. Use /botanical mana to check the reserve.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_mana_tablet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "offers": [
+            {
+              "target": "botania:mana_tablet"
+            }
+          ]
+        },
+        {
+          "id": "botanical_terrasteel",
+          "title": "Terrasteel Heart",
+          "description": "Select Terrasteel to regenerate below normal food levels, generate mana and use the Ancient Wills you offered.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_terrasteel"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "share_challenge": "terrasteel_weave_4"
+        },
+        {
+          "id": "botanical_manaweave",
+          "title": "Rod Mastery",
+          "description": "Select Manaweave to gain native rod proficiency.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_manaweave"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "share_challenge": "manaweave_4"
+        },
+        {
+          "id": "botanical_elementium",
+          "title": "Pixie Mantle",
+          "description": "Offer the four Elementium pieces. Select this set to call potion-bearing pixies when hit.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_elementium"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "botania:pixie_spawn_chance",
+              "operation": "add_value",
+              "per_rank": 0.416,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "botania:elementium_helmet"
+            },
+            {
+              "target": "botania:elementium_chestplate"
+            },
+            {
+              "target": "botania:elementium_leggings"
+            },
+            {
+              "target": "botania:elementium_boots"
+            }
+          ]
+        },
+        {
+          "id": "botanical_will_ahrim",
+          "title": "Will of Ahrim",
+          "description": "Offer the Ancient Will to weaken the target on qualifying native Terrasteel critical strikes.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_will_ahrim"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "requires_skills": [
+            "tyr_progression:unlimited/terrasteel_weave"
+          ],
+          "offers": [
+            {
+              "target": "botania:ancient_will_ahrim"
+            }
+          ]
+        },
+        {
+          "id": "botanical_will_dharok",
+          "title": "Will of Dharok",
+          "description": "Offer the Ancient Will to scale damage as health drops on qualifying native Terrasteel critical strikes.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_will_dharok"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "requires_skills": [
+            "tyr_progression:unlimited/terrasteel_weave"
+          ],
+          "offers": [
+            {
+              "target": "botania:ancient_will_dharok"
+            }
+          ]
+        },
+        {
+          "id": "botanical_will_guthan",
+          "title": "Will of Guthan",
+          "description": "Offer the Ancient Will to recover health on qualifying native Terrasteel critical strikes.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_will_guthan"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "requires_skills": [
+            "tyr_progression:unlimited/terrasteel_weave"
+          ],
+          "offers": [
+            {
+              "target": "botania:ancient_will_guthan"
+            }
+          ]
+        },
+        {
+          "id": "botanical_will_karil",
+          "title": "Will of Karil",
+          "description": "Offer the Ancient Will to inflict Wither on qualifying native Terrasteel critical strikes.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_will_karil"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "requires_skills": [
+            "tyr_progression:unlimited/terrasteel_weave"
+          ],
+          "offers": [
+            {
+              "target": "botania:ancient_will_karil"
+            }
+          ]
+        },
+        {
+          "id": "botanical_will_torag",
+          "title": "Will of Torag",
+          "description": "Offer the Ancient Will to slow the target on qualifying native Terrasteel critical strikes.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_will_torag"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "requires_skills": [
+            "tyr_progression:unlimited/terrasteel_weave"
+          ],
+          "offers": [
+            {
+              "target": "botania:ancient_will_torag"
+            }
+          ]
+        },
+        {
+          "id": "botanical_will_verac",
+          "title": "Will of Verac",
+          "description": "Offer the Ancient Will to pierce armor on qualifying native Terrasteel critical strikes.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_will_verac"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "requires_skills": [
+            "tyr_progression:unlimited/terrasteel_weave"
+          ],
+          "offers": [
+            {
+              "target": "botania:ancient_will_verac"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "botania",
+      "version": "3.0.1",
+      "name": "Botania",
+      "independent": true,
+      "skills": [
+        {
+          "id": "botanical_mana_ring",
+          "title": "Living Mana Band",
+          "description": "Offer this mana storage and one purchased ring slot. Its current mana and native capacity join your personal supply while unarmored. Use /botanical mana to check the reserve.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_mana_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "botania:mana_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "botania:mana_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        },
+        {
+          "id": "botanical_mana_ring_greater",
+          "title": "Living Greater Mana Band",
+          "description": "Offer this mana storage and one purchased ring slot. Its current mana and native capacity join your personal supply while unarmored. Use /botanical mana to check the reserve.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_mana_ring_greater"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "botania:mana_ring_greater",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "botania:mana_ring_greater",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        }
+      ],
+      "accessories": true
+    },
+    {
+      "mod": "extrabotany",
+      "version": "1.0.4",
+      "name": "Botania",
+      "independent": true,
+      "skills": [
+        {
+          "id": "botanical_starry_idol",
+          "title": "Starry Idol",
+          "description": "Offer all four pieces and select this armor mode. Raise the tool efficiency floor to 48%.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_starry_idol"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "extrabotany:starry_idol_headgear"
+            },
+            {
+              "target": "extrabotany:starry_idol_suit"
+            },
+            {
+              "target": "extrabotany:starry_idol_skirt"
+            },
+            {
+              "target": "extrabotany:starry_idol_boots"
+            }
+          ]
+        },
+        {
+          "id": "botanical_miku",
+          "title": "Miku",
+          "description": "Offer all four pieces and select this armor mode. Raise the tool efficiency floor to 48%.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_miku"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "extrabotany:miku_helm"
+            },
+            {
+              "target": "extrabotany:miku_chest"
+            },
+            {
+              "target": "extrabotany:miku_legs"
+            },
+            {
+              "target": "extrabotany:miku_boots"
+            }
+          ]
+        },
+        {
+          "id": "botanical_silentsages",
+          "title": "Silent Sages",
+          "description": "Offer all four pieces and select this armor mode. Raise the tool efficiency floor to 48%.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_silentsages"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "extrabotany:silentsages_helm"
+            },
+            {
+              "target": "extrabotany:silentsages_chest"
+            },
+            {
+              "target": "extrabotany:silentsages_legs"
+            },
+            {
+              "target": "extrabotany:silentsages_boots"
+            }
+          ]
+        },
+        {
+          "id": "botanical_shootingguardian",
+          "title": "Shooting Guardian",
+          "description": "Offer all four pieces and select this armor mode. Gain the armor’s attack, movement, bow and healing powers and at least 48% tool efficiency.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_shootingguardian"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.movement_speed",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.32,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.flying_speed",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.32,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.attack_damage",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.32,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.attack_speed",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.096,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "extrabotany:shootingguardian_helm"
+            },
+            {
+              "target": "extrabotany:shootingguardian_chest"
+            },
+            {
+              "target": "extrabotany:shootingguardian_legs"
+            },
+            {
+              "target": "extrabotany:shootingguardian_boots"
+            }
+          ]
+        },
+        {
+          "id": "botanical_pleiades",
+          "title": "Pleiades Combat Maid",
+          "description": "Offer all four pieces and select this armor mode. Gain native unarmed attacks, mana-paid healing and the maid protection wards.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_pleiades"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "extrabotany:pleiades_combat_maid_headgear"
+            },
+            {
+              "target": "extrabotany:pleiades_combat_maid_suit"
+            },
+            {
+              "target": "extrabotany:pleiades_combat_maid_skirt"
+            },
+            {
+              "target": "extrabotany:pleiades_combat_maid_boots"
+            }
+          ]
+        },
+        {
+          "id": "botanical_sanguine",
+          "title": "Sanguine Maid",
+          "description": "Offer all four pieces and select this armor mode. Use the Sanguine combat suit’s native post-damage healing with the other three maid pieces.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_sanguine"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "extrabotany:pleiades_combat_maid_headgear"
+            },
+            {
+              "target": "extrabotany:sanguine_pleiades_combat_maid_suit"
+            },
+            {
+              "target": "extrabotany:pleiades_combat_maid_skirt"
+            },
+            {
+              "target": "extrabotany:pleiades_combat_maid_boots"
+            }
+          ]
+        },
+        {
+          "id": "botanical_shadow_warrior",
+          "title": "Shadow Warrior",
+          "description": "Offer all four pieces and select this armor mode. Gain native Shadow Warrior protection, dark pixies and night vision.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_shadow_warrior"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "botania:pixie_spawn_chance",
+              "operation": "add_value",
+              "per_rank": 0.16,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "extrabotany:shadow_warrior_helmet"
+            },
+            {
+              "target": "extrabotany:shadow_warrior_chestplate"
+            },
+            {
+              "target": "extrabotany:shadow_warrior_leggings"
+            },
+            {
+              "target": "extrabotany:shadow_warrior_boots"
+            }
+          ]
+        },
+        {
+          "id": "botanical_goblin_slayer",
+          "title": "Goblin Slayer",
+          "description": "Offer all four pieces and select this armor mode. Gain native sunlight speed, undead and goblin attack effects.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_goblin_slayer"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:botanical_armor"
+          },
+          "requires_all": true,
+          "offers": [
+            {
+              "target": "extrabotany:goblin_slayer_helmet"
+            },
+            {
+              "target": "extrabotany:goblin_slayer_chestplate"
+            },
+            {
+              "target": "extrabotany:goblin_slayer_leggings"
+            },
+            {
+              "target": "extrabotany:goblin_slayer_boots"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "extrabotany",
+      "version": "1.0.4",
+      "name": "Botania",
+      "independent": true,
+      "skills": [
+        {
+          "id": "botanical_feather_of_jingwei",
+          "title": "Feather Of Jingwei",
+          "description": "Offer the item and a purchased curio slot. A fully charged empty-hand swing spends 300 base mana to launch Aura Fire. Gain 10 maximum absorption.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_feather_of_jingwei"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:feather_of_jingwei",
+              "params": {
+                "passive": true
+              }
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.max_absorption",
+              "operation": "add_value",
+              "per_rank": 10,
+              "unarmored": true
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:feather_of_jingwei",
+              "sacrifice_purchased_slot": "curio"
+            }
+          ]
+        },
+        {
+          "id": "botanical_frost_ring",
+          "title": "Frost Ring",
+          "description": "Offer the item and a purchased ring slot. Slow enemies you look at and freeze nearby fluids.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_frost_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:frost_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:frost_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        },
+        {
+          "id": "botanical_frost_star",
+          "title": "Frost Star",
+          "description": "Offer the item and a purchased ring slot. Use the native Frost Star gaze, freezing and mana costs.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_frost_star"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:frost_star",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:frost_star",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        },
+        {
+          "id": "botanical_curse_ring",
+          "title": "Curse Ring",
+          "description": "Offer the item and a purchased ring slot. Pay mana to curse targets in your gaze.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_curse_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:curse_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:curse_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        },
+        {
+          "id": "botanical_death_ring",
+          "title": "Death Ring",
+          "description": "Offer the item and a purchased ring slot. Use the native Death Ring gaze, costs and life drain.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_death_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:death_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:death_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        },
+        {
+          "id": "botanical_pure_daisy_pendant",
+          "title": "Pure Daisy Pendant",
+          "description": "Offer the item and a purchased necklace slot. Transform eligible blocks with an empty hand and mana.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_pure_daisy_pendant"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:pure_daisy_pendant",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:pure_daisy_pendant",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ]
+        },
+        {
+          "id": "botanical_bottled_flame",
+          "title": "Bottled Flame",
+          "description": "Offer the item and a purchased charm slot. Use torches from your inventory to light dark ground.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_bottled_flame"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:bottled_flame",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:bottled_flame",
+              "sacrifice_purchased_slot": "charm"
+            }
+          ]
+        },
+        {
+          "id": "botanical_dispersive_ring",
+          "title": "Dispersive Ring",
+          "description": "Offer the item and a purchased ring slot. Supply nearby functional flowers every second using real mana.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_dispersive_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:dispersive_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:dispersive_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        },
+        {
+          "id": "botanical_mana_driver_ring",
+          "title": "Mana Driver Ring",
+          "description": "Offer the item and a purchased ring slot. Supply nearby functional flowers every five ticks using real mana.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_mana_driver_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:mana_driver_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:mana_driver_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        },
+        {
+          "id": "botanical_potato_chips",
+          "title": "Potato Chips",
+          "description": "Offer the item and a purchased head slot. Native rescue spends 3000 base mana and respects its cooldown.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_potato_chips"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:potato_chips",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:potato_chips",
+              "sacrifice_purchased_slot": "head"
+            }
+          ]
+        },
+        {
+          "id": "botanical_core_of_the_void",
+          "title": "Core Of The Void",
+          "description": "Offer the item and a purchased body slot. Gain mana-powered flight and defense. Mana starvation causes the native backlash.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_core_of_the_void"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:core_of_the_void",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:core_of_the_void",
+              "sacrifice_purchased_slot": "body"
+            }
+          ]
+        },
+        {
+          "id": "botanical_silent_eternity",
+          "title": "Silent Eternity",
+          "description": "Offer the item and a purchased curio slot. Ordinary healing fails. Stand still to heal and freeze nearby creatures. The relic must belong to you.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_silent_eternity"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:silent_eternity",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:silent_eternity",
+              "sacrifice_purchased_slot": "curio"
+            }
+          ]
+        }
+      ],
+      "accessories": true
+    }
+  ]
+}

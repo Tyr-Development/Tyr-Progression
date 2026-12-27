@@ -18,7 +18,7 @@ The bundled config/tyr_progression/paths/monk.toml selects cultivation modules u
 
 For playtesting, inherited magic bonuses use 80% of the old per-rank values. Grand Master of Flowers requires four completed major disciplines among Mahou, Ars core, Iron’s, Malum and Goety. With fewer than four installed, complete all available groups and reach Pinnacle. These defaults need balance review.
 
-The disciplines cover specific abilities. Open work includes permanent Curio slot costs and the Scrying Lens, Mahou Power Consolidation, Botania personal mana storage, additional intrinsic casting implements, extra Ars threads and component-specific Neo Vitae tome offerings. Test native effect ordering and actual progression in the pack before accepting gameplay parity.
+The disciplines cover specific abilities. Open work includes permanent Curio slot costs and the Scrying Lens, Mahou Power Consolidation, additional intrinsic casting implements, extra Ars threads and component-specific Neo Vitae tome offerings. Test native effect ordering and actual progression in the pack before accepting gameplay parity.
 
 See [Progression #159](https://github.com/Tyr-Development/Tyr-Progression/issues/159) and the [discipline survey](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/721).
 
@@ -66,3 +66,9 @@ Select the focus, empty your main hand and tap Cast Intrinsic Focus. Sneak and t
 JAWR 0.5.42 uses two independent offerings in the same exclusive focus group. Inner Witch’s Hand enables the native entity and attack handlers. Sneak-use a block to invoke its native block action. Hold and release Cast Intrinsic Focus to direct the current infusion, including its sneaking variant. Switching away or losing eligibility ends a channel.
 
 Inner Mystic Branch requires a ritual-anointed Ent Twig with the actual `witchery:has_ointment` component. Activate it with an empty main hand to open the native drawing screen. The server checks the selected focus again when the drawing arrives. In both modes JAWR still requires the infusion, learned symbols and charge. Test an untreated twig, a lost selection, an unknown symbol, insufficient charge and a physical offhand twig.
+
+## Botania and ExtraBotany
+
+Botania 3.0.1 treats the sacrificed tablet and rings as personal mana storage. Check `/botanical mana` before and after charging from a mana generator or using a mana tool, and again after death and rejoining. Creative tablets are invalid. Each ring and each ExtraBotany 1.0.4 accessory also consumes a purchased Curio slot and excludes its physical counterpart. Verify that an unavailable slot leaves the offering intact.
+
+Select one botanical armor mode while unarmored. Manaweave and Terrasteel reuse their original four sacrifices. The six Ancient Wills apply to the active Terrasteel helmet and can be offered separately. Try switching sets before a critical hit. Test daylight and darkness with Goblin Slayer and Shadow Warrior, and swing an empty hand with the Feather of Jingwei. The armor discount uses the higher of the selected mode and the original cumulative milestones.
