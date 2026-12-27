@@ -1,6 +1,18 @@
 {
   "disciplines": [
     {
+      "mod":"forbidden_arcanus", "name":"Forbidden & Arcanus", "independent":true,
+      "skills":[
+        {
+          "id":"aureal_focus","title":"Inner Magic Wand",
+          "description":"Share Aureal Current’s wand offering. Select and tap Cast Intrinsic Focus to charge an Aureal Missile. Costs personal Aureal. Changing hands cancels the charge.",
+          "share_challenge":"aureal_current_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/aureal_focus"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        }
+      ]
+    },
+    {
       "mod":"witchery", "name":"Witchery", "independent":true,
       "skills":[
         {
@@ -16,6 +28,50 @@
           "offers":[{"target":"witchery:ent_twig"}],
           "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
           "effects":[{"type":"path_power","params":{"power":"monk/mystic_branch"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        }
+      ]
+    },
+    {
+      "mod":"witchery", "name":"Witchery", "accessories":true, "independent":true,
+      "skills":[
+        {
+          "id":"witchery_bark",
+          "title":"Living Bark",
+          "description":"Offer this item and one purchased belt slot. Start with empty bark. Recover one every 100 ticks up to ten. Bark absorbs up to half a hit. Wooden weapons clear it and bypass protection.",
+          "offers":[{"target":"witchery:bark_belt","sacrifice_purchased_slot":"belt"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/witchery_bark"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:bark_belt","params":{"passive":true}}]
+        },
+        {
+          "id":"witchery_gulg",
+          "title":"Gulg’s Gurdle",
+          "description":"Offer this item and one purchased belt slot. Toggle two armor, native partner checks and the empty-hand launch. Gulg sets punch damage to four, even if your usual punch hits harder.",
+          "offers":[{"target":"witchery:gulgs_gurdle","sacrifice_purchased_slot":"belt"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/witchery_gulg"},"per_rank":1,"unarmored":true},{"type":"attribute","attribute":"minecraft:generic.armor","operation":"add_value","per_rank":2,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:gulgs_gurdle","params":{"passive":true}}]
+        },
+        {
+          "id":"witchery_hag_miner",
+          "title":"Hag’s Ring of Mining",
+          "description":"Offer this item and one purchased ring slot. Use the miner infusion. Select Inner Witch’s Hand and right-click a vein-mineable ore without sneaking. Only permitted blocks you can harvest are eligible.",
+          "offers":[{"target":"witchery:hags_ring","sacrifice_purchased_slot":"ring"}],
+          "requires_skills":["tyr_progression:unlimited/witches_hand"],
+          "effects":[{"type":"path_power","params":{"power":"monk/witchery_hag_miner"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:hags_ring","params":{"passive":true}}]
+        },
+        {
+          "id":"witchery_hag_lumber",
+          "title":"Hag’s Ring of Lumber",
+          "description":"Offer this item and one purchased ring slot. Use the lumber infusion. Select Inner Witch’s Hand and right-click a log without sneaking to gather connected logs you may harvest.",
+          "offers":[{"target":"witchery:hags_ring","sacrifice_purchased_slot":"ring"}],
+          "requires_skills":["tyr_progression:unlimited/witches_hand"],
+          "effects":[{"type":"path_power","params":{"power":"monk/witchery_hag_lumber"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:hags_ring","params":{"passive":true}}]
+        },
+        {
+          "id":"witchery_hag_reach",
+          "title":"Hag’s Ring of Reach",
+          "description":"Offer this item and one purchased ring slot. Use the reach infusion. Toggle one extra block of interaction range and 0.2 extra entity range.",
+          "offers":[{"target":"witchery:hags_ring","sacrifice_purchased_slot":"ring"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"attribute","attribute":"minecraft:player.block_interaction_range","operation":"add_value","per_rank":1,"unarmored":true},{"type":"attribute","attribute":"minecraft:player.entity_interaction_range","operation":"add_value","per_rank":0.2,"unarmored":true},{"type":"equipment_exclusion","target":"witchery:hags_ring","params":{"passive":true}}]
         }
       ]
     },

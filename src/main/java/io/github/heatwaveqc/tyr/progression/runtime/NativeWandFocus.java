@@ -89,7 +89,7 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
             if (action.startsWith("hold/")) run.lastInput=player.tickCount;
             else {
                 HELD.remove(player);
-                if (valid(player,run)) with(run,() -> run.wand.releaseUsing(player.level(),player,run.remaining));
+                if (valid(player,run)) cast(player,run,() -> run.wand.releaseUsing(player.level(),player,run.remaining));
             }
         }
         return true;
@@ -119,6 +119,10 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
         run.cancelled = true;
         return true;
     }
+    private static void cast(ServerPlayer player, Run run, Runnable action) {
+        if (run.adapter.item == null) with(run,() -> PrimalRunes.cast(player,run.wand,action));
+        else with(run,action);
+    }
     private static void with(Run run, Runnable action) {
         if (RUN.get() != null) return;
         RUN.set(run);
@@ -135,7 +139,7 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
         Run run = HELD.get(player);
         if (run == null) return;
         if (!valid(player,run)) { HELD.remove(player); return; }
-        with(run, () -> {
+        cast(player,run, () -> {
             run.wand.getItem().onUseTick(player.level(),player,run.wand,run.remaining);
             if (run.cancelled || --run.remaining <= 0) {
                 HELD.remove(player);
@@ -158,7 +162,7 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
         }
         if (wand.isEmpty() || player.getCooldowns().isOnCooldown(wand.getItem())) return false;
         var run = new Run(this,player,wand);
-        with(run,() -> {
+        cast(player,run,() -> {
             if (item != null) {
                 Object spell = call(wand.getItem(),"getSpell",wand);
                 if (spell == null) { run.cancelled=true; return; }

@@ -173,6 +173,28 @@ class MonkAssimilationTest {
             assertFalse(names.contains(ROOT+"ars_thread_"+omitted));
     }
 
+    @Test void primalRunesChargeOneIncreasingBookAtEachNativeLevel() throws Exception {
+        var tree = assemble("1.0.9");
+        var runes = Map.of("essence_thief",4,"guillotine",5,"enderlock",5,"rending",4,
+                "lifesteal",5,"judgment",5,"lucky_strike",4,"bounty",4,"aegis",4,"treasure",3);
+        runes.forEach((rune, levels) -> {
+            String id = "primal_rune/" + rune;
+            var skill = find(tree,"skills",id);
+            assertEquals(levels.intValue(),skill.get("max_rank").getAsInt());
+            assertEquals("toggle",ActivationSpec.read(skill).mode());
+            assertEquals(ROOT + "primal_focus",skill.getAsJsonArray("requires_skills").get(0).getAsString());
+            var effect = skill.getAsJsonArray("effects").get(0).getAsJsonObject();
+            assertEquals("monk/" + id,effect.getAsJsonObject("params").get("power").getAsString());
+            assertTrue(effect.get("unarmored").getAsBoolean());
+            for (int level = 1; level <= levels; level++) {
+                var price = find(tree,"milestones",id + "_" + level).getAsJsonArray("criteria").get(0).getAsJsonObject();
+                assertEquals("offer_book",price.get("event").getAsString());
+                assertEquals("primalmagick:" + rune,price.get("target").getAsString());
+                assertEquals(level,price.get("count").getAsInt());
+            }
+        });
+    }
+
     @Test void primalWardRequiresAllFourArmorPiecesAndEachTierOfModules() throws Exception {
         var tree = assemble("1.0.9");
         assertEquals(1,find(tree,"skills","primal_ward_set").get("max_rank").getAsInt());

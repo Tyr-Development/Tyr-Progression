@@ -9,6 +9,16 @@ These checks need the exact pack on a dedicated server with two non-operator pla
 - Use a real Goety Focus and active Arca. Verify Soul Energy, cooldowns and staff-specific conditions. The inner staff keeps the focus physical. Check entity-touch spells separately from air casts.
 - Assemble and inscribe a Primal wand at the proper tables. Confirm that shrinking capacity below existing balances fails and changing components does not refill mana. Wear no armor, pay four matching ward modules per tier and verify native maxima of 8, 12 and 16. A regenerated point costs 500 Earth centimana after the native damage pause. Equip armor and verify the physical ward takes over.
 
+## Primal runes
+
+- Offer one real enchanted book per rank. A weaker book or one bearing a different rune must stay in hand. Check all ten toggles while unarmored and after equipping armor.
+- Compare direct fists against a native enchanted sword. Test Judgment against Smite-sensitive and ordinary mobs, repeated Rending hits, Enderlock duration, Lifesteal on a successful hit, Essence Thief affinity and Guillotine head tags. Verify no second head roll with Iesnium Butcher or Cleaving Axe active. Repeat with a physical weapon, an allied mob and a projectile.
+- Test Lucky Strike with a cultivated pickaxe on an eligible metal ore. Test Bounty with a tagged crop, then repeat both in Silk and shear modes. No extra break, tool tier or fishing effects should appear.
+- With the inner wand selected, compare Treasure on Break, Shear and a sorcery kill with Looting both lower and higher than Treasure. Check that the persisted wand retains its original enchantments. Treasure uses the native spell and loot-count calculations. The separate equipped-item drop bonus still requires physical equipment.
+- Toggle Aegis against ordinary damage, falling, fire, blast, projectile and Primal magic damage. It replaces all trained virtual Protection while active. Check burn duration, blast knockback and restoration of Protection after disabling the rune.
+
+Classic already covers vein mining. Queued tool breakers, durability-paid hoe effects, shield blocking, staff melee and bow techniques remain on physical items.
+
 ## Powers and payment
 
 - Verify that a default, temporary or occupied last Curio slot cannot be sacrificed. Check both the equipment and cosmetic positions. With one empty permanently purchased slot, confirm one receipt and one held item disappear exactly once, including duplicate input. Repeat Ring of Affinity with the same spell and a second purchased ring slot. Neither slot should return on death or respec.

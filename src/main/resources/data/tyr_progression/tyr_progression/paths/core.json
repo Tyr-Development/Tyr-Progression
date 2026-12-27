@@ -167,8 +167,8 @@
             1
           ]
         },
-        {"type": "magic_resource_capacity","rank_values": [0.2,0.4,0.6,0.8,1],"target": "dragonsurvival:personal_mana"},
-        {"type": "attribute","attribute": "malum:charge_capacity","operation": "add_multiplied_base","rank_values": [0.2,0.4,0.6,0.8,1]}
+        {"type": "attribute","attribute": "malum:charge_capacity","operation": "add_multiplied_base","rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "magic_resource_capacity","rank_values": [0.2,0.4,0.6,0.8,1],"target": "dragonsurvival:personal_mana"}
       ]
     },
     {
@@ -268,8 +268,8 @@
             1
           ]
         },
-        {"type": "attribute","attribute": "dragonsurvival:mana_regeneration","operation": "add_multiplied_base","rank_values": [0.2,0.4,0.6,0.8,1]},
-        {"type": "attribute","attribute": "malum:charge_recovery_rate","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]}
+        {"type": "attribute","attribute": "malum:charge_recovery_rate","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "attribute","attribute": "dragonsurvival:mana_regeneration","operation": "add_multiplied_base","rank_values": [0.2,0.4,0.6,0.8,1]}
       ]
     },
     {
@@ -369,8 +369,9 @@
         },
         {"type": "magic_cost_discount","target": "hexcasting:media","rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "mahoutsukai:scroll","rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "thaumaturge:focus","rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "dragonsurvival:ability","rank_values": [0.06,0.12,0.18,0.24,0.3]},
-        {"type": "magic_cost_discount","target": "thaumaturge:focus","rank_values": [0.06,0.12,0.18,0.24,0.3]}
+        {"type": "magic_cost_discount","target": "forbidden_arcanus:magic_wand","rank_values": [0.06,0.12,0.18,0.24,0.3]}
       ]
     },
     {
@@ -460,8 +461,9 @@
           ]
         },
         {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "magic_potency","target": "thaumaturge:focus","rank_values": [0.2,0.4,0.6,0.8,1]},
         {"type": "attribute","rank_values": [0.2,0.4,0.6,0.8,1],"attribute": "dragonsurvival:dragon_ability_damage","operation": "add_value"},
-        {"type": "magic_potency","target": "thaumaturge:focus","rank_values": [0.2,0.4,0.6,0.8,1]}
+        {"type": "magic_potency","target": "forbidden_arcanus:magic_wand","rank_values": [0.2,0.4,0.6,0.8,1]}
       ]
     },
     {
@@ -709,8 +711,9 @@
           ]
         },
         {"type": "magic_cast_time_reduction","target": "rootsclassic:terra","rank_values": [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]},
-        {"type": "magic_cooldown_reduction","target": "dragonsurvival:ability","rank_values": [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]},
-        {"type": "magic_cooldown_reduction","target": "thaumaturge:focus","rank_values": [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]}
+        {"type": "magic_cast_time_reduction","target": "forbidden_arcanus:magic_wand","rank_values": [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]},
+        {"type": "magic_cooldown_reduction","target": "thaumaturge:focus","rank_values": [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]},
+        {"type": "magic_cooldown_reduction","target": "dragonsurvival:ability","rank_values": [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]}
       ]
     },
     {

@@ -13,6 +13,13 @@ class PhysicalMasteryTest {
         assertEquals(20,PhysicalMasteryMath.damageAfterProtection(100,22),1e-9);
         assertEquals(6F,PhysicalMasteryMath.protection(6,0));
     }
+    @Test void aegisUsesOnlyApplicableNativeTagsAndTheirFallback() {
+        assertEquals(0,PhysicalMasteryMath.aegis(0,true,true,true,true,true));
+        assertEquals(4,PhysicalMasteryMath.aegis(4,false,false,false,false,false));
+        assertEquals(12,PhysicalMasteryMath.aegis(5,false,true,false,false,false));
+        assertEquals(8,PhysicalMasteryMath.aegis(4,false,false,false,false,true));
+        assertEquals(18,PhysicalMasteryMath.aegis(3,true,false,true,true,false));
+    }
     @Test void nativeSoulSpeedAndTerrainTransition(){
         assertEquals(.0405,PhysicalMasteryMath.soulSpeed(1),1e-9);
         assertEquals(.051,PhysicalMasteryMath.soulSpeed(2),1e-9);

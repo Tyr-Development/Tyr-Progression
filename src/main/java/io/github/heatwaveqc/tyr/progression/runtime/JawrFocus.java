@@ -39,10 +39,16 @@ public final class JawrFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
         adapters.add(new JawrFocus(HAND));
         adapters.add(new JawrFocus(BRANCH));
         NeoForge.EVENT_BUS.addListener(JawrFocus::tick);
+        NeoForge.EVENT_BUS.addListener(JawrAccessories::logout);
+        NeoForge.EVENT_BUS.addListener(JawrAccessories::cloned);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,JawrFocus::block);
     }
 
+    static boolean supported() { return supported; }
+
     public static boolean accepts(String skill, ItemStack stack) {
+        if (skill.startsWith(IntrinsicFocus.ROOT+"witchery_hag_"))
+            return supported && JawrAccessories.accepts(skill.substring(IntrinsicFocus.ROOT.length()),stack);
         if (!BRANCH.equals(skill)) return true;
         var ointment = BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.parse("witchery:has_ointment"));
         return supported && TWIG.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))
@@ -104,9 +110,9 @@ public final class JawrFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
     private static void block(PlayerInteractEvent.RightClickBlock event) {
         if (event.isCanceled() || event.getUseItem() == TriState.FALSE || event.getUseBlock() == TriState.FALSE
                 || event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer p)
-                || !p.isShiftKeyDown() || busy(p) || !hand(p) || !p.serverLevel().mayInteract(p,event.getPos())) return;
+                || busy(p) || !hand(p) || !p.serverLevel().mayInteract(p,event.getPos())) return;
         var hand = BuiltInRegistries.ITEM.get(WITCH);
-        var result = hand.useOn(new UseOnContext(p,InteractionHand.MAIN_HAND,event.getHitVec()));
+        var result = JawrAccessories.useHand(p,hand,new UseOnContext(p,InteractionHand.MAIN_HAND,event.getHitVec()));
         if (result == InteractionResult.CONSUME) {
             // This is JAWR's "start using item" fallthrough, which cannot start on an empty stack.
             // Use the dedicated key for continuous hold and release.

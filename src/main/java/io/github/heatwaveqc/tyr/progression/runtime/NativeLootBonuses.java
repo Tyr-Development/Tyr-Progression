@@ -25,6 +25,10 @@ public final class NativeLootBonuses {
 
     private static final InvocationScope<LootContext> LOOT_FORMULA = new InvocationScope<>();
 
+    static LootContext currentFormula() {
+        return LOOT_FORMULA.current();
+    }
+
     public static <T> T inLootFormula(LootContext context, Supplier<T> formula) {
         return LOOT_FORMULA.around(context, formula);
     }

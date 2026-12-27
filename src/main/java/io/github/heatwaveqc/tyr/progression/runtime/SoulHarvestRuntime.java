@@ -31,12 +31,12 @@ public final class SoulHarvestRuntime {
     public static boolean supported(String mod,String version){
         return ModList.get().getModContainerById(mod).filter(c->version.equals(c.getModInfo().getVersion().toString())).isPresent();
     }
-    private static boolean actor(ServerPlayer p){
+    static boolean actor(ServerPlayer p){
         return p!=null&&p.isAlive()&&p.getServer()!=null&&p.getServer().isSameThread()&&
             !(p instanceof FakePlayer)&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)&&
             p.getServer().getPlayerList().getPlayer(p.getUUID())==p;
     }
-    private static boolean victim(ServerPlayer p,LivingEntity v){
+    static boolean victim(ServerPlayer p,LivingEntity v){
         return v!=p&&!(v instanceof Player)&&v.level()==p.level()&&!p.isAlliedTo(v)&&
             !(v instanceof OwnableEntity owned&&owned.getOwnerUUID()!=null);
     }

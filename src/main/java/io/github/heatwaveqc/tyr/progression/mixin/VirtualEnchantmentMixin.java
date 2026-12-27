@@ -2,7 +2,11 @@ package io.github.heatwaveqc.tyr.progression.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.heatwaveqc.tyr.progression.runtime.NativeLootBonuses;
+import io.github.heatwaveqc.tyr.progression.runtime.PrimalRunes;
 import net.minecraft.core.Holder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import io.github.heatwaveqc.tyr.progression.foundation.PhysicalMasteryMath;
@@ -22,9 +26,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Supply earned levels at the native calculation without changing equipped items. */
 @Mixin(EnchantmentHelper.class)
 public abstract class VirtualEnchantmentMixin {
+    @ModifyVariable(method="modifyDamage(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;F)F",
+            at=@At("HEAD"),argsOnly=true,ordinal=0)
+    private static ItemStack tyr$judgment(ItemStack stack, ServerLevel level, ItemStack weapon,
+                                           Entity target, DamageSource source, float amount) {
+        return PrimalRunes.weapon(stack,target,source,false);
+    }
+
+    @ModifyVariable(method="doPostAttackEffectsWithItemSource(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/item/ItemStack;)V",
+            at=@At("HEAD"),argsOnly=true,ordinal=0)
+    private static ItemStack tyr$afterHit(ItemStack stack, ServerLevel level, Entity target,
+                                          DamageSource source, ItemStack weapon) {
+        return PrimalRunes.weapon(stack,target,source,true);
+    }
+
     @ModifyReturnValue(method="getEnchantmentLevel", at=@At("RETURN"))
     private static int tyr$effectiveLooting(int level, Holder<Enchantment> enchantment, LivingEntity attacker) {
-        return enchantment.is(Enchantments.LOOTING) ? NativeLootBonuses.lootingLevel(level, attacker) : level;
+        return enchantment.is(Enchantments.LOOTING) ? NativeLootBonuses.lootingLevel(level, attacker)
+                : PrimalRunes.treasure(level,enchantment,attacker);
     }
 
     @Inject(method="getDamageProtection",at=@At("RETURN"),cancellable=true)
@@ -35,6 +54,7 @@ public abstract class VirtualEnchantmentMixin {
         double earned=0;
         for(var a:ActiveEffects.type(p,"virtual_protection"))
             earned+=Math.max(0,a.effect().amountPerRank()*a.rank());
+        earned=PrimalRunes.protection(p,source,earned);
         if(earned>0)cir.setReturnValue(PhysicalMasteryMath.protection(cir.getReturnValue(),PhysicalMasteryMath.earnedProtection(earned,apothicProtectionSupported())));
     }
     /** Pinned 2.11.0 native LivingEntityMixin passes raw EPF to ALCombatRules:

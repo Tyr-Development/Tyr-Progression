@@ -26,6 +26,10 @@ public final class ClientPowerSnapshot {
     private static java.util.List<io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule> mining=java.util.List.of();
     private static Map<ResourceLocation,Double> attackPreviews=Map.of();
     private static Map<ResourceLocation,Integer> affinities=Map.of();
+    private static int wandTicks=30;
+    public static int aurealTicks(LivingEntity player){
+        return valid(player) && PassivePowerLease.valid(receivedAt,player.tickCount) ? wandTicks : 30;
+    }
     private static DragonRates dragon=DragonRates.NONE;
     public static DragonRates dragonRates(LivingEntity player){
         return valid(player) && PassivePowerLease.valid(receivedAt,player.tickCount) ? dragon : DragonRates.NONE;
@@ -34,7 +38,7 @@ public final class ClientPowerSnapshot {
     private static String dimension = "";
 
     public static void accept(LivingEntity player, String incomingDimension, String encoded,String mutationData,String miningData,
-                              Map<ResourceLocation,Double> previews, Map<ResourceLocation,Integer> bonuses, DragonRates rates) {
+                              Map<ResourceLocation,Double> previews, Map<ResourceLocation,Integer> bonuses, DragonRates rates, int ticks) {
         if (player == null || !player.level().isClientSide()
                 || !player.level().dimension().location().toString().equals(incomingDimension)) {
             clear(); return;
@@ -48,6 +52,7 @@ public final class ClientPowerSnapshot {
         attackPreviews = previews;
         affinities = Map.copyOf(bonuses);
         dragon = rates;
+        wandTicks = Math.clamp(ticks,1,30);
         receivedAt = player.tickCount;
     }
 
@@ -76,6 +81,7 @@ public final class ClientPowerSnapshot {
         attackPreviews=Map.of();
         affinities=Map.of();
         dragon=DragonRates.NONE;
+        wandTicks=30;
         mining=java.util.List.of();
         dimension = "";
         receivedAt = -1;

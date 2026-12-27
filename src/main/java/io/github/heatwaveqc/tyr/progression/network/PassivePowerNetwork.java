@@ -23,12 +23,13 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class PassivePowerNetwork {
     private PassivePowerNetwork() {}
 
-    public record SpellPreview(Map<ResourceLocation,Integer> affinities, DragonRates dragon) {
+    public record SpellPreview(Map<ResourceLocation,Integer> affinities, DragonRates dragon, int aurealTicks) {
         static final StreamCodec<RegistryFriendlyByteBuf, SpellPreview> CODEC=StreamCodec.composite(
             ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.VAR_INT), SpellPreview::affinities,
             ByteBufCodecs.DOUBLE, preview->preview.dragon().discount(),
             ByteBufCodecs.DOUBLE, preview->preview.dragon().quickening(),
-            (bonuses,discount,speed)->new SpellPreview(bonuses,new DragonRates(discount,speed)));
+            ByteBufCodecs.VAR_INT, SpellPreview::aurealTicks,
+            (bonuses,discount,speed,ticks)->new SpellPreview(bonuses,new DragonRates(discount,speed),ticks));
     }
 
     public record Snapshot(String dimension, String active,String mutations,String mining,

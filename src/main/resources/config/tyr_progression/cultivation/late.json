@@ -106,12 +106,21 @@
         {
           "id": "aureal_current",
           "title": "Aureal Current",
-          "description": "Offer a Magic Wand, then a bottle of Aureal, to improve natural Aureal recovery while unarmored.",
+          "description": "Offer a Magic Wand, then a bottle of Aureal, to improve natural Aureal recovery and reduce wand costs while unarmored.",
           "offers": [
             {"target": "forbidden_arcanus:magic_wand"},
             {"target": "forbidden_arcanus:aureal_bottle"}
           ],
-          "inherit": "eternal_wellspring"
+          "inherit": "eternal_wellspring",
+          "also_inherit": {"forbidden_arcanus": "perfect_efficiency"}
+        },
+        {
+          "id": "aureal_mastery",
+          "title": "Missile Mastery",
+          "description": "Offer an additional Magic Wand to strengthen Aureal Missiles and accelerate their charge.",
+          "offers": [{"target":"forbidden_arcanus:magic_wand"}],
+          "inherit":"transcendent_potency",
+          "also_inherit": {"forbidden_arcanus":"arcane_mastery"}
         },
         {
           "id": "soul_looting",

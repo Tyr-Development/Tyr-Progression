@@ -158,3 +158,11 @@ The one-time brew feat uses the existing training channel, independently of MXP 
 - In Botania 3.0.1, manually supply the last missing ingredient. The same native recipe must spend its mana and emit a brew vial or flask. Incense, rejected spawns and automated final inserts give no credit.
 - In JAWR 0.5.42, finish a cauldron brew by bottling the potion. In Goety 3.2.3, personally bottle a completed brew. Water and refuse do not qualify. The player who spends the bottle receives credit.
 - Automated Ars Wixie and Potion Melder production has no verified player on the operation. Extracting a previously stored potion from a container is insufficient evidence. Delayed machine credits are session-bound and require the owner online in the same world.
+
+## Witchery accessories
+
+Offer each device with a purchased belt or ring slot. A wrong Hag’s Ring infusion must leave the ring and slot intact. A paid device excludes its physical item, including the other physical Hag’s Ring variants.
+
+- Check that bark starts empty, regains one point every 100 ticks up to ten, absorbs up to half a hit and depletes using Witchery’s integer rules. A tagged wooden weapon should clear it without reducing the blow. Suspend the Path to remove the protection.
+- Toggle Gulg’s Gurdle for two armor and Witchery’s empty-hand launch. The native handler sets damage to four. Test partner resistance with a separate nearby player and again alone. Mog’s Quiver stays physical.
+- Offer the miner and lumber infusions separately. Select Inner Witch’s Hand and right-click an eligible ore or log without sneaking. Confirm one drop pipeline, cancellation in a protected area, and immediate stop after changing focus. Native size and timing still apply. Bare hands must qualify for the harvest. The Reach infusion toggles +1 block and +0.2 entity interaction range independently.

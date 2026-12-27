@@ -44,7 +44,7 @@ public final class MiningUtilities {
     }
     private static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
         &&p.getServer()!=null&&p.getServer().getPlayerList().getPlayer(p.getUUID())==p;}
-    private static boolean allowed(ServerPlayer p,ServerLevel level,BlockPos pos,boolean reveal){
+    static boolean allowed(ServerPlayer p,ServerLevel level,BlockPos pos,boolean reveal){
         if(!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos)||!level.mayInteract(p,pos))return false;
         return guardsPermit(p,pos,reveal);
     }

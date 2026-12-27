@@ -298,7 +298,10 @@ public final class ProgressionApi {
         if(advance && (!skillId.equals(PowerConsolidation.POWER)
                 || !PowerConsolidation.canAdvance(player,state)))return false;
         if (!io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skillId, hand)) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Anoint the Ent Twig with Mystic Ungent at a ritual circle first."), true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                skillId.equals(io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.BRANCH)
+                    ? "Anoint the Ent Twig with Mystic Ungent at a ritual circle first."
+                    : "Offer a Hag’s Ring with the matching cauldron infusion."), true);
             return false;
         }
         if (!advance && count == 0) {

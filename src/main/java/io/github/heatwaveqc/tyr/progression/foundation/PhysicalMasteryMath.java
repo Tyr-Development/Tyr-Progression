@@ -12,6 +12,11 @@ public final class PhysicalMasteryMath {
     public static double earnedProtection(double earned,boolean pinnedApothic){
         return Double.isFinite(earned)?Math.max(0,Math.min(pinnedApothic?48:20,earned)):0;
     }
+    /** Primal Magick 6.0.7 aegis.json counts each matching tag and falls back only when none match. */
+    public static int aegis(int rank, boolean fire, boolean fall, boolean explosion, boolean projectile, boolean magic) {
+        int points=(fire?2:0)+(fall?3:0)+(explosion?2:0)+(projectile?2:0)+(magic?2:0);
+        return Math.max(1,points)*Math.max(0,Math.min(4,rank));
+    }
     public static double damageAfterProtection(double damage,double points){
         return damage*(1-Math.max(0,Math.min(20,points))/25);
     }

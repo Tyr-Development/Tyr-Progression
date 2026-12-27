@@ -19,6 +19,15 @@ public final class SkillActivation {
     private static String groupKey(String path,String group){
         return "tyr_progression:activation_group/"+UUID.nameUUIDFromBytes((path+"|"+group).getBytes(StandardCharsets.UTF_8));
     }
+    /** Build the reverse lookup once for a fixed set of selectable implements.
+     * Stored mode values remain identical to the ordinary exclusive toggle. */
+    static java.util.function.Function<ServerPlayer,String> groupSelection(String path, String group,
+            java.util.Set<String> members, String fallback) {
+        var key = groupKey(path,group);
+        var byId = members.stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                SkillActivation::member, java.util.function.Function.identity()));
+        return p -> byId.getOrDefault(ProgressionApi.mode(p,key,"off"),fallback);
+    }
     private static String member(String skill){
         return UUID.nameUUIDFromBytes(skill.getBytes(StandardCharsets.UTF_8)).toString();
     }

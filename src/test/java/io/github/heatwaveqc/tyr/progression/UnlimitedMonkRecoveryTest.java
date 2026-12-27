@@ -122,6 +122,19 @@ class UnlimitedMonkRecoveryTest {
                     if(id.contains("unlimited/"))effect.addProperty("per_rank",staffStat.equals("arcane_resonance")?.05:.025);
                     else effect.add("rank_values",JsonParser.parseString("[0.2,0.4,0.6,0.8,1]"));
                     skill.getAsJsonArray("effects").add(effect);
+                    if (tree==classic && !staffStat.equals("arcane_resonance")) {
+                        var dragon=effect.deepCopy();
+                        if (staffStat.equals("charge_capacity")) {
+                            dragon.remove("attribute");
+                            dragon.remove("operation");
+                            dragon.addProperty("type","magic_resource_capacity");
+                            dragon.addProperty("target","dragonsurvival:personal_mana");
+                        } else {
+                            dragon.addProperty("attribute","dragonsurvival:mana_regeneration");
+                            dragon.addProperty("operation","add_multiplied_base");
+                        }
+                        skill.getAsJsonArray("effects").add(dragon);
+                    }
                 }
                 var additions=new com.google.gson.JsonArray();
                 for(var element:skill.getAsJsonArray("effects")){
@@ -134,6 +147,21 @@ class UnlimitedMonkRecoveryTest {
                         var copy=fx.deepCopy();
                         copy.addProperty("target",type.equals("magic_cast_time_reduction")?"rootsclassic:terra":"thaumaturge:focus");
                         additions.add(copy);
+                        if (tree==classic && !type.equals("magic_cast_time_reduction")) {
+                            var dragon=copy.deepCopy();
+                            if (type.equals("magic_potency")) {
+                                dragon.remove("target");
+                                dragon.addProperty("type","attribute");
+                                dragon.addProperty("attribute","dragonsurvival:dragon_ability_damage");
+                                dragon.addProperty("operation","add_value");
+                            } else dragon.addProperty("target","dragonsurvival:ability");
+                            additions.add(dragon);
+                        }
+                        if (!type.equals("magic_cooldown_reduction")) {
+                            var wand=copy.deepCopy();
+                            wand.addProperty("target","forbidden_arcanus:magic_wand");
+                            additions.add(wand);
+                        }
                     }
                 }
                 skill.getAsJsonArray("effects").addAll(additions);

@@ -183,7 +183,7 @@ class UnlimitedCultivationTest {
     @Test void assembledDiscountsUseThePersonalQuoteOnceAndPreserveRankUnits() throws Exception {
         var full=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
         var classic=full.skill("tyr_progression:classic/inner_thrift");
-        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media","mahoutsukai:scroll","thaumaturge:focus")){
+        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media","mahoutsukai:scroll","thaumaturge:focus","forbidden_arcanus:magic_wand")){
             var grants=classic.effects().stream().filter(e->e.selector().equals(target)).toList();
             assertEquals(1,grants.size(),target);
             var effect=grants.getFirst();
@@ -256,6 +256,28 @@ class UnlimitedCultivationTest {
         var absent=assembled(id -> id.equals("curios") ? null : installed(id));
         for(var row:absent.getAsJsonArray("skills"))
             assertFalse(row.getAsJsonObject().get("id").getAsString().startsWith(ROOT+"eidolon_curio_"));
+    }
+
+    @Test void witcheryDevicesRequireFiveSeparateSlotSacrificesAndExactProvider() throws Exception {
+        var full=assembled(UnlimitedCultivationTest::installed);
+        var receipts=new HashMap<String,String>();
+        for (var entry:full.getAsJsonArray("milestones")) {
+            var deed=entry.getAsJsonObject();
+            String id=deed.get("id").getAsString();
+            if (!id.startsWith(ROOT+"witchery_")) continue;
+            var price=deed.getAsJsonArray("criteria").get(0).getAsJsonObject();
+            receipts.put(id,price.get("target").getAsString()+"/"+price.get("sacrifice_purchased_slot").getAsString());
+        }
+        assertEquals(Map.of(ROOT+"witchery_bark_1","witchery:bark_belt/belt",
+            ROOT+"witchery_gulg_1","witchery:gulgs_gurdle/belt",
+            ROOT+"witchery_hag_miner_1","witchery:hags_ring/ring",
+            ROOT+"witchery_hag_lumber_1","witchery:hags_ring/ring",
+            ROOT+"witchery_hag_reach_1","witchery:hags_ring/ring"),receipts);
+        for (String missing:List.of("curios","witchery")) {
+            var absent=assembled(mod->mod.equals(missing)?null:installed(mod));
+            for (var row:absent.getAsJsonArray("skills"))
+                assertFalse(row.getAsJsonObject().get("id").getAsString().startsWith(ROOT+"witchery_"));
+        }
     }
 
     @Test void witcheryFocusOffersRequireIndependentNativeTools() throws Exception {
@@ -554,7 +576,7 @@ class UnlimitedCultivationTest {
                 assertTrue(core.add(fx.get("type").getAsString()+"/"+target),target);
             }
         }
-        assertEquals(52,core.size());
+        assertEquals(55,core.size());
         var classic=new TreeSet<String>();
         var unlimited=new TreeSet<String>();
         for(var skill:path.skills()) for(var fx:skill.effects()){
