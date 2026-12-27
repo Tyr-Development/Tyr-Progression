@@ -1,6 +1,6 @@
 # Path configuration and playtest notes
 
-The [server templates](../src/main/resources/config/tyr_progression/paths) cover 21 Path IDs. A single Dragon tree represents all lineages. One Lich tree handles either lichdom and Archlich. Core, Newbie and Normie stay outside the specialist limit. The approved [profession](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Professions.md) and [form](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Forms.md) tables describe the intended balance.
+The [server templates](../src/main/resources/config/tyr_progression/paths) cover 24 Path IDs. A single Dragon tree represents all lineages. One Lich tree handles either lichdom and Archlich. Core, Newbie and Normie stay outside the specialist limit. The approved [profession](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Professions.md) and [form](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Forms.md) tables describe the intended balance.
 
 ## Configuration
 
@@ -13,6 +13,22 @@ The [server templates](../src/main/resources/config/tyr_progression/paths) cover
 The JAR includes defaults. To change one Path, copy only its TOML to the instance's external config directory and reload. A local file with the same Path ID overrides that default. The server leaves operator files untouched. **An old Scholar pilot override keeps the small tree.** Back it up and remove that override to use the complete bundled tree. Invalid references leave the previous generation active. Keep the Path, skill and deed IDs stable across changes.
 
 Use `extends_existing = true` to reuse a [direct Path document](../src/main/resources/data/tyr_progression/tyr_progression/paths). The `include_skills` list selects original save IDs before any additional rows. Existing rites, counters, observations and generated harvest families survive this selection. A new skill row can use `requires = { soft_shoes = 2 }` for a minimum rank, or `requires_any` for alternatives. Every paid rank allocates one point on these new trees. Joining and unlocking free deeds preserve MXP. Leaving releases allocated points while retaining the earned total and deed history.
+
+## Dwarf, Golem and Smith
+
+Each tree has ten paid skills of ten ranks each. The entry deed is free. Smith is a profession compatible with Dwarf or Golem in either acquisition order. The two forms exclude one another. No other specialist combinations include these identities. Confirm that an incompatible offer leaves both hands unchanged.
+
+| Path | Enrollment | Native checks |
+|---|---|---|
+| Dwarf | Stand on bedrock in the bottom five layers holding a golden apple and run `/forgepath dwarf`. | Compare the floor with roof bedrock and check ordinary hits separately from void or administrative damage. Relative to the distance from sea level to the build floor, maximum Deep Roots mitigates 12.5%, 25% and 50% at one quarter, half and three quarters down. Iron Beard blocks direct and projectile hits every 60 to 15 seconds. |
+| Golem | Remove armor. Hold a carved pumpkin in the main hand and four iron blocks in the offhand, then run `/forgepath golem`. | Start at 100 HP. Check healing potions, natural regeneration, fire, freezing, cactus, berries, poison, wither and hunger. Fall damage still applies. Hold an iron ingot and use `/forgepath repair` for 8 to 28 HP. An undamaged Golem keeps the ingot. |
+| Smith | Craft an anvil, all iron armor, iron sword, pickaxe, axe, shovel and hoe. Run `/forgepath smith` to check missing crafts or enroll. | Compare a single result and shift-crafting. Check that previews, a full inventory and a repair recipe produce no extra equipment. Give the result to a non-Smith and check its durability and native enchantments. |
+
+Dwarf mounts and worked stone are selected by [entity type](../src/main/resources/data/tyr_progression/tags/entity_type/dwarf_mounts.json) and [block](../src/main/resources/data/tyr_progression/tags/block/worked_stone.json) tags. Test the one-block step, sprint versus walk exhaustion, leaving worked stone, the owner-only Stone Sense toggle and ore mining with and without Silk Touch.
+
+For Golem, hold a piece of armor and run `/forgepath install`. To remove a piece use `/forgepath remove head`, `chest`, `legs` or `feet`. Time both actions at 200 ticks. Test damage, changing the held item and disconnecting mid-fit. Each should leave the original stack in place. Check equipped armor, enchantments, gems, affixes and wear across relog and death with keepInventory both on and off. The existing death path respects Vanishing. With a fitted Mending chestplate, damage both equipment and the Golem. Native equipment repair spends orb XP first. Missing HP then consumes only the required whole points and the remainder goes to the player.
+
+Smith improvements are rolled at transfer on single, undamaged equipment made from materials. Test incompatible enchantments, native level caps, and Apotheosis 8.9.0 with different player tiers. With the provider absent, Arcane Forging can still add Mending. Compare vanilla and Smith costs on anvil repairs and repeated book merges. Check that conserving a material never returns books, a second tool or anything from a canceled preview.
 
 ## Shared rewards
 

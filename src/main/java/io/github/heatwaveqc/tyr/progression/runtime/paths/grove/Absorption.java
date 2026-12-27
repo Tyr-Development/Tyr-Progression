@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.paths.grove;
 
+import io.github.heatwaveqc.tyr.progression.runtime.paths.forge.Plating;
 import static io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GrovePaths.*;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
@@ -114,8 +115,9 @@ public final class Absorption {
         for (var slot : SLOTS) {
             var stack = p.getItemBySlot(slot);
             int n = progress(p,slot,stack);
-            if (n<=0) continue;
-            if (n>=stack.getMaxDamage() && data(p).getBoolean("absorb") && active(p,DRYAD)
+            boolean plating = Plating.bound(p,stack);
+            if (n<=0 && !plating) continue;
+            if ((plating || (n>=stack.getMaxDamage() && data(p).getBoolean("absorb") && active(p,DRYAD)))
                 && !EnchantmentHelper.has(stack,EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
                 data(p).put("retain_"+slot.getName(),stack.save(p.registryAccess()));
                 p.setItemSlot(slot,ItemStack.EMPTY);

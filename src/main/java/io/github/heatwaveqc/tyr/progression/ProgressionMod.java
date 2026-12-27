@@ -86,6 +86,7 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.DomesticPaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GrovePaths.register();
+        io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.night.NightPaths.register();
         io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths.register();

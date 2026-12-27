@@ -1,0 +1,80 @@
+id = "tyr_progression:smith"
+title = "Smith"
+description = "Personally craft an anvil, all four iron armor pieces, an iron sword, pickaxe, axe, hoe and shovel. Then enroll as a Smith. Earn MXP for each new equipment type you craft."
+enrollment = "manual"
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:smith_rite"]
+subscriptions = ["tyr_progression:first_forging"]
+profession = true
+
+[[skills]]
+id = "body"
+lane = "Gifts"
+ability = "tyr_progression:smith/body"
+levels = 1
+challenge = "tyr_progression:smith/body"
+
+[[skills]]
+id = "durability"
+lane = "Temper"
+ability = "tyr_progression:smith/durability"
+levels = 10
+
+[[skills]]
+id = "unbreaking"
+lane = "Temper"
+ability = "tyr_progression:smith/unbreaking"
+levels = 10
+requires = { durability = 3 }
+
+[[skills]]
+id = "masterwork"
+lane = "Temper"
+ability = "tyr_progression:smith/masterwork"
+levels = 10
+requires = { durability = 3 }
+
+[[skills]]
+id = "edge"
+lane = "Enchant"
+ability = "tyr_progression:smith/edge"
+levels = 10
+
+[[skills]]
+id = "protection"
+lane = "Enchant"
+ability = "tyr_progression:smith/protection"
+levels = 10
+
+[[skills]]
+id = "efficiency"
+lane = "Enchant"
+ability = "tyr_progression:smith/efficiency"
+levels = 10
+
+[[skills]]
+id = "runes"
+lane = "Enchant"
+ability = "tyr_progression:smith/runes"
+levels = 10
+requires = { unbreaking = 3 }
+
+[[skills]]
+id = "arcane"
+lane = "Enchant"
+ability = "tyr_progression:smith/arcane"
+levels = 10
+requires = { runes = 3 }
+
+[[skills]]
+id = "conservation"
+lane = "Anvil"
+ability = "tyr_progression:smith/conservation"
+levels = 10
+
+[[skills]]
+id = "economy"
+lane = "Anvil"
+ability = "tyr_progression:smith/economy"
+levels = 10
+requires = { conservation = 3 }

@@ -1,6 +1,6 @@
 {
-  "professions": ["bare_zerker", "beastfriend", "hearthkeeper", "hunter", "monk", "ronin", "scholar"],
-  "transformations": ["cave_dragon", "dryad", "forbidden_magic_lich", "forest_dragon", "gilded", "goety_lich", "hearth_fae", "pixie", "sapient_slime", "sea_dragon", "sexy_demon", "spawn", "vampire", "werewolf"],
+  "professions": ["bare_zerker", "beastfriend", "hearthkeeper", "hunter", "monk", "ronin", "scholar", "smith"],
+  "transformations": ["cave_dragon", "dryad", "dwarf", "forbidden_magic_lich", "forest_dragon", "gilded", "goety_lich", "golem", "hearth_fae", "pixie", "sapient_slime", "sea_dragon", "sexy_demon", "spawn", "vampire", "werewolf"],
   "combinations": [
     ["bare_zerker", "beastfriend"],
     ["bare_zerker", "dryad"],
@@ -47,6 +47,7 @@
     ["dryad", "pixie"],
     ["dryad", "ronin"],
     ["dryad", "sapient_slime"],
+    ["dwarf", "smith"],
     ["dryad", "scholar"],
     ["dryad", "werewolf"],
     ["forbidden_magic_lich", "forest_dragon"],
@@ -72,6 +73,7 @@
     ["goety_lich", "hunter"],
     ["goety_lich", "ronin"],
     ["goety_lich", "scholar"],
+    ["golem", "smith"],
     ["goety_lich", "sea_dragon"],
     ["hearth_fae", "hearthkeeper"],
     ["hearth_fae", "hunter"],

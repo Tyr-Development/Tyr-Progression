@@ -134,7 +134,7 @@ public final class Kitchen {
                 || !(menu.getSlot(1).container instanceof CraftingContainer grid)
                 || output.getRecipeUsed()==null || !personal(p)) return () -> {};
         var stack=result.getItem();
-        if (!dish(stack,p)) return () -> {};
+        if (!dish(stack,p)) return io.github.heatwaveqc.tyr.progression.runtime.paths.forge.Smithing.prepare(p,output,grid);
         var previous=stack.copy();
         boolean mixed=mixed(grid,p);
         String recipe=output.getRecipeUsed().id().toString();

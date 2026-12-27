@@ -1,0 +1,79 @@
+id = "tyr_progression:dwarf"
+title = "Dwarf"
+description = "Stand on bedrock in the bottom five layers and offer a golden apple in your main hand with /forgepath dwarf. Mine ore without Silk Touch to earn MXP."
+enrollment = "manual"
+xp_channel = "tyr_progression:mxp"
+entry_conditions = ["tyr_progression:dwarf_rite"]
+subscriptions = ["tyr_progression:deep_ore"]
+
+[[skills]]
+id = "body"
+lane = "Gifts"
+ability = "tyr_progression:dwarf/body"
+levels = 1
+challenge = "tyr_progression:dwarf/body"
+
+[[skills]]
+id = "deep_roots"
+lane = "Mountain"
+ability = "tyr_progression:dwarf/deep_roots"
+levels = 10
+
+[[skills]]
+id = "iron_beard"
+lane = "Mountain"
+ability = "tyr_progression:dwarf/iron_beard"
+levels = 10
+requires = { deep_roots = 3 }
+
+[[skills]]
+id = "constitution"
+lane = "Mountain"
+ability = "tyr_progression:dwarf/constitution"
+levels = 10
+
+[[skills]]
+id = "footing"
+lane = "Mountain"
+ability = "tyr_progression:dwarf/footing"
+levels = 10
+requires = { constitution = 3 }
+
+[[skills]]
+id = "stone_stride"
+lane = "Mountain"
+ability = "tyr_progression:dwarf/stone_stride"
+levels = 10
+
+[[skills]]
+id = "delver"
+lane = "Delving"
+ability = "tyr_progression:dwarf/delver"
+levels = 10
+
+[[skills]]
+id = "mineral_wealth"
+lane = "Delving"
+ability = "tyr_progression:dwarf/mineral_wealth"
+levels = 10
+requires = { delver = 3 }
+
+[[skills]]
+id = "stone_sense"
+lane = "Delving"
+ability = "tyr_progression:dwarf/stone_sense"
+levels = 10
+
+[[skills]]
+id = "long_pick"
+lane = "Delving"
+ability = "tyr_progression:dwarf/long_pick"
+levels = 10
+requires = { stone_sense = 3 }
+
+[[skills]]
+id = "tempered_pick"
+lane = "Delving"
+ability = "tyr_progression:dwarf/tempered_pick"
+levels = 10
+requires = { delver = 3 }

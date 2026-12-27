@@ -1,0 +1,172 @@
+{
+  "conditions": {
+    "tyr_progression:smith_rite": {
+      "type": "flag",
+      "id": "tyr_progression:smith_rite"
+    }
+  },
+  "abilities": {
+    "tyr_progression:smith/body": {
+      "title": "Steady Hammer",
+      "description": "Anvil work adds no prior-work penalty. Equipment you forge from materials keeps its native improvements when traded.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/body"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/durability": {
+      "title": "Enduring Craft",
+      "description": "New equipment gains 3% maximum durability per rank.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/durability"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/unbreaking": {
+      "title": "Enduring Enchantment",
+      "description": "Each rank adds a 10% chance to forge with Unbreaking. Reach level II at rank 4 and III at rank 7.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/unbreaking"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/masterwork": {
+      "title": "Masterwork",
+      "description": "Each rank adds a 3% chance to double the durability bonus and raise forged enchantments one level within normal limits.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/masterwork"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/edge": {
+      "title": "Edge Mastery",
+      "description": "Each rank adds a 10% chance to forge with Sharpness, Power or Impaling where supported.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/edge"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/protection": {
+      "title": "Armorsmithing",
+      "description": "Each rank adds a 10% chance to forge with Protection on eligible armor.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/protection"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/efficiency": {
+      "title": "Toolsmithing",
+      "description": "Each rank adds a 10% chance to forge with Efficiency on eligible tools.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/efficiency"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/runes": {
+      "title": "Runesmith",
+      "description": "Each rank adds 10% chance to raise a forged enchantment one level within normal limits.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/runes"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/arcane": {
+      "title": "Arcane Forging",
+      "description": "Each rank adds a 2% chance of a magical craft. Add Mending where supported and roll eligible Apotheosis affixes using native world-tier rules when available.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/arcane"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/conservation": {
+      "title": "Material Conservation",
+      "description": "Each rank adds a 5% chance to save one repair material when taking an anvil result.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/conservation"
+          }
+        }
+      ]
+    },
+    "tyr_progression:smith/economy": {
+      "title": "Efficient Forging",
+      "description": "Reduce anvil XP cost by 4% per rank, rounded down with a minimum cost of one level.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "smith/economy"
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:smith/body": {
+      "title": "Steady Hammer",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:smith/body",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:first_forging": {
+      "event": "external",
+      "target": "tyr_progression:first_forging",
+      "base_mxp": 100
+    }
+  }
+}

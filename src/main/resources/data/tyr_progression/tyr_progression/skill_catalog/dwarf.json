@@ -1,0 +1,197 @@
+{
+  "conditions": {
+    "tyr_progression:dwarf_rite": {
+      "type": "flag",
+      "id": "tyr_progression:dwarf_rite"
+    }
+  },
+  "abilities": {
+    "tyr_progression:dwarf/body": {
+      "title": "Mountain\u2019s Embrace",
+      "description": "Ordinary damage cannot hurt you on bottom bedrock. Step up full blocks instead of jumping. Sprinting costs four times the exhaustion. Only approved mounts accept you.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dwarf/body"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.step_height",
+          "operation": "add_value",
+          "per_rank": 0.4
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.jump_strength",
+          "operation": "add_multiplied_total",
+          "per_rank": -1
+        },
+        {
+          "type": "ore_practice",
+          "target": "#c:ores",
+          "params": {
+            "event": "tyr_progression:deep_ore"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dwarf/deep_roots": {
+      "title": "Deep Roots",
+      "description": "Take less damage below sea level. At full depth each rank prevents 5%.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dwarf/deep_roots"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dwarf/iron_beard": {
+      "title": "Iron Beard",
+      "description": "Block a direct or projectile hit every 60 seconds. Each additional rank cuts the wait by 5 seconds.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dwarf/iron_beard"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dwarf/constitution": {
+      "title": "Dwarven Constitution",
+      "description": "+2 maximum health per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    "tyr_progression:dwarf/footing": {
+      "title": "Sure Footing",
+      "description": "+4% knockback resistance per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.knockback_resistance",
+          "operation": "add_value",
+          "per_rank": 0.04
+        }
+      ]
+    },
+    "tyr_progression:dwarf/stone_stride": {
+      "title": "Stone Stride",
+      "description": "Move 5% faster per rank while walking on worked stone.",
+      "effects": [
+        {
+          "type": "path_power",
+          "per_rank": 1,
+          "params": {
+            "power": "dwarf/stone_stride"
+          }
+        }
+      ]
+    },
+    "tyr_progression:dwarf/delver": {
+      "title": "Delver",
+      "description": "Break blocks 10% faster per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:player.block_break_speed",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    "tyr_progression:dwarf/mineral_wealth": {
+      "title": "Mineral Wealth",
+      "description": "Gain one effective Fortune level per rank mining ore with a pickaxe, up to 13 total. Silk Touch takes precedence.",
+      "effects": [
+        {
+          "type": "virtual_fortune",
+          "target": "#c:ores",
+          "weapon": "#minecraft:pickaxes",
+          "per_rank": 1,
+          "params": {
+            "held_mining": true,
+            "max_total": 13
+          }
+        }
+      ]
+    },
+    "tyr_progression:dwarf/stone_sense": {
+      "title": "Stone Sense",
+      "description": "Toggle to locate the nearest eight ores every three seconds, within one block per rank.",
+      "effects": [
+        {
+          "type": "ore_sense",
+          "target": "#c:ores",
+          "per_rank": 1,
+          "params": {
+            "interval_ticks": 60,
+            "max_targets": 8
+          }
+        }
+      ],
+      "activation": {
+        "mode": "toggle"
+      }
+    },
+    "tyr_progression:dwarf/long_pick": {
+      "title": "Long Pick",
+      "description": "Reach blocks 0.2 blocks farther per rank.",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:player.block_interaction_range",
+          "operation": "add_value",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    "tyr_progression:dwarf/tempered_pick": {
+      "title": "Tempered Pick",
+      "description": "Gain one effective Unbreaking level per rank on your main-hand pickaxe, up to 13 total.",
+      "effects": [
+        {
+          "type": "virtual_unbreaking",
+          "target": "#minecraft:pickaxes",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand",
+            "max_total": 13
+          }
+        }
+      ]
+    }
+  },
+  "challenges": {
+    "tyr_progression:dwarf/body": {
+      "title": "Mountain\u2019s Embrace",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:dwarf/body",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "rewards": {
+    "tyr_progression:deep_ore": {
+      "event": "external",
+      "target": "tyr_progression:deep_ore",
+      "base_mxp": 10
+    }
+  }
+}
