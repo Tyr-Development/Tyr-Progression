@@ -255,6 +255,13 @@
       "mod":"mahoutsukai","version":"1.21.1-v1.36.31","name":"Mahou Tsukai","independent":true,
       "skills":[
         {"id":"mahou/scroll_mystic_eyes","title":"Mystic Eyes of Binding","description":"Root those who meet your gaze. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_mystic_eyes"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_mystic_eyes"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
+        {
+          "id":"mahou/mystic_code","title":"Inner Mystic Code",
+          "description":"Share the Mystic Eyes of Binding offering. Load and select a scroll normally, then keep your Code in hotbar slot 1. With an empty main hand, tap Cast Intrinsic Focus. First Sorcery still wears down. Hold the Code for block or sustained spells.",
+          "share_challenge":"mahou/scroll_mystic_eyes_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/mahou/mystic_code"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
         {"id":"mahou/scroll_reversion_eyes","title":"Mystic Eyes of Reversion","description":"Dispel effects on the target. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_reversion_eyes"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_reversion_eyes"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
         {"id":"mahou/scroll_black_flame","title":"Mystic Eyes of Black Flame","description":"Kindle withering fire where you look. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_black_flame"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_black_flame"},"per_rank":1,"empty_hand":true,"unarmored":true}]},
         {"id":"mahou/scroll_fay_sight","title":"Fay Sight","description":"Reveal ley lines and the Fae. Offer your scroll, select this focus and cast empty-handed. Each cast costs Mahou.","offers":[{"target":"mahoutsukai:scroll_fay_sight"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},"effects":[{"type":"path_power","params":{"power":"monk/mahou/scroll_fay_sight"},"per_rank":1,"empty_hand":true,"unarmored":true}]},

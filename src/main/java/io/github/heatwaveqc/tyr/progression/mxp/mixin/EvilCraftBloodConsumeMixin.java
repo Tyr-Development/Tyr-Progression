@@ -14,8 +14,13 @@ import net.neoforged.neoforge.fluids.FluidStack;
 @Pseudo
 @Mixin(targets="org.cyclops.evilcraft.core.item.ItemBloodContainer",remap=false)
 public abstract class EvilCraftBloodConsumeMixin {
+    @WrapMethod(method="canConsume(ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)Z",require=0,remap=false)
+    private boolean tyr$canConsume(int amount,ItemStack stack,Player player,Operation<Boolean> original){
+        return original.call(EvilCraftPaidBlood.quote(player,stack,amount),stack,player);
+    }
     @WrapMethod(method="consume(ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)Lnet/neoforged/neoforge/fluids/FluidStack;",require=0,remap=false)
     private FluidStack tmm$consume(int amount,ItemStack stack,Player player,Operation<FluidStack> original){
-        return EvilCraftPaidBlood.consume(player,stack,amount,()->original.call(amount,stack,player));
+        int quote=EvilCraftPaidBlood.quote(player,stack,amount);
+        return EvilCraftPaidBlood.consume(player,stack,amount,quote,()->original.call(quote,stack,player));
     }
 }

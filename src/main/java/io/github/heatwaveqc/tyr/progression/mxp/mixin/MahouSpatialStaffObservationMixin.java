@@ -3,6 +3,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MahouDirectActions;
+import io.github.heatwaveqc.tyr.progression.mxp.hooks.MahouPracticePayments;
 import io.github.heatwaveqc.tyr.progression.foundation.NativeCompletionScope;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence;
 import net.minecraft.world.entity.player.Player;
@@ -21,6 +22,11 @@ import net.minecraft.world.phys.Vec3;
 @Pseudo
 @Mixin(targets="stepsword.mahoutsukai.item.spells.mystic.SpatialDisorientation.SpatialDisorientationStaff",remap=false)
 public abstract class MahouSpatialStaffObservationMixin {
+    // The initial reserve is ten independently rounded ticks of area upkeep.
+    @WrapOperation(method="onUseTick",at=@At(value="INVOKE",target="Lstepsword/mahoutsukai/mana/PlayerManaManager;hasMana(Lnet/minecraft/world/entity/player/Player;I)Z"),require=0,remap=false)
+    private boolean tyr$reserve(Player p,int amount,Operation<Boolean> original){
+        return original.call(p,amount>0 && amount%10==0 ? 10*MahouPracticePayments.staffPrice(p,amount/10) : amount);
+    }
     @Unique private static final NativeCompletionScope tyr$scope=new NativeCompletionScope();
     @WrapMethod(method="onUseTick(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;I)V",require=0,remap=false)
     private void tyr$area(Level level,LivingEntity actor,ItemStack held,int remaining,Operation<Void> original){

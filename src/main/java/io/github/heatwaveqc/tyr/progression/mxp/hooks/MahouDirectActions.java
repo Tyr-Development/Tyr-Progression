@@ -52,18 +52,27 @@ public final class MahouDirectActions {
                 &&player.getUUID().equals(MxpReflect.call(entity,"getCasterUUID"));
         }catch(RuntimeException|LinkageError unavailable){return false;}
     }
+    public static boolean codeItem(String id){
+        return "mahoutsukai:mystic_code".equals(id) || "mahoutsukai:mystic_code_first_sorcery".equals(id);
+    }
+    /** Read the live native selection without cloning, learning or consuming its contents. */
+    public static ItemStack selectedScroll(ItemStack code){
+        Object slot=MxpReflect.staticCall("stepsword.mahoutsukai.item.mysticcode.MysticCode","getSlot",code);
+        if(!(slot instanceof Integer i)||i<0||i>=3)return ItemStack.EMPTY;
+        Object raw=MxpReflect.staticCall("stepsword.mahoutsukai.util.Utils","getMCInventory",code);
+        if(!(raw instanceof net.neoforged.neoforge.items.IItemHandler inventory)||i>=inventory.getSlots())
+            return ItemStack.EMPTY;
+        return inventory.getStackInSlot(i);
+    }
     /** Match the actual held scroll, or the currently selected scroll in the held Mystic Code. */
     public static boolean fallenDownHeld(Player player,ItemStack held){
         try{
             if(!eligible(player)||held==null||held.isEmpty()||!player.isUsingItem()||player.getUseItem()!=held)return false;
             String id=BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
             if(id.equals("mahoutsukai:scroll_fallen_down"))return true;
-            if(!id.equals("mahoutsukai:mystic_code")&&!id.equals("mahoutsukai:mystic_code_first_sorcery"))return false;
-            Object slot=MxpReflect.staticCall("stepsword.mahoutsukai.item.mysticcode.MysticCode","getSlot",held);
-            if(!(slot instanceof Integer i)||i<0||i>=3)return false;
-            Object inventory=MxpReflect.staticCall("stepsword.mahoutsukai.util.Utils","getMCInventory",held);
-            Object selected=MxpReflect.call(inventory,"getStackInSlot",i);
-            return selected instanceof ItemStack scroll&&!scroll.isEmpty()&&
+            if(!codeItem(id))return false;
+            var scroll=selectedScroll(held);
+            return !scroll.isEmpty()&&
                 BuiltInRegistries.ITEM.getKey(scroll.getItem()).toString().equals("mahoutsukai:scroll_fallen_down");
         }catch(RuntimeException|LinkageError unavailable){return false;}
     }

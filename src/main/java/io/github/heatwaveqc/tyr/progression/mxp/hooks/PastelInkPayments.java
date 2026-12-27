@@ -9,7 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
+import java.util.function.LongPredicate;
+import io.github.heatwaveqc.tyr.progression.runtime.CarriedMagic;
 import java.util.function.LongSupplier;
 
 public final class PastelInkPayments {
@@ -31,16 +32,29 @@ public final class PastelInkPayments {
         Object energy=MxpReflect.call(storage,"getEnergy",color);
         return energy instanceof Long value&&value>=0?value:-1;
     }
-    public static boolean pay(Player player,Object color,long price,BooleanSupplier nativeCall){
+    // Only the active tool branch of Pastel 1.1.5.5. The same overload is also
+    // called by equipment procs, wearable upkeep and spectacle attachments.
+    static boolean tool(String name) {
+        return name.startsWith("earth.terrarium.pastel.items.magic_items.")
+            && !name.contains(".ampoules.");
+    }
+    private static boolean casting(){
+        return StackWalker.getInstance().walk(frames -> frames.map(StackWalker.StackFrame::getClassName)
+            .filter(c -> c.startsWith("earth.terrarium.pastel.items.") || c.startsWith("earth.terrarium.pastel.attachments."))
+            .findFirst().filter(PastelInkPayments::tool).isPresent());
+    }
+    public static boolean pay(Player player,Object color,long price,LongPredicate nativeCall){
         Scope outer=ACTIVE.get();
-        if(outer!=null){outer.receipt.invalidate();return nativeCall.getAsBoolean();}
-        if(!(player instanceof ServerPlayer p)||!NativePaidSources.eligible(p)||price<=0||
-            price>9_007_199_254_740_991L)return nativeCall.getAsBoolean();
+        if(outer!=null){outer.receipt.invalidate();return nativeCall.test(price);}
+        if(player==null||price<=0||price>9_007_199_254_740_991L)return nativeCall.test(price);
+        long quote=CarriedMagic.inkPrice(player,price);
+        if(quote!=price&&!casting())quote=price;
+        if(!(player instanceof ServerPlayer p)||!NativePaidSources.eligible(p))return nativeCall.test(quote);
         double pool=reference(color);
-        if(pool<=0)return nativeCall.getAsBoolean();
-        Scope scope=new Scope(p,color,pool,new InkPaymentReceipt(price));ACTIVE.set(scope);
+        if(pool<=0)return nativeCall.test(quote);
+        Scope scope=new Scope(p,color,pool,new InkPaymentReceipt(quote));ACTIVE.set(scope);
         try{
-            boolean success=nativeCall.getAsBoolean();
+            boolean success=nativeCall.test(quote);
             if(scope.receipt.complete(success))
                 NativePaidSources.credit(p,"pastel:ink",price,pool,scope.receipt.paid());
             return success;

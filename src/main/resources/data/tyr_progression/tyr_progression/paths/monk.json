@@ -1993,7 +1993,13 @@
         {"type": "magic_cost_discount","target": "mahoutsukai:scroll","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "thaumaturge:focus","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "dragonsurvival:ability","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
-        {"type": "magic_cost_discount","target": "forbidden_arcanus:magic_wand","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]}
+        {"type": "magic_cost_discount","target": "forbidden_arcanus:magic_wand","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "embers:personal","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "pastel:ink","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "evilcraft:carried_blood","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "mahoutsukai:staff","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "primalmagick:wand","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "eidolon_repraised:chant","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]}
       ],
       "phase": "classic"
     },
@@ -2045,7 +2051,11 @@
         {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
         {"type": "magic_potency","target": "thaumaturge:focus","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
         {"type": "attribute","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1],"attribute": "dragonsurvival:dragon_ability_damage","operation": "add_value"},
-        {"type": "magic_potency","target": "forbidden_arcanus:magic_wand","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
+        {"type": "magic_potency","target": "forbidden_arcanus:magic_wand","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "magic_potency","target": "embers:personal","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "magic_potency","target": "malum:staff","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "magic_potency","target": "eidolon_repraised:heal","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "magic_potency","target": "scriptor:personal_spell","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
       ],
       "phase": "classic"
     },
@@ -2140,8 +2150,12 @@
         },
         {"type": "magic_cast_time_reduction","target": "rootsclassic:terra","per_rank": 0.005,"unarmored": true},
         {"type": "magic_cast_time_reduction","target": "forbidden_arcanus:magic_wand","per_rank": 0.005,"unarmored": true},
+        {"type": "magic_cast_time_reduction","target": "embers:personal","per_rank": 0.005,"unarmored": true},
+        {"type": "magic_cast_time_reduction","target": "malum:staff","per_rank": 0.005,"unarmored": true},
+        {"type": "magic_cast_time_reduction","target": "eidolon_repraised:chant","per_rank": 0.005,"unarmored": true},
         {"type": "magic_cooldown_reduction","target": "thaumaturge:focus","per_rank": 0.005,"unarmored": true},
-        {"type": "magic_cooldown_reduction","target": "dragonsurvival:ability","per_rank": 0.005,"unarmored": true}
+        {"type": "magic_cooldown_reduction","target": "dragonsurvival:ability","per_rank": 0.005,"unarmored": true},
+        {"type": "magic_cooldown_reduction","target": "embers:personal","per_rank": 0.005,"unarmored": true}
       ],
       "phase": "classic"
     },
@@ -3867,7 +3881,12 @@
         {"type": "magic_cost_discount","target": "hexcasting:media","unarmored": true,"per_rank": 0.03},
         {"type": "magic_cost_discount","target": "mahoutsukai:scroll","unarmored": true,"per_rank": 0.03},
         {"type": "magic_cost_discount","target": "thaumaturge:focus","unarmored": true,"per_rank": 0.03},
-        {"type": "magic_cost_discount","target": "forbidden_arcanus:magic_wand","unarmored": true,"per_rank": 0.03}
+        {"type": "magic_cost_discount","target": "forbidden_arcanus:magic_wand","unarmored": true,"per_rank": 0.03},
+        {"type": "magic_cost_discount","target": "embers:personal","unarmored": true,"per_rank": 0.03},
+        {"type": "magic_cost_discount","target": "pastel:ink","unarmored": true,"per_rank": 0.03},
+        {"type": "magic_cost_discount","target": "evilcraft:carried_blood","unarmored": true,"per_rank": 0.03},
+        {"type": "magic_cost_discount","target": "mahoutsukai:staff","unarmored": true,"per_rank": 0.03},
+        {"type": "magic_cost_discount","target": "primalmagick:wand","unarmored": true,"per_rank": 0.03}
       ],
       "rank_invested_requirements": [125,125,175,175,225,225,300,300,375,375,450,550,550,625,625,700,800,800,875,950],
       "rank_purchase_when": [
@@ -3935,7 +3954,9 @@
         {"type": "attribute","attribute": "psitweaks:spell_damage_factor","operation": "add_value","unarmored": true,"per_rank": 0.05},
         {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","unarmored": true,"per_rank": 0.05},
         {"type": "magic_potency","target": "thaumaturge:focus","unarmored": true,"per_rank": 0.05},
-        {"type": "magic_potency","target": "forbidden_arcanus:magic_wand","unarmored": true,"per_rank": 0.05}
+        {"type": "magic_potency","target": "forbidden_arcanus:magic_wand","unarmored": true,"per_rank": 0.05},
+        {"type": "magic_potency","target": "embers:personal","unarmored": true,"per_rank": 0.05},
+        {"type": "magic_potency","target": "malum:staff","unarmored": true,"per_rank": 0.05}
       ],
       "rank_invested_requirements": [125,125,125,125,175,175,175,175,225,225,225,225,300,300,300,300,375,375,375,450,450,450,550,550,550,550,625,625,625,700,700,700,800,800,800,875,875,875,950,950],
       "rank_purchase_when": [
@@ -4073,7 +4094,10 @@
         },
         {"type": "magic_cast_time_reduction","target": "rootsclassic:terra","per_rank": 0.005,"unarmored": true},
         {"type": "magic_cast_time_reduction","target": "forbidden_arcanus:magic_wand","per_rank": 0.005,"unarmored": true},
-        {"type": "magic_cooldown_reduction","target": "thaumaturge:focus","per_rank": 0.005,"unarmored": true}
+        {"type": "magic_cast_time_reduction","target": "embers:personal","per_rank": 0.005,"unarmored": true},
+        {"type": "magic_cast_time_reduction","target": "malum:staff","per_rank": 0.005,"unarmored": true},
+        {"type": "magic_cooldown_reduction","target": "thaumaturge:focus","per_rank": 0.005,"unarmored": true},
+        {"type": "magic_cooldown_reduction","target": "embers:personal","per_rank": 0.005,"unarmored": true}
       ],
       "rank_invested_requirements": [125,125,125,125,125,175,175,175,175,175,225,225,225,225,300,300,300,300,375,375,375,375,450,450,450,550,550,550,550,625,625,625,625,700,700,700,800,800,800,875,875,875,950,950,950],
       "rank_purchase_when": [

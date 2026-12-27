@@ -101,7 +101,7 @@ public final class ClientPassivePowers {
 
     public static void accept(Snapshot snapshot) {
         ClientPowerSnapshot.accept(Minecraft.getInstance().player, snapshot.dimension(), snapshot.active(),
-            snapshot.mutations(), snapshot.mining(), snapshot.attackPreviews(), snapshot.spells().affinities(), snapshot.spells().dragon(), snapshot.spells().aurealTicks());
+            snapshot.mutations(), snapshot.mining(), snapshot.attackPreviews(), snapshot.spells().affinities(), snapshot.spells().dragon(), snapshot.spells().aurealTicks(), snapshot.spells().carried());
     }
 
     @SubscribeEvent public static void attackTooltip(AddAttributeTooltipsEvent event) {

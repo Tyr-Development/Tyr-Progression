@@ -50,9 +50,21 @@ Check the slot named in the objective. A valid payment removes the offered item 
 - The 24 Malum and eight Gaze runes use universal Curio capacity. The pack sells permanent universal slots and native Curios accepts these rune items there. Compare abilities on consecutive casts, verify charge and cooldown retention, then check removal of the corresponding provider.
 - The combined Artifacts and Relics discipline supports 74 wearable items with the full provider set. Train and research the actual relic to native mastery before offering it. Any ten distinct mastered items complete this discipline. Overlapping powers are allowed. Numerical benefits target 110% within native bounds. Binary abilities keep their native behavior. Verify modes and active abilities with **Inner Relic Action**.
 
+## Personal tool offerings
+
+After Frontier, offer a Cinder Staff for Ember efficiency, a Blazing Ray for shot damage and a Caster Orb for faster personal casts. These challenges are independent. A Radiance Staff trains Pastel ink efficiency and a Necromancer Staff trains the cost of EvilCraft staff shots and teleport pearls. Offering consumes the item. Keep another to cast with. These challenges do not add major disciplines to Grand Master of Flowers.
+
+Mnemonic Charges includes staff windup and bolt damage. Primal Rhythm includes per-source wand efficiency. Flowing Circuit includes active staff payments. The [provider checks](MAGIC-SKILL-COVERAGE.md) list the applicable actions. Existing local cultivation overrides need to include the new definitions to expose these challenges.
+
 ## Mahou Tsukai
 
+Inner Mystic Code shares the Mystic Eyes of Binding offering. Load a real Mystic Code or First Sorcery and select one of its three scrolls with Mahou's usual controls. Put the Code in the first hotbar slot, select an empty slot, choose Inner Mystic Code and tap Cast Intrinsic Focus. The Code stays in slot 1. Block-targeted boundaries, Gandr and Fallen Down still require holding it.
+
+Test all three positions and both Codes. Compare an ordinary release and focused release for binding, blacklist, insufficient mana, scroll count, durability including breakage, and exactly one payment and outcome. First Sorcery retains native wear even on attempts where the provider charges wear without producing a spell. Try an empty slot, swap the implement away, switch focus, equip armor and reconnect. Check both players' inventories and both sides of the screen.
+
 Offer an unbound scroll or one bound to you for each of the twelve selectable powers. Select the matching focus and use the cast key. Compare the initial price, targeting, cancellation, cooldown and outcome against releasing a physical scroll. Check another player's bound scroll and insufficient funds.
+
+The real Staff of Emrys, Mystic Staff and Spatial Disorientation Staff retain held use. Their active effects depend on sustained use, selected mode or stored target state. An empty-hand release cannot preserve those conditions. Malum also reads equipped attributes and consumes staff charges and durability on the held stack. See [the approved Malum scope](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/721#issuecomment-7712542050). [Neo Vitae](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/721#issuecomment-7713101685) keeps its normal sigils and existing bound exception. [Eidolon](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/721#issuecomment-7713233257) uses its learned signs and personal chant controls directly.
 
 Offering Caliburn or Morgan fixes your lineage. Enable Consolidation Stance while unarmored. Caliburn counts undead and Morgan counts villagers. Use empty-hand kills or a Drain Life boundary with confirmed ownership. Boundary kills must give no fist-only rewards. Each still-needed ordinary kill or Wither costs the loaded Morgan payment (400 Mahou by default). Only a successfully paid, still-needed boss forfeits its drops. Check stance off, another player's kill, lack of funds and an already satisfied gate. Check direct rewards and ordinary advancements independently of drops.
 
