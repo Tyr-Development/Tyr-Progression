@@ -1,0 +1,46 @@
+{
+  "disciplines": [
+    {
+      "mod": "irons_spellbooks", "version": "1.21.1-3.16.4", "name": "Iron’s Spells",
+      "skills": [
+        {
+          "id": "iron_focus", "title": "Living Staff",
+          "description": "The first Graybeard offering unlocks this focus. Equip a spellbook, select a spell and cast with an empty main hand. Use Cast Intrinsic Focus or right-click open air. Gain 8% spell power and 20% mana regeneration while focused.",
+          "share_challenge": "iron_reservoir_1",
+          "activation": {"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects": [
+            {"type":"path_power","params":{"power":"monk/iron_focus"},"per_rank":1,"unarmored":true,"empty_hand":true},
+            {"type":"attribute","attribute":"irons_spellbooks:spell_power","operation":"add_multiplied_base","per_rank":0.08,"unarmored":true,"empty_hand":true},
+            {"type":"attribute","attribute":"irons_spellbooks:mana_regen","operation":"add_multiplied_base","per_rank":0.20,"unarmored":true,"empty_hand":true}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "ars_nouveau", "version": "5.14.0", "name": "Ars Nouveau",
+      "skills": [
+        {
+          "id":"ars_focus", "title":"Inner Spellbook",
+          "description":"Your first novice book becomes this focus. Empty your main hand and use Cast Intrinsic Focus or right-click open air. Sneak to cycle slots or copy a known spell from a book or spell parchment in your offhand.",
+          "share_challenge":"ars_reservoir_1",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/ars_focus"},"per_rank":1,"unarmored":true,"empty_hand":true}]
+        },
+        {
+          "id":"ars_apprentice", "title":"Inner Apprentice",
+          "description":"Offer the apprentice upgrade materials to use known tier II glyphs in your Inner Spellbook.",
+          "requires_all":true, "requires_skills":["tyr_progression:unlimited/ars_focus"],
+          "offers":[{"target":"#c:obsidians"},{"target":"#c:gems/diamond","count":3},{"target":"minecraft:quartz_block","count":2},{"target":"#c:rods/blaze","count":2}],
+          "effects":[{"type":"path_power","params":{"power":"monk/ars_apprentice"},"per_rank":1,"unarmored":true}]
+        },
+        {
+          "id":"ars_archmage", "title":"Inner Archmage",
+          "description":"Offer the archmage upgrade materials to use known tier III glyphs in your Inner Spellbook.",
+          "requires_all":true, "requires_skills":["tyr_progression:unlimited/ars_apprentice"],
+          "offers":[{"target":"#c:ender_pearls","count":3},{"target":"#c:gems/emerald","count":2},{"target":"minecraft:totem_of_undying"},{"target":"minecraft:nether_star"},{"target":"ars_nouveau:wilden_tribute"}],
+          "effects":[{"type":"path_power","params":{"power":"monk/ars_archmage"},"per_rank":1,"unarmored":true}]
+        }
+      ]
+    }
+  ]
+}

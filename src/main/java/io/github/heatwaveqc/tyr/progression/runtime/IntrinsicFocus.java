@@ -1,0 +1,85 @@
+package io.github.heatwaveqc.tyr.progression.runtime;
+
+import io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions;
+import io.github.heatwaveqc.tyr.library.compat.ProviderVersions;
+import io.github.heatwaveqc.tyr.progression.foundation.IntrinsicCasting;
+import io.github.heatwaveqc.tyr.progression.foundation.IntrinsicCasting.Input;
+import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+/** The exclusive skill group is the only selection store. Inputs carry just a focus ID. */
+public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer> {
+    static final String GROUP = "tyr_progression:intrinsic_focus";
+    static final String MONK = "tyr_progression:monk";
+    static final String ROOT = "tyr_progression:unlimited/";
+    private static final IntrinsicFocus HOST = new IntrinsicFocus();
+    private static IntrinsicCasting<ServerPlayer> policy = new IntrinsicCasting<>(HOST, List.of());
+    private static boolean iron;
+    private IntrinsicFocus() {}
+
+    public static void register() {
+        var versions = ProviderVersions.from(NeoForgeProviderVersions.runtime());
+        var adapters = new ArrayList<IntrinsicCasting.Adapter<ServerPlayer>>();
+        iron = versions.exact("irons_spellbooks", "1.21.1-3.16.4");
+        if (iron) {
+            adapters.add(new IronFocus());
+            IronAssimilation.register();
+        }
+        if (versions.exact("ars_nouveau", "5.14.0")) adapters.add(new ArsFocus());
+        policy = new IntrinsicCasting<>(HOST, adapters);
+        for (String id : policy.registered())
+            PassivePowers.register(id, player -> enabled(player, id) ? Set.of(id) : Set.of());
+    }
+
+    private static boolean enabled(ServerPlayer player, String skill) {
+        return PathPowers.rank(player, "monk/" + skill.substring(ROOT.length())) > 0;
+    }
+
+    public static String clientAction(Player player) {
+        if (player == null || !player.getMainHandItem().isEmpty() || !ClothingApi.isUnarmored(player)) return "";
+        for (String id : policy.registered()) if (ClientPowerSnapshot.leased(player, id)) return id;
+        return "";
+    }
+
+    public static boolean handle(ServerPlayer player, String action) {
+        if (!policy.registered().contains(action)) return false;
+        if (player.isAlive() && player.containerMenu == player.inventoryMenu && !player.isSleeping()
+                && enabled(player, action)) policy.cast(player, action, Input.DEDICATED_KEY);
+        return true;
+    }
+
+    static boolean mayChange(ServerPlayer p) {
+        return !HOST.busy(p);
+    }
+
+    static boolean handles(String path, String skill) {
+        return MONK.equals(path) && policy.registered().contains(skill);
+    }
+
+    static boolean toggle(ServerPlayer p, String skill) {
+        String selected = HOST.selected(p);
+        String next = selected.equals(skill) ? IntrinsicCasting.OFF : skill;
+        return policy.select(p, selected, next) == IntrinsicCasting.Result.SELECTED;
+    }
+
+    @Override public boolean serverThread(ServerPlayer p) {
+        return p.getServer() != null && p.getServer().isSameThread();
+    }
+    @Override public boolean emptyHand(ServerPlayer p) { return p.getMainHandItem().isEmpty(); }
+    @Override public boolean busy(ServerPlayer p) { return p.isUsingItem() || iron && IronFocus.casting(p); }
+    @Override public boolean granted(ServerPlayer p, String skill) {
+        return SkillActivation.owned(p, MONK, skill) && !ClothingApi.powersSuspended(p, MONK);
+    }
+    @Override public String selected(ServerPlayer p) {
+        for (String skill : policy.registered()) if (SkillActivation.active(p, MONK, skill)) return skill;
+        return IntrinsicCasting.OFF;
+    }
+    @Override public boolean select(ServerPlayer p, String skill) {
+        String toggle = IntrinsicCasting.OFF.equals(skill) ? selected(p) : skill;
+        return SkillActivation.toggleExclusive(p, MONK, GROUP, toggle);
+    }
+}

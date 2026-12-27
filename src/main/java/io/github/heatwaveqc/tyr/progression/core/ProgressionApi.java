@@ -10,6 +10,9 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
 import io.github.heatwaveqc.tyr.progression.runtime.SourceCooldownRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
+import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
+import io.github.heatwaveqc.tyr.progression.runtime.ArsFocus;
+import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.Discoveries;
 import io.github.heatwaveqc.tyr.progression.state.Modes;
@@ -222,6 +225,16 @@ public final class ProgressionApi {
         if (skill == null || !PathRegistry.skillEligible(player, pathId, skillId)) return false;
         var before = player.getData(ProgressionAttachments.LEDGER.get());
         var state = track(player, pathId);
+        boolean affinity = IronAssimilation.affinity(pathId, skillId);
+        if (affinity && state.skillRank(skillId) > 0) {
+            if (!state.joined() || !IronAssimilation.repeat(player).equals(deedId)
+                    || !ProgressionMath.meetsPrerequisites(path,state,skill)
+                    || !PathRegistry.milestoneEligible(player,pathId,skillId + "_1")
+                    || !IronAssimilation.pay(player)) return false;
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
         boolean phial = HexPhial.matches(pathId, skillId);
         if (phial && HexPhial.REPLACE.equals(deedId)) {
             if (!state.joined() || state.skillRank(skillId) < 1 || !HexPhial.bind(player)) return false;
@@ -256,7 +269,12 @@ public final class ProgressionApi {
         var earned = before.get(pathId).withCounter(ProgressionMath.counterKey(deedId, 0), cost.count());
         var next = before.with(pathId, ProgressionMath.completeMilestone(earned, deed))
                 .withEconomy(before.economy().withAchievement(deedId), PathRegistry.economyCatalog());
-        if (phial && (count != 1 || !HexPhial.bind(player))) return false;
+        if (affinity) {
+            if (count != 1 || !cost.purchasedSlot().equals("ring") || !IronAssimilation.pay(player)) return false;
+        } else if (phial) {
+            if (count != 1 || !cost.purchasedSlot().isEmpty() || !HexPhial.bind(player)) return false;
+        } else if (!cost.purchasedSlot().isEmpty() && !CurioAccess.payOffering(player, cost.purchasedSlot())) return false;
+        ArsFocus.remember(player, deedId, hand);
         hand.shrink(count);
         player.setData(ProgressionAttachments.LEDGER.get(), next);
         player.getInventory().setChanged();

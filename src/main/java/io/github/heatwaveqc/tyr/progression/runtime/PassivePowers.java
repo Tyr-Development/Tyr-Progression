@@ -59,7 +59,7 @@ public final class PassivePowers {
         String encoded = calculate(player).encodeActive();
         String mutations=MutationPowerPolicy.encode(PermanentBuffs.active(player));
         String mining=MiningPrediction.encode(player);
-        var value = new Snapshot(dimension,encoded,mutations,mining,ActiveEffects.attackPreviews(player));
+        var value = new Snapshot(dimension,encoded,mutations,mining,ActiveEffects.attackPreviews(player),IronAssimilation.bonuses(player));
         var old = LAST_SENT.put(player.getUUID(), value);
         if (force || !value.equals(old) || player.tickCount % 20 == 0)
             PassivePowerNetwork.send(player,value);

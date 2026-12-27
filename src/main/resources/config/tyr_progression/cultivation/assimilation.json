@@ -1,0 +1,298 @@
+{
+  "disciplines": [
+    {
+      "mod": "irons_spellbooks",
+      "version": "1.21.1-3.16.4",
+      "accessories": true,
+      "name": "Iron’s Spells",
+      "independent": true,
+      "skills": [
+        {
+          "id": "iron_affinity_ring",
+          "title": "Inner Affinity",
+          "description": "Permanently add this attuned Ring of Affinity’s bonus to its spell. Repeat for any spell, including the same one. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:affinity_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_affinity_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:affinity_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_concentration_amulet",
+          "title": "Unbroken Concentration",
+          "description": "Long casts resist interruption. Each offering consumes the item and one purchased necklace slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:concentration_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_concentration_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:concentration_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_teleportation_amulet",
+          "title": "Veil Step",
+          "description": "Gain three seconds of Evasion after an eligible spell teleport. Requires over 125% Ender spell power. Each offering consumes the item and one purchased necklace slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:teleportation_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_teleportation_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:teleportation_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_greater_conjurers_talisman",
+          "title": "Greater Conjury",
+          "description": "Summons gain 15% damage. Let them expire naturally to skip the native cooldown. Each offering consumes the item and one purchased necklace slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:greater_conjurers_talisman",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_greater_conjurers_talisman"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:greater_conjurers_talisman",
+              "params": {
+                "passive": true
+              }
+            },
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:summon_damage",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.15,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_betrayer_signet",
+          "title": "Betrayer’s Mark",
+          "description": "Gain 10% Eldritch spell power and deal extra damage to mages on the native cooldown. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:betrayer_signet",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_betrayer_signet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:betrayer_signet",
+              "params": {
+                "passive": true
+              }
+            },
+            {
+              "type": "attribute",
+              "attribute": "irons_spellbooks:eldritch_spell_power",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.1,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "iron_wicked_bone_ring",
+          "title": "Ricochet",
+          "description": "Eligible magical projectiles ricochet one additional time. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:wicked_bone_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_wicked_bone_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:wicked_bone_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_lurker_ring",
+          "title": "Lurking Strike",
+          "description": "Strike from invisibility for the Lurker Ring’s bonus damage on its native cooldown. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:lurker_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_lurker_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:lurker_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_expulsion_ring",
+          "title": "Repelling Aura",
+          "description": "Repel nearby attackers when harmed, subject to the native Expulsion cooldown. Each offering consumes the item and one purchased ring slot permanently.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:expulsion_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_expulsion_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "irons_spellbooks:expulsion_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "iron_infernal_sorcerer_chestplate",
+          "title": "Immolation",
+          "description": "Offer the Infernal Sorcerer chestplate. Fire magic applies native Immolation, which erupts on its third stack.",
+          "requires_skills": [
+            "tyr_progression:unlimited/iron_focus"
+          ],
+          "offers": [
+            {
+              "target": "irons_spellbooks:infernal_sorcerer_chestplate"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/iron_infernal_sorcerer_chestplate"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

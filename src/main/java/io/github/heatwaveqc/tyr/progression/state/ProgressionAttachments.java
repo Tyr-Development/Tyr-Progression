@@ -19,6 +19,17 @@ public final class ProgressionAttachments {
     public static final Supplier<AttachmentType<Modes>> PLAYER_MODES =
         ATTACHMENTS.register("player_modes", () -> AttachmentType.builder(Modes::empty)
             .serialize(Modes.CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<Boolean>> CURIO_INCIDENT =
+        ATTACHMENTS.register("curio_incident", () -> AttachmentType.builder(() -> false)
+            .serialize(com.mojang.serialization.Codec.BOOL).copyOnDeath().build());
+    public static final Supplier<AttachmentType<java.util.Map<net.minecraft.resources.ResourceLocation,Integer>>> SPELL_AFFINITIES =
+        ATTACHMENTS.register("spell_affinities", () -> AttachmentType.builder(
+            () -> java.util.Map.<net.minecraft.resources.ResourceLocation,Integer>of())
+            .serialize(com.mojang.serialization.Codec.unboundedMap(net.minecraft.resources.ResourceLocation.CODEC,
+                com.mojang.serialization.Codec.intRange(1, Integer.MAX_VALUE))).copyOnDeath().build());
+    public static final Supplier<AttachmentType<ItemStack>> INNER_SPELLBOOK =
+        ATTACHMENTS.register("inner_spellbook", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
+            .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<ItemStack>> INNER_PHIAL =
         ATTACHMENTS.register("inner_phial", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
             .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());

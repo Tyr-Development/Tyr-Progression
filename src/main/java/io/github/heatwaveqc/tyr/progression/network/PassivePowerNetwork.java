@@ -23,7 +23,7 @@ public final class PassivePowerNetwork {
     private PassivePowerNetwork() {}
 
     public record Snapshot(String dimension, String active,String mutations,String mining,
-                           Map<ResourceLocation,Double> attackPreviews) implements CustomPacketPayload {
+                           Map<ResourceLocation,Double> attackPreviews, Map<ResourceLocation,Integer> affinities) implements CustomPacketPayload {
         public static final Type<Snapshot> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID, "passive_powers"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> CODEC =
@@ -33,6 +33,7 @@ public final class PassivePowerNetwork {
                         ByteBufCodecs.stringUtf8(io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy.MAX_ENCODED), Snapshot::mutations,
                         ByteBufCodecs.stringUtf8(io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.MAX_ENCODED), Snapshot::mining,
                         ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.DOUBLE), Snapshot::attackPreviews,
+                        ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.VAR_INT), Snapshot::affinities,
                         Snapshot::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
@@ -51,7 +52,7 @@ public final class PassivePowerNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(Palm.TYPE,Palm.CODEC,(payload,context)->
             context.enqueueWork(()->ClientPassivePowers.preview(payload)));
-        event.registrar("5").playToClient(Snapshot.TYPE, Snapshot.CODEC, (payload, context) ->
+        event.registrar("6").playToClient(Snapshot.TYPE, Snapshot.CODEC, (payload, context) ->
                 context.enqueueWork(() -> ClientPassivePowers.accept(payload)));
     }
     public static void send(ServerPlayer player, Snapshot value) {

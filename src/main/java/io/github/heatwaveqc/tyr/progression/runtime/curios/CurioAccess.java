@@ -85,6 +85,26 @@ public final class CurioAccess {
         }catch(ReflectiveOperationException | RuntimeException e){report(e);return 0;}
     }
 
+    public static boolean payOffering(net.minecraft.server.level.ServerPlayer player, String slot) {
+        if (io.github.heatwaveqc.tyr.progression.runtime.Selectors.item("#curios:" + slot, player.getMainHandItem())
+                && sacrifice(player,slot)) return true;
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                "Requires a purchased " + slot + " slot. Empty its last equipment and cosmetic positions first."), true);
+        return false;
+    }
+    private static boolean sacrifice(net.minecraft.server.level.ServerPlayer player, String slot) {
+        Api api = Binding.API;
+        if (api == null || player.getServer() == null || !player.getServer().isSameThread()) return false;
+        try {
+            Object inventory = api.inventory(player);
+            if (inventory == null) return false;
+            Object handler = ((Optional<?>) api.stacks.invoke(inventory, slot)).orElse(null);
+            if (handler == null) return false;
+            int last = (int) api.size.invoke(handler) - 1;
+            return last >= 0 && (boolean) api.active.invoke(inventory, slot, last)
+                && new PurchasedSlot(handler).pay(player, slot);
+        } catch (ReflectiveOperationException | RuntimeException e) { report(e); return false; }
+    }
     /** Native tooltip lookup is primary-only. For the selected secondary
      * book, return the exact equipped stack and never a copy or another book. */
     public static ItemStack selectedSpellbookForTooltip(Player player) {

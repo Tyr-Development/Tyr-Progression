@@ -42,6 +42,7 @@ public final class AbilityNetwork {
                 long old = LAST.getOrDefault(player.getUUID(),Long.MIN_VALUE);
                 if (old != Long.MIN_VALUE && now >= old && now - old < 2) return;
                 LAST.put(player.getUUID(),now);
+                if (io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.handle(player,action)) return;
                 if (action.equals("hex_staff")) {
                     io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.open(player);
                     return;

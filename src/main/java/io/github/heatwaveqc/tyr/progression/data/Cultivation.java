@@ -88,7 +88,8 @@ public final class Cultivation {
             List<List<String>> major, Set<String> inherited, Function<String,String> version) {
         String mod = row.get("mod").getAsString();
         String installed=version.apply(mod);
-        if (installed == null) return;
+        if (installed == null || row.has("version") && !installed.equals(row.get("version").getAsString())) return;
+        if (row.has("accessories") && row.get("accessories").getAsBoolean() && version.apply("curios") == null) return;
         // Only gate integrations with a specific native callback or item implementation.
         boolean supported = switch (mod) {
             case "witchery" -> io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.arthanaSupported(installed);
@@ -112,6 +113,23 @@ public final class Cultivation {
             skill.addProperty("lane", name);
             skill.addProperty("phase", "unlimited");
             skill.addProperty("base_cost", 0);
+            // One physical sacrifice may unlock both a reservoir and its optional focus.
+            // Never issue a second receipt for the same implement.
+            if (skill.has("share_challenge")) {
+                String receipt = ROOT + skill.remove("share_challenge").getAsString();
+                if (path.getAsJsonArray("milestones").asList().stream()
+                        .noneMatch(deed -> deed.getAsJsonObject().get("id").getAsString().equals(receipt))) {
+                    if (required.isEmpty()) return;
+                    throw new IllegalArgumentException("Missing shared sacrifice " + receipt);
+                }
+                var shared = new JsonArray();
+                shared.add(receipt);
+                skill.add("auto_achievements", shared);
+                skill.addProperty("max_rank", 1);
+                path.getAsJsonArray("skills").add(skill);
+                required.add(receipt);
+                continue;
+            }
             var offers = skill.remove("offers").getAsJsonArray();
             boolean all = skill.has("requires_all") && skill.remove("requires_all").getAsBoolean();
             int steps = skill.has("offers_per_rank")

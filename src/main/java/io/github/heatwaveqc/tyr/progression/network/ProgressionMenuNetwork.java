@@ -15,6 +15,7 @@ import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
+import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -306,6 +307,11 @@ public final class ProgressionMenuNetwork {
                 if (eligible && challenges.payable(deed) && ProgressionMath.meetsPrerequisites(path, state, skill)
                         && PathRegistry.milestoneEligible(player, pathId, deed.id()))
                     item.addProperty("offer", deed.id());
+            }
+            if (owned > 0 && eligible && state.joined() && IronAssimilation.affinity(pathId,skill.id())
+                    && PathRegistry.milestoneEligible(player,pathId,skill.id() + "_1")) {
+                item.addProperty("objective","Offer another tuned Ring of Affinity and permanently sacrifice one purchased ring slot.");
+                item.addProperty("offer",IronAssimilation.repeat(player));
             }
             if (owned > 0 && eligible && state.joined() && HexPhial.matches(pathId, skill.id())) {
                 boolean replacing = HexPhial.canBind(player);

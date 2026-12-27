@@ -132,6 +132,7 @@ public final class SkillChallenges {
         }
         return first.event().equals("offer_book")
             ? "Main hand • Book level "+first.count()+"+ • "+label(first.selector())
-            : "Main hand • "+first.count()+" × "+label(first.selector());
+            : "Main hand • "+first.count()+" × "+label(first.selector())
+                +(first.purchasedSlot().isEmpty()?"":" • Permanently lose one purchased "+first.purchasedSlot()+" slot");
     }
 }

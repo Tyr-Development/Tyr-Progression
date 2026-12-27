@@ -15,6 +15,7 @@
     "MxpIronsEventMixin",
     "MxpIronsCastMixin",
     "IronAffinityPowerMixin",
+    "IronIntrinsicCurioMixin",
     "IronNativeCooldownMixin",
     "DragonProjectileExplosionDamageMixin",
     "DragonSecondaryStatusDamageMixin",

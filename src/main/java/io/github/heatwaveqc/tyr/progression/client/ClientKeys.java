@@ -22,6 +22,7 @@ public final class ClientKeys {
     private static final String MONK = NativeSkillKeys.categoryForPath("tyr_progression:monk");
     private static final String DEMON = NativeSkillKeys.categoryForPath("tyr_progression:sexy_demon");
     public static final KeyMapping SKILLS = key("skills",GLFW.GLFW_KEY_K,GENERAL);
+    public static final KeyMapping FOCUS = key("focus_cast",GLFW.GLFW_KEY_UNKNOWN,MONK);
     public static final KeyMapping BLINK = key("blink",GLFW.GLFW_KEY_V,MONK);
     public static final KeyMapping ARMOR = key("armor",GLFW.GLFW_KEY_UNKNOWN,MONK);
     public static final KeyMapping TREASURE = key("treasure",GLFW.GLFW_KEY_UNKNOWN,MONK);
@@ -40,6 +41,7 @@ public final class ClientKeys {
     @SubscribeEvent public static void register(RegisterKeyMappingsEvent event) {
         event.register(SKILLS);
         event.register(BLINK);
+        event.register(FOCUS);
         event.register(ARMOR);
         event.register(TREASURE);
         event.register(GLIDE);
@@ -60,10 +62,13 @@ public final class ClientKeys {
             if (!event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
             var mc = Minecraft.getInstance();
             if (mc.screen != null || mc.hitResult == null || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.MISS
-                    || !io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.selected(mc.player)) return;
+                    || mc.player == null) return;
+            String action = io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.selected(mc.player)
+                    ? "hex_staff" : io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.clientAction(mc.player);
+            if (action.isEmpty()) return;
             event.setCanceled(true);
             event.setSwingHand(false);
-            PacketDistributor.sendToServer(new AbilityNetwork.Action("hex_staff"));
+            PacketDistributor.sendToServer(new AbilityNetwork.Action(action));
         }
         @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
             Minecraft minecraft = Minecraft.getInstance();
@@ -81,11 +86,16 @@ public final class ClientKeys {
                 }
             }
             if (minecraft.screen != null) {
+                while(FOCUS.consumeClick()){}
                 while(CHARM.consumeClick()){}
                 while(TAME.consumeClick()){}
                 while(FEIGN_DEATH.consumeClick()){}
                 NativeSkillKeys.tick(false);
                 return;
+            }
+            while (FOCUS.consumeClick()) {
+                var action = io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.clientAction(minecraft.player);
+                if (!action.isEmpty()) PacketDistributor.sendToServer(new AbilityNetwork.Action(action));
             }
             send(CHARM,"charm");
             while(TAME.consumeClick()) {
