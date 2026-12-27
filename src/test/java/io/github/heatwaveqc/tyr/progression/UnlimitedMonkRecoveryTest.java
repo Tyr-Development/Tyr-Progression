@@ -123,6 +123,20 @@ class UnlimitedMonkRecoveryTest {
                     else effect.add("rank_values",JsonParser.parseString("[0.2,0.4,0.6,0.8,1]"));
                     skill.getAsJsonArray("effects").add(effect);
                 }
+                var additions=new com.google.gson.JsonArray();
+                for(var element:skill.getAsJsonArray("effects")){
+                    var fx=element.getAsJsonObject();
+                    if(!fx.has("target"))continue;
+                    String target=fx.get("target").getAsString();
+                    String type=fx.get("type").getAsString();
+                    if(target.equals("mahoutsukai:scroll") || target.equals("rootsclassic:terra") && type.equals("magic_potency")
+                            || target.equals("voidscape:spell_tome")){
+                        var copy=fx.deepCopy();
+                        copy.addProperty("target",type.equals("magic_cast_time_reduction")?"rootsclassic:terra":"thaumaturge:focus");
+                        additions.add(copy);
+                    }
+                }
+                skill.getAsJsonArray("effects").addAll(additions);
                 for(var element:skill.getAsJsonArray("effects")){
                     var fx=element.getAsJsonObject();
                     // #227 widens the earned loot effect only. Training retains its own selectors.

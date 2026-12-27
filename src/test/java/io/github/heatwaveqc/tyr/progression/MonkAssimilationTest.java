@@ -31,7 +31,8 @@ class MonkAssimilationTest {
                 "goety","3.2.3","primalmagick","6.0.7","curios","9.6.1+1.21.1","relics","0.12.9","artifacts","13.2.5","reliquified_artifacts",conversion));
         if (conversion.equals("1.0.9")) versions.put("reliquified_ars_nouveau","0.8.2");
         versions.put("ars_elemental","0.7.11.3");
-        versions.put("ars_additions","21.3.0");
+        versions.put("ars_additions","1.21.1-21.3.0");
+        versions.put("ars_elemancy","1.18.3");
         Cultivation.assemble(raw,modules,directory,versions::get);
         return raw;
     }
@@ -131,6 +132,24 @@ class MonkAssimilationTest {
                 assertFalse(group.getAsJsonArray().asList().stream().anyMatch(value -> value.getAsString().equals(receipt)));
         }
         assertEquals(43,gear.size());
+    }
+
+    @Test void arsEquipmentCostsItsOwnPurchasedSlotAndKeepsNativeExclusions() throws Exception {
+        var tree = assemble("1.0.9");
+        var paid = new HashSet<String>();
+        for (var entry : tree.getAsJsonArray("skills")) {
+            var skill = entry.getAsJsonObject();
+            String id = skill.get("id").getAsString();
+            if (!id.startsWith(ROOT + "ars_gear/")) continue;
+            var cost = find(tree,"milestones",id.substring(ROOT.length())+"_1").getAsJsonArray("criteria").get(0).getAsJsonObject();
+            String item = cost.get("target").getAsString(), slot = cost.get("sacrifice_purchased_slot").getAsString();
+            assertTrue(paid.add(item));
+            assertEquals(ROOT + "ars_gear/" + item.replace(':','/'),id);
+            assertEquals(item,skill.getAsJsonArray("effects").get(1).getAsJsonObject().get("target").getAsString());
+            if (item.endsWith("_focus")) assertEquals("tyr_progression:ars_an_focus",ActivationSpec.read(skill).exclusiveGroup());
+            if (item.endsWith("_charm")) assertEquals("charm",slot);
+        }
+        assertEquals(48,paid.size());
     }
 
     @Test void remainingThreadsRequireRealThreadItemsAndOneSlotEach() throws Exception {

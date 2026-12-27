@@ -17,7 +17,7 @@ final class ServantAreaDamage {
             &&key.isPresent()&&FormEffectSpec.breathDamage(key.get().location().toString());
         var direct=source.getDirectEntity();
         boolean iron=direct!=null&&ModList.get().getModContainerById("irons_spellbooks")
-            .filter(c->"1.21.1-3.16.3".equals(c.getModInfo().getVersion().toString())).isPresent();
+            .filter(c->io.github.heatwaveqc.tyr.progression.foundation.NativeTimingMath.supportedIron(c.getModInfo().getVersion().toString())).isPresent();
         return ServantAreaPolicy.classify(blast,breath,iron,direct==null?null:direct.getClass().getName());
     }
 }

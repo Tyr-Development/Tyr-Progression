@@ -3,6 +3,14 @@ import io.github.heatwaveqc.tyr.progression.foundation.NativeTimingMath;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class NativeTimingMathTest {
+    @Test void ironPinsAndRootsFirstLegalRelease(){
+        assertTrue(NativeTimingMath.supportedIron("1.21.1-3.16.3"));
+        assertTrue(NativeTimingMath.supportedIron("1.21.1-3.16.4"));
+        assertFalse(NativeTimingMath.supportedIron("1.21.1-3.16.5"));
+        assertEquals(13,1+NativeTimingMath.strictThreshold(12,0));
+        assertEquals(7,1+NativeTimingMath.strictThreshold(12,.5));
+        assertEquals(1,1+NativeTimingMath.strictThreshold(12,.95));
+    }
     @Test void strictTomeThresholdUsesFirstLegalTick(){
         assertEquals(15,NativeTimingMath.strictThreshold(15,0));
         assertEquals(7,NativeTimingMath.strictThreshold(15,.5));

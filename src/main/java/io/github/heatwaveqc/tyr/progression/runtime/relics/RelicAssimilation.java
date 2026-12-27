@@ -39,7 +39,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class RelicAssimilation {
     private RelicAssimilation() {}
     private static Binding api;
-    private static boolean goety, relics;
+    private static boolean goety, relics, ars;
 
     private static final class Binding {
         final Class<?> wearable;
@@ -60,9 +60,11 @@ public final class RelicAssimilation {
         var version = ProviderVersions.from(NeoForgeProviderVersions.runtime());
         goety = version.exact("goety","3.2.3");
         relics = version.exact("relics","0.12.9");
-        if (!goety && !relics) return;
+        ars = version.exact("ars_nouveau","5.14.0");
+        if (!goety && !relics && !ars) return;
         try {
             api = new Binding();
+            if (ars) ArsAccessories.register();
             NeoForge.EVENT_BUS.addListener(RelicAssimilation::tick);
             NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> clear(event.getEntity()));
             NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone event) -> clear(event.getOriginal()));
@@ -96,8 +98,10 @@ public final class RelicAssimilation {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         var type = ProgressionAttachments.INNER_RELICS.get();
         if (slot.isEmpty() || stack.getCount()!=1 || player.getData(type).containsKey(id)
-                || api == null || !api.wearable.isInstance(stack.getItem())) return false;
-        if (GoetyGarments.matches(id)) {
+                || api == null || !ArsAccessories.radial(id) && !api.wearable.isInstance(stack.getItem())) return false;
+        if (ArsAccessories.matches(id)) {
+            if (!ars || !skill.equals(ArsAccessories.ROOT+ArsAccessories.key(id))) return false;
+        } else if (GoetyGarments.matches(id)) {
             if (!goety || !skill.equals(GoetyGarments.ROOT + id.getPath())
                     || !GoetyGarments.eligible(player,id,stack)) return false;
         } else if (!skill.equals(RelicDiscipline.skill(id.toString())) || !mastered(player,stack)) {
@@ -122,6 +126,8 @@ public final class RelicAssimilation {
 
     private static boolean allowed(Player player, ResourceLocation id) {
         if (!player.isAlive() || player.isSpectator() || player.isCreative()) return false;
+        if (ArsAccessories.matches(id)) return ars && (player instanceof ServerPlayer server
+                ? ArsAccessories.active(server,id) : player.level().isClientSide() && ClothingApi.isUnarmored(player));
         if (GoetyGarments.matches(id)) {
             if (!goety) return false;
             return player instanceof ServerPlayer server ? PathPowers.rank(server,"monk/goety_gear/" + id.getPath()) > 0
@@ -131,6 +137,22 @@ public final class RelicAssimilation {
         if (!relics) return false;
         return player instanceof ServerPlayer server ? PathPowers.rank(server,RelicDiscipline.power(id.toString())) > 0
                 : player.level().isClientSide() && ClothingApi.isUnarmored(player);
+    }
+
+    static java.util.List<InnerRelic> ars(LivingEntity owner) {
+        if (!ars || !(owner instanceof Player player) || !player.hasData(ProgressionAttachments.RELIC_SESSION.get()))
+            return java.util.List.of();
+        var session = player.getData(ProgressionAttachments.RELIC_SESSION.get());
+        var result = new java.util.ArrayList<InnerRelic>();
+        for (var entry : session.active.entrySet()) {
+            if (!ArsAccessories.matches(entry.getKey())) continue;
+            // LivingDeathEvent fires at zero health. Only a previously active, paid
+            // Undying charm may still be queried by its native resurrection handler.
+            if (allowed(player,entry.getKey()) || player.isDeadOrDying()
+                    && entry.getKey().getPath().equals("undying_charm") && ClothingApi.isUnarmored(player))
+                result.add(entry.getValue());
+        }
+        return result;
     }
 
     public static ItemStack goety(LivingEntity owner,java.util.function.Predicate<ItemStack> predicate) {
@@ -149,7 +171,7 @@ public final class RelicAssimilation {
         if (api == null || !(owner instanceof Player player) || !player.hasData(ProgressionAttachments.RELIC_SESSION.get()))
             return ItemStack.EMPTY;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-        if (GoetyGarments.matches(id)) return ItemStack.EMPTY;
+        if (GoetyGarments.matches(id) || ArsAccessories.matches(id)) return ItemStack.EMPTY;
         var relic = player.getData(ProgressionAttachments.RELIC_SESSION.get()).active.get(id);
         return relic != null && relic.stack().is(item) && allowed(player,id) ? relic.stack() : ItemStack.EMPTY;
     }
@@ -211,7 +233,7 @@ public final class RelicAssimilation {
         var session = player.getData(ProgressionAttachments.RELIC_SESSION.get());
         for (var entry : session.active.entrySet()) {
             var id = entry.getKey();
-            if (GoetyGarments.matches(id)) {
+            if (GoetyGarments.matches(id) || ArsAccessories.matches(id)) {
                 if (allowed(player,id)) GoetyGarments.attributes(player,id,entry.getValue().stack(),session.contexts.get(id),desired);
                 continue;
             }
@@ -242,14 +264,14 @@ public final class RelicAssimilation {
         Object context = api.slot.newInstance(relic.slot(),player,0,false,false);
         state.contexts.put(id,context);
         state.active.put(id,relic);
-        api.equip.invoke(relic.stack().getItem(),context,ItemStack.EMPTY,relic.stack());
+        if (!ArsAccessories.radial(id)) api.equip.invoke(relic.stack().getItem(),context,ItemStack.EMPTY,relic.stack());
     }
 
     private static void stop(Session state, ResourceLocation id) {
         var relic = state.active.remove(id);
         var context = state.contexts.remove(id);
         state.sent.remove(id);
-        if (relic == null || context == null) return;
+        if (relic == null || context == null || ArsAccessories.radial(id)) return;
         try {
             api.remove.invoke(relic.stack().getItem(),context,ItemStack.EMPTY,relic.stack());
         } catch (ReflectiveOperationException | RuntimeException error) {
@@ -268,7 +290,7 @@ public final class RelicAssimilation {
         var state = player.getData(ProgressionAttachments.RELIC_SESSION.get());
         if (relic.stack().isEmpty()) { stop(state,id); return; }
         if (!BuiltInRegistries.ITEM.getKey(relic.stack().getItem()).equals(id)
-                || !api.wearable.isInstance(relic.stack().getItem())) return;
+                || !ArsAccessories.radial(id) && !api.wearable.isInstance(relic.stack().getItem())) return;
         if (state.active.containsKey(id)) state.active.put(id,relic);
         else try { start(player,state,id,relic); }
         catch (ReflectiveOperationException | RuntimeException error) {
@@ -285,7 +307,7 @@ public final class RelicAssimilation {
             for (var entry : player.getData(ProgressionAttachments.INNER_RELICS.get()).entrySet()) {
                 var id = entry.getKey();
                 var relic = entry.getValue();
-                if (relic.stack().isEmpty() || !api.wearable.isInstance(relic.stack().getItem())
+                if (relic.stack().isEmpty() || !ArsAccessories.radial(id) && !api.wearable.isInstance(relic.stack().getItem())
                         || !id.equals(BuiltInRegistries.ITEM.getKey(relic.stack().getItem())) || !allowed(player,id)) {
                     if (state.active.containsKey(id)) {
                         stop(state,id);
@@ -295,7 +317,7 @@ public final class RelicAssimilation {
                 }
                 try {
                     if (!state.active.containsKey(id)) start(player,state,id,relic);
-                    api.tick.invoke(relic.stack().getItem(),state.contexts.get(id),relic.stack());
+                    if (!ArsAccessories.radial(id)) api.tick.invoke(relic.stack().getItem(),state.contexts.get(id),relic.stack());
                     if (GoetyGarments.matches(id)) relic.stack().inventoryTick(player.level(),player,0,false);
                     ItemStack last = state.sent.get(id);
                     if (last == null || player.tickCount % 10 == 0 && !ItemStack.matches(last,relic.stack())) {
@@ -314,7 +336,7 @@ public final class RelicAssimilation {
                 ItemStack stack = state.active.get(id).stack();
                 try {
                     if (allowed(player,id)) {
-                        api.tick.invoke(stack.getItem(),state.contexts.get(id),stack);
+                        if (!ArsAccessories.radial(id)) api.tick.invoke(stack.getItem(),state.contexts.get(id),stack);
                         if (GoetyGarments.matches(id)) stack.inventoryTick(player.level(),player,0,false);
                     }
                 } catch (ReflectiveOperationException | RuntimeException error) {

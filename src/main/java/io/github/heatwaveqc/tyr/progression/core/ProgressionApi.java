@@ -316,6 +316,7 @@ public final class ProgressionApi {
         var next = before.with(pathId, ProgressionMath.completeMilestone(earned, deed))
                 .withEconomy(before.economy().withAchievement(deedId), PathRegistry.economyCatalog());
         if (skillId.startsWith(io.github.heatwaveqc.tyr.progression.data.RelicDiscipline.ROOT)
+                || skillId.startsWith(io.github.heatwaveqc.tyr.progression.runtime.relics.ArsAccessories.ROOT)
                 || skillId.startsWith(io.github.heatwaveqc.tyr.progression.runtime.relics.GoetyGarments.ROOT)) {
             if (count != 1 || !io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.pay(
                     player,skillId,cost.purchasedSlot())) return false;

@@ -22,7 +22,7 @@ public final class NativeSpellTiming {
     }
     private static boolean ironSupported(){
         return ModList.get().getModContainerById("irons_spellbooks")
-            .filter(c->c.getModInfo().getVersion().toString().equals("1.21.1-3.16.3")).isPresent();
+            .filter(c->NativeTimingMath.supportedIron(c.getModInfo().getVersion().toString())).isPresent();
     }
     private static MagicActionIdentity ironIdentity(Object spell){
         // The same actual registry school and spell identity as existing magnitude/receipt hooks.

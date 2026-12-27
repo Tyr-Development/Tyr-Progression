@@ -19,7 +19,10 @@ import net.minecraft.world.level.Level;
 public abstract class RootsTerraPaymentMixin {
     @WrapMethod(method="releaseUsing",require=0,remap=false)
     private void tmm$release(ItemStack stack,Level level,LivingEntity caster,int timeLeft,Operation<Void> original){
-        NativePaidSources.Roots.release(caster,()->original.call(stack,level,caster,timeLeft));
+        // Remaining time is used only for the opening strict comparison.
+        int remaining=timeLeft>=71988 && timeLeft<=72000-
+            io.github.heatwaveqc.tyr.progression.mxp.hooks.RootsResourceSkills.charge(caster) ? 71987 : timeLeft;
+        NativePaidSources.Roots.release(caster,()->original.call(stack,level,caster,remaining));
     }
     @WrapOperation(method="releaseUsing",at=@At(value="INVOKE",target="Lelucent/rootsclassic/component/ComponentBase;getManaCost()F"),require=0,remap=false)
     private float tyr$price(@Coerce Object component,Operation<Float> original){

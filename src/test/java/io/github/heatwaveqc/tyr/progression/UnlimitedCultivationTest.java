@@ -53,6 +53,7 @@ class UnlimitedCultivationTest {
             case "psitweaks" -> "1.21.1-0.10.10-hotfix";
             case "hexcasting" -> "0.11.1-19+neoforge.1.21.1";
             case "occultism" -> "1.227.0";
+            case "thaumaturge" -> "1.1.1";
             case "malum","lodestone" -> "1.8.2";
             case "gaze" -> "1.1.7.1";
             case "evilcraft" -> "1.2.103";
@@ -182,7 +183,7 @@ class UnlimitedCultivationTest {
     @Test void assembledDiscountsUseThePersonalQuoteOnceAndPreserveRankUnits() throws Exception {
         var full=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
         var classic=full.skill("tyr_progression:classic/inner_thrift");
-        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media","mahoutsukai:scroll")){
+        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media","mahoutsukai:scroll","thaumaturge:focus")){
             var grants=classic.effects().stream().filter(e->e.selector().equals(target)).toList();
             assertEquals(1,grants.size(),target);
             var effect=grants.getFirst();

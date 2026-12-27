@@ -366,7 +366,8 @@
           ]
         },
         {"type": "magic_cost_discount","target": "hexcasting:media","rank_values": [0.06,0.12,0.18,0.24,0.3]},
-        {"type": "magic_cost_discount","target": "mahoutsukai:scroll","rank_values": [0.06,0.12,0.18,0.24,0.3]}
+        {"type": "magic_cost_discount","target": "mahoutsukai:scroll","rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "thaumaturge:focus","rank_values": [0.06,0.12,0.18,0.24,0.3]}
       ]
     },
     {
@@ -455,7 +456,8 @@
             1
           ]
         },
-        {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]}
+        {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "magic_potency","target": "thaumaturge:focus","rank_values": [0.2,0.4,0.6,0.8,1]}
       ]
     },
     {
@@ -701,7 +703,9 @@
             0.45,
             0.5
           ]
-        }
+        },
+        {"type": "magic_cast_time_reduction","target": "rootsclassic:terra","rank_values": [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]},
+        {"type": "magic_cooldown_reduction","target": "thaumaturge:focus","rank_values": [0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5]}
       ]
     },
     {

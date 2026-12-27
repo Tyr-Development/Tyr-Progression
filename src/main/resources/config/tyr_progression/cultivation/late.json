@@ -482,7 +482,7 @@
         {
           "id": "sylvan_potency",
           "title": "Sylvan Potency",
-          "description": "Offer the complete Sylvan set to strengthen staff spells while unarmored.",
+          "description": "Offer the complete Sylvan set to strengthen staff spells and shorten staff preparation while unarmored.",
           "requires_all": true,
           "offers": [
             {"target": "rootsclassic:sylvan_hood"},
@@ -490,6 +490,7 @@
             {"target": "rootsclassic:sylvan_tunic"},
             {"target": "rootsclassic:sylvan_boots"}
           ],
+          "also_inherit": {"rootsclassic": "arcane_mastery"},
           "inherit": "transcendent_potency"
         },
         {
@@ -572,6 +573,26 @@
           "offers": [{"target": "hexcasting:battery"}],
           "effects": [
             {"type": "path_power", "params": {"power": "monk/inner_phial"}, "unarmored": true, "per_rank": 1}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "thaumaturge", "version": "1.1.1", "name": "Thaumaturge",
+      "skills": [
+        {
+          "id": "vis_discipline",
+          "title": "Vis Discipline",
+          "description": "Offer one focus of each tier. Personal wand spells use less Vis, gain power and recover sooner while unarmored. Research and aspect requirements still apply.",
+          "offers": [
+            {"target":"thaumaturge:focus_1"},
+            {"target":"thaumaturge:focus_2"},
+            {"target":"thaumaturge:focus_3"}
+          ],
+          "effects": [
+            {"type":"magic_cost_discount","target":"thaumaturge:focus","per_rank":0.16,"unarmored":true},
+            {"type":"magic_potency","target":"thaumaturge:focus","per_rank":0.5333333333333333,"unarmored":true},
+            {"type":"magic_cooldown_reduction","target":"thaumaturge:focus","per_rank":0.06,"unarmored":true}
           ]
         }
       ]

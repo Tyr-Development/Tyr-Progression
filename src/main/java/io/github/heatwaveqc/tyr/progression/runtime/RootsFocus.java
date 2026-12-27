@@ -134,7 +134,7 @@ public final class RootsFocus implements IntrinsicCasting.Adapter<ServerPlayer> 
         }
         if (elapsed == 0) return;
         staff.getItem().onUseTick(p.level(),p,staff,72001 - elapsed);
-        if (elapsed == 13) {
+        if (elapsed >= RootsResourceSkills.charge(p)) {
             CHANNELS.remove(p);
             // The release mixin observes native Terra debit and effect completion, including insufficient mana.
             if (p.isAlive() && p.getMainHandItem().isEmpty())

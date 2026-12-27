@@ -57,7 +57,7 @@ public final class GoetyGarments {
 
     static void attributes(ServerPlayer player,ResourceLocation id,ItemStack stack,
                            Object context,Map<ResourceLocation,String> desired) {
-        var source = ResourceLocation.fromNamespaceAndPath("tyr_progression","goety_gear/" + id.getPath());
+        var source = ResourceLocation.fromNamespaceAndPath("tyr_progression",ArsAccessories.matches(id) ? "ars_gear/" + ArsAccessories.key(id) : "goety_gear/" + id.getPath());
         var nativeEffects = call(stack.getItem(),"getAttributeModifiers",context,source,stack);
         if (!(nativeEffects instanceof Multimap<?,?> modifiers)) return;
         int index = 0;
