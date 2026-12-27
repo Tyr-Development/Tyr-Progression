@@ -26,10 +26,12 @@ class MonkAssimilationTest {
         var input = TestFiles.source("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
         var raw = JsonParser.parseString(Files.readString(input)).getAsJsonObject();
         var modules = new JsonArray();
-        List.of("realms","practice","early","intrinsic","assimilation","relics","wands").forEach(modules::add);
+        List.of("realms","practice","early","intrinsic","assimilation","relics","wands","ars","ars_powers").forEach(modules::add);
         var versions = new java.util.HashMap<>(Map.of("apotheosis","8.9.0","irons_spellbooks","1.21.1-3.16.4","ars_nouveau","5.14.0",
                 "goety","3.2.3","primalmagick","6.0.7","curios","9.6.1+1.21.1","relics","0.12.9","artifacts","13.2.5","reliquified_artifacts",conversion));
         if (conversion.equals("1.0.9")) versions.put("reliquified_ars_nouveau","0.8.2");
+        versions.put("ars_elemental","0.7.11.3");
+        versions.put("ars_additions","21.3.0");
         Cultivation.assemble(raw,modules,directory,versions::get);
         return raw;
     }
@@ -129,6 +131,27 @@ class MonkAssimilationTest {
                 assertFalse(group.getAsJsonArray().asList().stream().anyMatch(value -> value.getAsString().equals(receipt)));
         }
         assertEquals(43,gear.size());
+    }
+
+    @Test void remainingThreadsRequireRealThreadItemsAndOneSlotEach() throws Exception {
+        var tree = assemble("1.0.9");
+        var names = new HashSet<String>();
+        for (var entry : tree.getAsJsonArray("skills")) {
+            var skill = entry.getAsJsonObject();
+            String id = skill.get("id").getAsString();
+            if (!id.startsWith(ROOT + "ars_thread_")) continue;
+            assertTrue(names.add(id));
+            assertEquals(1,skill.get("max_rank").getAsInt());
+            assertEquals(3,skill.getAsJsonArray("requires_any_skills").size());
+            assertTrue(skill.has("activation"));
+            var price = find(tree,"milestones",id.substring(ROOT.length()) + "_1")
+                    .getAsJsonArray("criteria").get(0).getAsJsonObject();
+            assertTrue(price.get("target").getAsString().endsWith(":" + id.substring((ROOT+"ars_").length())));
+            assertEquals(1,price.get("count").getAsInt());
+        }
+        assertEquals(20,names.size());
+        for (var omitted : List.of("depths","gliding","feather"))
+            assertFalse(names.contains(ROOT+"ars_thread_"+omitted));
     }
 
     @Test void primalWardRequiresAllFourArmorPiecesAndEachTierOfModules() throws Exception {

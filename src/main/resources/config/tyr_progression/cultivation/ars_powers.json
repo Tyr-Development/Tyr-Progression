@@ -1,0 +1,24 @@
+{
+  "disciplines":[
+    {"mod":"ars_nouveau","version":"5.14.0","name":"Ars Nouveau","independent":true,
+      "skills":[
+        {"id":"ars_thread_heights","title":"Thread of Heights","description":"Jump higher and reduce falling damage at the native rate. Toggle while unarmored to claim or release a slot.","offers":[{"target":"ars_nouveau:thread_heights"}],"activation":{"mode":"toggle"},"effects":[],"requires_any_skills":["tyr_progression:unlimited/ars_arcanist","tyr_progression:unlimited/ars_sorcerer","tyr_progression:unlimited/ars_battlemage"]},
+        {"id":"ars_thread_repairing","title":"Thread of Repairing","description":"Use real Ars mana to mend eligible enchanted tools through their normal repair tick. Toggle while unarmored to claim or release a slot.","offers":[{"target":"ars_nouveau:thread_repairing"}],"activation":{"mode":"toggle"},"effects":[],"requires_any_skills":["tyr_progression:unlimited/ars_arcanist","tyr_progression:unlimited/ars_sorcerer","tyr_progression:unlimited/ars_battlemage"]},
+        {"id":"ars_thread_whirlisprig","title":"Thread of the Whirlisprig","description":"Improve food saturation by 30%, 60% or 100%. Toggle while unarmored to claim or release a slot.","offers":[{"target":"ars_nouveau:thread_whirlisprig"}],"activation":{"mode":"toggle"},"effects":[],"requires_any_skills":["tyr_progression:unlimited/ars_arcanist","tyr_progression:unlimited/ars_sorcerer","tyr_progression:unlimited/ars_battlemage"]},
+        {"id":"ars_thread_undying","title":"Thread of Undying","description":"Use a free tier III slot. Negate death once, then recharge by sleeping with the thread active. Switching threads never refreshes it. Toggle while unarmored to claim or release a slot.","offers":[{"target":"ars_nouveau:thread_undying"}],"activation":{"mode":"toggle"},"effects":[],"requires_any_skills":["tyr_progression:unlimited/ars_arcanist","tyr_progression:unlimited/ars_sorcerer","tyr_progression:unlimited/ars_battlemage"]}
+      ]
+    },
+    {"mod":"ars_elemental","version":"0.7.11.3","name":"Ars Nouveau","independent":true,
+      "skills":[
+        {"id":"ars_thread_shock","title":"Thread of Shock","description":"Electrify spells and gain the tier III static charge effect. Toggle while unarmored to claim or release a slot.","offers":[{"target":"ars_elemental:thread_shock"}],"activation":{"mode":"toggle"},"effects":[],"requires_any_skills":["tyr_progression:unlimited/ars_arcanist","tyr_progression:unlimited/ars_sorcerer","tyr_progression:unlimited/ars_battlemage"]},
+        {"id":"ars_thread_spore","title":"Thread of Spore","description":"Empower eligible poison and hunger spells. Toggle while unarmored to claim or release a slot.","offers":[{"target":"ars_elemental:thread_spore"}],"activation":{"mode":"toggle"},"effects":[],"requires_any_skills":["tyr_progression:unlimited/ars_arcanist","tyr_progression:unlimited/ars_sorcerer","tyr_progression:unlimited/ars_battlemage"]},
+        {"id":"ars_thread_summon","title":"Thread of Summoning","description":"Shorten Summoning Sickness by 10% per tier. Gain summon attack power at tiers II and III. Toggle while unarmored to claim or release a slot.","offers":[{"target":"ars_elemental:thread_summon"}],"activation":{"mode":"toggle"},"effects":[{"type":"status_duration_reduction","target":"ars_nouveau:summoning_sickness","per_rank":0.1,"unarmored":true}],"requires_any_skills":["tyr_progression:unlimited/ars_arcanist","tyr_progression:unlimited/ars_sorcerer","tyr_progression:unlimited/ars_battlemage"]}
+      ]
+    },
+    {"mod":"ars_additions","version":"21.3.0","name":"Ars Nouveau","independent":true,
+      "skills":[
+        {"id":"ars_thread_reach","title":"Thread of Reach","description":"Gain one block of entity and block interaction range per tier. Toggle while unarmored to claim or release a slot.","offers":[{"target":"ars_additions:thread_reach"}],"activation":{"mode":"toggle"},"effects":[],"requires_any_skills":["tyr_progression:unlimited/ars_arcanist","tyr_progression:unlimited/ars_sorcerer","tyr_progression:unlimited/ars_battlemage"]}
+      ]
+    }
+  ]
+}

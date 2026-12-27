@@ -18,7 +18,7 @@ The bundled config/tyr_progression/paths/monk.toml selects cultivation modules u
 
 For playtesting, inherited magic bonuses use 80% of the old per-rank values. Grand Master of Flowers requires four completed major disciplines among Mahou, Ars core, Iron’s, Malum and Goety. With fewer than four installed, complete all available groups and reach Pinnacle. These defaults need balance review.
 
-The disciplines cover specific abilities. Open work includes permanent Curio slot costs and the Scrying Lens, Mahou Power Consolidation, additional intrinsic casting implements, extra Ars threads and component-specific Neo Vitae tome offerings. Test native effect ordering and actual progression in the pack before accepting gameplay parity.
+The disciplines cover specific abilities. Open work includes permanent Curio slot costs and the Scrying Lens, Mahou Power Consolidation, additional intrinsic casting implements and extra Ars threads. Test native effect ordering and actual progression in the pack before accepting gameplay parity.
 
 See [Progression #159](https://github.com/Tyr-Development/Tyr-Progression/issues/159) and the [discipline survey](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/721).
 
@@ -99,3 +99,20 @@ Astral Sorcery 2.0.3.59 reports 2.0.3. Reach Resonance, discover an aspect and o
 ### Forbidden & Arcanus prisms
 
 On 2.6.1, Smelter places the native Fiery modifier on the temporary barehand loot tool. Verify ordinary, Fortune, Silk and shearing drops separately. Terrastomp uses the shared mining preview, face direction and protected secondary breaks, limited to a 3×3 plane of matching blocks. Ferrognetic Mixture uses bounded, visible item touch every five ticks, respects pickup reservations, leaves experience orbs alone and yields to Gathering Aura. Sea Prism heals two health every 100 ticks with submerged eyes and shares its airborne mining correction with Stable Footing. It grants neither breathing nor a second submerged-speed bonus.
+
+
+## Neo Vitae
+
+On 1.1.55, offer a Sentient Sword and turn on Sentient Fists. Compare barehanded kills with and without carried Spiritus Gems. The sword calculates the dominant aspect, drain and drops. The attack gains 80% of the aspect bonus. Try a projectile kill and check that it grants no fist harvest. Offer a personally bound Sigil of the Damned and check native kill healing and the Blood Siphon attribute.
+
+Offer all four Sentient pieces. The plate retains its evolution and trained levels. Each discipline then requires the specific Upgrade Tome named on the skill. Toggle a discipline to activate the higher of its saved plate and tome levels. Each level consumes the loaded upgrade cost from the same plate capacity. `/vitae status` shows levels, active choices and points.
+
+Use `/vitae replace` with an offhand plate or a stronger trained tome to sacrifice it as a replacement. The swap must preserve existing unlocked levels and active affordability. Deus Sanguinis requires a Hellforged plate and its matching tome. Test with both an empty and a funded network. Check that Blood Shield pays native EV and Blood Siphon observes the configured cap. Experienced affects vanilla orb pickup. Test sprint and damage-tag conditions with Charging Strike and Tough.
+### Classic Arcane Attunement brewing checks
+
+The one-time brew feat uses the existing training channel, independently of MXP awards. The ordinary stand still requires a manually supplied ingredient and changed potion output. Check the following pinned machines with two players and a second automated run.
+
+- In Iron’s 1.21.1-3.16.4, insert an ingredient by hand. The same split ingredient must be consumed and its completed potion mix must fill the requested volume. Ordinary cauldron transfers and ink recipes are excluded.
+- In Botania 3.0.1, manually supply the last missing ingredient. The same native recipe must spend its mana and emit a brew vial or flask. Incense, rejected spawns and automated final inserts give no credit.
+- In JAWR 0.5.42, finish a cauldron brew by bottling the potion. In Goety 3.2.3, personally bottle a completed brew. Water and refuse do not qualify. The player who spends the bottle receives credit.
+- Automated Ars Wixie and Potion Melder production has no verified player on the operation. Extracting a previously stored potion from a container is insufficient evidence. Delayed machine credits are session-bound and require the owner online in the same world.

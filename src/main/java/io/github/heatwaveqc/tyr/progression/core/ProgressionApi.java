@@ -15,6 +15,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
 import io.github.heatwaveqc.tyr.progression.runtime.ArsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.BotanicalPowers;
 import io.github.heatwaveqc.tyr.progression.runtime.AstralBindings;
+import io.github.heatwaveqc.tyr.progression.runtime.SentientPowers;
 import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
 import io.github.heatwaveqc.tyr.progression.runtime.EngravedFist;
 import io.github.heatwaveqc.tyr.progression.runtime.RootsFocus;
@@ -304,6 +305,7 @@ public final class ProgressionApi {
         if (!io.github.heatwaveqc.tyr.progression.runtime.MahouFocus.accepts(player,skillId,hand)) return false;
         if (!BotanicalPowers.accepts(player,skillId,hand)) return false;
         if (!AstralBindings.accepts(player,skillId,hand)) return false;
+        if (!SentientPowers.accepts(player,skillId,hand)) return false;
         // Prepare the immutable result before consuming. No callbacks or external rewards between writes.
         var earned = before.get(pathId).withCounter(ProgressionMath.counterKey(deedId, 0), cost.count());
         if(skillId.equals(PowerConsolidation.STANCE)){
@@ -333,6 +335,7 @@ public final class ProgressionApi {
             if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
             BotanicalPowers.remember(player,skillId,hand);
             AstralBindings.remember(player,skillId,hand);
+            SentientPowers.remember(player,skillId,hand);
             ArsFocus.remember(player, deedId, hand);
             io.github.heatwaveqc.tyr.progression.runtime.PrimalFocus.remember(player,deedId,hand);
             if (!EngravedFist.remember(player,deedId)) return false;

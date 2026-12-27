@@ -47,6 +47,7 @@ class UnlimitedCultivationTest {
             case "botania" -> "3.0.1";
             case "extrabotany" -> "1.0.4";
             case "astralsorcery" -> "2.0.3";
+            case "neovitae" -> "1.1.55";
             case "ars_nouveau" -> "5.14.0";
             case "psi" -> "1.21.1-110";
             case "psitweaks" -> "1.21.1-0.10.10-hotfix";
@@ -331,6 +332,27 @@ class UnlimitedCultivationTest {
         }
         assertEquals(Map.of(ROOT+"iridescent_sight",1, ROOT+"lumen_capacity",5,
             ROOT+"celestial_strike",1, ROOT+"resplendent_prism",1),ranks);
+    }
+
+    @Test void sentientTrainingWaitsForSetAndLeavesOrbRankIdsAlone() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var nodes=new HashMap<String,JsonObject>();
+        for (var entry:raw.getAsJsonArray("skills")) {
+            var row=entry.getAsJsonObject();
+            if (row.get("id").getAsString().startsWith(ROOT+"vitae_"))
+                nodes.put(row.get("id").getAsString(),row);
+        }
+        assertEquals(6,nodes.get(ROOT+"vitae_thrift").getAsJsonArray("auto_achievements").size());
+        assertEquals(ROOT+"vitae_vessel_4",nodes.get(ROOT+"vitae_vessel").getAsJsonArray("auto_achievements").get(0).getAsString());
+        for (var tome:io.github.heatwaveqc.tyr.progression.foundation.SentientLoadout.TOMES) {
+            var node=nodes.get(ROOT+"vitae_"+tome);
+            assertEquals("toggle",node.getAsJsonObject("activation").get("mode").getAsString());
+        }
+        var unsupported=assembled(id -> id.equals("neovitae") ? "1.1.54" : installed(id));
+        for (var entry:unsupported.getAsJsonArray("skills")) {
+            var id=entry.getAsJsonObject().get("id").getAsString();
+            if (id.startsWith(ROOT+"vitae_")) assertEquals(ROOT+"vitae_thrift",id);
+        }
     }
 
     @Test void allChallengesAreBoundAndReachableWithoutSpending() throws Exception {

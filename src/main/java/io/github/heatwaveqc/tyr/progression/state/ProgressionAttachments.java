@@ -49,6 +49,10 @@ public final class ProgressionAttachments {
         ATTACHMENTS.register("astral_bindings", () -> AttachmentType.builder(() -> java.util.Map.<String,ItemStack>of())
             .serialize(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
                 ItemStack.CODEC)).copyOnDeath().build());
+    public static final Supplier<AttachmentType<java.util.Map<String,ItemStack>>> SENTIENT_OFFERINGS =
+        ATTACHMENTS.register("sentient_offerings", () -> AttachmentType.builder(() -> java.util.Map.<String,ItemStack>of())
+            .serialize(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
+                ItemStack.CODEC)).copyOnDeath().build());
     public static final Supplier<AttachmentType<java.util.Map<String,ItemStack>>> INNER_PSI =
         ATTACHMENTS.register("inner_psi", () -> AttachmentType.builder(() -> java.util.Map.<String,ItemStack>of())
             .serialize(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
@@ -58,6 +62,9 @@ public final class ProgressionAttachments {
             .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<ItemStack>> INNER_WAND =
         ATTACHMENTS.register("inner_wand", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
+            .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<ItemStack>> INNER_UNDYING =
+        ATTACHMENTS.register("inner_undying", () -> AttachmentType.builder(() -> ItemStack.EMPTY)
             .serialize(ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<ItemStack>> INNER_SPELLBOOK =
         ATTACHMENTS.register("inner_spellbook", () -> AttachmentType.builder(() -> ItemStack.EMPTY)

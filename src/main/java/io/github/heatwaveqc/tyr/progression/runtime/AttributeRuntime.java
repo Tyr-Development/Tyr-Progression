@@ -78,6 +78,7 @@ public final class AttributeRuntime {
                 desired.put(id,name);
             }
         }
+        ArsThreadEvents.attributes(player,desired);
         io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.attributes(player,desired);
         Map<ResourceLocation,String> previous = previousAttributes.getOrDefault(player.getUUID(),Map.of());
         OwnedAttributeModifiers.stale(previous,desired).forEach((id,attrName) -> {

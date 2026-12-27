@@ -24,9 +24,17 @@ public abstract class ArsThreadMixin {
     @Inject(method="countForPerk(Lcom/hollingsworth/arsnouveau/api/perk/IPerk;Lnet/minecraft/world/entity/LivingEntity;)I",
         at=@At("RETURN"), require=0, remap=false, cancellable=true)
     private static void tyr$level(@Coerce Object perk, LivingEntity wearer, CallbackInfoReturnable<Integer> result) {
-        if (wearer instanceof ServerPlayer player && result.getReturnValueI()==0) {
-            int level=ArsThreadEvents.count(player,perk);
+        if (result.getReturnValueI()==0) {
+            int level=ArsThreadEvents.count(wearer,perk);
             if(level>0)result.setReturnValue(level);
+        }
+    }
+    @Inject(method="getHolderForPerk(Lcom/hollingsworth/arsnouveau/api/perk/IPerk;Lnet/minecraft/world/entity/LivingEntity;)Loshi/util/tuples/Pair;",
+        at=@At("RETURN"), require=0, remap=false, cancellable=true)
+    private static void tyr$undying(@Coerce Object perk, LivingEntity wearer, CallbackInfoReturnable<Object> result) {
+        if (result.getReturnValue()==null && wearer instanceof ServerPlayer player) {
+            Object holder=ArsThreadEvents.undying(player,perk);
+            if (holder!=null) result.setReturnValue(holder);
         }
     }
 }

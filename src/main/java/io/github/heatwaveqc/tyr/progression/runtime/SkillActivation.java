@@ -61,8 +61,13 @@ public final class SkillActivation {
         var before=get(p,path,skill);
         if(IntrinsicFocus.GROUP.equals(spec.exclusiveGroup())&&(!IntrinsicFocus.mayChange(p)
                 ||!before.active(now(p))&&!p.getMainHandItem().isEmpty()))return false;
-        if(ArsThreadSlots.thread(path,skill)&&!before.active(now(p))&&freeSlot(p,path)==0)return false;
+        if(ArsThreadSlots.thread(path,skill)&&!before.active(now(p))){
+            int free=freeSlot(p,path);
+            if(free==0 || skill.equals("tyr_progression:unlimited/ars_thread_undying")
+                    && ArsThreadSlots.tier(ProgressionApi.track(p,path),free)<3)return false;
+        }
         if(!before.active(now(p))&&!ActivationHooks.mayStart(p,path,skill))return false;
+        if(!before.active(now(p))&&!SentientPowers.mayStart(p,path,skill))return false;
         var next=before.request(spec,now(p));
         return !next.equals(before)&&io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationAffordable(p,spec,()->before.active(now(p)));
     }

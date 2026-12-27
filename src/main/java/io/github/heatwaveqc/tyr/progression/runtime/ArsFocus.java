@@ -21,6 +21,9 @@ public final class ArsFocus implements IntrinsicCasting.Adapter<ServerPlayer> {
     private static final Set<String> SOURCES = Set.of("spell_parchment","novice_spell_book","apprentice_spell_book","archmage_spell_book");
 
     public static void remember(ServerPlayer player, String deed, ItemStack hand) {
+        if (deed.equals(IntrinsicFocus.ROOT + "ars_thread_undying_1")
+                && BuiltInRegistries.ITEM.getKey(hand.getItem()).toString().equals("ars_nouveau:thread_undying"))
+            player.setData(ProgressionAttachments.INNER_UNDYING.get(),hand.copyWithCount(1));
         if (deed.equals(IntrinsicFocus.ROOT + "ars_reservoir_1")
                 && BuiltInRegistries.ITEM.getKey(hand.getItem()).toString().equals("ars_nouveau:novice_spell_book"))
             player.setData(ProgressionAttachments.INNER_SPELLBOOK.get(), hand.copyWithCount(1));

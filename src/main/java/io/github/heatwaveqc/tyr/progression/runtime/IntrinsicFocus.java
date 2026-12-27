@@ -30,7 +30,10 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
             IronAssimilation.register();
         }
         if (versions.exact("mahoutsukai","1.21.1-v1.36.31")) MahouFocus.register(adapters);
-        if (versions.exact("ars_nouveau", "5.14.0")) adapters.add(new ArsFocus());
+        if (versions.exact("ars_nouveau", "5.14.0")) {
+            adapters.add(new ArsFocus());
+            ArsThreadEvents.register();
+        }
         if (versions.exact("psi", "1.21.1-110"))
             PsiFocus.register(adapters, versions.exact("psitweaks", "1.21.1-0.10.10-hotfix"));
         if (versions.exact("rootsclassic","1.21.1-1.5.10")) RootsFocus.register(adapters);
@@ -40,6 +43,7 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
 
         if (versions.exact("botania", "3.0.1")) BotanicalPowers.register(versions.exact("extrabotany", "1.0.4"));
         if (versions.exact("astralsorcery", "2.0.3")) AstralBindings.register(adapters);
+        if (versions.exact("neovitae", "1.1.55")) SentientPowers.register();
         policy = new IntrinsicCasting<>(HOST, adapters);
         for (String id : policy.registered())
             PassivePowers.register(id, player -> enabled(player, id) ? Set.of(id) : Set.of());
