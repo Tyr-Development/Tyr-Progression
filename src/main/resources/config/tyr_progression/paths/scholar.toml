@@ -3,7 +3,7 @@ id = "tyr_progression:scholar"
 title = "Scholar"
 profession = true
 enrollment = "manual"
-description = "Earn Local Brewery and Enchanter and finish 15 excavations. Study lost sites, finds and enchantments."
+description = "Earn Local Brewery and Enchanter and finish 15 excavations. Write and sign an original book titled Thesis. Place it on an empty lectern."
 xp_channel = "tyr_progression:mxp"
 subscriptions = [
     "tyr_progression:scholar/excavation",

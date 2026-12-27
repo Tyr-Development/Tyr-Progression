@@ -54,7 +54,11 @@ final class VowProviders {
         if (e.isCanceled() || !(e.getEntity() instanceof ServerPlayer p) || !eligible(p) || p.isShiftKeyDown()
             || !Selectors.block("bountiful:bountyboard", p.level().getBlockState(e.getPos()))) return;
         commit(p);
-        if (!PathPowers.active(p, RONIN) && Ronin.trialGear(p)) state(p).putBoolean("attempt", true);
+        if (!PathPowers.active(p, RONIN) && Ronin.trialGear(p)) {
+            if (state(p).getBoolean(RONIN))
+                io.github.heatwaveqc.tyr.progression.runtime.Enrollment.completed(p,RONIN);
+            else state(p).putBoolean("attempt", true);
+        }
         var stack = e.getItemStack();
         if (!Selectors.item("bountiful:bounty", stack) || !BuiltInRegistries.CUSTOM_STAT.containsKey(DONE)) return;
         var type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(INFO);

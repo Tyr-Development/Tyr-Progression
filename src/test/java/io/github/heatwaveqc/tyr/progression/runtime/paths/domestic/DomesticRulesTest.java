@@ -5,6 +5,15 @@ import org.junit.jupiter.api.Test;
 
 /** Approved household transfer example, rank endpoints, and discovery boundaries. */
 class DomesticRulesTest {
+    @Test void onlyTheAuthorsOriginalThesisAndALocalBellQualify() {
+        assertTrue(DomesticRules.thesis("Thesis","A","A",0));
+        assertFalse(DomesticRules.thesis("Thesis","B","A",0));
+        assertFalse(DomesticRules.thesis("Thesis","A","A",1));
+        assertFalse(DomesticRules.thesis("Thesis ","A","A",0));
+        assertTrue(DomesticRules.nearbyBell(64));
+        assertFalse(DomesticRules.nearbyBell(65));
+    }
+
     @Test void comparisonsNeedBothStudiesAndANewProviderEvenWithLegacyRanks() {
         String prefix="tyr_progression:scholar/";
         var student=io.github.heatwaveqc.tyr.progression.state.Track.empty().joinedAtRankOne(0);

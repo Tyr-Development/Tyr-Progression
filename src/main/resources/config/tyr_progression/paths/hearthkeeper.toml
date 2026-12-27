@@ -3,7 +3,7 @@ id = "tyr_progression:hearthkeeper"
 title = "Hearthkeeper"
 profession = true
 enrollment = "manual"
-description = "Make bread, mushroom stew and cake. Set your cake beside a lit campfire and ring a bell. Light a campfire after joining to designate your kitchen."
+description = "Make bread, mushroom stew and cake. Place your cake beside a lit campfire. Crouch and ring a bell within eight blocks of the cake. Light a campfire after joining to designate your kitchen."
 xp_channel = "tyr_progression:mxp"
 subscriptions = [
     "tyr_progression:hearthkeeper/first_recipe",
