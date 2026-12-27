@@ -4,6 +4,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ForgeRulesTest {
+    @Test void previewOrFailedTransferIsNotAReforge() {
+        assertFalse(ForgeRules.settled(false,3,3,42,42));
+        assertFalse(ForgeRules.settled(true,3,3,42,43));
+        assertFalse(ForgeRules.settled(true,3,1,42,42));
+        assertFalse(ForgeRules.settled(false,3,1,42,43));
+        assertTrue(ForgeRules.settled(true,3,1,42,43));
+    }
     @Test void onlyGroundedBottomBedrockProtects() {
         assertTrue(ForgeRules.bottom(-64,-64,true,true));
         assertTrue(ForgeRules.bottom(-60,-64,true,true));

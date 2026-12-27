@@ -43,11 +43,18 @@ Each of the three new paths has 100 purchasable ranks. The innate body and deed 
 
 | Path | Enrollment | First comparison |
 |---|---|---|
-| Dwarf | Stand directly on bedrock within the bottom five layers, hold a golden apple and run `/forgepath dwarf`. | Try the same rite mounted and one layer too high. Compare stone movement, ore extraction with and without Silk Touch, and incoming damage with depth. |
-| Golem | Remove armor. Hold a carved pumpkin in the main hand and four iron blocks in the offhand. Run `/forgepath golem`. | Try a missing block and occupied armor slot first. An accepted rite consumes the five items. |
-| Smith | Personally craft an anvil, four iron armor pieces, iron sword, pickaxe, axe, hoe and shovel. Run `/forgepath smith` to see missing work or enroll. | Compare a new craft, shift-clicking with full inventory, a failed take, repair, transfer to another player, and an ordinary crafter. |
+| Dwarf | Eat a golden apple while standing on bedrock in the lowest five layers. | Try the same rite mounted and one layer too high. Compare stone movement, ore extraction with and without Silk Touch, and incoming damage with depth. |
+| Golem | Remove armor and use one Ancient Motive Core from Embers. Crafting an Ancient Codex takes a separate core. | Try an occupied armor slot, canceled use and incompatible identities. Only success consumes one core. |
+| Smith | Craft an anvil and an iron hoe. Personally craft and reforge all four iron armor pieces, sword, pickaxe, axe and shovel to Apotheosis Uncommon or better. Select Smith under Core → Join Path and confirm. | Compare a new craft, shift-clicking with full inventory, a failed take, repair, transfer to another player, and an ordinary crafter. |
 
 For Golem, hold a valid armor piece and run `/forgepath install`. Run `/forgepath remove chest` to remove chest plating. Each operation takes 200 server ticks. Take damage before completion and verify cancellation leaves one unchanged item in its original location. Check Binding, changes to held items and a second fitting. Confirm installed plating survives death with keep inventory off, cannot simultaneously enter a grave, and returns once on voluntary departure. Use `/forgepath repair` with an iron ingot. Test a Mending chest piece, another damaged item and an orb of known value. Gear receives Mending first. Only the remaining XP pays for missing health. Repeat at full health.
+
+## Enrollment and Comparative Magic
+
+- Check Core → Join Path on a narrow screen. Check a blocked choice, cancel, qualify, and confirm. Replay the request after joining and after losing eligibility. Verify the active list contains only enrolled trees. For Smith, compare the iron hoe and anvil with a personally crafted iron shovel. Try a preview, failed shift-transfer, donated gear, Common, then a paid Uncommon reforge. Check each result slot. Only the last successful upgrade on personally crafted gear qualifies. Recheck with Apotheosis absent.
+- Complete ten qualifying bounty redemptions with drinks between. Confirm automatic Rōnin enrollment on the tenth, then repeat with broken armor conditions or a duplicate. Verify each native transformation on first success, declined attempt, level change, cure, restoration and relog. Check original ranks and balances. A canceled attempt must leave the Path unchanged.
+- Scholar has 95 paid ranks and five Comparative Magic deeds. Take Marginalia III and Expanded Catalogue I. Finish verified rituals from five different mods. Repeat one provider, fail a ritual and try another player's ritual. Each new provider grants one permanent Potency rank. Compare a capped personal spell and a finite potion before and after a discovery and after 60 seconds. The old potion window must be gone. Test a save with prior purchases and verify those ranks count once.
+- A server TOML overrides the bundled Path of the same ID. Check for older overrides before comparing the bundled results.
 
 ## Ideaspace
 

@@ -109,7 +109,11 @@ public final class Ronin {
         ids.putBoolean(issuance.toString(), true);
         s.put("bounties", ids);
         s.remove("drank");
-        if (ids.size() == 10) s.putBoolean(RONIN, true);
+        if (ids.size() == 10) {
+            s.putBoolean(RONIN, true);
+            s.remove("attempt");
+            io.github.heatwaveqc.tyr.progression.runtime.Enrollment.completed(p,RONIN);
+        }
     }
 
     /** FTB must supply its newly completed quest receipt for the actual participant. */

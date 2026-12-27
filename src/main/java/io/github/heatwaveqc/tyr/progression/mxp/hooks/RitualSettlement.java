@@ -11,6 +11,10 @@ public final class RitualSettlement {
     public static boolean settle(ServerPlayer player,RitualRewards.Receipt receipt){
         if(receipt==null||!receipt.practiced()||!MxpPlayerPolicy.eligible(player)||!player.getUUID().equals(receipt.actor()))return false;
         io.github.heatwaveqc.tyr.progression.runtime.MonkTraining.event(player,"ritual");
+        // Only practiced receipts have a pinned recipe. Goety add-on recipes use the same altar.
+        String provider=receipt.recipeId().split(":",2)[0];
+        io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.Fieldwork.ritual(player,
+            provider.equals("goety_cataclysm") ? "goety" : provider);
         var rule=receipt.rule();
         if(rule==null||!MxpMod.active())return false;
         if(rule.band().repeat()==0&&MxpService.inspect(player).firstCompletions().contains("ritual:"+rule.family()))return false;

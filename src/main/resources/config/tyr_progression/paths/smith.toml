@@ -1,7 +1,7 @@
 native_compatible_forms = ["jawr_vampire", "jawr_werewolf"]
 id = "tyr_progression:smith"
 title = "Smith"
-description = "Personally craft an anvil, all four iron armor pieces, an iron sword, pickaxe, axe, hoe and shovel. Then enroll as a Smith. Earn MXP for each new equipment type you craft."
+description = "Craft an anvil and an iron hoe. Craft all four iron armor pieces, an iron sword, pickaxe, axe and shovel. Personally reforge those eight pieces to Apotheosis Uncommon or better. Confirm in Core under Join Path."
 enrollment = "manual"
 xp_channel = "tyr_progression:mxp"
 entry_conditions = ["tyr_progression:smith_rite"]

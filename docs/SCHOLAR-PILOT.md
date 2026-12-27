@@ -16,13 +16,13 @@ Use `extends_existing = true` to reuse a [direct Path document](../src/main/reso
 
 ## Dwarf, Golem and Smith
 
-Each tree has ten paid skills of ten ranks each. The entry deed is free. Smith is a profession compatible with Dwarf or Golem in either acquisition order. The two forms exclude one another. No other specialist combinations include these identities. Confirm that an incompatible offer leaves both hands unchanged.
+Each of these three trees has ten paid skills of ten ranks each. The entry deed is free. [Admission and recovery](PATH-ADMISSION-QA.md) covers approved pairs, triples and acquisition order.
 
 | Path | Enrollment | Native checks |
 |---|---|---|
-| Dwarf | Stand on bedrock in the bottom five layers holding a golden apple and run `/forgepath dwarf`. | Compare the floor with roof bedrock and check ordinary hits separately from void or administrative damage. Relative to the distance from sea level to the build floor, maximum Deep Roots mitigates 12.5%, 25% and 50% at one quarter, half and three quarters down. Iron Beard blocks direct and projectile hits every 60 to 15 seconds. |
-| Golem | Remove armor. Hold a carved pumpkin in the main hand and four iron blocks in the offhand, then run `/forgepath golem`. | Start at 100 HP. Check healing potions, natural regeneration, fire, freezing, cactus, berries, poison, wither and hunger. Fall damage still applies. Hold an iron ingot and use `/forgepath repair` for 8 to 28 HP. An undamaged Golem keeps the ingot. |
-| Smith | Craft an anvil, all iron armor, iron sword, pickaxe, axe, shovel and hoe. Run `/forgepath smith` to check missing crafts or enroll. | Compare a single result and shift-crafting. Check that previews, a full inventory and a repair recipe produce no extra equipment. Give the result to a non-Smith and check its durability and native enchantments. |
+| Dwarf | Eat a golden apple while standing on bedrock in the lowest five layers. | Compare the floor with roof bedrock and check ordinary hits separately from void or administrative damage. Relative to the distance from sea level to the build floor, maximum Deep Roots mitigates 12.5%, 25% and 50% at one quarter, half and three quarters down. Iron Beard blocks direct and projectile hits every 60 to 15 seconds. |
+| Golem | Remove armor and use one Ancient Motive Core from Embers. Crafting an Ancient Codex takes a separate core. | Start at 100 HP. Check healing potions, natural regeneration, fire, freezing, cactus, berries, poison, wither and hunger. Fall damage still applies. Hold an iron ingot and use `/forgepath repair` for 8 to 28 HP. An undamaged Golem keeps the ingot. |
+| Smith | Craft an anvil and an iron hoe. Personally craft and reforge all four iron armor pieces, sword, pickaxe, axe and shovel to Apotheosis Uncommon or better. Select Smith under Core → Join Path and confirm. | Compare a single result and shift-crafting. Check that previews, a full inventory and a repair recipe produce no extra equipment. Give the result to a non-Smith and check its durability and native enchantments. |
 
 Dwarf mounts and worked stone are selected by [entity type](../src/main/resources/data/tyr_progression/tags/entity_type/dwarf_mounts.json) and [block](../src/main/resources/data/tyr_progression/tags/block/worked_stone.json) tags. Test the one-block step, sprint versus walk exhaustion, leaving worked stone, the owner-only Stone Sense toggle and ore mining with and without Silk Touch.
 
@@ -57,11 +57,11 @@ For Hearthkeeper, log out as the cook, eat two identical prepared meals as anoth
 
 ## Playing the new Paths
 
-For manual enrollment, graduate to Core and use `/tyrprogress enroll tyr_progression:scholar` with the appropriate ID after qualifying. In-world offerings and the two aberration rites enroll directly. Native form trees require their real provider state.
+After graduation, use Core → Join Path for Beastfriend, Bare Zerker, Hearthkeeper, Scholar and Smith. The server checks eligibility again when you confirm. A qualifying tenth bounty directly enrolls Rōnin. Successful native Vampire, Werewolf, Lich and Dragon transformations enroll their corresponding Paths. Cure and restore each form without buying the same ranks again.
 
 | Path | What to try |
 |---|---|
-| Scholar | Complete 15 suspicious sand or gravel excavations personally and earn Local Brewery and Enchanter. Structure boundaries and earlier broken blocks are irrelevant. Partial strokes never count. Check the four discoveries and 100 paid ranks. |
+| Scholar | Complete 15 suspicious sand or gravel excavations personally and earn Local Brewery and Enchanter. Structure boundaries and earlier broken blocks are irrelevant. Partial strokes never count. Check the four discoveries, 95 paid ranks and five Comparative Magic ranks. With Marginalia III and Expanded Catalogue I, complete a ritual from each of five different mods. Repeat rituals from one mod grant no extra rank. Refunding a prior purchase reopens its step and preserves later rituals. |
 | Hearthkeeper | Prepare bread, mushroom stew and cake. Place your cake beside a lit campfire, ring a bell, enroll, then light your kitchen. Pass finished food to a second player and verify the original bonuses. |
 | Beastfriend | Heal your companion or travel 500 blocks together. Test `/beastfriend rally` and a healed split returning its actual HP. |
 | Rōnin | Finish ten qualifying contracts with a drink between each pair. Test `/ronin draw` and an allied kill. Its 250 MXP debt offsets future gains without revoking ranks. |
@@ -69,12 +69,12 @@ For manual enrollment, graduate to Core and use `/tyrprogress enroll tyr_progres
 | Dryad | Grow oak, birch and spruce. Offer a flower at sunrise. Use `/grove absorb` to test repaired durability, binding, death and removal. |
 | Hearth Fae | Place cake beside a lit campfire with four planted flowers and offer honey. Check flight stages, fuel and `/grove home`. |
 | Pixie | Offer feather, glowstone dust and honey at a flowering azalea at night. Verify shears, brushes, axe and the restricted tool classes. |
-| Vampire and Werewolf | Acquire the native JAWR condition before enrollment. Cure and restore it. Ranks should stay visible and unavailable during the cure. |
+| Vampire and Werewolf | Acquire the native JAWR condition and verify automatic enrollment. Cure and restore it. Ranks should stay visible and unavailable during the cure. |
 | Sapient Slime | Alter Oozing at a cauldron with a slimeball in the offhand and drink it. At 80 maximum HP, dropping from 80 to 17 crosses 40 and 20. Expect six children. Each threshold splits its own budget three ways. Select one 30-rank family alongside the 70 shared ranks. |
-| Spawn | Surrender Hunter first if applicable. Sneak and use an echo shard at a Deep Dark catalyst under Darkness. Use `/tyr_anatomy` for trials, choices and remolting. A complete build combines 50 trunk ranks, two major organs and three minor organs. |
+| Spawn | Successful initiation replaces Hunter if applicable. Sneak and use an echo shard at a Deep Dark catalyst under Darkness. Use `/tyr_anatomy` for trials, choices and remolting. A complete build combines 50 trunk ranks, two major organs and three minor organs. |
 | Dragon | Use `/tyrdragon evolve` after mastery while holding the Elder Dragon Heart. Use `/tyrdragon breath` to select a learned breath. Check 100, 175 and 300 cumulative ranks and native costs. |
 
-[Approved combinations](../src/main/resources/data/tyr_progression/tyr_progression/combinations.json) describe whole sets. Order is checked before acquiring another identity. Confirm Hunter before Lich, Sea Dragon before Spawn, Gold Fairy before Bare Zerker and Scholar last on Gilded Archlich. With Dedicated Human enabled in Core, add three compatible professions. Turning it off or a forced transformation must suspend the same third profession through relog and retain its allocated points. Re-enable the choice or cure the transformation to recover access.
+[Approved combinations](../src/main/resources/data/tyr_progression/tyr_progression/combinations.json) describe whole sets. Order is checked before acquiring another identity. Confirm Hunter before Lich, Sea Dragon before Spawn, Gold Fairy before Bare Zerker and Scholar last on Gilded Archlich. With Dedicated Human enabled in Core, add three compatible professions. Turning it off or a forced transformation must suspend the same third profession through relog and retain its allocated points. Re-enable the choice or cure the transformation to recover access. Unlimited is the exception. With Dedicated Human, add Smith or Scholar in either order. To retain both, enroll both with Classic Monk before earning Unlimited. Disabling Dedicated Human then pauses both companions and leaves Unlimited active.
 
 ## Multi-rank training
 
@@ -94,6 +94,6 @@ This shortened example needs matching catalog entries. Use a full milestone obje
 
 ### Departure and restoration
 
-Test Smith through normal enrollment as well as `/forgepath smith`. The apprenticeship must precede either route. Dwarf and Golem require the matching petition even after voluntary departure. The body deed survives, while the ordinary economy policy handles purchased ranks. Depart mid-fitting and immediately rejoin to check that an unfinished fitting cannot resume. Depart while wearing plating and verify that the same items become removable and maximum health reconciles immediately.
+Test Smith with the Core confirmation button. Cancel a reforge, preview one, fail a transfer, try another player’s craft, and finish all eight upgrades on your own gear. Check the missing list after relog. Only your committed upgrades count. Nothing is surrendered at enrollment. Dwarf and Golem require the matching petition even after voluntary departure. The body deed survives, while the ordinary economy policy handles purchased ranks. Depart mid-fitting and immediately rejoin to check that an unfinished fitting cannot resume. Depart while wearing plating and verify that the same items become removable and maximum health reconciles immediately.
 
-The two approved pairs have no dependency on any third identity. Either partner can continue alone after the other leaves. A temporary eligibility failure must suppress effects and preserve ownership and the fitted item markers. Restoring eligibility should not require another initiation. Test entering a conflicting native transformation in both directions. The shared native form checks should reject the acquisition before any offering is consumed.
+An approved pair does not need a third identity. Either partner can continue alone after the other leaves. A temporary eligibility failure must suppress effects and preserve ownership and the fitted item markers. Restoring eligibility should not require another initiation. Test entering a conflicting native transformation in both directions. The shared native form checks should reject the acquisition before any offering is consumed.

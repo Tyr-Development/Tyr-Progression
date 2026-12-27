@@ -61,6 +61,17 @@ public final class DomesticRules {
         };
     }
 
+    static int comparison(io.github.heatwaveqc.tyr.progression.state.Track track,boolean repeated,
+                          java.util.List<String> deeds) {
+        String prefix="tyr_progression:scholar/";
+        if (repeated || !track.joined() || track.skillRank(prefix+"marginalia")<3
+                || track.skillRank(prefix+"expanded_catalogue")<1) return 0;
+        // A refund can uncover an earlier step without erasing a later ritual.
+        if (deeds.size()!=5) return 0;
+        for (int i=0;i<deeds.size();i++) if (!track.completed(deeds.get(i))) return i+1;
+        return 0;
+    }
+
     static boolean naturalExpiry(long expected,long now) {
         return expected>0 && Math.abs(expected-now)<=1;
     }

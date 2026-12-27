@@ -5,6 +5,10 @@ final class ForgeRules {
     static final int FIT_TICKS = 200;
     private ForgeRules() {}
 
+    static boolean settled(boolean inputTaken,int before,int after,int seed,int nextSeed) {
+        return inputTaken && before>after && seed!=nextSeed;
+    }
+
     static boolean bottom(int y,int floor,boolean bedrock,boolean grounded) {
         return grounded && bedrock && y>=floor && y-floor<5;
     }

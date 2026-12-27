@@ -1,6 +1,6 @@
 id = "tyr_progression:golem"
 title = "Golem"
-description = "Remove all armor and offer a carved pumpkin in your main hand and four iron blocks in your offhand with /forgepath golem. Earn MXP the first time you fit each kind of armor."
+description = "Remove all armor and use an Ancient Motive Core from Embers to become a Golem. The core is consumed. Earn MXP the first time you fit each kind of armor."
 enrollment = "manual"
 xp_channel = "tyr_progression:mxp"
 entry_conditions = ["tyr_progression:golem_rite"]

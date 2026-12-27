@@ -1,9 +1,14 @@
 package io.github.heatwaveqc.tyr.progression.data;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.TestFiles;
 import io.github.heatwaveqc.tyr.progression.core.IdentityRules;
+import io.github.heatwaveqc.tyr.progression.core.ChannelEngine;
+import io.github.heatwaveqc.tyr.progression.core.ExperienceEconomy;
+import io.github.heatwaveqc.tyr.progression.state.Ledger;
+import io.github.heatwaveqc.tyr.progression.state.Track;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.model.XpChannel;
 import java.nio.file.Files;
@@ -29,6 +34,22 @@ class BundledPathsTest {
         }
         return catalog;
     }
+    @Test void priorScholarPaymentsCoverOnlyTheirOwnSteps() throws Exception {
+        String path=NS+"scholar",skill=path+"/comparative_magic";
+        var source=PathAssembly.configured(directory,catalog()).get(path);
+        var systems=ChannelConfig.definitions(Map.of(),1.02);
+        var tree=PathJson.read(path,ChannelConfig.treeInput(source,systems));
+        var config=ChannelConfig.bind(systems,Map.of(path,tree),Map.of(path,source));
+        var deeds=config.achievements().get(new ChannelConfig.SkillKey(path,skill));
+        var payment=new ExperienceEconomy.PaidRank(path,skill,NS+"mxp",1);
+        var economy=new ExperienceEconomy.Ledger(Map.of(),List.of(payment,payment),Set.of(),Set.of(),Set.of());
+        var track=Track.empty().joinedAtRankOne(0).complete(deeds.get(2));
+        var ledger=new Ledger(Map.of(path,track),Map.of(),Map.of(),economy);
+        assertEquals(3,ChannelEngine.investedRanks(ledger,path,config));
+        assertEquals(3,ChannelEngine.investedRanks(ledger.with(path,track.complete(deeds.getFirst())),path,config));
+        assertEquals(1,ChannelEngine.investedRanks(new Ledger(ledger.paths()),path,config));
+    }
+
     @Test void shippedTreesAndAlternativesBalance() throws Exception {
         var raw=PathAssembly.configured(directory,catalog());
         assertEquals(24,raw.size());
@@ -64,6 +85,18 @@ class BundledPathsTest {
                         sets++;
                     }
                 assertEquals(1568,sets);
+            }else if(id.equals(NS+"scholar")){
+                assertEquals(95,lanes.values().stream().mapToInt(Integer::intValue).sum());
+                var study=source.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+                    .filter(s->s.get("id").getAsString().equals(id+"/comparative_magic")).findFirst().orElseThrow();
+                assertEquals(0,study.get("base_cost").getAsInt());
+                assertTrue(study.get("mastery_rank").getAsBoolean());
+                assertEquals(study.get("id"),study.get("legacy_paid_skill"));
+                assertEquals(5,study.getAsJsonArray("auto_achievements").size());
+                var potency=resource(DATA.resolve("paths/core.json")).getAsJsonArray("skills").asList().stream()
+                    .map(JsonElement::getAsJsonObject).filter(s->s.get("id").getAsString().equals(NS+"tmm_magic_potency_1"))
+                    .findFirst().orElseThrow();
+                assertEquals(potency.get("effects"),study.get("effects"));
             }else assertEquals(100,lanes.values().stream().mapToInt(i->i).sum(),id);
         }
         assertEquals(16,trees.size());

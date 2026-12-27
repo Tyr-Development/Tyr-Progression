@@ -1,7 +1,7 @@
 native_compatible_forms = ["goety_lich", "forbidden_magic_lich"]
 id = "tyr_progression:dwarf"
 title = "Dwarf"
-description = "Stand on bedrock in the bottom five layers and offer a golden apple in your main hand with /forgepath dwarf. Mine ore without Silk Touch to earn MXP."
+description = "Eat a golden apple on bedrock in the bottom five layers while standing unmounted. Mine ore without Silk Touch to earn MXP."
 enrollment = "manual"
 xp_channel = "tyr_progression:mxp"
 entry_conditions = ["tyr_progression:dwarf_rite"]

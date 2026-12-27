@@ -179,4 +179,12 @@ id = "comparative_magic"
 lane = "Study"
 ability = "tyr_progression:scholar/comparative_magic"
 levels = 5
-requires = { marginalia = 3, expanded_catalogue = 1 }
+# Retain prior paid ranks and count the five deeds toward the 100-rank total.
+mastery_rank = true
+challenges = [
+    "tyr_progression:scholar/comparison_1",
+    "tyr_progression:scholar/comparison_2",
+    "tyr_progression:scholar/comparison_3",
+    "tyr_progression:scholar/comparison_4",
+    "tyr_progression:scholar/comparison_5"
+]

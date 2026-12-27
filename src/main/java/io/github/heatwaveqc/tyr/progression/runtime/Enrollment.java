@@ -1,6 +1,9 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
+import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Presence;
+import io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags;
 import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import net.minecraft.world.item.ItemStack;
@@ -23,20 +26,38 @@ public final class Enrollment {
     private static final Map<UUID,Map<String,Contemplation>> sunsetTicks = new HashMap<>();
 
     public static boolean enrollManual(ServerPlayer player, String path) {
+        if (path.equals("tyr_progression:smith")) return false; // Confirmation belongs in the skill screen.
         if (!NewbieMode.mayInitiate(player) || !"manual".equals(PathRegistry.enrollment(path))) return false;
         return ProgressionApi.join(player,path);
     }
 
-    /** Native transformation has completed; invalidate cached species immediately.
-     * Enrollment remains an explicit ordinary Path change, never an implicit MXP debit. */
-    public static void dragonSpeciesChanged(ServerPlayer player){
+    /** Read the provider again after its setter returns. Never enroll on a cure,
+     * a level change inside the same form, or an unverified transition. */
+    public static void nativeChange(ServerPlayer player,Form form,boolean entering){
         if(player.getServer()==null||!player.getServer().isSameThread())return;
-        io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags.forget(player.getUUID());
-        String path="tyr_progression:dragon";
-        if(!"manual".equals(PathRegistry.enrollment(path))||
-            ProgressionApi.track(player,path).joined()||!NewbieMode.mayInitiate(player)||
-            !ProgressionApi.joinBlocker(player,path).isEmpty())return;
-        player.sendSystemMessage(Component.literal("Dragon Path available: /tyrprogress enroll tyr_progression:dragon."));
+        ProviderFlags.changed(player);
+        if(!entering || !NewbieMode.mayInitiate(player)
+                || ProviderFlags.adminSnapshot(player).get(form)!=Presence.PRESENT)return;
+        String path=switch(form){
+            case JAWR_VAMPIRE -> "vampire";
+            case JAWR_WEREWOLF -> "werewolf";
+            case GOETY_LICH,FORBIDDEN_MAGIC_LICH -> "lich";
+            case CAVE_DRAGON,FOREST_DRAGON,SEA_DRAGON -> "dragon";
+        };
+        completed(player,"tyr_progression:"+path);
+    }
+
+    public static void dragonSpeciesChanged(ServerPlayer player,boolean newBody){
+        if(player.getServer()==null||!player.getServer().isSameThread())return;
+        ProviderFlags.changed(player);
+        if(newBody && ProviderFlags.nativeDragon(player)==io.github.heatwaveqc.tyr.progression.foundation.Condition.Result.PASS)
+            completed(player,"tyr_progression:dragon");
+    }
+
+    public static void completed(ServerPlayer player,String path){
+        if(!NewbieMode.mayInitiate(player)||PathRegistry.get(path)==null||ProgressionApi.track(player,path).joined())return;
+        if(enrollManual(player,path)) player.sendSystemMessage(Component.literal("Joined "+PathRegistry.presentation(path,"").title()+"."));
+        else player.sendSystemMessage(Component.literal(ProgressionApi.joinBlocker(player,path)));
     }
 
     /**
