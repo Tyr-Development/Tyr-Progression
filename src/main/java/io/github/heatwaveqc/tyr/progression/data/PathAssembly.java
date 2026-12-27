@@ -161,7 +161,7 @@ final class PathAssembly {
         List<UnmodifiableConfig> rows = source.get("skills");
         if (rows == null || rows.isEmpty()) throw new IllegalArgumentException("Missing [[skills]]");
         for (var row : rows) {
-            fields(row, Set.of("id", "ability", "lane", "levels", "requires", "challenge", "challenges", "skill_id", "requires_any", "choice_group"));
+            fields(row, Set.of("id", "ability", "lane", "levels", "requires", "challenge", "challenges", "mastery_rank", "skill_id", "requires_any", "choice_group"));
             String name = text(row, "id");
             var skill = ability(catalog, text(row, "ability"));
             if (!name.matches("[a-z0-9_]+") || byName.putIfAbsent(name, skill) != null)
@@ -172,6 +172,12 @@ final class PathAssembly {
             skill.addProperty("lane", text(row, "lane"));
             int levels = rank(row.get("levels"), name);
             skill.addProperty("max_rank", levels);
+            if (row.contains("mastery_rank")) {
+                if (!Boolean.TRUE.equals(row.get("mastery_rank")) || !row.contains("challenges"))
+                    throw new IllegalArgumentException("Mastery needs a deed for each rank: " + name);
+                skill.addProperty("mastery_rank", true);
+                skill.addProperty("legacy_paid_skill", id);
+            }
             if (row.contains("challenge") || row.contains("challenges")) {
                 if (row.contains("requires") || row.contains("requires_any") || (row.contains("challenge") && row.contains("challenges")))
                     throw new IllegalArgumentException("Declare deed prerequisites with after and one challenge binding: " + name);

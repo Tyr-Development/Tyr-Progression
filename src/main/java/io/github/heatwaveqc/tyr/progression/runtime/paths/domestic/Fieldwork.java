@@ -100,7 +100,7 @@ public final class Fieldwork {
     }
 
     public static void opened(ServerPlayer p,UUID id) {
-        if (Kitchen.personal(p) && PathPowers.reward(p,FIELD+"container",id.toString(),1)) fresh(p);
+        if (Kitchen.personal(p)) PathPowers.reward(p,FIELD+"container",id.toString(),1);
     }
 
     // Primal's scan valuation can complete asynchronously. Mutable player state remains server-owned.
@@ -109,17 +109,22 @@ public final class Fieldwork {
         if (key==null || !ModList.get().getModContainerById(provider).map(mod ->
                 DomesticRules.supportedResearch(provider,mod.getModInfo().getVersion().toString())).orElse(false)) return;
         p.server.execute(() -> {
-            if (p.server.getPlayerList().getPlayer(p.getUUID())==p && Kitchen.personal(p)
-                    && PathPowers.reward(p,FIELD+key,null,delta)) fresh(p);
+            if (p.server.getPlayerList().getPlayer(p.getUUID())==p && Kitchen.personal(p))
+                PathPowers.reward(p,FIELD+key,null,delta);
         });
     }
 
-    static void fresh(ServerPlayer p) {
-        if (scholar(p,"comparative_magic")>0) data(p).putLong("fresh",p.level().getGameTime()+1200);
-    }
-
-    static int comparative(ServerPlayer p) {
-        return data(p).getLong("fresh")>p.level().getGameTime() ? scholar(p,"comparative_magic") : 0;
+    /** Called only by native success receipts. A failed or gated award cannot burn a provider. */
+    public static void ritual(ServerPlayer p,String provider) {
+        if (!Kitchen.personal(p) || !PathPowers.active(p,SCHOLAR)) return;
+        var track=ProgressionApi.track(p,SCHOLAR);
+        var journal=data(p);
+        String key="comparison/"+provider;
+        int next=DomesticRules.comparison(track,journal.getBoolean(key));
+        if (next==0) return;
+        ProgressionApi.recordExternal(p,FIELD+"comparison_"+next);
+        if (ProgressionApi.track(p,SCHOLAR).skillRank(FIELD+"comparative_magic")>=next)
+            journal.putBoolean(key,true);
     }
 
     public static void drop(ServerPlayer p, ItemEntity item) {
@@ -193,7 +198,7 @@ public final class Fieldwork {
             var journal = state.getList("sites",Tag.TAG_COMPOUND);
             if (journal.stream().anyMatch(t -> ((CompoundTag)t).getLong("pos")==center
                     && ((CompoundTag)t).getString("key").equals(key))) continue;
-            if (PathPowers.reward(p,FIELD+"structure",key,1+.2*scholar(p,"archivist"))) fresh(p);
+            PathPowers.reward(p,FIELD+"structure",key,1+.2*scholar(p,"archivist"));
             var entry = new CompoundTag();
             entry.putLong("pos",center);
             entry.putString("key",key);

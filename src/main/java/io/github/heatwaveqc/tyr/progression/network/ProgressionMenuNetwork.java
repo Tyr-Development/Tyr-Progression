@@ -47,6 +47,40 @@ import java.util.UUID;
 public final class ProgressionMenuNetwork {
     private ProgressionMenuNetwork() {}
 
+    // Only deliberate professions and recovery of a completed, previously blocked oath.
+    // The active-tree carousel remains restricted to enrolled Paths.
+    private static final java.util.List<String> PROFESSIONS=java.util.List.of(
+        "tyr_progression:beastfriend","tyr_progression:bare_zerker","tyr_progression:hearthkeeper",
+        "tyr_progression:scholar","tyr_progression:smith","tyr_progression:ronin");
+
+    private static JsonArray enrollmentOptions(ServerPlayer player) {
+        var choices=new JsonArray();
+        for (String id:PROFESSIONS) {
+            if (!"manual".equals(PathRegistry.enrollment(id)) || ProgressionApi.track(player,id).joined()) continue;
+            if (id.equals("tyr_progression:ronin") && !PathRegistry.entryAllowed(player,id)) continue;
+            String reason=ProgressionApi.joinBlocker(player,id);
+            if (id.equals("tyr_progression:smith")) {
+                String missing=io.github.heatwaveqc.tyr.progression.runtime.paths.forge.Smithing.missing(player);
+                if (!missing.isEmpty()) reason=missing;
+            }
+            var option=new JsonObject();
+            var spec=PathRegistry.presentation(id,"");
+            option.addProperty("id",id);
+            option.addProperty("title",spec.title());
+            option.addProperty("description",spec.description());
+            option.addProperty("blocker",reason);
+            choices.add(option);
+        }
+        return choices;
+    }
+
+    private static boolean enroll(ServerPlayer player,String path) {
+        if (!PROFESSIONS.contains(path) || !"manual".equals(PathRegistry.enrollment(path))
+                || !io.github.heatwaveqc.tyr.progression.runtime.NewbieMode.mayInitiate(player)
+                || ProgressionApi.track(player,path).joined()) return false;
+        return ProgressionApi.join(player,path);
+    }
+
     public record Request(String path) implements CustomPacketPayload {
         public static final Type<Request> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID, "menu_request"));
@@ -108,6 +142,7 @@ public final class ProgressionMenuNetwork {
                         if (old != null && tick >= old && tick - old < 2) return;
                         LAST_MUTATION.put(player.getUUID(), tick);
                         boolean changed = switch (payload.action()) {
+                            case "enroll" -> BaselinePaths.isCore(payload.path()) && enroll(player,payload.skill());
                             case "buy" -> validId(payload.skill()) && validId(payload.currency())
                                     && ProgressionApi.buy(player, payload.path(), payload.skill(),payload.currency());
                             case "offer" -> validId(payload.skill()) && validId(payload.currency())
@@ -123,7 +158,7 @@ public final class ProgressionMenuNetwork {
                             case "activate","activate_key" -> validId(payload.skill()) && io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.request(player,payload.path(),payload.skill());
                             default -> false;
                         };
-                        if (changed && (payload.action().startsWith("human_") || "offer".equals(payload.action()) || "buy".equals(payload.action()) || "choose".equals(payload.action()) || "respec".equals(payload.action()))) {
+                        if (changed && ("enroll".equals(payload.action()) || payload.action().startsWith("human_") || "offer".equals(payload.action()) || "buy".equals(payload.action()) || "choose".equals(payload.action()) || "respec".equals(payload.action()))) {
                             io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime.reconcile(player);
                             io.github.heatwaveqc.tyr.progression.runtime.VirtualElytra.reconcile(player,true);
                         }
@@ -132,6 +167,11 @@ public final class ProgressionMenuNetwork {
                                 PathRegistry.presentation(payload.path(),payload.skill()).title()+": "+
                                 (io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.active(player,payload.path(),payload.skill())?"on":"off")),true);
                             return; // hotkey does not reopen or request a large menu snapshot
+                        }
+                        if ("enroll".equals(payload.action())) {
+                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(changed
+                                ? "Joined "+PathRegistry.presentation(payload.skill(),"").title()+"."
+                                : "Could not join. Check the current requirements in Core."));
                         }
                         // A rejected mutation also receives a fresh projection
                         // to explain the real server-side prerequisite.
@@ -204,6 +244,7 @@ public final class ProgressionMenuNetwork {
         json.addProperty("joined", state.joined());
         json.addProperty("eligible",PathRegistry.eligible(player,pathId));
         if (BaselinePaths.isCore(pathId)) {
+            json.add("enrollment_options",enrollmentOptions(player));
             json.addProperty("dedicated_human", DedicatedHuman.chosen(player));
             json.addProperty("human_blocker", DedicatedHuman.choiceBlocker(player));
         }

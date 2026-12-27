@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.data;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.TestFiles;
 import io.github.heatwaveqc.tyr.progression.core.IdentityRules;
@@ -64,6 +65,18 @@ class BundledPathsTest {
                         sets++;
                     }
                 assertEquals(1568,sets);
+            }else if(id.equals(NS+"scholar")){
+                assertEquals(95,lanes.values().stream().mapToInt(Integer::intValue).sum());
+                var study=source.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+                    .filter(s->s.get("id").getAsString().equals(id+"/comparative_magic")).findFirst().orElseThrow();
+                assertEquals(0,study.get("base_cost").getAsInt());
+                assertTrue(study.get("mastery_rank").getAsBoolean());
+                assertEquals(study.get("id"),study.get("legacy_paid_skill"));
+                assertEquals(5,study.getAsJsonArray("auto_achievements").size());
+                var potency=resource(DATA.resolve("paths/core.json")).getAsJsonArray("skills").asList().stream()
+                    .map(JsonElement::getAsJsonObject).filter(s->s.get("id").getAsString().equals(NS+"tmm_magic_potency_1"))
+                    .findFirst().orElseThrow();
+                assertEquals(potency.get("effects"),study.get("effects"));
             }else assertEquals(100,lanes.values().stream().mapToInt(i->i).sum(),id);
         }
         assertEquals(16,trees.size());

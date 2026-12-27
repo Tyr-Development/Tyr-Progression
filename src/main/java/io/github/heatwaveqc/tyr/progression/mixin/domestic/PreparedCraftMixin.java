@@ -25,6 +25,12 @@ abstract class PreparedCraftMixin {
             original.call(slot,button,type,player);
             return;
         }
+        var reforge=io.github.heatwaveqc.tyr.progression.runtime.paths.forge.Smithing.observeReforge(menu,slot,p);
+        if (reforge!=null) {
+            original.call(slot,button,type,player);
+            reforge.run();
+            return;
+        }
         var altar=io.github.heatwaveqc.tyr.progression.runtime.paths.grove.GroveAltar.observe(menu,p);
         if (altar!=null) {
             original.call(slot,button,type,player);

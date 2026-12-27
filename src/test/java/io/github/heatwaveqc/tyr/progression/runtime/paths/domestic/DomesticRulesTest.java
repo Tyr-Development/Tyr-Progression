@@ -5,6 +5,20 @@ import org.junit.jupiter.api.Test;
 
 /** Approved household transfer example, rank endpoints, and discovery boundaries. */
 class DomesticRulesTest {
+    @Test void comparisonsNeedBothStudiesAndANewProviderEvenWithLegacyRanks() {
+        String prefix="tyr_progression:scholar/";
+        var student=io.github.heatwaveqc.tyr.progression.state.Track.empty().joinedAtRankOne(0);
+        var notes=student.withSkill(prefix+"marginalia",3,0);
+        var scholar=notes.withSkill(prefix+"expanded_catalogue",1,0);
+        assertEquals(0,DomesticRules.comparison(student,false));
+        assertEquals(0,DomesticRules.comparison(notes,false));
+        for (int i=0;i<=5;i++) {
+            var track=scholar.withSkill(prefix+"comparative_magic",i,0);
+            assertEquals(0,DomesticRules.comparison(track,true));
+            assertEquals(i==5?0:i+1,DomesticRules.comparison(track,false));
+        }
+    }
+
     @Test void offlineDinersSettleOncePerDishAndDayAcrossReload() {
         var owner=java.util.UUID.randomUUID();
         var ledger=new Household(new net.minecraft.nbt.CompoundTag());

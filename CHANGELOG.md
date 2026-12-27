@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.10-dev — Path combinations, initiation and personal magic
+
+- Add Dwarf, Golem and Smith, including the approved pairs and triples. Eat a golden apple on bottom bedrock for Dwarf or use an Ancient Motive Core without armor for Golem.
+- Open Core → Join Path to review profession requirements and confirm enrollment. Smith requires ten personal crafts and eight Uncommon or better reforges. The anvil and iron hoe need no upgrade. Native transformations and a completed Rōnin oath enroll directly.
+- With Dedicated Human, combine Unlimited with Smith or Scholar. To keep both, join both before finishing Classic Monk. Switching Dedicated Human off pauses the companion professions.
+- Earn permanent Comparative Magic potency through rituals from five distinct mods. Existing paid ranks count toward the five. The old timed discovery bonus no longer applies.
+- Browse Unlimited disciplines, track challenges and use earned casting abilities. Expand provider coverage, restore loaded Mystic Code use and fix spellbook recovery, Reaping Palm, Hunter replacement, Dragon order and Beastfriend combinations. Some provider fixes need matching Utilities support.
+- Test the [gameplay checks](docs/PATH-ADMISSION-QA.md) on the paired client and server before treating this development build as gameplay-verified.
+
 ## 0.1.9-dev — Progression lookup performance
 
 - Skip unrelated potion checks, including Pastel Calming when no Path or mutation grants it. Resolve only matching permanent grants and keep the strongest eligible effect (#228).

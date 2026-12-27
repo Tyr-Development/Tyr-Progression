@@ -14,7 +14,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,21 +30,40 @@ public final class Smithing {
     private static final List<Item> APPRENTICESHIP=List.of(Items.ANVIL,Items.IRON_HELMET,Items.IRON_CHESTPLATE,
         Items.IRON_LEGGINGS,Items.IRON_BOOTS,Items.IRON_SWORD,Items.IRON_AXE,Items.IRON_HOE,Items.IRON_PICKAXE,Items.IRON_SHOVEL);
     private static final String APOTHEOSIS="dev.shadowsoffire.apotheosis.";
+    private static final String MAKER=NS+"apprentice", REFORGED="reforged/";
     private Smithing() {}
+
+    private static boolean upgrade(Item item) {
+        return item!=Items.ANVIL && item!=Items.IRON_HOE && APPRENTICESHIP.contains(item);
+    }
+
+    private static boolean supported() {
+        return ModList.get().getModContainerById("apotheosis")
+            .filter(mod -> mod.getModInfo().getVersion().toString().equals("8.9.0")).isPresent();
+    }
 
     private static String id(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
     }
 
-    static String missing(ServerPlayer p) {
+    public static String missing(ServerPlayer p) {
+        if (!supported()) return "Requires Apotheosis 8.9.0.";
         var state=data(p);
         var out=new StringJoiner(", ");
-        for (var item:APPRENTICESHIP) if (!state.getBoolean(id(item))) out.add(item.getDefaultInstance().getHoverName().getString());
+        for (var item:APPRENTICESHIP) {
+            String name=item.getDefaultInstance().getHoverName().getString();
+            if (!state.getBoolean(id(item))) out.add("craft "+name);
+            else if (upgrade(item) && !state.getBoolean(REFORGED+id(item))) out.add("reforge "+name+" to Uncommon+");
+        }
         return out.toString();
     }
 
     static boolean qualified(ServerPlayer p) {
-        return NewbieMode.mayInitiate(p) && missing(p).isEmpty();
+        if (!NewbieMode.mayInitiate(p) || !supported()) return false;
+        var state=data(p);
+        for (var item:APPRENTICESHIP)
+            if (!state.getBoolean(id(item)) || upgrade(item) && !state.getBoolean(REFORGED+id(item))) return false;
+        return true;
     }
 
     private static boolean fresh(Container grid) {
@@ -76,8 +97,22 @@ public final class Smithing {
     public static Runnable prepare(ServerPlayer p,ResultContainer output,Container grid) {
         var original=output.getItem(0);
         if (!original.isDamageableItem() || original.getCount()!=1 || original.isDamaged()
-                || !NewbieMode.mayInitiate(p) || rank(p,"body")==0 || !fresh(grid)) return () -> {};
+                || !NewbieMode.mayInitiate(p) || !fresh(grid)) return () -> {};
+        boolean smith=rank(p,"body")>0;
+        boolean apprentice=!smith && upgrade(original.getItem()) && supported()
+            && !data(p).getBoolean(REFORGED+id(original.getItem()));
+        if (!smith && !apprentice) return () -> {};
         var gear=original.copy();
+        if (apprentice) CustomData.update(DataComponents.CUSTOM_DATA,gear,tag -> tag.putUUID(MAKER,p.getUUID()));
+        else gear=improve(p,gear);
+        var ready=gear;
+        output.setItem(0,ready);
+        return () -> {
+            if (output.getItem(0)==ready && ready.getCount()==original.getCount()) output.setItem(0,original);
+        };
+    }
+
+    private static ItemStack improve(ServerPlayer p,ItemStack gear) {
         boolean master=roll(p,3*rank(p,"masterwork"));
         int quality=3*rank(p,"durability")*(master ? 2 : 1);
         if (quality>0) {
@@ -96,11 +131,44 @@ public final class Smithing {
             enchant(p,gear,10,0,Enchantments.MENDING);
             gear=affix(p,gear);
         }
-        var ready=gear;
-        output.setItem(0,ready);
+        return gear;
+    }
+
+    // The three native result slots preview copies. Only onTake empties the original,
+    // spends material and replaces the player's seed. Observe both sides of that click.
+    public static Runnable observeReforge(AbstractContainerMenu menu,int slot,ServerPlayer p) {
+        if (slot<3 || slot>5 || !menu.getClass().getName().equals(APOTHEOSIS+"affix.reforging.ReforgingMenu")
+                || !supported() || !NewbieMode.mayInitiate(p)) return null;
+        var input=menu.getSlot(0).getItem();
+        var result=menu.getSlot(slot).getItem();
+        if (!upgrade(input.getItem()) || !result.is(input.getItem()) || input.getCount()!=1 || result.getCount()!=1)
+            return null;
+        String item=id(input.getItem());
+        var state=data(p);
+        if (!state.getBoolean(item) || state.getBoolean(REFORGED+item)) return null;
+        var tag=input.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+        if (!tag.hasUUID(MAKER) || !p.getUUID().equals(tag.getUUID(MAKER)) || !uncommon(result)) return null;
+        int materials=menu.getSlot(1).getItem().getCount();
+        int seed=p.getPersistentData().getInt("apoth_reforge_seed");
         return () -> {
-            if (output.getItem(0)==ready && ready.getCount()==original.getCount()) output.setItem(0,original);
+            if (ForgeRules.settled(menu.getSlot(0).getItem().isEmpty(),materials,menu.getSlot(1).getItem().getCount(),
+                    seed,p.getPersistentData().getInt("apoth_reforge_seed")))
+                state.putBoolean(REFORGED+item,true);
         };
+    }
+
+    private static boolean uncommon(ItemStack result) {
+        try {
+            var floor=Class.forName(APOTHEOSIS+"data.Rarities").getField("UNCOMMON").get(null);
+            var actual=MxpReflect.staticCall(APOTHEOSIS+"affix.AffixHelper","getRarity",result);
+            return MxpReflect.call(floor,"getOptional") instanceof java.util.Optional<?> threshold
+                && MxpReflect.call(actual,"getOptional") instanceof java.util.Optional<?> rarity
+                && threshold.isPresent() && rarity.isPresent()
+                && MxpReflect.call(threshold.get(),"sortIndex") instanceof Integer minimum
+                && MxpReflect.call(rarity.get(),"sortIndex") instanceof Integer index && index>=minimum;
+        } catch (ReflectiveOperationException | LinkageError unsupported) {
+            return false;
+        }
     }
 
     private static void enchant(ServerPlayer p,ItemStack gear,int rank,int bonus,ResourceKey<Enchantment> key) {
@@ -116,8 +184,7 @@ public final class Smithing {
     // Apotheosis 8.9.0 owns category eligibility, player tier, luck and weighted loot rules.
     // Unknown providers, pre-affixed gear and partial/failed generation preserve the vanilla craft.
     private static ItemStack affix(ServerPlayer p,ItemStack gear) {
-        if (ModList.get().getModContainerById("apotheosis")
-                .filter(mod -> mod.getModInfo().getVersion().toString().equals("8.9.0")).isEmpty()) return gear;
+        if (!supported()) return gear;
         String helper=APOTHEOSIS+"affix.AffixHelper";
         var prior=MxpReflect.staticCall(helper,"getRarity",gear);
         if (prior==null || !Boolean.FALSE.equals(MxpReflect.call(prior,"isBound"))

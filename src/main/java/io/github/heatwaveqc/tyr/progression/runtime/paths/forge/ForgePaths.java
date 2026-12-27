@@ -13,6 +13,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.InteractionResult;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import io.github.heatwaveqc.tyr.progression.runtime.Selectors;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -34,6 +39,8 @@ public final class ForgePaths {
             ? Condition.Result.PASS : Condition.Result.FAIL);
         var bus=NeoForge.EVENT_BUS;
         bus.addListener(ForgePaths::commands);
+        bus.addListener(EventPriority.LOWEST,ForgePaths::apple);
+        bus.addListener(EventPriority.LOWEST,ForgePaths::core);
         bus.addListener(ForgePaths::tick);
         bus.addListener(Smithing::crafted);
         Dwarf.register();
@@ -55,9 +62,6 @@ public final class ForgePaths {
 
     private static void commands(RegisterCommandsEvent e) {
         var root=Commands.literal("forgepath")
-            .then(Commands.literal("dwarf").executes(ctx -> join(ctx.getSource().getPlayerOrException(),DWARF)))
-            .then(Commands.literal("golem").executes(ctx -> join(ctx.getSource().getPlayerOrException(),GOLEM)))
-            .then(Commands.literal("smith").executes(ctx -> join(ctx.getSource().getPlayerOrException(),SMITH)))
             .then(Commands.literal("repair").executes(ctx -> Plating.repair(ctx.getSource().getPlayerOrException())))
             .then(Commands.literal("install").executes(ctx -> Plating.start(ctx.getSource().getPlayerOrException(),null)));
         var remove=Commands.literal("remove");
@@ -66,37 +70,50 @@ public final class ForgePaths {
         e.getDispatcher().register(root.then(remove));
     }
 
-    private static int join(ServerPlayer p,String path) {
-        if (!NewbieMode.mayInitiate(p) || petitioner!=null || ProgressionApi.track(p,path).joined())
-            return notice(p,"You cannot begin this rite now.",false);
-        var hand=p.getMainHandItem();
-        var offhand=p.getOffhandItem();
-        if (path.equals(DWARF) && (!hand.is(Items.GOLDEN_APPLE) || !Dwarf.bottom(p)))
-            return notice(p,"Stand on bottom bedrock holding a golden apple.",false);
-        if (path.equals(GOLEM) && (!hand.is(Items.CARVED_PUMPKIN) || !offhand.is(Items.IRON_BLOCK)
-                || offhand.getCount()<4 || Plating.SLOTS.stream().anyMatch(slot -> !p.getItemBySlot(slot).isEmpty())))
-            return notice(p,"Remove your armor. Hold a carved pumpkin and four iron blocks in your offhand.",false);
-        if (path.equals(SMITH) && !Smithing.qualified(p))
-            return notice(p,"Still to craft: "+Smithing.missing(p),false);
+    private static boolean ready(ServerPlayer p,String path) {
+        return petitioner==null && NewbieMode.mayInitiate(p) && !ProgressionApi.track(p,path).joined();
+    }
+
+    private static void apple(LivingEntityUseItemEvent.Finish e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !e.getItem().is(Items.GOLDEN_APPLE)
+                || e.getResultStack().getCount()>=e.getItem().getCount() || !ready(p,DWARF) || !Dwarf.bottom(p)) return;
+        petition(p,DWARF);
+    }
+
+    private static void core(PlayerInteractEvent.RightClickItem e) {
+        if (e.isCanceled() || !(e.getEntity() instanceof ServerPlayer p)
+                || !Selectors.item("embers:ancient_motive_core",e.getItemStack()) || !ready(p,GOLEM)) return;
+        if (Plating.SLOTS.stream().anyMatch(slot -> !p.getItemBySlot(slot).isEmpty())) {
+            notice(p,"Remove your armor before using the Ancient Motive Core.",false);
+            return;
+        }
+        var offering=e.getItemStack();
+        if (!petition(p,GOLEM)) return;
+        offering.shrink(1);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        e.setCanceled(true);
+        AttributeRuntime.reconcile(p);
+        p.setHealth(p.getMaxHealth());
+    }
+
+    private static boolean petition(ServerPlayer p,String path) {
         try {
             petitioner=p;
             petition=path;
-            if (!ProgressionApi.join(p,path)) return notice(p,"This Path is unavailable or incompatible.",false);
+            if (!ProgressionApi.join(p,path)) {
+                notice(p,ProgressionApi.joinBlocker(p,path),false);
+                return false;
+            }
         } finally {
             petition=null;
             petitioner=null;
         }
-        if (!path.equals(SMITH)) hand.shrink(1);
-        if (path.equals(GOLEM)) offhand.shrink(4);
-        if (!path.equals(SMITH)) gift(p,path);
-        if (path.equals(GOLEM)) {
-            AttributeRuntime.reconcile(p);
-            p.setHealth(p.getMaxHealth());
-        }
-        return notice(p,"Joined "+path.substring(NS.length())+".",true);
+        gift(p,path);
+        notice(p,"Joined "+path.substring(NS.length())+".",true);
+        return true;
     }
 
-    /** Smith also admits qualified players through the ordinary Path enrollment command. */
+    /** Award the body only after actual admission. */
     public static void afterJoin(ServerPlayer p,String path) {
         if (path.equals(SMITH)) gift(p,path);
     }

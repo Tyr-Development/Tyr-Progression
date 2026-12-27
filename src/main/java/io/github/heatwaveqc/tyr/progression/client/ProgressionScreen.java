@@ -82,7 +82,7 @@ public final class ProgressionScreen extends Screen {
     private String humanHint="";
     private String challengeSelection="";
     private int leftScroll,rightScroll;
-    private Button phaseToggle,railToggle,humanChoice;
+    private Button phaseToggle,railToggle,humanChoice,joinPath;
     private static final int RAIL_W=110,RAIL_ROW=28;
     private final List<JsonObject> challengeLanes=new ArrayList<>();
     private JsonObject nextChallenge;
@@ -355,6 +355,11 @@ public final class ProgressionScreen extends Screen {
                 capturePath=pathId;captureSkill=selection;bindingNotice="";
             }
         }).bounds(Math.max(12,width-150),6,138,20).build());
+        joinPath=addRenderableWidget(Button.builder(Component.literal("Join Path"),b->{
+            if(data!=null&&data.has("enrollment_options"))
+                Minecraft.getInstance().setScreen(new ProfessionScreen(this,data.getAsJsonArray("enrollment_options")));
+        }).bounds(width-228,6,74,20).build());
+        joinPath.visible=false;
         humanChoice=addRenderableWidget(Button.builder(Component.literal("Dedicated Human"),b->{
             if(data!=null && data.has("dedicated_human"))
                 PacketDistributor.sendToServer(new ProgressionMenuNetwork.Mutate(pathId,
@@ -421,7 +426,8 @@ public final class ProgressionScreen extends Screen {
         // Fully opaque: never show a blurred/dimmed world through the skills.
         g.fill(0,0,width,height,0xFF13101D);
         g.fill(4,4,width-4,height-4,0xFF1A1725);
-        line(g,"PROGRESSION · "+title(data,pathId),12,12,Math.max(20,width-160),0xFFE8DFC9);
+        joinPath.visible=data!=null && data.has("enrollment_options") && !data.getAsJsonArray("enrollment_options").isEmpty();
+        line(g,"PROGRESSION · "+title(data,pathId),12,12,Math.max(20,width-(joinPath.visible?244:160)),0xFFE8DFC9);
         boolean coreChoice=data!=null && data.has("dedicated_human");
         boolean suspended=suspended();
         if(humanChoice!=null){
@@ -431,7 +437,7 @@ public final class ProgressionScreen extends Screen {
                 boolean on=data.get("dedicated_human").getAsBoolean();
                 humanChoice.active=blocker.isEmpty();
                 humanChoice.setMessage(Component.literal("Dedicated Human "+(on?"ON":"OFF")));
-                String hint=blocker.isEmpty() ? "Three professions. Blocks transformations and Unlimited Monk. Switching off pauses the third profession and keeps its points allocated." : blocker;
+                String hint=blocker.isEmpty() ? "Three compatible professions, no transformations. Unlimited allows Smith or Scholar. For both, join both before finishing Classic. Switching off pauses both companions or the ordinary third profession." : blocker;
                 if(humanChoice.getTooltip()==null || !hint.equals(humanHint)){
                     humanHint=hint;
                     humanChoice.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(hint)));

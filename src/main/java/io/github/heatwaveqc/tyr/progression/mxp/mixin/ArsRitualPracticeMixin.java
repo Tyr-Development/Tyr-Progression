@@ -31,6 +31,9 @@ abstract class ArsRitualPracticeMixin {
             || !Boolean.TRUE.equals(MxpReflect.call(this,"isRunning"))
             || !(MxpReflect.field(this,"playerUUID") instanceof UUID owner))return;
         var player=level.getServer().getPlayerList().getPlayer(owner);
-        if(player!=null)MonkTraining.event(player,"ritual");
+        if(player!=null){
+            MonkTraining.event(player,"ritual");
+            io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.Fieldwork.ritual(player,"ars_nouveau");
+        }
     }
 }

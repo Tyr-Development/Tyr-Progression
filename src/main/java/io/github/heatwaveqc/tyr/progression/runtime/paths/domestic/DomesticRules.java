@@ -61,6 +61,14 @@ public final class DomesticRules {
         };
     }
 
+    static int comparison(io.github.heatwaveqc.tyr.progression.state.Track track,boolean repeated) {
+        String prefix="tyr_progression:scholar/";
+        if (repeated || !track.joined() || track.skillRank(prefix+"marginalia")<3
+                || track.skillRank(prefix+"expanded_catalogue")<1) return 0;
+        int rank=track.skillRank(prefix+"comparative_magic");
+        return rank<5 ? rank+1 : 0;
+    }
+
     static boolean naturalExpiry(long expected,long now) {
         return expected>0 && Math.abs(expected-now)<=1;
     }

@@ -260,9 +260,6 @@ public final class Kitchen {
     public static MobEffectInstance potion(ServerPlayer p,ItemStack stack,MobEffectInstance effect) {
         if (!stack.is(Items.POTION)) return effect;
         int rank=stamp(stack).getInt("time");
-        if (!effect.isInfiniteDuration() && !effect.getEffect().value().isInstantenous()
-                && effect.getEffect().value().getCategory()==MobEffectCategory.BENEFICIAL)
-            rank+=Fieldwork.comparative(p);
         return rank>0?seasoned(effect,rank,false):effect;
     }
 

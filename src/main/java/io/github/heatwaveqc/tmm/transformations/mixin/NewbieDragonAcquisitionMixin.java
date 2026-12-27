@@ -38,7 +38,7 @@ public abstract class NewbieDragonAcquisitionMixin {
         if (player instanceof ServerPlayer server && server.server.isSameThread()) {
             if (newBody.get() && dragonSpecies != null)
                 AscensionPaths.firstBody(server, dragonSpecies.unwrapKey().map(key -> key.location().toString()).orElse(""));
-            io.github.heatwaveqc.tyr.progression.runtime.Enrollment.dragonSpeciesChanged(server);
+            io.github.heatwaveqc.tyr.progression.runtime.Enrollment.dragonSpeciesChanged(server,newBody.get() && dragonSpecies!=null);
         }
     }
 }
