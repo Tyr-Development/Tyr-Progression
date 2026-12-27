@@ -39,6 +39,7 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
             JawrFocus.register(adapters);
 
         if (versions.exact("botania", "3.0.1")) BotanicalPowers.register(versions.exact("extrabotany", "1.0.4"));
+        if (versions.exact("astralsorcery", "2.0.3")) AstralBindings.register(adapters);
         policy = new IntrinsicCasting<>(HOST, adapters);
         for (String id : policy.registered())
             PassivePowers.register(id, player -> enabled(player, id) ? Set.of(id) : Set.of());
@@ -79,7 +80,7 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
         return p.getServer() != null && p.getServer().isSameThread();
     }
     @Override public boolean emptyHand(ServerPlayer p) { return p.getMainHandItem().isEmpty(); }
-    @Override public boolean busy(ServerPlayer p) { return p.isUsingItem() || NativeWandFocus.busy(p) || iron && IronFocus.casting(p) || PsiFocus.looping(p) || RootsFocus.busy(p) || JawrFocus.busy(p); }
+    @Override public boolean busy(ServerPlayer p) { return p.isUsingItem() || NativeWandFocus.busy(p) || iron && IronFocus.casting(p) || PsiFocus.looping(p) || RootsFocus.busy(p) || JawrFocus.busy(p) || AstralBindings.charging(p); }
     @Override public boolean granted(ServerPlayer p, String skill) {
         return SkillActivation.owned(p, MONK, skill) && !ClothingApi.powersSuspended(p, MONK);
     }

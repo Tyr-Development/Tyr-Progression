@@ -14,7 +14,9 @@ import io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
 import io.github.heatwaveqc.tyr.progression.runtime.ArsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.BotanicalPowers;
+import io.github.heatwaveqc.tyr.progression.runtime.AstralBindings;
 import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
+import io.github.heatwaveqc.tyr.progression.runtime.EngravedFist;
 import io.github.heatwaveqc.tyr.progression.runtime.RootsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.Divination;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
@@ -239,6 +241,13 @@ public final class ProgressionApi {
             player.getInventory().setChanged();
             return true;
         }
+        if (EngravedFist.OFFER.equals(deedId)) {
+            if (!state.joined() || state.skillRank(skillId) < 1 || !EngravedFist.matches(pathId,skillId)
+                    || !EngravedFist.remember(player,deedId)) return false;
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
         if (RootsFocus.REPLACE.equals(deedId)) {
             if (!state.joined() || state.skillRank(skillId) < 1 || !RootsFocus.matches(pathId,skillId)
                     || !RootsFocus.canReplace(player)) return false;
@@ -294,6 +303,7 @@ public final class ProgressionApi {
         }
         if (!io.github.heatwaveqc.tyr.progression.runtime.MahouFocus.accepts(player,skillId,hand)) return false;
         if (!BotanicalPowers.accepts(player,skillId,hand)) return false;
+        if (!AstralBindings.accepts(player,skillId,hand)) return false;
         // Prepare the immutable result before consuming. No callbacks or external rewards between writes.
         var earned = before.get(pathId).withCounter(ProgressionMath.counterKey(deedId, 0), cost.count());
         if(skillId.equals(PowerConsolidation.STANCE)){
@@ -322,8 +332,10 @@ public final class ProgressionApi {
             if (!Divination.capture(player,rod))return false;
             if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
             BotanicalPowers.remember(player,skillId,hand);
+            AstralBindings.remember(player,skillId,hand);
             ArsFocus.remember(player, deedId, hand);
             io.github.heatwaveqc.tyr.progression.runtime.PrimalFocus.remember(player,deedId,hand);
+            if (!EngravedFist.remember(player,deedId)) return false;
             RootsFocus.remember(player, deedId, hand);
             hand.shrink(count);
         }

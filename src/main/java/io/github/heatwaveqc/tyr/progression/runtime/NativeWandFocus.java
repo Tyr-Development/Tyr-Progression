@@ -62,10 +62,10 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
             adapters.add(primalFocus);
             NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
                 if (!(event.getEntity() instanceof ServerPlayer player)
-                        || !player.hasData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.INNER_WAND.get())
-                        || PathPowers.rank(player,"monk/" + PRIMAL) < 1) return;
+                        || !player.hasData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.INNER_WAND.get())) return;
                 var wand = player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.INNER_WAND.get());
-                if (!wand.isEmpty()) with(new Run(primalFocus,player,wand),
+                PrimalWards.tick(player,wand);
+                if (!wand.isEmpty() && PathPowers.rank(player,"monk/" + PRIMAL) > 0) with(new Run(primalFocus,player,wand),
                         () -> wand.inventoryTick(player.level(),player,player.getInventory().selected,true));
             });
         }

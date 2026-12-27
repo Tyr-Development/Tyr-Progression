@@ -50,6 +50,13 @@
           "effects": [
             {"type": "attribute", "attribute": "minecraft:generic.attack_damage", "per_rank": 4, "empty_hand": true, "unarmored": true, "params": {"foundation": true}}
           ]
+        },
+        {
+          "id":"bark_engraving", "title":"Bark Engraving",
+          "description":"Keep the bark levels of your Engraved Blade. Offer stronger engravings here. Use /engraving to select four total levels of Spikes, Holy, Aquatic and Shadowstep for direct strikes and evasion.",
+          "share_challenge":"engraved_foundation_1",
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/bark_engraving"},"per_rank":1,"empty_hand":true,"unarmored":true}]
         }
       ]
     }

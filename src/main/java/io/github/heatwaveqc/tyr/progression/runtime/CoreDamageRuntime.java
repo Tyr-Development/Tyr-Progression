@@ -22,6 +22,7 @@ final class CoreDamageRuntime {
     }
     static void incoming(LivingIncomingDamageEvent event){
         if(event.getSource().getEntity() instanceof ServerPlayer attacker&&event.getSource().getDirectEntity()==attacker){
+            EngravedFist.strike(attacker,event);
             var settlement=new CoreDamagePolicy.MeleeSettlement();
             EffectHandlers.dispatch(attacker,EffectHandlers.CORE_MELEE,(h,e,r)->settlement.contribute(h.meleeBonus(attacker,event,e,r)));
             settlement.contribute(GildedSovereigntyRuntime.melee(attacker,event));
@@ -48,6 +49,7 @@ final class CoreDamageRuntime {
                 boolean direct=DirectDodge.eligible(defender,event.getSource());
                 EffectHandlers.dispatch(defender,EffectHandlers.CORE_DODGE,(h,e,r)->dodge.contribute(h.dodgeChance(defender,event,direct,r)));
                 dodge.contribute(GildedSovereigntyRuntime.projectileEvasion(defender,event));
+                dodge.contribute(EngravedFist.dodge(defender,event));
                 if(dodge.rolls()&&dodge.succeeds(defender.getRandom().nextDouble())){
                     event.setCanceled(true);
                     if(direct)DodgeCounter.dodged(defender,event.getSource());

@@ -45,6 +45,10 @@ public final class ProgressionAttachments {
         ATTACHMENTS.register("botanical_items", () -> AttachmentType.builder(() -> java.util.Map.<String,ItemStack>of())
             .serialize(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
                 ItemStack.CODEC)).copyOnDeath().build());
+    public static final Supplier<AttachmentType<java.util.Map<String,ItemStack>>> ASTRAL_BINDINGS =
+        ATTACHMENTS.register("astral_bindings", () -> AttachmentType.builder(() -> java.util.Map.<String,ItemStack>of())
+            .serialize(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
+                ItemStack.CODEC)).copyOnDeath().build());
     public static final Supplier<AttachmentType<java.util.Map<String,ItemStack>>> INNER_PSI =
         ATTACHMENTS.register("inner_psi", () -> AttachmentType.builder(() -> java.util.Map.<String,ItemStack>of())
             .serialize(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,

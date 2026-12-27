@@ -88,6 +88,12 @@
         {"id":"goety_gear/spiteful_belt","title":"Spiteful Belt","description":"Retaliation consumes real Soul Energy. Permanently sacrifice this accessory and one purchased belt slot. Toggle its power while unarmored.","requires_skills":["tyr_progression:unlimited/goety_dark_wand"],"offers":[{"target":"goety:spiteful_belt","sacrifice_purchased_slot":"belt"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:goety_belt"},"effects":[{"type":"path_power","params":{"power":"monk/goety_gear/spiteful_belt"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"goety:spiteful_belt","params":{"passive":true}}]},
         {"id":"goety_gear/warlock_sash","title":"Warlock Sash","description":"Cleansing requires real Wartful Eggs. Permanently sacrifice this accessory and one purchased belt slot. Toggle its power while unarmored.","requires_skills":["tyr_progression:unlimited/goety_dark_wand"],"offers":[{"target":"goety:warlock_sash","sacrifice_purchased_slot":"belt"}],"activation":{"mode":"toggle","exclusive_group":"tyr_progression:goety_belt"},"effects":[{"type":"path_power","params":{"power":"monk/goety_gear/warlock_sash"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"goety:warlock_sash","params":{"passive":true}}]}
       ]
+    },
+    {"mod":"primalmagick","version":"6.0.7","name":"Primal Magick","independent":true,
+      "skills":[
+        {"id":"primal_ward_set","title":"Primalite Warding","description":"Offer a complete Primalite suit to prepare all four ward channels. Warding Modules are still required.","requires_skills":["tyr_progression:unlimited/primal_focus"],"requires_all":true,"offers":[{"target":"primalmagick:primalite_head"},{"target":"primalmagick:primalite_chest"},{"target":"primalmagick:primalite_legs"},{"target":"primalmagick:primalite_feet"}],"effects":[]},
+        {"id":"primal_ward","title":"Earth Ward","description":"Offer four matching modules at each stage to gain 8, 12 or 16 native ward points with empty armor slots. Each regeneration spends 5 Earth mana from your inner wand. Native damage and recharge delays apply.","requires_skills":["tyr_progression:unlimited/primal_ward_set"],"offers":[{"target":"primalmagick:warding_module_basic","count":4},{"target":"primalmagick:warding_module_greater","count":4},{"target":"primalmagick:warding_module_supreme","count":4}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"monk/primal_ward"},"per_rank":1,"unarmored":true}]}
+      ]
     }
   ]
 }

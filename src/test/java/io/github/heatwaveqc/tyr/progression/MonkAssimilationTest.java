@@ -130,6 +130,23 @@ class MonkAssimilationTest {
         assertEquals(43,gear.size());
     }
 
+    @Test void primalWardRequiresAllFourArmorPiecesAndEachTierOfModules() throws Exception {
+        var tree = assemble("1.0.9");
+        assertEquals(1,find(tree,"skills","primal_ward_set").get("max_rank").getAsInt());
+        assertEquals(3,find(tree,"skills","primal_ward").get("max_rank").getAsInt());
+        int i = 0;
+        for (String piece : List.of("head","chest","legs","feet")) {
+            var cost = find(tree,"milestones","primal_ward_set_" + ++i).getAsJsonArray("criteria").get(0).getAsJsonObject();
+            assertEquals("primalmagick:primalite_" + piece,cost.get("target").getAsString());
+        }
+        i = 0;
+        for (String level : List.of("basic","greater","supreme")) {
+            var cost = find(tree,"milestones","primal_ward_" + ++i).getAsJsonArray("criteria").get(0).getAsJsonObject();
+            assertEquals("primalmagick:warding_module_" + level,cost.get("target").getAsString());
+            assertEquals(4,cost.get("count").getAsInt());
+        }
+    }
+
     @Test void improvementFollowsNativeScalingDirectionAndCaps() {
         assertEquals(11,RelicMastery.scale(10,1,0,20),1e-8);
         assertEquals(10,RelicMastery.scale(11,20,0,30),1e-8);

@@ -1,0 +1,55 @@
+{
+  "disciplines": [
+    {
+      "mod": "astralsorcery",
+      "version": "2.0.3",
+      "name": "Astral Sorcery",
+      "independent": true,
+      "skills": [
+        {
+          "id": "lumen_capacity",
+          "title": "Lumen Binding",
+          "description": "Reach Resonance. Offer Stardust for up to five roles. Bind a discovered offhand Lumen Crystal with Stardust in your main hand using /lumen bind. Recharge with a matching crystal. Melee and tool share one empty hand.",
+          "offers": [
+            {"target":"astralsorcery:stardust"},
+            {"target":"astralsorcery:stardust","count":2},
+            {"target":"astralsorcery:stardust","count":3},
+            {"target":"astralsorcery:stardust","count":4},
+            {"target":"astralsorcery:stardust","count":5}
+          ],
+          "effects": [
+            {"type":"path_power","params":{"power":"monk/lumen_capacity"},"per_rank":1,"unarmored":true}
+          ]
+        },
+        {
+          "id": "celestial_strike",
+          "title": "Celestial Strike",
+          "description": "At Luminance, offer an Iridescent Crystal Sword. Select this focus and use the intrinsic key with your fist to charge an attuned strike. Crouch at initiation to charge the shorter crescent wave.",
+          "offers": [{"target":"astralsorcery:iridescent_crystal_sword"}],
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects": [
+            {"type":"path_power","params":{"power":"monk/celestial_strike"},"per_rank":1,"empty_hand":true,"unarmored":true}
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "astralsorcery",
+      "version": "2.0.3",
+      "name": "Astral Sorcery",
+      "accessories": true,
+      "skills": [
+        {
+          "id": "resplendent_prism",
+          "title": "Resplendent Prism",
+          "description": "At Luminance, offer one rolled Resplendent Prism and a purchased necklace slot. Permanently keep that prism's actual enchantment modifiers while unarmored.",
+          "offers": [{"target":"astralsorcery:enchantment_amulet","sacrifice_purchased_slot":"necklace"}],
+          "effects": [
+            {"type":"path_power","params":{"power":"monk/resplendent_prism"},"per_rank":1,"unarmored":true},
+            {"type":"equipment_exclusion","target":"astralsorcery:enchantment_amulet","params":{"passive":true}}
+          ]
+        }
+      ]
+    }
+  ]
+}

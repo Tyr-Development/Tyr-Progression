@@ -81,3 +81,18 @@ One Archangel’s Sight unlocks three exclusive targets. Test all living targets
 ### Eidolon tools
 
 Athame Palm applies the native Looting formula once to earned fist Looting, within the existing cap. The End creature bonus is 80% of the native increase. Sneak-use an eligible plant with an empty main hand for the actual Athame interaction. Cleaving Palm uses the existing Axe of Cleaving head roll, including its duplicate check and Looting adjustment. Test a skeleton that already dropped its skull. Deathbringer Palm invokes the scythe against surviving non-boss, non-player, non-undead opponents after a positive direct blow. The Crystal Ritual entitlement and initiation requirements are unchanged.
+
+### Bark Engraving
+
+Offering the first Roots Classic Engraved Blade learns its actual bark components alongside Engraved Fist. Offer a blade with a stronger engraving on Bark Engraving to raise learned limits and select that blade’s pattern. Use `/engraving` for status and `/engraving 1 1 1 1` to allocate one learned level each to Spikes, Holy, Aquatic and Shadowstep. Four total levels can be active. Forceful consumes a physical slot but has no confirmed native action.
+
+Spikes adds 0.8 damage per level. Holy adds 1.2 per level against undead. Aquatic attempts separate drowning damage of 0.4 per level, subject to invulnerability frames. Shadowstep adds 10 percentage points per level to the existing capped dodge roll.
+
+
+## Astral Sorcery
+
+Astral Sorcery 2.0.3.59 reports 2.0.3. Reach Resonance, discover an aspect and offer Stardust to unlock up to five roles. Equip no armor. Put Stardust in the main hand and a typed Lumen Crystal in the offhand. Use `/lumen bind helmet` or substitute `chestplate`, `leggings`, `boots`, `melee` or `tool`. The hand roles replace each other and require an empty hand during use. Rebinding spends both items and replaces any enhancement.
+
+- Check `/lumen status` before and after dealing damage, walking or mining with a matching aspect. The native effects and charge usage depend on the loaded binding. A crystal adds up to 2,000 charge.
+- Use `/lumen recharge helmet` with a matching offhand crystal. Wrong aspects and full roles should reject payment. At Radiance, `/lumen enhance helmet` adds a discovered Prismatic crystal. It cannot power a depleted base binding. The `clear` action discards a binding without refund.
+- At Luminance, compare the exact generated prism roll before and after paying a purchased necklace slot. Blank prisms must be rejected. Offer an Iridescent Crystal Sword and select Celestial Strike. Start with the intrinsic key while standing for a 30-tick strike or crouched for a 12-tick wave. Change the main hand mid-charge to cancel. Test cooldown and attunement changes.

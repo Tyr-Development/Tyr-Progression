@@ -45,6 +45,7 @@ class UnlimitedCultivationTest {
             case "eidolon_repraised" -> "0.5.0.8";
             case "botania" -> "3.0.1";
             case "extrabotany" -> "1.0.4";
+            case "astralsorcery" -> "2.0.3";
             case "ars_nouveau" -> "5.14.0";
             case "psi" -> "1.21.1-110";
             case "psitweaks" -> "1.21.1-0.10.10-hotfix";
@@ -299,6 +300,18 @@ class UnlimitedCultivationTest {
         var unsupported=assembled(id -> id.equals("botania") ? "3.0.0" : installed(id));
         for (var row:unsupported.getAsJsonArray("skills"))
             assertFalse(row.getAsJsonObject().get("id").getAsString().startsWith(ROOT+"botanical_"));
+    }
+
+    @Test void astralKeepsSightAndSeparatesTheFiveBindingsFromSingleSacrifices() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var ranks=new HashMap<String,Integer>();
+        for (var entry:raw.getAsJsonArray("skills")) {
+            var row=entry.getAsJsonObject();
+            if (row.has("lane") && "Astral Sorcery".equals(row.get("lane").getAsString()))
+                ranks.put(row.get("id").getAsString(),row.get("max_rank").getAsInt());
+        }
+        assertEquals(Map.of(ROOT+"iridescent_sight",1, ROOT+"lumen_capacity",5,
+            ROOT+"celestial_strike",1, ROOT+"resplendent_prism",1),ranks);
     }
 
     @Test void allChallengesAreBoundAndReachableWithoutSpending() throws Exception {

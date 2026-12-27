@@ -16,6 +16,7 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
+import io.github.heatwaveqc.tyr.progression.runtime.EngravedFist;
 import io.github.heatwaveqc.tyr.progression.runtime.RootsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.Divination;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
@@ -331,6 +332,11 @@ public final class ProgressionMenuNetwork {
                 if (replacing) item.addProperty("offer", HexPhial.REPLACE);
             }
             if(owned>0&&eligible&&state.joined()){
+                if (EngravedFist.matches(pathId,skill.id())) {
+                    boolean learn = EngravedFist.improves(player);
+                    item.addProperty("objective",EngravedFist.status(player) + (learn ? " Offer this blade to learn and select its engravings." : ""));
+                    if (learn) item.addProperty("offer",EngravedFist.OFFER);
+                }
                 if (RootsFocus.matches(pathId,skill.id())) {
                     boolean replace = RootsFocus.canReplace(player);
                     item.addProperty("objective",RootsFocus.status(player) + (replace ? " Offer this staff to replace all four slots." : ""));
