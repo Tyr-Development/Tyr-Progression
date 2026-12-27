@@ -32,17 +32,56 @@ class DedicatedHumanTest {
         var json=Modes.CODEC.encodeStart(JsonOps.INSTANCE,modes).getOrThrow();
         return Modes.CODEC.parse(JsonOps.INSTANCE,json).getOrThrow();
     }
-    @Test void coreChoiceCannotBypassFormsOrUnlimitedIncludingRejoining() {
+    @Test void coreChoicePermitsUnlimitedButNeverBypassesForms() {
         assertFalse(choiceBlocker(Ledger.empty(),OFF,JOBS,HUMAN).isEmpty());
         assertEquals("",choiceBlocker(TWO,OFF,JOBS,HUMAN));
         assertFalse(choiceBlocker(CORE.with(FORM,HELD),OFF,JOBS,HUMAN).isEmpty());
-        assertFalse(choiceBlocker(CORE.with(A,HELD.complete(UNLIMITED)),OFF,JOBS,HUMAN).isEmpty());
-        assertFalse(joinBlocker(A,CORE.with(A,Track.empty().complete(UNLIMITED)),ON,JOBS).isEmpty());
+        assertTrue(choiceBlocker(CORE.with(A,HELD.complete(UNLIMITED)),OFF,JOBS,HUMAN).isEmpty());
+        assertTrue(joinBlocker(A,CORE.with(A,Track.empty().complete(UNLIMITED)),ON,JOBS).isEmpty());
         assertFalse(joinBlocker(FORM,CORE,ON,JOBS).isEmpty());
         assertEquals("",joinBlocker(A,CORE,ON,JOBS));
         assertFalse(joinBlocker(C,TWO,OFF,JOBS).isEmpty());
         assertEquals("",joinBlocker(C,TWO,ON,JOBS));
         assertFalse(joinBlocker(OTHER,THREE,ON,JOBS).isEmpty());
+    }
+    @Test void unlimitedCompanionsNeedTheChoiceAndTheTripleNeedsTheOriginalGraduation() {
+        String smith="tyr_progression:smith";
+        var jobs=Set.of(A,C,smith,B);
+        var classic=CORE.with(A,HELD);
+        var graduated=HELD.complete(UNLIMITED);
+        var unlimited=CORE.with(A,graduated);
+        assertTrue(IdentityRules.canUnlockUnlimited(classic,HUMAN,true));
+        assertFalse(IdentityRules.canUnlockUnlimited(CORE,HUMAN,true));
+        assertFalse(IdentityRules.canUnlockUnlimited(TWO,HUMAN,true));
+        assertFalse(joinBlocker(B,unlimited,ON,jobs).isEmpty());
+        for (String first:Set.of(C,smith)) {
+            String second=first.equals(C)?smith:C;
+            assertTrue(IdentityRules.canUnlockUnlimited(classic.with(first,HELD),HUMAN,true));
+            assertEquals("",joinBlocker(first,unlimited,ON,jobs));
+            assertFalse(joinBlocker(first,unlimited,OFF,jobs).isEmpty());
+            var pair=unlimited.with(first,HELD);
+            assertFalse(joinBlocker(second,pair,ON,jobs).isEmpty());
+            assertTrue(suspended(first,pair,OFF,jobs,HUMAN));
+            assertFalse(suspended(first,pair,ON,jobs,HUMAN));
+        }
+        var before=classic.with(C,THREE.get(C)).with(smith,HELD);
+        assertTrue(IdentityRules.canUnlockUnlimited(before,HUMAN,true));
+        assertFalse(IdentityRules.canUnlockUnlimited(before,HUMAN,false));
+        assertFalse(IdentityRules.witnessed(before.with(A,IdentityRules.graduation(before,HELD))));
+        var after=before.with(A,IdentityRules.graduation(before,graduated));
+        assertTrue(IdentityRules.witnessed(after));
+        assertFalse(IdentityRules.canUnlockUnlimited(before.with(A,Track.empty().complete(UNLIMITED)),HUMAN,true));
+        assertTrue(IdentityRules.canUnlockUnlimited(after,HUMAN,true));
+        for (String third:Set.of(A,C,smith)) {
+            var saved=reload(afterChange(ON,before,jobs,third));
+            for (String id:Set.of(A,C,smith)) {
+                assertEquals(!id.equals(A),suspended(id,after,choose(saved,false),jobs,HUMAN));
+                assertEquals(!id.equals(A),suspended(id,after,saved,jobs,state(Form.GOETY_LICH,Presence.PRESENT)));
+                assertFalse(suspended(id,after,saved,jobs,HUMAN));
+            }
+        }
+        assertEquals(3,after.get(C).skillRank("test:rank"));
+        assertEquals(7,after.get(C).criterionCount("test:trial"));
     }
     @Test void reversibleChoiceAndEveryForcedFormPreserveTheExactThirdSlot() {
         for (var third : Set.of(A,B,C)) {

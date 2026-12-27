@@ -105,11 +105,11 @@ class BundledPathsTest {
         assertThrows(IllegalArgumentException.class,()->PathAssembly.configured(directory,catalog));
         assertThrows(IllegalArgumentException.class,()->PathAssembly.include(catalog,resource(DATA.resolve("skill_catalog/dryad.json"))));
     }
-    @Test void forgeTreesBindTheirRitesAndAllowOnlyTheTwoApprovedPairs() throws Exception {
+    @Test void forgeTreesBindTheirRitesAndRequireExplicitWholeSets() throws Exception {
         var raw=PathAssembly.configured(directory,catalog());
         var policy=IdentityRules.read(resource(DATA.resolve("combinations.json")));
         var forge=Set.of("dwarf","golem","smith");
-        var pairs=Set.of(Set.of("dwarf","smith"),Set.of("golem","smith"));
+
         for (String name:forge) {
             String id=NS+name;
             var source=raw.get(id);
@@ -129,14 +129,18 @@ class BundledPathsTest {
             }
             assertTrue(policy.identities().contains(name));
             assertTrue(policy.permits(Set.of(),name,""));
-            for (String other:policy.identities()) if (!other.equals(name)) {
-                boolean allowed=pairs.contains(Set.of(name,other));
-                assertEquals(allowed,policy.permits(Set.of(name),other,""),name+" then "+other);
-                assertEquals(allowed,policy.permits(Set.of(other),name,""),other+" then "+name);
-            }
+            var others=new HashSet<>(forge);
+            others.remove(name);
+            assertTrue(policy.permits(others,name,""));
         }
-        assertEquals(pairs,policy.combinations().stream().filter(group -> !Collections.disjoint(group,forge))
-            .collect(java.util.stream.Collectors.toSet()));
+        for (var id:Set.of("golem","monk","hunter")) {
+            var held=new HashSet<>(Set.of("golem","monk","hunter"));
+            held.remove(id);
+            assertFalse(policy.permits(held,id,""));
+        }
+        assertFalse(policy.permits(Set.of("dwarf"),"werewolf",""));
+        assertFalse(policy.permits(Set.of("smith"),"bare_zerker",""));
+        assertFalse(policy.permits(Set.of("smith","golem","dwarf"),"gilded",""));
     }
 
     @Test void everyApprovedGroupHasALegalRouteAndExceptionsAreDirectional() throws Exception {

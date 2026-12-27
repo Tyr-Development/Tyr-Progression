@@ -37,12 +37,9 @@ public final class DedicatedHuman {
         for (var row : ledger.paths().entrySet()) {
             String id = row.getKey();
             if (row.getValue().joined() && BaselinePaths.isSpecialist(id)
-                    && (!professions.contains(id) || unlimited(ledger, id))) return true;
+                    && !professions.contains(id)) return true;
         }
         return false;
-    }
-    private static boolean unlimited(Ledger ledger, String path) {
-        return MONK.equals(path) && ledger.get(path).completed(UNLIMITED);
     }
     private static int count(Ledger ledger, Set<String> professions) {
         int count = 0;
@@ -55,7 +52,7 @@ public final class DedicatedHuman {
     static String choiceBlocker(Ledger ledger, Modes modes, Set<String> professions, Snapshot forms) {
         if (!ledger.get(BaselinePaths.CORE).joined()) return "Graduate to Core first.";
         if (chosen(modes)) return "";
-        if (!human(forms) || transformed(ledger, professions)) return "Requires human form and no Unlimited Monk.";
+        if (!human(forms) || transformed(ledger, professions)) return "Requires human form without transformations.";
         return "";
     }
     public static String choiceBlocker(ServerPlayer player) {
@@ -69,8 +66,9 @@ public final class DedicatedHuman {
     }
     static String joinBlocker(String path, Ledger ledger, Modes modes, Set<String> professions) {
         if (!BaselinePaths.isSpecialist(path) || ledger.get(path).joined()) return "";
-        if (chosen(modes) && (!professions.contains(path) || unlimited(ledger, path)))
-            return "Dedicated Human blocks transformations and Unlimited Monk";
+        if (chosen(modes) && !professions.contains(path)) return "Dedicated Human blocks transformations";
+        if (IdentityRules.unlimitedBlocks(ledger,path,chosen(modes)))
+            return "Unlimited allows only Smith or Scholar with Dedicated Human. Both must precede Unlimited.";
         int capacity = chosen(modes) || !modes.get(THIRD, "").isEmpty() ? 3 : 2;
         if (professions.contains(path) && count(ledger, professions) >= capacity)
             return "No free profession slot";
@@ -99,13 +97,21 @@ public final class DedicatedHuman {
         if (old != next) player.setData(ProgressionAttachments.PLAYER_MODES.get(), next);
     }
     static boolean suspended(String path, Ledger ledger, Modes modes, Set<String> professions, Snapshot forms) {
+        if (IdentityRules.unlimited(ledger)) {
+            if (MONK.equals(path)) return false;
+            if (IdentityRules.companion(path) && ledger.get(path).joined())
+                return !chosen(modes) || !human(forms) || transformed(ledger,professions)
+                    || IdentityRules.both(ledger) && !IdentityRules.witnessed(ledger);
+        }
         return !path.isEmpty() && path.equals(modes.get(THIRD, ""))
             && (!chosen(modes) || !human(forms) || transformed(ledger, professions));
     }
     public static boolean suspended(ServerPlayer player, String path) {
         if (player == null) return false;
         var modes = modes(player);
-        if (path.isEmpty() || !path.equals(modes.get(THIRD, ""))) return false;
-        return suspended(path, ledger(player), modes, professions(), ProviderFlags.adminSnapshot(player));
+        var ledger = ledger(player);
+        if (!path.equals(modes.get(THIRD, "")) && !(IdentityRules.companion(path)
+                && ledger.get(path).joined() && IdentityRules.unlimited(ledger))) return false;
+        return suspended(path, ledger, modes, professions(), ProviderFlags.adminSnapshot(player));
     }
 }

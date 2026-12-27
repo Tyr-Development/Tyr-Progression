@@ -2,7 +2,7 @@
 
 ## Offline matrix
 
-[Progression #62](https://github.com/Tyr-Development/Tyr-Progression/issues/62) checks the [TMM #916](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/916) whitelist, ordered exceptions and [Progression #232](https://github.com/Tyr-Development/Tyr-Progression/issues/232) forge pairs. The Gradle test task writes two separate comparisons under `build/reports/compatibility/`.
+[Progression #62](https://github.com/Tyr-Development/Tyr-Progression/issues/62) checks the [TMM #916](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/916) whitelist, ordered exceptions and [Progression #232](https://github.com/Tyr-Development/Tyr-Progression/issues/232) Forge groups. The Gradle test task writes two separate comparisons under `build/reports/compatibility/`.
 
 | Output | Scope |
 |---|---|
@@ -17,9 +17,11 @@ An allowed edge checks identity policy only. The suite also checks declarations,
 
 Record the pack revision, module versions, config overrides, provider versions and player state before and after each transition. Use two separate players, including one control. Compare ranks, item counts, skill receipts, XP, profession slots and native flags. A rejected attempt must leave all of them unchanged. Repeat accepted and rejected attempts after death, relog and restart.
 
-- Try Smith with Dwarf and with Golem in both orders. Reject Dwarf plus Golem, a third member, and any other specialization with one of the three. Check the actual forge rite before and after rejection.
+- Exercise the [approved Forge triples](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/916#issuecomment-8125064210) and their pairs in every permitted order. Include Brownie (Dwarf + Hearth Fae), Dwarf Archlich and the Dwarf/Golem/Smith trio. Reject Werebear, Golem/Monk/Hunter and any fourth Forge identity. Check native and faction vetoes before consuming an offering.
+- Repair an unplated Golem Monk with one iron ingot and return to empty hands. Verify armor still breaks Monk eligibility. Install Smith gear on a Golem, interrupt fitting, die and recover, then leave. Verify exactly one original item and its properties survive. Repeat transfer to a non-Smith.
 - Acquire Sea Dragon before Spawn, then try the reverse. Check only the approved Dragon lineage. Test Hunter before each lich provider and the reverse. Check Rōnin faction conflicts separately from identity membership.
-- With only Core and Classic Monk, qualify for Unlimited. Repeat with each other profession, native form and transformation. Each must block entry. While Unlimited is active, reject new professions and transformations. Preserve ordinary approved Classic hybrids. Exercise Dedicated Human with a third compatible profession and verify suspension and restoration preserve its slot.
+- Without Dedicated Human, qualify for Unlimited only as a solo human Classic Monk. With it, take Smith or Scholar before or after Unlimited. The only permitted triple requires all three while still Classic. Try adding the second companion later and leaving and rejoining Monk without that original receipt. Both must fail. Try missing mastery, other professions, forced forms and a fourth identity.
+- Turn Dedicated Human off after the triple, relog and restore it. Unlimited stays active while both companions suspend with all ranks and receipts intact. Verify with each possible third enrollee. Repeat the ordinary third-profession test without Unlimited.
 - Test Hunter with a missing Darkness effect, with an incompatible second profession and with a successful catalyst rite. Failure keeps Hunter, purchases, item and MXP. Success consumes one shard and replaces Hunter with Spawn, releasing Hunter points and clearing its active skills. Keep Beastfriend if present. Direct Hunter + Spawn enrollment must fail.
 - Classic Monk can take a single Dragon form before mastery. To add a lineage, earn all 125 ranks **before** first taking the body and retain mastery. Test 124 then 125, same-species refresh, relog and 125 then acquisition. A save without that evidence can cure and reacquire the original species after mastery. Check the usual lineage and pair mastery costs before consuming a heart.
 - Try every order of Beastfriend, Gilded and either or both lichdoms. Cure and restore either provider. Beastfriend stays active, including on Piglich. The Scholar exception below is unchanged.
