@@ -57,6 +57,11 @@ public final class IntrinsicCasting<P> {
 
     public Set<String> registered() { return adapters.keySet(); }
 
+    public java.util.List<String> available(P player) {
+        if (!host.serverThread(player)) return java.util.List.of();
+        return registered().stream().filter(id->admitted(player,id)).sorted().toList();
+    }
+
     private boolean admitted(P player, String id) {
         if (!valid(id) || OFF.equals(id)) return false;
         var adapter = adapters.get(id);

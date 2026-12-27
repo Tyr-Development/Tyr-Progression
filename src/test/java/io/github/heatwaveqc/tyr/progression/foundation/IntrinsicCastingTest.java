@@ -42,6 +42,16 @@ class IntrinsicCastingTest {
     final IntrinsicCasting<Player> core = new IntrinsicCasting<>(new Host(), List.of(iron, ars));
     final Player p = new Player();
 
+    @Test void wheelReflectsLiveAvailabilityWithoutCasting() {
+        assertEquals(List.of(ARS,IRON),core.available(p));
+        p.grants.remove(IRON);
+        assertEquals(List.of(ARS),core.available(p));
+        ars.available=false;
+        assertTrue(core.available(p).isEmpty());
+        assertEquals(IntrinsicCasting.Result.DENIED,core.select(p,p.selected,ARS));
+        assertEquals(0,ars.calls+iron.calls);
+    }
+
     @Test void exclusiveSelectionAndDispatch() {
         assertEquals(IntrinsicCasting.Result.SELECTED, core.select(p, IntrinsicCasting.OFF, IRON));
         assertEquals(IRON, core.effective(p).orElseThrow());

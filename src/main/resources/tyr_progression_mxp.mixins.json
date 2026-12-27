@@ -346,7 +346,12 @@
     "FeyDustObservationMixin",
     "HexereiWhistleObservationMixin",
     "MalumSoulHarvestMixin",
-    "EidolonAccessoryMixin",
+    "EidolonSoulboneMixin",
+    "EidolonShieldingMixin",
+    "EidolonProtectionMixin",
+    "EidolonGravityMixin",
+    "EidolonResoluteMixin",
+    "EidolonSightMixin",
     "EidolonCleavingMixin",
     "EidolonSoulHarvestMixin",
     "GoetySoulHarvestAttackMixin"

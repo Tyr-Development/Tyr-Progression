@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.network;
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.runtime.ActiveActions;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
+import io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.TargetedAbilities;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -33,7 +34,30 @@ public final class AbilityNetwork {
         public static final StreamCodec<RegistryFriendlyByteBuf,DrawBranch> CODEC = StreamCodec.unit(new DrawBranch());
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+    public record FocusList(String selected,String choices) implements CustomPacketPayload {
+        public static final Type<FocusList> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath(
+            ProgressionMod.MOD_ID,"focus_list"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,FocusList> CODEC=StreamCodec.composite(
+            ByteBufCodecs.stringUtf8(128),FocusList::selected,ByteBufCodecs.STRING_UTF8,FocusList::choices,FocusList::new);
+        @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
+    }
+
+    private static String title(String skill) {
+        if (io.github.heatwaveqc.tyr.progression.foundation.IntrinsicCasting.OFF.equals(skill)) return "Off";
+        return io.github.heatwaveqc.tyr.progression.data.PathRegistry.presentation("tyr_progression:monk",skill).title();
+    }
+
+    private static void focusMenu(ServerPlayer p) {
+        if (!p.isAlive() || p.isSleeping() || p.containerMenu!=p.inventoryMenu) return;
+        var choices=new com.google.gson.JsonObject();
+        for (String skill:IntrinsicFocus.available(p)) choices.addProperty(skill,title(skill));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
+            new FocusList(IntrinsicFocus.current(p),choices.toString()));
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(FocusList.TYPE,FocusList.CODEC,(payload,context)->
+            context.enqueueWork(()->io.github.heatwaveqc.tyr.progression.client.FocusWheel.receive(payload)));
         event.registrar("1").playToClient(DrawBranch.TYPE,DrawBranch.CODEC,(payload,context) ->
             context.enqueueWork(() -> io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.draw(context.player())));
         event.registrar("1").playToServer(Action.TYPE,Action.CODEC,(payload,context) -> {
@@ -56,7 +80,20 @@ public final class AbilityNetwork {
                 long old = LAST.getOrDefault(player.getUUID(),Long.MIN_VALUE);
                 if (old != Long.MIN_VALUE && now >= old && now - old < 2) return;
                 LAST.put(player.getUUID(),now);
-                if (io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.handle(player,action)) return;
+                if ("focus_list".equals(action)) { focusMenu(player); return; }
+                if (action.startsWith("focus_select ") && action.length()<=270) {
+                    var parts=action.split(" ",3);
+                    if (parts.length!=3) return;
+                    var result=IntrinsicFocus.choose(player,parts[1],parts[2]);
+                    player.displayClientMessage(Component.literal(switch(result) {
+                        case SELECTED,UNCHANGED -> "Intrinsic focus · "+title(IntrinsicFocus.current(player));
+                        case STALE -> "Your focus changed. Open the wheel again.";
+                        case BUSY -> "Finish your current cast first.";
+                        default -> "Empty your main hand and check your focus requirements.";
+                    }),true);
+                    return;
+                }
+                if (IntrinsicFocus.handle(player,action)) return;
                 if (action.equals("hex_staff")) {
                     io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.open(player);
                     return;

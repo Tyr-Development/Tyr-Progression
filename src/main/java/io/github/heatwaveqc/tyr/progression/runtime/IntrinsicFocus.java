@@ -24,6 +24,7 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
     public static void register() {
         var versions = ProviderVersions.from(NeoForgeProviderVersions.runtime());
         var adapters = new ArrayList<IntrinsicCasting.Adapter<ServerPlayer>>();
+        if (versions.exact("hexcasting","0.11.1-19+neoforge.1.21.1")) adapters.add(new HexStaffFocus());
         iron = versions.exact("irons_spellbooks", "1.21.1-3.16.4");
         if (iron) {
             adapters.add(new IronFocus());
@@ -64,6 +65,21 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
         if (player.isAlive() && player.containerMenu == player.inventoryMenu && !player.isSleeping()
                 && enabled(player, action)) policy.cast(player, action, Input.DEDICATED_KEY);
         return true;
+    }
+
+    public static String current(ServerPlayer player) { return HOST.selected(player); }
+    public static List<String> available(ServerPlayer player) { return policy.available(player); }
+
+    /** Selecting and casting are separate packets and mutually exclusive operations. */
+    public static IntrinsicCasting.Result choose(ServerPlayer p,String expected,String next) {
+        if (!p.isAlive() || p.isSleeping() || p.containerMenu!=p.inventoryMenu)
+            return IntrinsicCasting.Result.DENIED;
+        var result=policy.select(p,expected,next);
+        if (result==IntrinsicCasting.Result.SELECTED) {
+            EffectRuntime.reconcile(p);
+            PassivePowers.reconcile(p,true);
+        }
+        return result;
     }
 
     static boolean mayChange(ServerPlayer p) {

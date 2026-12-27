@@ -22,6 +22,7 @@ public final class ClientKeys {
     private static final String MONK = NativeSkillKeys.categoryForPath("tyr_progression:monk");
     private static final String DEMON = NativeSkillKeys.categoryForPath("tyr_progression:sexy_demon");
     public static final KeyMapping SKILLS = key("skills",GLFW.GLFW_KEY_K,GENERAL);
+    public static final KeyMapping WHEEL = key("focus_wheel",GLFW.GLFW_KEY_UNKNOWN,MONK);
     public static final KeyMapping FOCUS = key("focus_cast",GLFW.GLFW_KEY_UNKNOWN,MONK);
     public static final KeyMapping BLINK = key("blink",GLFW.GLFW_KEY_V,MONK);
     public static final KeyMapping ARMOR = key("armor",GLFW.GLFW_KEY_UNKNOWN,MONK);
@@ -42,6 +43,7 @@ public final class ClientKeys {
         event.register(SKILLS);
         event.register(BLINK);
         event.register(FOCUS);
+        event.register(WHEEL);
         event.register(ARMOR);
         event.register(TREASURE);
         event.register(GLIDE);
@@ -107,10 +109,16 @@ public final class ClientKeys {
             }
             if (minecraft.screen != null) {
                 while(FOCUS.consumeClick()){}
+                while(WHEEL.consumeClick()){}
                 while(CHARM.consumeClick()){}
                 while(TAME.consumeClick()){}
                 while(FEIGN_DEATH.consumeClick()){}
                 NativeSkillKeys.tick(false);
+                return;
+            }
+            if (WHEEL.consumeClick()) {
+                PacketDistributor.sendToServer(new AbilityNetwork.Action("focus_list"));
+                while(FOCUS.consumeClick()){}
                 return;
             }
             while (FOCUS.consumeClick()) {
