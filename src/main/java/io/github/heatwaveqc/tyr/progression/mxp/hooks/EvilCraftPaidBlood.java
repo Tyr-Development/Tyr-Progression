@@ -95,7 +95,16 @@ public final class EvilCraftPaidBlood {
         for(var e:after.entrySet())if(e.getValue()>before.getOrDefault(e.getKey(),0L))return 0;
         return debit;
     }
-    public static FluidStack consume(Player player,ItemStack stack,int requested,Supplier<FluidStack> original){
+    static boolean spell(String name){
+        return name.equals(ITEMS+"ItemNecromancerStaff") || name.equals(ITEMS+"ItemBloodPearlOfTeleportation");
+    }
+    public static int quote(Player player,ItemStack stack,int amount){
+        if(player==null||stack.isEmpty()||amount<=0)return amount;
+        String name=personalClass(stack);
+        return spell(name)&&caller(name)
+            ? io.github.heatwaveqc.tyr.progression.runtime.CarriedMagic.bloodPrice(player,amount) : amount;
+    }
+    public static FluidStack consume(Player player,ItemStack stack,int nominal,int requested,Supplier<FluidStack> original){
         Scope outer=ACTIVE.get();
         if(outer!=null){outer.valid=false;return original.get();}
         if(!(player instanceof ServerPlayer p)||!NativePaidSources.eligible(p)||requested<=0||
@@ -114,8 +123,11 @@ public final class EvilCraftPaidBlood {
             FluidStack result=original.get();
             if(s.valid&&blood(result)&&result.getAmount()<=requested){
                 long actual=measured(before,snapshot(p));
-                if(actual>0&&actual<=result.getAmount())
-                    credit(p,actual);
+                if(actual>0&&actual<=result.getAmount()){
+                    if(requested==nominal)credit(p,actual);
+                    else if(actual==requested)NativePaidSources.credit(p,"evilcraft:carried_blood",nominal,
+                        MxpSourceConfig.EVILCRAFT_BLOOD_POOL.get(),actual);
+                }
             }
             return result;
         }finally{ACTIVE.remove();}

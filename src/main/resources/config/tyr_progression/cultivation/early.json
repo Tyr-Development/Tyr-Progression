@@ -85,7 +85,7 @@
         {
           "id": "mahou_wellspring",
           "title": "Flowing Circuit",
-          "description": "Cultivate mana circuits to improve Mahou recovery and lower the initial cost of personal scroll spells. Hunger, rest and ley lines still matter.",
+          "description": "Cultivate mana circuits to improve Mahou recovery and lower the cost of scroll activation and active Emrys, Mystic and Spatial Disorientation staff spells. Hunger, rest and ley lines still matter.",
           "offers": [
             {"target":"mahoutsukai:mana_circuit"},
             {"target":"mahoutsukai:mana_circuit_magitech"}
@@ -455,13 +455,14 @@
         {
           "id": "primal_mastery",
           "title": "Primal Rhythm",
-          "description": "Dedicate a mundane wand, then progressively stronger metals, to shorten spell cooldowns. Sources and research remain separate.",
+          "description": "Dedicate a mundane wand, then progressively stronger metals, to shorten spell cooldowns and reduce each source cost of wand spells. Research and reagents remain separate.",
           "offers": [
             {"target":"primalmagick:mundane_wand"},
             {"target":"primalmagick:primalite_ingot"},
             {"target":"primalmagick:hexium_ingot"},
             {"target":"primalmagick:hallowsteel_ingot"}
           ],
+          "also_inherit": {"primalmagick":"perfect_efficiency"},
           "inherit": "arcane_mastery"
         }
       ]
@@ -502,7 +503,7 @@
           "id": "arcane_charges",
           "title": "Mnemonic Charges",
           "native_version": "1.8.2",
-          "description": "Train native staff capacity, charge recovery and Arcane Resonance. Resonance affects spirit collection effects.",
+          "description": "Train staff capacity, charge recovery, casting speed and bolt damage. Arcane Resonance improves spirit collection effects.",
           "offers": [
             {"target":"malum:arcane_spirit"},
             {"target":"malum:erosion_scepter"},
@@ -512,7 +513,9 @@
           "effects": [
             {"type":"attribute","attribute":"malum:charge_capacity","operation":"add_multiplied_base","per_rank":0.20,"unarmored":true},
             {"type":"attribute","attribute":"malum:charge_recovery_rate","per_rank":0.20,"unarmored":true},
-            {"type":"attribute","attribute":"malum:arcane_resonance","per_rank":0.40,"unarmored":true}
+            {"type":"attribute","attribute":"malum:arcane_resonance","per_rank":0.40,"unarmored":true},
+            {"type":"magic_potency","target":"malum:staff","per_rank":0.40,"unarmored":true},
+            {"type":"magic_cast_time_reduction","target":"malum:staff","per_rank":0.045,"unarmored":true}
           ]
         },
         {

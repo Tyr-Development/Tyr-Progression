@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 public abstract class EmberPersonalPaymentMixin {
     @WrapMethod(method="removeEmber",require=0,remap=false)
     private static void tmm$personal(Player player,double amount,Operation<Void> original){
-        NativePaidSources.Embers.spend(player,amount,()->original.call(player,amount));
+        NativePaidSources.Embers.spend(player,amount,quote->original.call(player,quote));
     }
     @WrapOperation(method="removeEmber",at=@At(value="INVOKE",target="Lcom/rekindled/embers/api/event/EmberRemoveEvent;getFinal()D"),require=0,remap=false)
     private static double tmm$price(@Coerce Object event,Operation<Double> original){

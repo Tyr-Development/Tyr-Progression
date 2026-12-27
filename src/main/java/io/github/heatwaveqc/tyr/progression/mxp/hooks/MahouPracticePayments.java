@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.IntSupplier;
+import java.util.function.IntUnaryOperator;
 
 /** Actual personal/gem/circuit expenditure inside the pinned player payment methods. */
 public final class MahouPracticePayments {
@@ -17,6 +18,28 @@ public final class MahouPracticePayments {
     private static final ThreadLocal<Scope> ACTIVE=new ThreadLocal<>();
     private record Scope(ServerPlayer player,MahouPracticeReceipt receipt){}
     private MahouPracticePayments(){}
+    private record Quote(Player player,int nominal,int price){}
+    private static final ThreadLocal<Quote> CAST=new ThreadLocal<>();
+
+    public static int staffPrice(Player player,int amount){
+        return price(player,amount,"mahoutsukai:staff");
+    }
+    private static int price(Player player,int amount,String source){
+        return amount>0 && player instanceof ServerPlayer p && MahouDirectActions.eligible(p)
+            ? MagicCostPolicy.quote(p,source,amount) : amount;
+    }
+
+    /** These exact call sites immediately compare the return to the original cost.
+     * The native manager and the practice observer see only the actual payment. */
+    public static int cast(Player player,int amount,boolean staff,IntUnaryOperator drain){
+        if(CAST.get()!=null || ACTIVE.get()!=null)return drain.applyAsInt(amount);
+        int price=staff ? staffPrice(player,amount) : price(player,amount,"mahoutsukai:scroll");
+        if(price==amount)return drain.applyAsInt(amount);
+        CAST.set(new Quote(player,amount,price));
+        try{
+            return drain.applyAsInt(price)==price ? amount : -1;
+        }finally{CAST.remove();}
+    }
     public static int practice(Player player,int requested,IntSupplier original){
         Scope outer=ACTIVE.get();
         if(outer!=null){outer.receipt.invalidate();return original.getAsInt();}
@@ -26,7 +49,12 @@ public final class MahouPracticePayments {
         try{
             int result=original.getAsInt();
             long debit=s.receipt.accepted(result);
-            if(debit>0)NativePaidSources.credit(p,"mahoutsukai:practice",debit,MxpSourceConfig.MAHOU_INITIAL_POOL.get(),debit);
+            if(debit>0){
+                var cast=CAST.get();
+                long basis=cast!=null && cast.player()==p && cast.price()==requested
+                    ? s.receipt.basis(result,cast.nominal()) : debit;
+                NativePaidSources.credit(p,"mahoutsukai:practice",basis,MxpSourceConfig.MAHOU_INITIAL_POOL.get(),debit);
+            }
             return result;
         }finally{ACTIVE.remove();}
     }

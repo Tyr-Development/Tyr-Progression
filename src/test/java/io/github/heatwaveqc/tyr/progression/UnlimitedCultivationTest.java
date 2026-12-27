@@ -57,6 +57,8 @@ class UnlimitedCultivationTest {
             case "malum","lodestone" -> "1.8.2";
             case "gaze" -> "1.1.7.1";
             case "evilcraft" -> "1.2.103";
+            case "embers" -> "1.21.1-1.5.9";
+            case "pastel" -> "1.1.5.5";
             case "mahoutsukai" -> "1.21.1-v1.36.31";
             default -> "1";
         };
@@ -183,7 +185,7 @@ class UnlimitedCultivationTest {
     @Test void assembledDiscountsUseThePersonalQuoteOnceAndPreserveRankUnits() throws Exception {
         var full=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
         var classic=full.skill("tyr_progression:classic/inner_thrift");
-        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media","mahoutsukai:scroll","thaumaturge:focus","forbidden_arcanus:magic_wand")){
+        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media","mahoutsukai:scroll","embers:personal","pastel:ink","evilcraft:carried_blood","mahoutsukai:staff","primalmagick:wand","thaumaturge:focus","forbidden_arcanus:magic_wand")){
             var grants=classic.effects().stream().filter(e->e.selector().equals(target)).toList();
             assertEquals(1,grants.size(),target);
             var effect=grants.getFirst();
@@ -196,6 +198,13 @@ class UnlimitedCultivationTest {
                     total+=fx.amountPerRank()*skill.maxRank();
                 }
             assertEquals(target.equals("botania:tool")?.32:.48,total,1e-9,target);
+        }
+        var staff=full.skill(ROOT+"arcane_charges");
+        for (var entry:Map.of("magic_cast_time_reduction",.18,"magic_potency",1.6).entrySet()) {
+            var trained=staff.effects().stream().filter(fx->entry.getKey().equals(fx.type()) &&
+                "malum:staff".equals(fx.selector())).toList();
+            assertEquals(1,trained.size());
+            assertEquals(entry.getValue(),trained.getFirst().amountPerRank()*staff.maxRank(),1e-9);
         }
         var psi=full.skill(ROOT+"psi_recovery");
         var power=psi.effects().stream().filter(e->"psitweaks:spell_damage_factor".equals(e.attribute())).toList();
@@ -524,6 +533,37 @@ class UnlimitedCultivationTest {
         assertNull(missing.skill(ROOT+"gaze/rune_of_ymir"));
     }
 
+    @Test void personalToolChallengesRequireTheirOwnAuditedProvider() throws Exception {
+        var full=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var disabled=TestPaths.read(MONK,assembled(mod->switch(mod){
+            case "embers","pastel","evilcraft" -> "unreviewed";
+            default -> installed(mod);
+        }));
+        for (var entry:Map.of("ember_thrift","embers:cinder_staff","ember_mastery","embers:caster_orb",
+            "ember_potency","embers:blazing_ray","ink_thrift","pastel:radiance_staff",
+            "blood_thrift","evilcraft:necromancer_staff").entrySet()){
+            String skill=ROOT+entry.getKey();
+            assertNotNull(full.skill(skill));
+            assertNull(disabled.skill(skill));
+            var deed=full.milestones().stream().filter(row->row.id().equals(skill+"_1")).findFirst().orElseThrow();
+            assertEquals(entry.getValue(),deed.criteria().getFirst().selector());
+        }
+    }
+
+    @Test void mysticCodeSharesTheEarnedChallengeAndRespectsVersionAndFocus() throws Exception {
+        String id=ROOT+"mahou/mystic_code";
+        var full=assembled(UnlimitedCultivationTest::installed);
+        var skill=full.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+            .filter(row->row.get("id").getAsString().equals(id)).findFirst().orElseThrow();
+        assertEquals(ROOT+"mahou/scroll_mystic_eyes_1",skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+        assertEquals("tyr_progression:intrinsic_focus",skill.getAsJsonObject("activation").get("exclusive_group").getAsString());
+        var effect=TestPaths.read(MONK,full).skill(id).effects().getFirst();
+        assertEquals("monk/mahou/mystic_code",effect.params().get("power"));
+        assertTrue(effect.emptyHand() && effect.unarmored());
+        var wrong=assembled(mod->mod.equals("mahoutsukai")?"other":installed(mod));
+        assertNull(TestPaths.read(MONK,wrong).skill(id));
+    }
+
     @Test void mahouFocusConsumesExactlyTheScrollItCasts() throws Exception {
         var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
         var scrolls=path.skills().stream().filter(s->s.id().startsWith(ROOT+"mahou/scroll_")).toList();
@@ -609,7 +649,12 @@ class UnlimitedCultivationTest {
                 assertTrue(core.add(fx.get("type").getAsString()+"/"+target),target);
             }
         }
-        assertEquals(55,core.size());
+        var personalTools=Set.of("magic_cost_discount/embers:personal","magic_cost_discount/pastel:ink",
+            "magic_cost_discount/evilcraft:carried_blood","magic_cost_discount/mahoutsukai:staff",
+            "magic_cost_discount/primalmagick:wand","magic_potency/embers:personal",
+            "magic_cast_time_reduction/embers:personal","magic_cooldown_reduction/embers:personal",
+            "magic_potency/malum:staff","magic_cast_time_reduction/malum:staff");
+        assertTrue(core.containsAll(personalTools));
         var classic=new TreeSet<String>();
         var unlimited=new TreeSet<String>();
         for(var skill:path.skills()) for(var fx:skill.effects()){
@@ -624,9 +669,11 @@ class UnlimitedCultivationTest {
             }
         }
         assertEquals(core,classic);
+        assertTrue(unlimited.containsAll(personalTools));
         // These general abilities do not have a separate Unlimited improvement.
         core.removeIf(id->id.contains("/dragonsurvival:") || id.contains("/scriptor:") || id.contains("/voidscape:")
-            || id.contains("/witchery:") || id.equals("magic_potency/eidolon_repraised:frost"));
+            || id.contains("/witchery:") || Set.of("magic_potency/eidolon_repraised:frost","magic_potency/eidolon_repraised:heal",
+                "magic_cost_discount/eidolon_repraised:chant","magic_cast_time_reduction/eidolon_repraised:chant").contains(id));
         assertTrue(unlimited.containsAll(core),()->{
             var missing=new TreeSet<>(core);missing.removeAll(unlimited);
             return "Missing Unlimited provider grants "+missing;

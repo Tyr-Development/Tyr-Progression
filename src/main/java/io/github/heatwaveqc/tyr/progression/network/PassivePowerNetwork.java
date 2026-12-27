@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.network;
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.client.ClientPassivePowers;
 import io.github.heatwaveqc.tyr.progression.foundation.DragonRates;
+import io.github.heatwaveqc.tyr.progression.runtime.CarriedMagic;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,13 +24,22 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class PassivePowerNetwork {
     private PassivePowerNetwork() {}
 
-    public record SpellPreview(Map<ResourceLocation,Integer> affinities, DragonRates dragon, int aurealTicks) {
+    public record SpellPreview(Map<ResourceLocation,Integer> affinities, DragonRates dragon, int aurealTicks, CarriedMagic carried) {
+        private static final StreamCodec<RegistryFriendlyByteBuf, CarriedMagic> TOOLS=StreamCodec.composite(
+            ByteBufCodecs.DOUBLE, CarriedMagic::ember,
+            ByteBufCodecs.DOUBLE, CarriedMagic::charge,
+            ByteBufCodecs.DOUBLE, CarriedMagic::cooldown,
+            ByteBufCodecs.DOUBLE, CarriedMagic::blood,
+            ByteBufCodecs.DOUBLE, CarriedMagic::ink,
+            ByteBufCodecs.DOUBLE, CarriedMagic::malum,
+            CarriedMagic::new);
         static final StreamCodec<RegistryFriendlyByteBuf, SpellPreview> CODEC=StreamCodec.composite(
             ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.VAR_INT), SpellPreview::affinities,
             ByteBufCodecs.DOUBLE, preview->preview.dragon().discount(),
             ByteBufCodecs.DOUBLE, preview->preview.dragon().quickening(),
             ByteBufCodecs.VAR_INT, SpellPreview::aurealTicks,
-            (bonuses,discount,speed,ticks)->new SpellPreview(bonuses,new DragonRates(discount,speed),ticks));
+            TOOLS, SpellPreview::carried,
+            (bonuses,discount,speed,ticks,tools)->new SpellPreview(bonuses,new DragonRates(discount,speed),ticks,tools));
     }
 
     public record Snapshot(String dimension, String active,String mutations,String mining,
@@ -62,7 +72,7 @@ public final class PassivePowerNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(Palm.TYPE,Palm.CODEC,(payload,context)->
             context.enqueueWork(()->ClientPassivePowers.preview(payload)));
-        event.registrar("7").playToClient(Snapshot.TYPE, Snapshot.CODEC, (payload, context) ->
+        event.registrar("8").playToClient(Snapshot.TYPE, Snapshot.CODEC, (payload, context) ->
                 context.enqueueWork(() -> ClientPassivePowers.accept(payload)));
     }
     public static void send(ServerPlayer player, Snapshot value) {

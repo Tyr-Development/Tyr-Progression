@@ -6,6 +6,12 @@ public final class MahouPracticeReceipt {
     private long paid;
     private boolean valid;
     public MahouPracticeReceipt(int requested){this.requested=requested;valid=requested>0;}
+    /** Restore the nominal practice basis only on a verified full cast.
+     * Incomplete payments keep exactly the amount that was actually spent. */
+    public long basis(int nativeResult,int nominal){
+        long actual=accepted(nativeResult);
+        return actual>0 && actual==requested && nominal>=requested ? nominal : actual;
+    }
     public void invalidate(){valid=false;}
     public void observe(int before,int after){
         if(!valid)return;

@@ -149,20 +149,33 @@ public final class NativePaidSources {
             "augment.CinderJetAugment","augment.FlameBarrierAugment","augment.SuperheaterAugment",
             "augment.IntelligentApparatusAugment","augment.BlastingCoreAugment","augment.ResonatingBellAugment",
             "util.SuperHeaterLootModifier","network.message.MessageCasterOrb");
-        private static boolean personalCaller(){
+        static boolean casting(String name){
+            return name.equals("item.CinderStaffItem") || name.equals("item.BlazingRayItem")
+                || name.equals("network.message.MessageCasterOrb");
+        }
+        private static String personalCaller(){
             String prefix="com.rekindled.embers.";
             for(StackTraceElement frame:Thread.currentThread().getStackTrace()){
                 String name=frame.getClassName();
-                if(name.startsWith(prefix)&&CALLERS.contains(name.substring(prefix.length()).split("\\$")[0]))return true;
+                if(!name.startsWith(prefix))continue;
+                String caller=name.substring(prefix.length()).split("\\$")[0];
+                if(CALLERS.contains(caller))return caller;
             }
-            return false;
+            return "";
         }
-        public static void spend(Player player,double nominal,Runnable run){
-            if(!(player instanceof ServerPlayer p)||!eligible(p)||!PaymentReceiptPolicy.positive(nominal)||
-                MxpSourceConfig.EMBERS_PORTABLE_POOL.get()<=0||!personalCaller()){run.run();return;}
-            Scope outer=CURRENT.get();if(outer!=null){outer.valid=false;run.run();return;}
+        public static void spend(Player player,double nominal,java.util.function.DoubleConsumer run){
+            if(player==null||!PaymentReceiptPolicy.positive(nominal)){run.accept(nominal);return;}
+            Scope outer=CURRENT.get();
+            if(outer!=null){outer.valid=false;run.accept(nominal);return;}
+            String caller=personalCaller();
+            double quote=casting(caller)
+                ? io.github.heatwaveqc.tyr.progression.runtime.CarriedMagic.emberPrice(player,nominal) : nominal;
+            // Give the native event the same price used for admission. Its own reductions
+            // still determine the final debit. Disabling XP must not disable Thrift.
+            if(caller.isEmpty()||!(player instanceof ServerPlayer p)||!eligible(p)||
+                MxpSourceConfig.EMBERS_PORTABLE_POOL.get()<=0){run.accept(quote);return;}
             Scope s=new Scope(p,nominal);CURRENT.set(s);
-            try{run.run();if(s.valid&&ObservedPayment.funded(s.paid,s.price))
+            try{run.accept(quote);if(s.valid&&ObservedPayment.funded(s.paid,s.price))
                 credit(p,"embers:personal",s.nominal,MxpSourceConfig.EMBERS_PORTABLE_POOL.get(),s.paid);}
             finally{CURRENT.remove();}
         }

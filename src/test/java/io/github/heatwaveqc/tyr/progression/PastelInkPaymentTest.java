@@ -17,6 +17,16 @@ class PastelInkPaymentTest {
         assertEquals(0,PastelInkValuation.reference("unknown",1));
         assertEquals(0,PastelInkValuation.reference("red",Double.NaN));
     }
+    @Test void discountedQuoteMeasuresOnlyTheRequiredDebit(){
+        long charge=io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.reduce(201,.3,.95);
+        assertEquals(141,charge);
+        var r=new InkPaymentReceipt(charge);
+        r.observe(141,41,41,0);
+        r.observe(100,100,100,0);
+        assertTrue(r.complete(true));
+        assertEquals(141,r.paid());
+        assertFalse(r.complete(false));
+    }
     @Test void correctMultiReservoirPayment(){
         var r=new InkPaymentReceipt(200);
         r.observe(200,0,-1,-1);

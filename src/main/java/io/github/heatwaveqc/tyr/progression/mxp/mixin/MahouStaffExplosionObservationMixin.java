@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.mxp.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MahouDirectActions;
+import io.github.heatwaveqc.tyr.progression.mxp.hooks.MahouPracticePayments;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
@@ -18,6 +19,12 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 @Pseudo
 @Mixin(targets="stepsword.mahoutsukai.item.spells.mystic.MysticStaff.MysticStaff",remap=false)
 public abstract class MahouStaffExplosionObservationMixin {
+    @WrapOperation(method="releaseUsing",
+        at=@At(value="INVOKE",target="Lstepsword/mahoutsukai/mana/PlayerManaManager;drainMana(Lnet/minecraft/world/entity/player/Player;IZZ)I"),
+        require=0,remap=false)
+    private int tyr$explosionPayment(Player p,int nominal,boolean a,boolean b,Operation<Integer> original){
+        return MahouPracticePayments.cast(p,nominal,true,cost->original.call(p,cost,a,b));
+    }
     @WrapOperation(method="releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",
         at=@At(value="INVOKE",target="Lstepsword/mahoutsukai/item/spells/mystic/MysticStaff/Bakuretsu;explosionA(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V"),require=0,remap=false)
     private void tyr$explosion(@Coerce Object explosion,Level level,Player player,Operation<Void> original){

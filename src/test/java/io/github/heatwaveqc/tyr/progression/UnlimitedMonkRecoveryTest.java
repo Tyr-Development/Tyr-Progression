@@ -162,6 +162,32 @@ class UnlimitedMonkRecoveryTest {
                             wand.addProperty("target","forbidden_arcanus:magic_wand");
                             additions.add(wand);
                         }
+                        // Personal casting gear uses the same approved curves.
+                        var ember=copy.deepCopy();
+                        ember.addProperty("target","embers:personal");
+                        additions.add(ember);
+                        if (type.equals("magic_potency") || type.equals("magic_cast_time_reduction")) {
+                            var staff=copy.deepCopy();
+                            staff.addProperty("target","malum:staff");
+                            additions.add(staff);
+                        }
+                        if (type.equals("magic_cost_discount")) {
+                            for (String source:List.of("pastel:ink","evilcraft:carried_blood","mahoutsukai:staff","primalmagick:wand")) {
+                                var tool=copy.deepCopy();
+                                tool.addProperty("target",source);
+                                additions.add(tool);
+                            }
+                        }
+                        if (tree==classic && !type.equals("magic_cooldown_reduction")) {
+                            var chants=type.equals("magic_potency")
+                                ? List.of("eidolon_repraised:heal","scriptor:personal_spell")
+                                : List.of("eidolon_repraised:chant");
+                            for (String name:chants) {
+                                var chant=copy.deepCopy();
+                                chant.addProperty("target",name);
+                                additions.add(chant);
+                            }
+                        }
                     }
                 }
                 skill.getAsJsonArray("effects").addAll(additions);

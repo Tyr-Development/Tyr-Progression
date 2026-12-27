@@ -1,6 +1,36 @@
 {
   "disciplines": [
     {
+      "mod":"embers","version":"1.21.1-1.5.9","name":"Embers","independent":true,
+      "skills":[
+        {"id":"ember_thrift","title":"Bank the Coals",
+         "description":"Offer a Cinder Staff to reduce the Ember cost of Cinder Staff, Blazing Ray and Caster Orb shots.",
+         "offers":[{"target":"embers:cinder_staff"}],"inherit":"perfect_efficiency"},
+        {"id":"ember_potency","title":"White Heat",
+         "description":"Offer a Blazing Ray to increase the damage of personal Ember shots.",
+         "offers":[{"target":"embers:blazing_ray"}],"inherit":"transcendent_potency"},
+        {"id":"ember_mastery","title":"Flash Fire",
+         "description":"Offer a Caster Orb to shorten staff and ray charge times and recover faster between shots with all three tools.",
+         "offers":[{"target":"embers:caster_orb"}],"inherit":"arcane_mastery"}
+      ]
+    },
+    {
+      "mod":"pastel","version":"1.1.5.5","name":"Pastel","independent":true,
+      "skills":[
+        {"id":"ink_thrift","title":"Fine Strokes",
+         "description":"Offer a Radiance Staff to reduce ink spent by personal magic tools.",
+         "offers":[{"target":"pastel:radiance_staff"}],"inherit":"perfect_efficiency"}
+      ]
+    },
+    {
+      "mod":"evilcraft","version":"1.2.103","name":"EvilCraft","independent":true,
+      "skills":[
+        {"id":"blood_thrift","title":"Measured Drops",
+         "description":"Offer a Necromancer Staff to reduce blood spent by that staff and the Blood Pearl of Teleportation.",
+         "offers":[{"target":"evilcraft:necromancer_staff"}],"inherit":"perfect_efficiency"}
+      ]
+    },
+    {
       "mod": "astralsorcery",
       "name": "Astral Sorcery",
       "skills": [

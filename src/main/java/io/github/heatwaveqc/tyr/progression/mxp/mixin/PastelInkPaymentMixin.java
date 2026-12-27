@@ -18,7 +18,7 @@ public interface PastelInkPaymentMixin {
     // Interface mixins cannot declare non-shadow fields; keep exact selectors inline.
     @WrapMethod(method="tryDrainEnergy(Lnet/minecraft/world/entity/player/Player;Learth/terrarium/pastel/api/energy/color/InkColor;J)Z",require=0,remap=false)
     private static boolean tmm$pay(Player player,@Coerce Object color,long price,Operation<Boolean> original){
-        return PastelInkPayments.pay(player,color,price,()->original.call(player,color,price));
+        return PastelInkPayments.pay(player,color,price,quote->original.call(player,color,quote));
     }
 
     @WrapOperation(method="tryDrainEnergy(Lnet/minecraft/world/entity/player/Player;Learth/terrarium/pastel/api/energy/color/InkColor;J)Z",at=@At(value="INVOKE",target="Learth/terrarium/pastel/api/energy/InkPowered;tryDrainEnergy(Lnet/minecraft/world/item/ItemStack;Learth/terrarium/pastel/api/energy/color/InkColor;JLnet/minecraft/world/entity/player/Player;)J"),require=0,remap=false)
