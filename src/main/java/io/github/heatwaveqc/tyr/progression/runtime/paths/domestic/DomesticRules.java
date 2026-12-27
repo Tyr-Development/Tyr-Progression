@@ -72,6 +72,14 @@ public final class DomesticRules {
         return 0;
     }
 
+    static boolean thesis(String title,String author,String player,int generation) {
+        return generation==0 && "Thesis".equals(title) && player.equals(author);
+    }
+
+    static boolean nearbyBell(double distanceSquared) {
+        return distanceSquared<=8*8;
+    }
+
     static boolean naturalExpiry(long expected,long now) {
         return expected>0 && Math.abs(expected-now)<=1;
     }

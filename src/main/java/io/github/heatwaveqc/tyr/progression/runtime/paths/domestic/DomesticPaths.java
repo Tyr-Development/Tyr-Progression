@@ -44,6 +44,14 @@ public final class DomesticPaths {
         return persisted.getCompound("tyr_progression:domestic");
     }
 
+    public static void placedBook(ServerPlayer player, ItemStack book) {
+        if (!book.is(net.minecraft.world.item.Items.WRITTEN_BOOK)) return;
+        var content=book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        if (content!=null && DomesticRules.thesis(content.title().raw(),content.author(),
+                player.getGameProfile().getName(),content.generation()))
+            io.github.heatwaveqc.tyr.progression.runtime.Enrollment.finishRite(player,SCHOLAR);
+    }
+
     public static int scholar(ServerPlayer p, String skill) {
         return PathPowers.rank(p,"scholar/"+skill);
     }

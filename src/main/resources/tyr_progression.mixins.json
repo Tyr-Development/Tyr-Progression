@@ -24,6 +24,7 @@
     "domestic.VibrationMixin",
     "domestic.NaturalDarknessMixin",
     "domestic.HearthBellMixin",
+    "domestic.ThesisMixin",
     "domestic.CakeServingMixin",
     "domestic.PreparedCraftMixin",
     "domestic.PreparedBrewMixin",

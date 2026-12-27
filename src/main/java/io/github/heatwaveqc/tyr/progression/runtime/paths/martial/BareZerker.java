@@ -2,6 +2,8 @@ package io.github.heatwaveqc.tyr.progression.runtime.paths.martial;
 
 import static io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.*;
 import io.github.heatwaveqc.tyr.progression.runtime.ClothingApi;
+import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.runtime.Enrollment;
 import io.github.heatwaveqc.tyr.progression.runtime.Selectors;
 import io.github.heatwaveqc.tyr.progression.runtime.VerifiedCombatXp;
 import io.github.heatwaveqc.tyr.progression.runtime.clothing.ClothingItems;
@@ -152,8 +154,13 @@ public final class BareZerker {
         if (!e.getItemStack().is(Items.BLUE_DYE)) return;
         var s = state(p);
         if (!active(p)) {
-            if (!trial(p) || s.getLong("night") != p.level().getDayTime() / 24000 || s.getInt("nightKills") < 5) return;
-            s.putBoolean(BARE, true);
+            if (ProgressionApi.track(p,BARE).joined() || !p.isShiftKeyDown()
+                    || p.pick(p.blockInteractionRange(),1,false).getType()!=net.minecraft.world.phys.HitResult.Type.MISS) return;
+            if (!s.getBoolean(BARE) && (!trial(p) || s.getLong("night") != p.level().getDayTime() / 24000 || s.getInt("nightKills") < 5)) {
+                p.displayClientMessage(Component.literal("Win five qualifying unarmored fights in one night before applying woad."),false);
+                return;
+            }
+            if (!Enrollment.finishRite(p,BARE,s,BARE)) return;
             s.remove("nightKills");
         }
         e.getItemStack().consume(1, p);

@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.runtime.paths.martial;
 
 import static io.github.heatwaveqc.tyr.progression.runtime.paths.martial.MartialPaths.*;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.runtime.Enrollment;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime;
 import java.util.HashMap;
@@ -143,7 +144,7 @@ final class Beastfriend {
         if (tag.contains("bfTime") && tag.getLong("bfTime") + 10 == now(p) && motion > 0 && motion <= 32 && petMotion > 0 && petMotion <= 32) {
             double total = tag.getDouble(BEAST + "/distance") + motion;
             tag.putDouble(BEAST + "/distance", total);
-            if (total >= 500) state(p).putBoolean(BEAST, true);
+            if (total >= 500 && (!tag.hasUUID(BEAST+"/qualified") || !p.getUUID().equals(tag.getUUID(BEAST+"/qualified")))) qualify(p,pet);
             var biome = p.level().getBiome(p.blockPosition()).unwrapKey();
             if (biome.isPresent() && pet.level().getBiome(pet.blockPosition()).is(biome.get())) {
                 String key = biome.get().location().toString();
@@ -263,10 +264,18 @@ final class Beastfriend {
         recovered(p, pet, before);
     }
 
+    private static void qualify(ServerPlayer player,Mob pet) {
+        var progress=state(player);
+        // A pre-rite save recorded only the owner. Keep that receipt valid for an owned companion.
+        if (!progress.getBoolean(BEAST)) progress.putBoolean(BEAST+"/tracked",true);
+        progress.putBoolean(BEAST,true);
+        pet.getPersistentData().putUUID(BEAST+"/qualified",player.getUUID());
+    }
+
     private static void recovered(ServerPlayer p, Mob pet, float before) {
         float gained = pet.getHealth() - before;
         if (gained <= 0) return;
-        state(p).putBoolean(BEAST, true);
+        qualify(p,pet);
         var data = pet.getPersistentData();
         float paid = Math.min(gained, data.getFloat(WOUND));
         data.putFloat(WOUND, Math.max(0, data.getFloat(WOUND) - gained));
@@ -294,6 +303,19 @@ final class Beastfriend {
         if (e.isCanceled() || !(e.getEntity() instanceof ServerPlayer p) || !eligible(p)
             || !(e.getTarget() instanceof Mob pet) || !p.canInteractWithEntity(pet, 0)) return;
         var food = e.getItemStack();
+        if (p.isShiftKeyDown() && food.is(Items.POPPY) && owner(pet)==p) {
+            e.setCancellationResult(InteractionResult.SUCCESS);
+            e.setCanceled(true);
+            if (ProgressionApi.track(p,BEAST).joined()) return;
+            var tag=pet.getPersistentData();
+            if (!state(p).getBoolean(BEAST) || state(p).getBoolean(BEAST+"/tracked")
+                    && (!tag.hasUUID(BEAST+"/qualified") || !p.getUUID().equals(tag.getUUID(BEAST+"/qualified")))) {
+                p.displayClientMessage(Component.literal("Heal this companion or travel 500 blocks together first."),false);
+                return;
+            }
+            if (Enrollment.finishRite(p,BEAST)) food.consume(1,p);
+            return;
+        }
         if (!food.isEmpty()) {
             double base = pet instanceof Wolf wolf && !wolf.isAngry() && food.is(Items.BONE)
                 || pet instanceof Cat cat && cat.isFood(food) ? 1d / 3

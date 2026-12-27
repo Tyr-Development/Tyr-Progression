@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.runtime.paths.domestic;
 import static io.github.heatwaveqc.tyr.progression.runtime.paths.domestic.DomesticPaths.*;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.runtime.Enrollment;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -89,22 +90,26 @@ public final class Kitchen {
         } else Garden.tend(p,e.getPos(),state);
     }
 
+    private static boolean readyHearth(ServerPlayer p,BlockPos bell,CompoundTag state) {
+        if (!state.getBoolean("bread") || !state.getBoolean("stew") || !state.contains("cake")
+                || !state.getString("cake_dim").equals(p.level().dimension().location().toString())) return false;
+        var cake=BlockPos.of(state.getLong("cake"));
+        if (!DomesticRules.nearbyBell(cake.distSqr(bell)) || !p.serverLevel().hasChunkAt(cake)
+                || !p.level().getBlockState(cake).is(Blocks.CAKE)) return false;
+        var meal=Household.of(p.serverLevel()).at(cake);
+        if (!meal.hasUUID("baker") || !meal.getUUID("baker").equals(p.getUUID())) return false;
+        for (Direction side:Direction.Plane.HORIZONTAL)
+            if (lit(p.serverLevel(),cake.relative(side))) return true;
+        return false;
+    }
+
     public static void bell(ServerPlayer p,BlockPos pos) {
         if (!personal(p)) return;
         var state=data(p);
-        if (!state.getBoolean("open") && state.getBoolean("bread") && state.getBoolean("stew")
-                && state.contains("cake") && state.getString("cake_dim").equals(p.level().dimension().location().toString())) {
-            var cake=BlockPos.of(state.getLong("cake"));
-            var meal=Household.of(p.serverLevel()).at(cake);
-            if (p.serverLevel().hasChunkAt(cake) && p.level().getBlockState(cake).is(Blocks.CAKE)
-                    && meal.hasUUID("baker") && meal.getUUID("baker").equals(p.getUUID())) {
-                for (Direction side:Direction.Plane.HORIZONTAL) {
-                    if (!lit(p.serverLevel(),cake.relative(side))) continue;
-                    state.putBoolean("open",true);
-                    p.sendSystemMessage(Component.literal("Hearth opened. Choose Hearthkeeper under Core → Join Path."));
-                    break;
-                }
-            }
+        if (p.isShiftKeyDown() && !ProgressionApi.track(p,HEARTH).joined()) {
+            if (readyHearth(p,pos,state)) Enrollment.finishRite(p,HEARTH,state,"open");
+            else p.displayClientMessage(Component.literal("Bake bread, mushroom stew and cake. Ring within eight blocks of your cake beside a lit campfire."),false);
+            return;
         }
         int rank=hearth(p,"supper_bell"), radius=serviceRadius(p);
         long now=p.level().getGameTime();
