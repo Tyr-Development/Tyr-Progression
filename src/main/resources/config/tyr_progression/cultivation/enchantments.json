@@ -134,6 +134,56 @@
           ]
         }
       ]
+    },
+    {
+      "mod": "apothic_spawners",
+      "version": "1.4.0",
+      "name": "Apothic Enchanting",
+      "page": "apothic_enchanting",
+      "independent": true,
+      "major": false,
+      "skills": [
+        {
+          "id": "capturing",
+          "title": "Capturing",
+          "description": "Let Apothic Spawners roll for a spawn egg on an eligible direct kill. Keep both hands empty.",
+          "native_book": "apothic_spawners:capturing",
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_spawners:capturing",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mod": "reliquary",
+      "version": "2.0.87.1606",
+      "name": "Apothic Enchanting",
+      "page": "apothic_enchanting",
+      "independent": true,
+      "major": false,
+      "skills": [
+        {
+          "id": "severing",
+          "title": "Severing",
+          "description": "Improve native Reliquary creature-part chances on eligible direct kills. Keep both hands empty.",
+          "native_book": "reliquary:severing",
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "reliquary:severing",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
     }
   ]
 }

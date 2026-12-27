@@ -24,13 +24,17 @@ class UnlimitedCultivationTest {
     }
 
     private JsonObject assembled(Function<String,String> mods) throws Exception {
+        return assembled(mods,id->0);
+    }
+
+    private JsonObject assembled(Function<String,String> mods,java.util.function.ToIntFunction<String> caps) throws Exception {
         var raw=read("paths/monk.json");
         var modules=new JsonArray();
         try (var input = Files.newBufferedReader(TestFiles.processed("config/tyr_progression/paths/monk.toml"))) {
             var config = new com.electronwill.nightconfig.toml.TomlParser().parse(input);
             config.<List<String>>get("cultivation").forEach(modules::add);
         }
-        Cultivation.assemble(raw,modules,directory,mods);
+        Cultivation.assemble(raw,modules,directory,mods,caps);
         return HarvestGeneration.expand(MONK,raw,(i,b)->ClassicMonkCandidateTest.vanillaSurvey()).path();
     }
 
@@ -117,6 +121,45 @@ class UnlimitedCultivationTest {
         var healing=io.github.heatwaveqc.tyr.progression.foundation.ReactivePolicy.Heal.decode(skill.effects().get(2),false);
         assertEquals(12,healing.healing(5,80,100),1e-8);
         assertThrows(IllegalArgumentException.class,()->io.github.heatwaveqc.tyr.progression.foundation.ReactivePolicy.Heal.decode(skill.effects().get(2),true));
+    }
+
+    @Test void lootTechniquesUseTheirOwnProvidersAndEffectiveNativeBooks() throws Exception {
+        var versions=Map.of("apothic_spawners","1.4.0","reliquary","2.0.87.1606");
+        for (String provider : versions.keySet()) {
+            boolean capture=provider.equals("apothic_spawners");
+            String name=capture ? "capturing" : "severing";
+            String target=provider+":"+name;
+            Function<String,String> mods=mod->switch(mod){
+                case "apothic_enchanting" -> null;
+                case "apothic_spawners","reliquary" -> mod.equals(provider)?versions.get(mod):"unsupported";
+                default -> installed(mod);
+            };
+            for(int cap : new int[]{0,1,capture?3:5}){
+                var raw=assembled(mods,id->id.equals(target)?cap:0);
+                var tree=TestPaths.read(MONK,raw);
+                assertNull(tree.skill(ROOT+(capture?"severing":"capturing")));
+                assertNull(tree.skill(ROOT+"scavenger"));
+                var skill=tree.skill(ROOT+name);
+                if (cap==0) { assertNull(skill); continue; }
+                assertEquals(cap,skill.maxRank());
+                assertEquals(0,skill.baseCost());
+                var effect=skill.effects().getFirst();
+                assertEquals(target,effect.selector());
+                assertTrue(effect.emptyHand() && effect.unarmored());
+                String previous="tyr_progression:classic/unlimited_unlocked";
+                for(int level=1;level<=cap;level++){
+                    String key=ROOT+name+"_"+level;
+                    var deed=tree.milestones().stream().filter(d->d.id().equals(key)).findFirst().orElseThrow();
+                    assertTrue(deed.strictOrder());
+                    assertEquals(List.of(previous),deed.after());
+                    var offer=deed.criteria().getFirst();
+                    assertEquals("offer_book",offer.event());
+                    assertEquals(target,offer.selector());
+                    assertEquals(level,offer.count());
+                    previous=key;
+                }
+            }
+        }
     }
 
     @Test void depthsRequiresNativeProviderSeparateDeedsAndFlowingWater() throws Exception {

@@ -5,7 +5,7 @@ MIXIN = "tyr_progression_enchanting.mixins.json"
 RECIPE = "data/tmm_economy/recipe/arcane_discrimination.json"
 LANG = "assets/tmm_economy/lang/en_us.json"
 PREFIX = "io/github/heatwaveqc/tyr/progression/enchanting/"
-EXPECTED = {"ApothicTechniqueMixin","ApothicBoonMixin",
+EXPECTED = {"CapturingMixin","ApothicTechniqueMixin","ApothicBoonMixin",
             "ApothicPersonalFilterMixin","EidolonPersonalFilterMixin","PortableEnchantingOpenMixin",
             "PortableEnchantingLegacyMenuMixin","PortableEnchantingLegacyBooksMixin","PortableAnvilOpenMixin"}
 def verify_enchanting_archive(z, meta):

@@ -1,5 +1,10 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy;
@@ -17,6 +22,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
  * drop eligibility, enchantment effects, the airborne penalty and XP conversion. */
 public final class ApothicTechniques {
     private static final String TYPE = "apothic_enchantment";
+    private static final String CAPTURING = "apothic_spawners:capturing";
+    private static final String SEVERING = "reliquary:severing";
     private static final String FOOTING = "apothic_enchanting:stable_footing";
 
     private ApothicTechniques() {}
@@ -49,6 +56,35 @@ public final class ApothicTechniques {
         }
     }
 
+    /** Only the Spawners handler sees this temporary weapon. It owns the one roll and the blacklist. */
+    public static ItemStack capturing(ItemStack original,LivingDropsEvent event) {
+        if (!original.isEmpty() || !(event.getSource().getEntity() instanceof ServerPlayer player)
+                || !eligible(player,event.getSource())) return original;
+        int earned=rank(player,CAPTURING);
+        if (earned<1) return original;
+        var sword=new ItemStack(Items.DIAMOND_SWORD);
+        enchant(player,sword,CAPTURING,earned);
+        return sword;
+    }
+
+    private static boolean eligible(ServerPlayer player,DamageSource source) {
+        return source!=null && player.getOffhandItem().isEmpty() && Selectors.directFist(player,source)
+            && MxpPlayerPolicy.eligible(player) && !NewbieMode.isNewbie(player);
+    }
+
+    /** Reliquary uses vanilla random_chance_with_enchanted_bonus. Leave RNG and loot tables alone. */
+    static int severing(int physical,Holder<Enchantment> enchantment,
+                        LivingEntity attacker) {
+        var context=NativeLootBonuses.currentFormula();
+        if (context==null || !(attacker instanceof ServerPlayer player)
+                || context.getParamOrNull(LootContextParams.ATTACKING_ENTITY)!=player
+                || !(context.getParamOrNull(LootContextParams.THIS_ENTITY)
+                    instanceof LivingEntity)
+                || !eligible(player,context.getParamOrNull(LootContextParams.DAMAGE_SOURCE)))
+            return physical;
+        return Math.max(physical,Math.min(enchantment.value().getMaxLevel(),rank(player,SEVERING)));
+    }
+
     public static ItemStack weapon(ItemStack original, LivingDropsEvent event) {
         var source = event.getSource();
         if (!original.isEmpty() || !(source.getEntity() instanceof ServerPlayer player)
@@ -67,6 +103,6 @@ public final class ApothicTechniques {
     private static void enchant(ServerPlayer player, ItemStack tool, String id, int level) {
         if (level < 1) return;
         player.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(ResourceLocation.parse(id))
-            .ifPresent(enchantment -> tool.enchant(enchantment, level));
+            .ifPresent(enchantment -> tool.enchant(enchantment, id.equals(CAPTURING) ? Math.min(enchantment.value().getMaxLevel(),level) : level));
     }
 }

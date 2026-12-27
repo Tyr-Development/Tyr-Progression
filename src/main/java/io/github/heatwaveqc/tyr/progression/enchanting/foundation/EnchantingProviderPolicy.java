@@ -10,6 +10,9 @@ public final class EnchantingProviderPolicy {
     public static boolean techniques(Function<String,String> version) {
         return ProviderVersions.from(version).exact("apothic_enchanting","1.6.4");
     }
+    public static boolean spawners(Function<String,String> version) {
+        return ProviderVersions.from(version).exact("apothic_spawners","1.4.0");
+    }
     public static boolean enchanting(Function<String,String> version) {
         return ProviderVersions.from(version).exact("improvableskills","21.0.2")
             && ProviderVersions.from(version).exact("apotheosis","8.9.0")
