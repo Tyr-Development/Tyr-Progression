@@ -9,7 +9,7 @@ public record PresentationSpec(String title,String description,String lane,Strin
     public PresentationSpec(String title,String description,String lane){this(title,description,lane,"");}
     public PresentationSpec {if(!java.util.Set.of("","classic","unlimited").contains(phase))throw new IllegalArgumentException("Invalid skill phase");if(!java.util.Set.of("","capstone").contains(role))throw new IllegalArgumentException("Invalid node role");
         laneOrder=List.copyOf(laneOrder);
-        if(laneOrder.size()>32||new HashSet<>(laneOrder).size()!=laneOrder.size()||laneOrder.stream().anyMatch(x->x.isBlank()||x.length()>120||x.chars().anyMatch(Character::isISOControl)))throw new IllegalArgumentException("Invalid presentation lane order");
+        if(new HashSet<>(laneOrder).size()!=laneOrder.size()||laneOrder.stream().anyMatch(x->x.isBlank()||x.length()>120||x.chars().anyMatch(Character::isISOControl)))throw new IllegalArgumentException("Invalid presentation lane order");
     }
     public static PresentationSpec parse(JsonObject j){
         String title=read(j,"title",120),description=read(j,"description",1200),lane=read(j,"lane",120);
