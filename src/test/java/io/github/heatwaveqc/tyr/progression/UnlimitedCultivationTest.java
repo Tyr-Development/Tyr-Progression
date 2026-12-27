@@ -36,6 +36,7 @@ class UnlimitedCultivationTest {
 
     static String installed(String mod){
         return switch(mod){
+            case "aquamirae" -> "7.2.13";
             case "apotheosis" -> "8.9.0";
             case "apothic_enchanting" -> "1.6.4";
             case "rootsclassic" -> "1.21.1-1.5.10";
@@ -44,8 +45,42 @@ class UnlimitedCultivationTest {
             case "ars_nouveau" -> "5.14.0";
             case "hexcasting" -> "0.11.1-19+neoforge.1.21.1";
             case "occultism" -> "1.227.0";
+            case "mahoutsukai" -> "1.21.1-v1.36.31";
             default -> "1";
         };
+    }
+
+    @Test void depthsRequiresNativeProviderSeparateDeedsAndFlowingWater() throws Exception {
+        var tree=assembled(UnlimitedCultivationTest::installed);
+        var path=TestPaths.read(MONK,tree);
+        var disabled=TestPaths.read(MONK,assembled(mod->mod.equals("aquamirae")?"7.2.7":installed(mod)));
+        int[] water={1,5,10,15,20};
+        for(String name:List.of("depths_fury","depths_resilience")){
+            assertNull(disabled.skill(ROOT+name));
+            var skill=path.skill(ROOT+name);
+            assertEquals(5,skill.maxRank());
+            assertEquals(0,skill.baseCost());
+            assertEquals(List.of(ROOT+"flowing_water"),skill.requiresSkills());
+            var effect=skill.effects().getFirst();
+            assertEquals("aquamirae:"+name,effect.attribute());
+            assertEquals("add_multiplied_base",effect.operation());
+            assertEquals(.5,effect.amountPerRank()*skill.maxRank(),1e-8);
+            var raw=tree.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject)
+                .filter(s->s.get("id").getAsString().equals(skill.id())).findFirst().orElseThrow();
+            var toggle=ActivationSpec.read(raw);
+            assertEquals("toggle",toggle.mode());
+            assertFalse(toggle.defaultOn());
+            for(int rank=1;rank<=5;rank++){
+                String id=ROOT+name+"_"+rank;
+                var deed=path.milestones().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+                assertTrue(deed.strictOrder());
+                assertEquals(List.of(rank==1?"tyr_progression:classic/unlimited_unlocked":ROOT+name+"_"+(rank-1),
+                    ROOT+"practice/flowing_water/"+water[rank-1]),deed.after());
+                var criterion=deed.criteria().getFirst();
+                assertEquals(name.endsWith("fury")?"unarmed_kill":"external",criterion.event());
+                assertEquals(name.endsWith("fury")?"#aquamirae:affected_by_depths_fury":"tyr_progression:practice/depths_survival",criterion.selector());
+            }
+        }
     }
 
     @Test void reapingPalmsApplyToLivestockWithoutAwardingHostilePractice() throws Exception {

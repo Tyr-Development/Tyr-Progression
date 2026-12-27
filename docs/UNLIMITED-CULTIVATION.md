@@ -21,3 +21,11 @@ For playtesting, inherited magic bonuses use 80% of the old per-rank values. Gra
 The disciplines cover specific abilities. Open work includes permanent Curio slot costs and the Scrying Lens, Mahou Power Consolidation, Botania personal mana storage, additional intrinsic casting implements, advanced Psi CAD profiles, extra Ars threads and component-specific Neo Vitae tome offerings. Test native effect ordering and actual progression in the pack before accepting gameplay parity.
 
 See [Progression #159](https://github.com/Tyr-Development/Tyr-Progression/issues/159) and the [discipline survey](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/721).
+
+### Aquatic Attunement (TMM #404)
+
+With Aquamirae 7.2.13, two independent, unarmored toggles earn ranks at Flowing Water I, V, X, XV and XX. The `requires_deed` field in a cultivation offer adds a strict prerequisite before that counter can start. Each Fury rank requires another 1, 2, 3, 4 or 5 unarmed kills against the native Fury tag. Each Resilience rank requires surviving another 2, 4, 6, 8 or 10 damaging attacks from native Resilience-tagged opponents. Zero damage, friendly or tamed attackers, players and lethal hits do not count. These numbers are tunable in `aquamirae.json`.
+
+The verified 7.2.13 archive (SHA-1 `9ecfe49fcdc9266d4e2d3c6a05b7374ebc5f6f45`) registers both attributes at base/minimum 1, maximum 2. Native effects use +0.1 multiplied base per level. Each toggle follows that scale. Sea Dragon form supplies V once, giving 1.5 on a clean character, independent of purchases. Switching out restores the active Monk contributions. Ordinary seafood or glyph modifiers stack through Aquamirae's native cap. Both combat tags reference `#aquamirae:ice_maze_creatures`. No player tag, combat formula, water condition or difficulty override is added.
+
+The JAR defaults to `BALANCED`. Check the generated server difficulty separately before testing full-strength behavior. Compare a tagged creature and an untagged control, dry and wet, at baseline, with food, toggles, Sea Dragon, and combined effects. Repeat after leaving form, toggling off, relog and death. Confirm base preservation, no duplicate modifiers, and zero benefit against ordinary players.

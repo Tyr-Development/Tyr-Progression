@@ -10,6 +10,7 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
 import io.github.heatwaveqc.tyr.progression.runtime.SourceCooldownRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
+import io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
 import io.github.heatwaveqc.tyr.progression.runtime.ArsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
@@ -261,12 +262,20 @@ public final class ProgressionApi {
         }
         int count = SkillChallenges.payment(cost, hand.getCount(),
                 cost.event().equals("offer_item") && Selectors.item(cost.selector(), hand), level);
-        if (count == 0) {
+        boolean advance=cost.event().equals("offer_consolidation");
+        if(advance && (!skillId.equals(PowerConsolidation.POWER)
+                || !PowerConsolidation.canAdvance(player,state,cost.count())))return false;
+        if (!advance && count == 0) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(challenges.describe(deed)), true);
             return false;
         }
         // Prepare the immutable result before consuming. No callbacks or external rewards between writes.
         var earned = before.get(pathId).withCounter(ProgressionMath.counterKey(deedId, 0), cost.count());
+        if(skillId.equals(PowerConsolidation.STANCE)){
+            int kind=PowerConsolidation.lineage(hand);
+            if(kind==0 || count!=1)return false;
+            earned=PowerConsolidation.initiate(earned,kind);
+        }
         var next = before.with(pathId, ProgressionMath.completeMilestone(earned, deed))
                 .withEconomy(before.economy().withAchievement(deedId), PathRegistry.economyCatalog());
         if (affinity) {
@@ -274,8 +283,11 @@ public final class ProgressionApi {
         } else if (phial) {
             if (count != 1 || !cost.purchasedSlot().isEmpty() || !HexPhial.bind(player)) return false;
         } else if (!cost.purchasedSlot().isEmpty() && !CurioAccess.payOffering(player, cost.purchasedSlot())) return false;
-        ArsFocus.remember(player, deedId, hand);
-        hand.shrink(count);
+        if(advance)player.giveExperienceLevels(-cost.count());
+        else {
+            ArsFocus.remember(player, deedId, hand);
+            hand.shrink(count);
+        }
         player.setData(ProgressionAttachments.LEDGER.get(), next);
         player.getInventory().setChanged();
         return true;

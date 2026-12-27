@@ -92,6 +92,7 @@ public final class Cultivation {
         if (row.has("accessories") && row.get("accessories").getAsBoolean() && version.apply("curios") == null) return;
         // Only gate integrations with a specific native callback or item implementation.
         boolean supported = switch (mod) {
+            case "aquamirae" -> "7.2.13".equals(installed);
             case "witchery" -> io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.arthanaSupported(installed);
             case "rootsclassic" -> installed.equals("1.21.1-1.5.10");
             case "hexcasting" -> installed.equals("0.11.1-19+neoforge.1.21.1");
@@ -106,6 +107,7 @@ public final class Cultivation {
         boolean independent = row.has("independent") && row.get("independent").getAsBoolean();
         for (var entry : row.getAsJsonArray("skills")) {
             var skill = entry.getAsJsonObject().deepCopy();
+            if(skill.has("native_version") && !installed.equals(skill.remove("native_version").getAsString()))continue;
             String namespace = skill.has("namespace") ? skill.remove("namespace").getAsString() : mod;
             if (version.apply(namespace) == null) continue;
             String id = ROOT + skill.get("id").getAsString();
@@ -148,6 +150,9 @@ public final class Cultivation {
                 int part = ++i % steps;
                 String receipt = id + "_" + (all ? i : rank + (part == 0 ? "" : "_part_" + part));
                 var deed = milestone(receipt, previous, skill.get("title").getAsString(), criterion);
+                // Optional cross-branch gates belong on the receipt, before any counting.
+                if(criterion.has("requires_deed"))
+                    deed.getAsJsonArray("after").add(criterion.remove("requires_deed"));
                 var frontier = new JsonObject();
                 frontier.addProperty("type", "advancement");
                 frontier.addProperty("id", "apotheosis:progression/frontier");

@@ -303,8 +303,14 @@ public final class ProgressionMenuNetwork {
             boolean practice = training != null && training.masteryRank();
             var deed = !practice && owned < skill.maxRank() ? challenges.next(achievements) : null;
             if (deed != null) {
-                item.addProperty("objective", challenges.describe(deed));
-                if (eligible && challenges.payable(deed) && ProgressionMath.meetsPrerequisites(path, state, skill)
+                var cost=deed.criteria().getFirst();
+                boolean growth=cost.event().equals("offer_consolidation");
+                item.addProperty("objective", growth
+                    ? io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.objective(state,cost.count())
+                    : challenges.describe(deed));
+                if (eligible && challenges.payable(deed)
+                        && (!growth || io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.canAdvance(player,state,cost.count()))
+                        && ProgressionMath.meetsPrerequisites(path, state, skill)
                         && PathRegistry.milestoneEligible(player, pathId, deed.id()))
                     item.addProperty("offer", deed.id());
             }

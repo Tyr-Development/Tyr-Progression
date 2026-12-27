@@ -40,6 +40,7 @@ final class CoreDamageRuntime {
                 double add=h.sourceDamageBonus(owner,event,e,weapon,melee,arrow,r);
                 if(add>0)event.setAmount(CoreDamagePolicy.addSource(event.getAmount(),add));
             });
+            if(melee)PowerConsolidation.strike(owner,event);
         }
         if(event.getEntity() instanceof ServerPlayer defender){
             if(!event.isCanceled()){

@@ -91,6 +91,50 @@
             {"target":"mahoutsukai:mana_circuit_magitech"}
           ],
           "inherit": "eternal_wellspring"
+        },
+        {
+          "id": "consolidation_stance",
+          "native_version": "1.21.1-v1.36.31",
+          "title": "Consolidation Stance",
+          "description": "Offer Caliburn to pursue undead, or Morgan for villagers. The choice is permanent. Toggle on to pay Mahou for unarmed kills. Wither kills for your next rank also forfeit the drops. Toggle off for ordinary loot.",
+          "activation": {"mode": "toggle"},
+          "offers": [{"target":"#tyr_progression:consolidation_swords"}],
+          "effects": [{"type":"path_power","per_rank":1,"unarmored":true,"params":{"power":"consolidation_stance"}}]
+        },
+        {
+          "id": "power_consolidation",
+          "native_version": "1.21.1-v1.36.31",
+          "title": "Power Consolidation",
+          "description": "Train in Consolidation Stance. Once the paid kills and Wither gates are met, sacrifice vanilla XP levels to raise your fist damage toward the native sword limit. Replaces weaker weapon foundations.",
+          "requires_skills": ["tyr_progression:unlimited/consolidation_stance"],
+          "offers": [
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":1},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":2},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":3},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":4},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":5},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":6},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":7},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":8},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":9},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":10},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":11},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":12},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":13},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":14},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":15},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":16},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":17},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":18},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":19},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":20},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":21},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":22},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":23},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":24},
+            {"event":"offer_consolidation","target":"tyr_progression:power_consolidation","count":25}
+          ],
+          "effects": [{"type":"path_power","per_rank":1,"empty_hand":true,"unarmored":true,"params":{"power":"power_consolidation"}}]
         }
       ]
     },

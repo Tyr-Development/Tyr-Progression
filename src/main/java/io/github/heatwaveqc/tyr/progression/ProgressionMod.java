@@ -107,6 +107,8 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceHealingRuntime.register();
         modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) ->
             io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceShieldRuntime.invalidate());
+        modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) ->
+            io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.invalidate());
         io.github.heatwaveqc.tyr.progression.runtime.LethalRescue.register();
         io.github.heatwaveqc.tyr.progression.runtime.ChallengeHudRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.register();

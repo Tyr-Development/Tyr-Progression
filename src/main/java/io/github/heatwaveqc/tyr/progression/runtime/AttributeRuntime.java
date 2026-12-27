@@ -39,7 +39,7 @@ public final class AttributeRuntime {
         var attributes=ActiveEffects.route(player,snapshot,EffectHandlers.ATTRIBUTE_PROJECTION);
         var curios=ActiveEffects.type(player,snapshot,io.github.heatwaveqc.tyr.progression.runtime.curios.CurioSlotRuntime.EFFECT);
         io.github.heatwaveqc.tyr.progression.runtime.curios.CurioSlotRuntime.reconcile(player,curios);
-        var selected=new AttributeProjectionPolicy.Selection(contribution->{
+        java.util.function.Consumer<AttributeProjectionPolicy.Contribution> project=contribution->{
             Holder<Attribute> attr = attribute(contribution.attribute());
             if (attr == null) return;
             AttributeInstance instance = player.getAttribute(attr);
@@ -59,7 +59,8 @@ public final class AttributeRuntime {
             }
             OwnedAttributeModifiers.reconcileTransient(instance,id,amount,op);
             desired.put(id,contribution.attribute());
-        });
+        };
+        var selected=DepthsAttunement.selection(player,project);
         snapshot.capabilities().dispatchLocated(EffectHandlers.ATTRIBUTE_PROJECTION,attributes,(handler,active)->
             selected.accept(active.effect(),handler.attributeContribution(active.id(),active.rank())));
         selected.finish();
