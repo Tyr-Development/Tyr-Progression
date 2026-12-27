@@ -6,7 +6,7 @@ import io.github.heatwaveqc.tyr.library.compat.ProviderVersions;
 /** Product-owned, exact reviewed provider compatibility. No loader or game linkage. */
 public final class EnchantingProviderPolicy {
     private EnchantingProviderPolicy() {}
-    /** Only native drops and break speed are involved, independent of portable enchanting. */
+    /** Independent of the portable enchanting UI and its optional providers. */
     public static boolean techniques(Function<String,String> version) {
         return ProviderVersions.from(version).exact("apothic_enchanting","1.6.4");
     }

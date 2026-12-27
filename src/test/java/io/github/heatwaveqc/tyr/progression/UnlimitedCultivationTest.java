@@ -123,6 +123,43 @@ class UnlimitedCultivationTest {
         assertThrows(IllegalArgumentException.class,()->io.github.heatwaveqc.tyr.progression.foundation.ReactivePolicy.Heal.decode(skill.effects().get(2),true));
     }
 
+    @Test void fiveAdditionalTechniquesUseLoadedCapsAndIndependentSwitches() throws Exception {
+        var levels=Map.of("natures_blessing",3,"tempting",1,"growth_serum",1,"icy_thorns",3,"rebounding",3);
+        String prefix="apothic_enchanting:";
+        java.util.function.ToIntFunction<String> caps=id -> levels.getOrDefault(id.substring(id.indexOf(':')+1),0);
+        var raw=assembled(UnlimitedCultivationTest::installed,caps);
+        var path=TestPaths.read(MONK,raw);
+        var unsupported=TestPaths.read(MONK,assembled(mod->mod.equals("apothic_enchanting")?"other":installed(mod),caps));
+        var switches=Set.of("tempting","icy_thorns","rebounding");
+        for (var entry : levels.entrySet()) {
+            String name=entry.getKey(),id=ROOT+name;
+            var skill=path.skill(id);
+            assertEquals(entry.getValue().intValue(),skill.maxRank());
+            assertEquals(0,skill.baseCost());
+            assertNull(unsupported.skill(id));
+            assertEquals(prefix+name,skill.effects().getFirst().selector());
+            assertTrue(skill.effects().getFirst().unarmored() && skill.effects().getFirst().emptyHand());
+            var node=raw.getAsJsonArray("skills").asList().stream().map(e->e.getAsJsonObject())
+                    .filter(e->e.get("id").getAsString().equals(id)).findFirst().orElseThrow();
+            assertEquals(switches.contains(name),node.has("activation"));
+            if (switches.contains(name)) {
+                var activation=ActivationSpec.read(node);
+                assertEquals("toggle",activation.mode());
+                assertFalse(activation.defaultOn());
+            }
+            for (int rank=1;rank<=skill.maxRank();rank++) {
+                String receipt=id+"_"+rank;
+                var deed=path.milestones().stream().filter(d->d.id().equals(receipt)).findFirst().orElseThrow();
+                var offer=deed.criteria().getFirst();
+                assertEquals("offer_book",offer.event());
+                assertEquals(prefix+name,offer.selector());
+                assertEquals(rank,offer.count());
+            }
+        }
+        for(String excluded:List.of("chromatic_aberration","worker_exploitation","berserkers_fury"))
+            assertNull(path.skill(ROOT+excluded));
+    }
+
     @Test void lootTechniquesUseTheirOwnProvidersAndEffectiveNativeBooks() throws Exception {
         var versions=Map.of("apothic_spawners","1.4.0","reliquary","2.0.87.1606");
         for (String provider : versions.keySet()) {

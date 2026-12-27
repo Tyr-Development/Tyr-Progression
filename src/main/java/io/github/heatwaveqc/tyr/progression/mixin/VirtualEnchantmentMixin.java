@@ -10,6 +10,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import net.minecraft.world.item.enchantment.Enchantment;
 import io.github.heatwaveqc.tyr.progression.foundation.PhysicalMasteryMath;
 import io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects;
+import io.github.heatwaveqc.tyr.progression.runtime.ApothicTechniques;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +39,11 @@ public abstract class VirtualEnchantmentMixin {
     private static ItemStack tyr$afterHit(ItemStack stack, ServerLevel level, Entity target,
                                           DamageSource source, ItemStack weapon) {
         return PrimalRunes.weapon(stack,target,source,true);
+    }
+
+    @Inject(method="doPostAttackEffectsWithItemSource",at=@At("RETURN"))
+    private static void tyr$react(ServerLevel level, Entity victim, DamageSource source, ItemStack weapon, CallbackInfo callback) {
+        ApothicTechniques.defend(level,victim,source);
     }
 
     @ModifyReturnValue(method="getEnchantmentLevel", at=@At("RETURN"))

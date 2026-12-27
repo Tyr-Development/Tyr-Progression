@@ -132,6 +132,90 @@
               "unarmored": true
             }
           ]
+        },
+        {
+          "id": "natures_blessing",
+          "title": "Nature's Blessing",
+          "description": "Select Cultivating Hands. Use both empty hands on a plant without sneaking. Successful growth attempts cost 5, 4 or 3 exhaustion.",
+          "native_book": "apothic_enchanting:natures_blessing",
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:natures_blessing",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "tempting",
+          "title": "Temptation",
+          "description": "Toggle attraction for animals that follow a tempting item. Keep both hands empty. Never feeds or breeds them.",
+          "native_book": "apothic_enchanting:tempting",
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:tempting",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "growth_serum",
+          "title": "Growth Serum",
+          "description": "Shear sheep with Shearing Hands for a native chance to regrow their wool immediately.",
+          "native_book": "apothic_enchanting:growth_serum",
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:growth_serum",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ]
+        },
+        {
+          "id": "icy_thorns",
+          "title": "Icy Thorns",
+          "description": "Toggle the native chance to slow a melee attacker. Requires empty hands.",
+          "native_book": "apothic_enchanting:icy_thorns",
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:icy_thorns",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "rebounding",
+          "title": "Rebounding",
+          "description": "Toggle native knockback against nearby melee attackers. Requires empty hands.",
+          "native_book": "apothic_enchanting:rebounding",
+          "effects": [
+            {
+              "type": "apothic_enchantment",
+              "target": "apothic_enchanting:rebounding",
+              "per_rank": 1,
+              "empty_hand": true,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
         }
       ]
     },
