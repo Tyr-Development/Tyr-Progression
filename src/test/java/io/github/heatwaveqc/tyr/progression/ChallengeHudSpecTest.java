@@ -59,7 +59,7 @@ class ChallengeHudSpecTest {
         assertTrue(ChallengeHudSpec.select(path,track.complete("test:tool"),lanes).isEmpty());
     }
     @Test void badGroupOrObjectiveCountsFailClosed(){
-        for(String bad:List.of(JSON.replace("true","1"),JSON.replace("\"group\":\"journey\"","\"group\":\"unknown\""),
+        for(String bad:List.of(JSON.replace("\"guided\":true","\"guided\":1"),JSON.replace("\"group\":\"journey\"","\"group\":\"unknown\""),
             JSON.replace("[{\"text\":\"Second deed\"}]","[]"))){
             var raw=JsonParser.parseString(bad).getAsJsonObject();
             var path=TestPaths.read("test:path",raw);

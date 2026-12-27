@@ -15,6 +15,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -71,10 +72,15 @@ abstract class StudyMixin {
 
     @WrapMethod(method="clickMenuButton")
     private boolean tyr$paid(Player player,int button,Operation<Boolean> original) {
+        if(!(player instanceof ServerPlayer p)||p!=tyr$reader||p.isCreative()||p.isSpectator()
+                ||p instanceof net.neoforged.neoforge.common.util.FakePlayer)return original.call(player,button);
+        var input=((EnchantmentMenu)(Object)this).getSlot(0);
+        var prior=EnchantmentHelper.getEnchantmentsForCrafting(input.getItem());
         int before=player.experienceLevel;
         boolean accepted=original.call(player,button);
         int levels=before-player.experienceLevel;
-        if (accepted && levels>0 && player instanceof ServerPlayer p && !p.isCreative()) {
+        var applied=EnchantmentHelper.getEnchantmentsForCrafting(input.getItem());
+        if (accepted && levels>0 && !applied.isEmpty() && !applied.equals(prior)) {
             tyr$offers.clear();
             PathPowers.reward(p,"tyr_progression:scholar/enchantment",null,levels);
             int bonus=levels*DomesticPaths.scholar(p,"provenance");

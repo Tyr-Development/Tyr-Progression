@@ -9,6 +9,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RitualSettlementTest {
+    @Test void practiceIsIndependentOfPaymentButRequiresARealTerminalOperation(){
+        var actor=UUID.randomUUID();
+        var operation=UUID.randomUUID();
+        var recipe="forbidden_arcanus:eternal_stella";
+        var paid=new RitualRewards.Receipt(recipe,operation,actor,true,true);
+        assertTrue(paid.practiced());
+        assertNull(paid.rule());
+        assertFalse(new RitualRewards.Receipt(recipe,operation,actor,false,false).practiced());
+        assertFalse(new RitualRewards.Receipt(recipe,operation,null,true,false).practiced());
+        assertFalse(new RitualRewards.Receipt(recipe,null,actor,true,false).practiced());
+        assertFalse(new RitualRewards.Receipt("test:unknown",operation,actor,true,false).practiced());
+    }
     @Test void explicitForgeRulesUseRequiredTier(){
         assertEquals(22,RitualRewards.rules().keySet().stream().filter(id->id.startsWith("forbidden_arcanus:")).count());
         assertEquals(1000,RitualRewards.lookup("forbidden_arcanus:upgrade_tier_2").band().first());

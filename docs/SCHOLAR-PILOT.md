@@ -34,7 +34,18 @@ Smith improvements are rolled at transfer on single, undamaged equipment made fr
 
 The Dryad catalog defines `tyr_progression:grove_hand_harvest` once. Dryad and Hearth Fae select it in their TOML subscriptions. The server observes the action once. At least one joined, eligible subscriber qualifies the player. Firsts use the reward identity and the committed target, independent of which eligible tree matched. Existing Monk advancement receipts retain their original scope. A suspended third profession never acts as the only qualifying subscriber.
 
-Scholar filters the existing advancement reward to the eight Witchery guidebook category requirements and six Botania Lexica progression gates. A Monk who is also a Scholar still earns one award per advancement, regardless of how many pages become available.
+Scholar filters the existing advancement reward to the eight Witchery guidebook category requirements and seven Botania Lexica main progression gates. A Monk who is also a Scholar still earns one award per advancement, regardless of how many pages become available.
+
+The #860 provider audit used the TMM integration pins at `0abdb302748e7910e20c78a0329fac29e263d965`. These are native source checks. Multiplayer and gameplay verification remain separate.
+
+| Scholar subscription | Server evidence and gameplay check |
+|---|---|
+| Container | Lootr 1.11.38.127 first personal opener branch, generated loot table, UUID and successful visible menu. Check two players independently. Reopening, refill of that UUID, reference inventories, hidden opens and failed menus give nothing. Without Lootr this subscription is dormant. |
+| Excavation | Vanilla and Lootr use separate successful final brush callbacks. Lootr also increments its general looted stat here, which cannot award a container. Test partial strokes and player handoff. |
+| Structure | Enter a valid loaded structure bounding box. First per structure type and dimension is permanent even after journal eviction. |
+| Enchantment | Enchant a book and an item through the enchanting menu. Require paid levels and changed resulting enchantments. Compare preview and rejected offers. |
+| Observation and theory | Primal Magick 6.0.7 and Thaumaturge 1.1.1 share the subscriptions. Count the positive whole-unit delta after the native write. Compare sublevel points, cancellation, multiple levels and knowledge spending. |
+| Chapter | Verify Witchery 0.5.42 guidebook gates and Botania Revived 3.0.1 Lexica main gates, including the Gaia ritual follow-up. Enchanted 4.2.7's Modopedia entries have no advancement conditions. Opening a book and unrelated challenge advancements grant nothing. |
 
 Bare Zerker’s [magical objects](../src/main/resources/data/tyr_progression/tags/block/magical_objects.json) default to monster spawners, trial spawners and sculk catalysts. The speed bonus applies to tagged blocks. Only tagged block entities observed during initial chunk generation can award MXP on a legal personal harvest. Existing chunks have no reliable original placement evidence.
 

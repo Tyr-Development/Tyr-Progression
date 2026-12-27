@@ -32,11 +32,12 @@ abstract class PreparedBrewMixin {
         original.call(level,pos,slots);
         if (!valid || !(server.getPlayerByUUID(owner) instanceof ServerPlayer p)) return;
         var seen=new HashSet<String>();
+        boolean potion=false;
         for (int i=0;i<3;i++)
             if (!ItemStack.isSameItemSameComponents(before.get(i),slots.get(i))) {
-                if(slots.get(i).has(net.minecraft.core.component.DataComponents.POTION_CONTENTS))
-                    io.github.heatwaveqc.tyr.progression.runtime.MonkTraining.event(p,"brew");
+                potion |= slots.get(i).has(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
                 Kitchen.brewed(p,pos,slots.get(i),seen);
             }
+        if(potion)io.github.heatwaveqc.tyr.progression.runtime.MonkTraining.event(p,"brew");
     }
 }

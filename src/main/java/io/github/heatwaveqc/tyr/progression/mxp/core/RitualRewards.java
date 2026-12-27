@@ -30,7 +30,8 @@ public final class RitualRewards {
     /** Receipt is supplied only by a native adapter after an actual, attributable terminal operation.
      * The originating adapter owns a stable UUID for that operation, not a new ID per notification. */
     public record Receipt(String recipeId,UUID operation,UUID actor,boolean successful,boolean separatelyPaid) {
-        public Rule rule(){return successful&&!separatelyPaid&&operation!=null&&actor!=null?lookup(recipeId):null;}
+        public boolean practiced(){return successful && operation!=null && actor!=null && lookup(recipeId)!=null;}
+        public Rule rule(){return practiced() && !separatelyPaid ? lookup(recipeId) : null;}
         public String transaction(){return "ritual:"+operation;}
     }
     private static boolean validId(String id){

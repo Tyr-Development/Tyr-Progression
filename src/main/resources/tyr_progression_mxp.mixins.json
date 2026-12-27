@@ -6,6 +6,7 @@
   "refmap": "tyr_progression_mxp.refmap.json",
   "mixins": [
     "ArsRecoveryMixin",
+    "ArsRitualPracticeMixin",
     "IronRecoveryMixin",
     "MxpArsResolverMixin",
     "ArsCastingHandMixin",
