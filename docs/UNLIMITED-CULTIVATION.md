@@ -9,16 +9,52 @@ Unlimited requires Apotheosis. Native realm advancements gate practice. Frontier
 - Practice combat, movement, mining and survival across 51 skills and 710 rank positions, including alternative elemental techniques. Select a technique to activate it. Prior purchased ranks count toward the corresponding training without a second payment.
 - Offer books in Apothic Enchanting. Compare Boon of the Earth V on stone and both area Palms with a real tool. Compare Stable Footing I on land, airborne and underwater with Aqua Affinity on and off. Compare Scavenger III with the same sword enchantment. Switch Knowledge of the Ages III off and on and check mob drops, vanilla XP and Greater Reaping Palm.
 - Select Intrinsic Staff after offering a Hexcasting staff. While unarmored, use an empty main hand in air. Check targeting with an off-hand item, mishaps, sneak clearing, Enlightenment and overcasting. Offer a partially full Phial and verify capacity and charge through reconnect and death. A larger Phial replaces both. Recharge from dropped Media without a rechargeable held item. Offer a Cypher, Trinket and Artifact for Recurrent Patterns.
-- In Ars Nouveau, finish one matching armor set to open four thread slots. Expand to twelve and upgrade each twice. Exercise the twelve supported threads alongside native armor to check equipment restrictions. Check that competing equipment foundations use the highest contribution per attribute.
+- In Ars Nouveau, finish one matching armor set to open four thread slots. Expand to twelve and upgrade each twice. Exercise the twenty supported threads alongside native armor to check equipment restrictions. Check that competing equipment foundations use the highest contribution per attribute.
 - Try the individual disciplines for Botania, Mahou Tsukai, Occultism, EvilCraft, Iron’s Spells, Primal Magick, Malum, Neo Vitae, Eidolon, Goety, Astral Sorcery, Hexerei, Witchery, Forbidden & Arcanus, Theurgy, Roots Classic and Psi. Availability follows installed mods and supported native versions. Compare a fresh character with a previous save and a client connecting to a dedicated server.
 
 ## Configuration and limits
 
 The bundled config/tyr_progression/paths/monk.toml selects cultivation modules under config/tyr_progression/cultivation. A server with a custom Monk TOML must include the cultivation list to opt into these rules. Individual JSON files there override bundled modules. Keep realms and practice enabled. The datapack retains its original effect templates for assembly.
 
-For playtesting, inherited magic bonuses use 80% of the old per-rank values. Grand Master of Flowers requires four completed major disciplines among Mahou, Ars core, Iron’s, Malum and Goety. With fewer than four installed, complete all available groups and reach Pinnacle. These defaults need balance review.
+For playtesting, inherited magic bonuses use 80% of the old per-rank values. Grand Master of Flowers requires four completed major disciplines among Mahou, Ars core, Iron’s, Malum, Goety and the combined Artifacts and Relics discipline. With fewer than four installed, complete all available groups and reach Pinnacle. These defaults need balance review.
 
-The disciplines cover specific abilities. Open work includes permanent Curio slot costs and the Scrying Lens, Mahou Power Consolidation, additional intrinsic casting implements and extra Ars threads. Test native effect ordering and actual progression in the pack before accepting gameplay parity.
+## Focus controls
+
+Bind **Select Intrinsic Focus** and **Cast Intrinsic Focus** in Controls. Both start unbound. Open the selector with no item in the main hand. Click a learned focus or press 1–8. Scroll or use left and right to change pages. Escape or the center cancels. Press 0 to switch off. Selecting a focus never casts a spell. The server checks your old selection, current eligibility and any ongoing cast before switching. Try changing equipment while the wheel is open.
+
+Use the cast key with the focus selected. Some implements also accept an empty-hand right-click. A physical tool, armor, missing research or insufficient personal resources can still prevent use. See [native casting and equipment checks](MONK-NATIVE-QA.md) for Iron’s, Ars Nouveau, Primal Magick and Goety.
+
+## Permanent equipment offerings
+
+Check the slot named in the objective. A valid payment removes the offered item and a permanently purchased slot. Clear both the last real and cosmetic positions first. Starting capacity and temporary increases cannot pay. Respec, suspension, death and changing the active power never refund payment.
+
+- Offer a Scrying Lens and compare Hex sight and grid zoom. Try equipping a second copy while the power is available.
+- Offer a tuned Ring of Affinity. Record the actual spell and level bonus. Offer another ring tuned to the same spell and check both bonuses. Each offering costs another purchased ring slot. Check rejection of an untuned ring, a physical duplicate and a stale click.
+- The 24 Malum and eight Gaze runes use universal Curio capacity. The pack sells permanent universal slots and native Curios accepts these rune items there. Compare abilities on consecutive casts, verify charge and cooldown retention, then check removal of the corresponding provider.
+- The combined Artifacts and Relics discipline supports 74 wearable items with the full provider set. Train and research the actual relic to native mastery before offering it. Any ten distinct mastered items complete this discipline. Overlapping powers are allowed. Numerical benefits target 110% within native bounds. Binary abilities keep their native behavior. Verify modes and active abilities with **Inner Relic Action**.
+
+## Mahou Tsukai
+
+Offer an unbound scroll or one bound to you for each of the twelve selectable powers. Select the matching focus and use the cast key. Compare the initial price, targeting, cancellation, cooldown and outcome against releasing a physical scroll. Check another player's bound scroll and insufficient funds.
+
+Offering Caliburn or Morgan fixes your lineage. Enable Consolidation Stance while unarmored. Caliburn counts undead and Morgan counts villagers. Use empty-hand kills or a Drain Life boundary with confirmed ownership. Boundary kills must give no fist-only rewards. Each still-needed ordinary kill or Wither costs the loaded Morgan payment (400 Mahou by default). Only a successfully paid, still-needed boss forfeits its drops. Check stance off, another player's kill, lack of funds and an already satisfied gate. Check direct rewards and ordinary advancements independently of drops.
+
+Power Consolidation has 25 geometric damage targets. Ordinary kill thresholds use the native sword's starting damage of 3 and adult growth of 0.2 by default. Wither thresholds count the loaded cap steps below each target. The two counters are cumulative. Completing the counters makes the rank eligible for purchase with vanilla XP points. This spends no MXP.
+
+Each rank costs the number of fresh Smite V applications needed for that rank's additional damage, rounded up. Each application contributes 12.5 undead damage times the fraction retained by native consolidation, or 5 damage at the default settings. Each costs the point equivalent of applying one Smite V book on a clean sword (55 XP by default). The first rank starts at 20 fist damage. Neither the player's current XP level nor anvil prior work changes the point price.
+
+| Rank | Damage | Paid kills to date | Withers to date | Applications this rank | XP points this rank |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 40.00 | 185 | 0 | 4 | 220 |
+| 2 | 65.23 | 312 | 0 | 6 | 330 |
+| 3 | 106.37 | 517 | 1 | 9 | 495 |
+| 5 | 282.84 | 1,400 | 4 | 22 | 1,210 |
+| 10 | 3,261.38 | 16,292 | 21 | 253 | 13,915 |
+| 15 | 37,606.03 | 188,016 | 41 | 2,909 | 159,995 |
+| 20 | 433,624.44 | 2,168,108 | 61 | 33,542 | 1,844,810 |
+| 25 | 5,000,000.00 | 24,999,985 | 82 | 386,763 | 21,271,965 |
+
+With the default 83 cap entries, all ranks together cost 55,000,385 XP points. Test at one point short, exact payment, and with an existing partial XP bar. Reconnect before paying and after advancing. Confirm the next objective and that no repeated input pays twice. Repeat with a reduced cap and a missing cap step.
 
 See [Progression #159](https://github.com/Tyr-Development/Tyr-Progression/issues/159) and the [discipline survey](https://github.com/Tyr-Development/Too-Much-Magic-Modpack/issues/721).
 
@@ -29,6 +65,7 @@ With Aquamirae 7.2.13, two independent, unarmored toggles earn ranks at Flowing 
 The verified 7.2.13 archive (SHA-1 `9ecfe49fcdc9266d4e2d3c6a05b7374ebc5f6f45`) registers both attributes at base/minimum 1, maximum 2. Native effects use +0.1 multiplied base per level. Each toggle follows that scale. Sea Dragon form supplies V once, giving 1.5 on a clean character, independent of purchases. Switching out restores the active Monk contributions. Ordinary seafood or glyph modifiers stack through Aquamirae's native cap. Both combat tags reference `#aquamirae:ice_maze_creatures`. No player tag, combat formula, water condition or difficulty override is added.
 
 The JAR defaults to `BALANCED`. Check the generated server difficulty separately before testing full-strength behavior. Compare a tagged creature and an untagged control, dry and wet, at baseline, with food, toggles, Sea Dragon, and combined effects. Repeat after leaving form, toggling off, relog and death. Confirm base preservation, no duplicate modifiers, and zero benefit against ordinary players.
+
 ## Inner CAD
 
 Psi 1.21.1-110 uses the first Psionic Reservoir sacrifice as a native CAD. Offer a survival assembly with a core and socket. A battery is optional. Characters who already paid before retention can use `/psifocus bind` once with a functional CAD in the offhand.
@@ -63,7 +100,7 @@ Theurgy 1.79.0 and Occultism 1.227.0 use the existing exclusive sense, twelve-bl
 
 Roots Classic 1.21.1-1.5.10 shares Terra Reservoir’s first offering. Imbue the staff at the real altar before offering it to retain its four slots. Existing graduates and owners of blank staffs can offer an imbued staff on Inner Crystal Staff. A replacement consumes the new staff and replaces all slots, including their native potency, efficiency and size.
 
-Select the focus, empty your main hand and tap Cast Intrinsic Focus. Sneak and tap to cycle populated slots. A normal tap runs thirteen native use ticks and one release. Equipping a weapon, changing dimension, suspending the focus or opening a container interrupts the channel. Verify held effects and insufficient Terra separately. Only the existing measured Terra debit plus completed native effect can earn a release receipt.
+Select the focus, empty your main hand and tap Cast Intrinsic Focus. Sneak and tap to cycle populated slots. A normal tap runs thirteen native use ticks at baseline and one release. Quickening reduces the wait for both a real staff and this focus. Equipping a weapon, changing dimension, suspending the focus or opening a container interrupts the channel. Verify held effects and insufficient Terra separately. Only the existing measured Terra debit plus completed native effect can earn a release receipt.
 
 ### Witchery infusions and symbols
 
@@ -76,6 +113,7 @@ Inner Mystic Branch requires a ritual-anointed Ent Twig with the actual `witcher
 Botania 3.0.1 treats the sacrificed tablet and rings as personal mana storage. Check `/botanical mana` before and after charging from a mana generator or using a mana tool, and again after death and rejoining. Creative tablets are invalid. Each ring and each ExtraBotany 1.0.4 accessory also consumes a purchased Curio slot and excludes its physical counterpart. Verify that an unavailable slot leaves the offering intact.
 
 Select one botanical armor mode while unarmored. Manaweave and Terrasteel reuse their original four sacrifices. The six Ancient Wills apply to the active Terrasteel helmet and can be offered separately. Try switching sets before a critical hit. Test daylight and darkness with Goblin Slayer and Shadow Warrior, and swing an empty hand with the Feather of Jingwei. The armor discount uses the higher of the selected mode and the original cumulative milestones.
+
 ### Eidolon accessories
 
 Each of the eleven Eidolon: Repraised 0.5.0.8 accessories consumes the physical item and one purchased matching slot. Check the equipment and cosmetic positions are empty. Equipping a second copy is excluded. Sanguine Amulet and Void Amulet retain their surrendered charge and cooldown and run their native ticks while active. Other event lookups are confined to the corresponding native Eidolon listeners. The surrendered stacks never enter general Curios searches.
@@ -92,7 +130,6 @@ Offering the first Roots Classic Engraved Blade learns its actual bark component
 
 Spikes adds 0.8 damage per level. Holy adds 1.2 per level against undead. Aquatic attempts separate drowning damage of 0.4 per level, subject to invulnerability frames. Shadowstep adds 10 percentage points per level to the existing capped dodge roll.
 
-
 ## Astral Sorcery
 
 Astral Sorcery 2.0.3.59 reports 2.0.3. Reach Resonance, discover an aspect and offer Stardust to unlock up to five roles. Equip no armor. Put Stardust in the main hand and a typed Lumen Crystal in the offhand. Use `/lumen bind helmet` or substitute `chestplate`, `leggings`, `boots`, `melee` or `tool`. The hand roles replace each other and require an empty hand during use. Rebinding spends both items and replaces any enhancement.
@@ -100,10 +137,10 @@ Astral Sorcery 2.0.3.59 reports 2.0.3. Reach Resonance, discover an aspect and o
 - Check `/lumen status` before and after dealing damage, walking or mining with a matching aspect. The native effects and charge usage depend on the loaded binding. A crystal adds up to 2,000 charge.
 - Use `/lumen recharge helmet` with a matching offhand crystal. Wrong aspects and full roles should reject payment. At Radiance, `/lumen enhance helmet` adds a discovered Prismatic crystal. It cannot power a depleted base binding. The `clear` action discards a binding without refund.
 - At Luminance, compare the exact generated prism roll before and after paying a purchased necklace slot. Blank prisms must be rejected. Offer an Iridescent Crystal Sword and select Celestial Strike. Start with the intrinsic key while standing for a 30-tick strike or crouched for a 12-tick wave. Change the main hand mid-charge to cancel. Test cooldown and attunement changes.
+
 ### Forbidden & Arcanus prisms
 
 On 2.6.1, Smelter places the native Fiery modifier on the temporary barehand loot tool. Verify ordinary, Fortune, Silk and shearing drops separately. Terrastomp uses the shared mining preview, face direction and protected secondary breaks, limited to a 3×3 plane of matching blocks. Ferrognetic Mixture uses bounded, visible item touch every five ticks, respects pickup reservations, leaves experience orbs alone and yields to Gathering Aura. Sea Prism heals two health every 100 ticks with submerged eyes and shares its airborne mining correction with Stable Footing. It grants neither breathing nor a second submerged-speed bonus.
-
 
 ## Neo Vitae
 
@@ -112,6 +149,7 @@ On 1.1.55, offer a Sentient Sword and turn on Sentient Fists. Compare barehanded
 Offer all four Sentient pieces. The plate retains its evolution and trained levels. Each discipline then requires the specific Upgrade Tome named on the skill. Toggle a discipline to activate the higher of its saved plate and tome levels. Each level consumes the loaded upgrade cost from the same plate capacity. `/vitae status` shows levels, active choices and points.
 
 Use `/vitae replace` with an offhand plate or a stronger trained tome to sacrifice it as a replacement. The swap must preserve existing unlocked levels and active affordability. Deus Sanguinis requires a Hellforged plate and its matching tome. Test with both an empty and a funded network. Check that Blood Shield pays native EV and Blood Siphon observes the configured cap. Experienced affects vanilla orb pickup. Test sprint and damage-tag conditions with Charging Strike and Tough.
+
 ### Classic Arcane Attunement brewing checks
 
 The one-time brew feat uses the existing training channel, independently of MXP awards. The ordinary stand still requires a manually supplied ingredient and changed potion output. Check the following pinned machines with two players and a second automated run.

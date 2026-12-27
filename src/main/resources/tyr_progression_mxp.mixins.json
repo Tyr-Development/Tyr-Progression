@@ -41,6 +41,7 @@
     "DragonProjectileExplosionDamageMixin",
     "DragonSecondaryStatusDamageMixin",
     "DragonBreathActionsMixin",
+    "DragonAbilityPriceMixin",
     "DragonPenaltyMixin",
     "ArsHarmPotencyMixin",
     "ArsHealPotencyMixin",

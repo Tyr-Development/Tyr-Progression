@@ -97,7 +97,7 @@
           "id": "consolidation_stance",
           "native_version": "1.21.1-v1.36.31",
           "title": "Consolidation Stance",
-          "description": "Offer Caliburn to pursue undead, or Morgan for villagers. The choice is permanent. Toggle on to pay Mahou for unarmed kills. Wither kills for your next rank also forfeit the drops. Toggle off for ordinary loot.",
+          "description": "Offer Caliburn to pursue undead, or Morgan for villagers. The choice is permanent. Toggle on to pay Mahou for unarmed or owned Drain Life kills. Paid Withers needed for your next rank forfeit their drops. Toggle off for ordinary loot.",
           "activation": {"mode": "toggle"},
           "offers": [{"target":"#tyr_progression:consolidation_swords"}],
           "effects": [{"type":"path_power","per_rank":1,"unarmored":true,"params":{"power":"consolidation_stance"}}]

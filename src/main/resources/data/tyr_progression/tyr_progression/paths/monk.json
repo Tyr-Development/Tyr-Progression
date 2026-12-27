@@ -1887,6 +1887,7 @@
           "rank_values": [0.2,0.4,0.6,0.8,1],
           "unarmored": true
         },
+        {"type": "magic_resource_capacity","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1],"target": "dragonsurvival:personal_mana"},
         {"type": "attribute","attribute": "malum:charge_capacity","operation": "add_multiplied_base","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
       ],
       "phase": "classic"
@@ -1948,6 +1949,7 @@
           "rank_values": [0.2,0.4,0.6,0.8,1],
           "unarmored": true
         },
+        {"type": "attribute","attribute": "dragonsurvival:mana_regeneration","operation": "add_multiplied_base","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
         {"type": "attribute","attribute": "malum:charge_recovery_rate","operation": "add_value","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
       ],
       "phase": "classic"
@@ -1989,6 +1991,7 @@
         {"type": "magic_cost_discount","target": "botania:tool","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "hexcasting:media","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "mahoutsukai:scroll","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "dragonsurvival:ability","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]},
         {"type": "magic_cost_discount","target": "thaumaturge:focus","unarmored": true,"rank_values": [0.06,0.12,0.18,0.24,0.3]}
       ],
       "phase": "classic"
@@ -2039,6 +2042,7 @@
         },
         {"type": "attribute","attribute": "psitweaks:spell_damage_factor","operation": "add_value","rank_values": [0.2,0.4,0.6,0.8,1],"unarmored": true},
         {"type": "attribute","attribute": "malum:arcane_resonance","operation": "add_value","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "attribute","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1],"attribute": "dragonsurvival:dragon_ability_damage","operation": "add_value"},
         {"type": "magic_potency","target": "thaumaturge:focus","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
       ],
       "phase": "classic"
@@ -2133,6 +2137,7 @@
           "unarmored": true
         },
         {"type": "magic_cast_time_reduction","target": "rootsclassic:terra","per_rank": 0.005,"unarmored": true},
+        {"type": "magic_cooldown_reduction","target": "dragonsurvival:ability","per_rank": 0.005,"unarmored": true},
         {"type": "magic_cooldown_reduction","target": "thaumaturge:focus","per_rank": 0.005,"unarmored": true}
       ],
       "phase": "classic"

@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.PassivePowerGrants;
 import io.github.heatwaveqc.tyr.progression.core.PassivePowerLease;
+import io.github.heatwaveqc.tyr.progression.foundation.DragonRates;
 import java.lang.ref.WeakReference;
 import java.util.Set;
 import java.util.Map;
@@ -25,11 +26,15 @@ public final class ClientPowerSnapshot {
     private static java.util.List<io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule> mining=java.util.List.of();
     private static Map<ResourceLocation,Double> attackPreviews=Map.of();
     private static Map<ResourceLocation,Integer> affinities=Map.of();
+    private static DragonRates dragon=DragonRates.NONE;
+    public static DragonRates dragonRates(LivingEntity player){
+        return valid(player) && PassivePowerLease.valid(receivedAt,player.tickCount) ? dragon : DragonRates.NONE;
+    }
     private static int receivedAt = -1;
     private static String dimension = "";
 
     public static void accept(LivingEntity player, String incomingDimension, String encoded,String mutationData,String miningData,
-                              Map<ResourceLocation,Double> previews, Map<ResourceLocation,Integer> bonuses) {
+                              Map<ResourceLocation,Double> previews, Map<ResourceLocation,Integer> bonuses, DragonRates rates) {
         if (player == null || !player.level().isClientSide()
                 || !player.level().dimension().location().toString().equals(incomingDimension)) {
             clear(); return;
@@ -42,6 +47,7 @@ public final class ClientPowerSnapshot {
         active = parsed;
         attackPreviews = previews;
         affinities = Map.copyOf(bonuses);
+        dragon = rates;
         receivedAt = player.tickCount;
     }
 
@@ -69,6 +75,7 @@ public final class ClientPowerSnapshot {
         mutations=Map.of();
         attackPreviews=Map.of();
         affinities=Map.of();
+        dragon=DragonRates.NONE;
         mining=java.util.List.of();
         dimension = "";
         receivedAt = -1;

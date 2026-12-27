@@ -8,11 +8,12 @@ import io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import java.util.function.Supplier;
 
-/** Only the DS 2.0.74 secondary damage seams that omit the native ability
+/** Only the DS secondary damage seams that omit the native ability
  * attribute. Ordinary direct DamageEffect and ProjectileDamageEffect already
  * scale natively; never intercept them again. */
 public final class DragonSecondaryDamage {
@@ -25,7 +26,7 @@ public final class DragonSecondaryDamage {
         if(!(source.getEntity() instanceof ServerPlayer p)||p.level()!=world||
             !MxpPlayerPolicy.eligible(p)||
             !ModList.get().getModContainerById("dragonsurvival")
-                .filter(c->c.getModInfo().getVersion().toString().equals("2.0.74")).isPresent()||
+                .filter(c->NativeProviderVersions.dragon(c.getModInfo().getVersion().toString())).isPresent()||
             ProviderFlags.nativeDragon(p)!=Condition.Result.PASS)return 0;
         double sum=0;
         for(var active:ActiveEffects.type(p,"attribute")){

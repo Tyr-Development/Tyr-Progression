@@ -554,7 +554,7 @@ class UnlimitedCultivationTest {
                 assertTrue(core.add(fx.get("type").getAsString()+"/"+target),target);
             }
         }
-        assertEquals(47,core.size());
+        assertEquals(52,core.size());
         var classic=new TreeSet<String>();
         var unlimited=new TreeSet<String>();
         for(var skill:path.skills()) for(var fx:skill.effects()){
@@ -570,7 +570,7 @@ class UnlimitedCultivationTest {
         }
         assertEquals(core,classic);
         // These general abilities do not have a separate Unlimited improvement.
-        core.removeIf(id->id.contains("/scriptor:") || id.contains("/voidscape:")
+        core.removeIf(id->id.contains("/dragonsurvival:") || id.contains("/scriptor:") || id.contains("/voidscape:")
             || id.contains("/witchery:") || id.equals("magic_potency/eidolon_repraised:frost"));
         assertTrue(unlimited.containsAll(core),()->{
             var missing=new TreeSet<>(core);missing.removeAll(unlimited);
