@@ -320,9 +320,9 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                     if(row.has("cultivation")){
                         try {
                             Cultivation.assemble(base, row.getAsJsonArray("cultivation"), directory.resolveSibling("cultivation"),
-                                    PathRegistry::providerVersion, id -> registries==null ? 0 : registries
+                                    PathRegistry::providerVersion, enchantmentId -> registries==null ? 0 : registries
                                         .registryOrThrow(Registries.ENCHANTMENT)
-                                        .getHolder(ResourceLocation.parse(id)).map(h -> h.value().getMaxLevel()).orElse(0));
+                                        .getHolder(ResourceLocation.parse(enchantmentId)).map(h -> h.value().getMaxLevel()).orElse(0));
                         } catch(java.io.IOException ex) {
                             throw new IllegalArgumentException("Cannot read cultivation data",ex);
                         }
