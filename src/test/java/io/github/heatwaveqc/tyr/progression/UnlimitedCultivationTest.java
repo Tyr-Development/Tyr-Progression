@@ -241,6 +241,7 @@ class UnlimitedCultivationTest {
             assertTrue(fx.emptyHand() && fx.unarmored());
             assertEquals("minecraft:player_attack",fx.damageTag());
             assertEquals("true",fx.params().get("direct_melee"));
+            assertEquals("true",fx.params().get("unarmed_spell"));
             assertEquals("*",fx.selector());
         }
         assertEquals("3",classic.params().get("max_total"));

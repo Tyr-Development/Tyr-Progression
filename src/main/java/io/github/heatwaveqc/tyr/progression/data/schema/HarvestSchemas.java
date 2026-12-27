@@ -136,6 +136,9 @@ final class HarvestSchemas {
                 throw new IllegalArgumentException("Held mining Fortune needs a real scoped tool, not a native claw or fist");
             if(directMelee&&(universal||fx.weapon().equals("*")||fx.emptyHand()!=fx.weapon().isEmpty()))
                 throw new IllegalArgumentException("Direct melee Looting needs either an empty hand or a scoped weapon");
+            if(bool(p,"unarmed_spell",false)&&(!type.equals("virtual_looting")||!directMelee||
+                    !fx.emptyHand()||!fx.unarmored()||!fx.damageTag().equals("minecraft:player_attack")))
+                throw new IllegalArgumentException("Spell Looting extends only direct unarmored fist Looting");
             boolean nativeMining=type.equals("virtual_fortune")&&p.containsKey("native_mining");
             if(nativeMining&&(fx.emptyHand()||!fx.weapon().isEmpty()&&!fx.weapon().equals("*")))
                 throw new IllegalArgumentException("Native Fortune uses authoritative claw context, not held weapon or empty hand");

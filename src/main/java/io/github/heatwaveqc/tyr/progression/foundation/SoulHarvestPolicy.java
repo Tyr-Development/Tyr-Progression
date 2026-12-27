@@ -29,6 +29,16 @@ public final class SoulHarvestPolicy {
     }
     public static final Set<String> SPIRITS=Set.of("malum:aerial_spirit","malum:aqueous_spirit","malum:arcane_spirit",
         "malum:earthen_spirit","malum:eldritch_spirit","malum:infernal_spirit","malum:sacred_spirit","malum:umbral_spirit","malum:wicked_spirit");
+    public static final String COMBAT="tyr_progression:combat_spirit/";
+    public static String combatSignal(String item){
+        if(!SPIRITS.contains(item)||item.equals("malum:umbral_spirit"))return "";
+        return COMBAT+item.substring("malum:".length(),item.length()-"_spirit".length());
+    }
+    // In a mixed ground stack count unverified items first. Replaying the
+    // same remaining quantity cannot spend the same units a second time.
+    public static int transferred(int pending,int before,int remaining){
+        return Math.max(0,Math.min(pending,before)-Math.max(0,remaining));
+    }
     private static final Map<String,String> SPELLS=Map.of(
         "com.Polarice3.Goety.common.magic.spells.necromancy.KillingSpell","goety:killing_focus",
         "com.Polarice3.Goety.common.magic.spells.necromancy.LeechingSpell","goety:leeching_focus");

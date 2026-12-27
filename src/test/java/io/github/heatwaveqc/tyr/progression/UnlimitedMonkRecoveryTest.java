@@ -197,9 +197,10 @@ class UnlimitedMonkRecoveryTest {
                     if(fx.get("type").getAsString().equals("virtual_looting")){
                         fx.addProperty("target","*");
                         fx.getAsJsonObject("params").addProperty("direct_melee",true);
+                        fx.getAsJsonObject("params").addProperty("unarmed_spell",true);
                         skill.addProperty("description",id.endsWith("/reaping_palm")
-                            ?"Gain one Looting level per rank on barehanded kills. Each creature’s loot table decides which drops benefit."
-                            :"Add one Looting level per rank to Reaping Palm, up to Looting X on eligible barehanded kills.");
+                            ?"Gain one Looting level per rank on direct fist kills and verified personal spell kills while unarmed. Each creature’s loot table decides which drops benefit."
+                            :"Add one Looting level per rank to Reaping Palm, up to Looting X on eligible fist and unarmed personal spell kills.");
                     }
                     if(fx.get("type").getAsString().equals("flying_kick"))
                         fx.getAsJsonObject("params").addProperty("requires_active",pause);
@@ -285,10 +286,26 @@ class UnlimitedMonkRecoveryTest {
                 .filter(m->(id+"_deed").equals(m.get("id").getAsString())).findFirst().orElseThrow();
             assertEquals(0,deed.get("xp").getAsInt());
             assertEquals(0,deed.get("points").getAsInt());
+            if(!crystal){
+                var expected=new java.util.HashSet<String>();
+                for(String item:io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.SPIRITS){
+                    var signal=io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.combatSignal(item);
+                    if(!signal.isEmpty())expected.add(signal);
+                }
+                assertEquals(8,expected.size());
+                for(var entry:deed.getAsJsonArray("criteria")){
+                    var c=entry.getAsJsonObject();
+                    assertEquals("external",c.get("event").getAsString());
+                    assertTrue(expected.remove(c.get("target").getAsString()));
+                    assertEquals(5,c.get("count").getAsInt());
+                }
+                assertTrue(expected.isEmpty());
+                continue;
+            }
             assertEquals(1,deed.getAsJsonArray("criteria").size());
             var criterion=deed.getAsJsonArray("criteria").get(0).getAsJsonObject();
             assertEquals("external",criterion.get("event").getAsString());
-            assertEquals(crystal?"tyr_progression:eidolon_crystal_five":"tyr_progression:malum_spirit_collection",
+            assertEquals("tyr_progression:eidolon_crystal_five",
                 criterion.get("target").getAsString());
             assertEquals(1,criterion.get("count").getAsInt());
         }

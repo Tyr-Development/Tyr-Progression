@@ -20,7 +20,25 @@ class SoulHarvestPolicyTest {
         assertThrows(IllegalArgumentException.class,()->parse.accept(base.replace("\"activation\":{\"mode\":\"toggle\"},","")));
         assertThrows(IllegalArgumentException.class,()->parse.accept(base.replace("\"fist\"","\"spell\",\"spells\":\"goety:killing_focus\"")));
     }
-    @Test void collectionRequiresAllNineAtFiveEach(){
+    @Test void combatDeliveryCountsOnlyOutstandingUnits(){
+        assertEquals("",SoulHarvestPolicy.combatSignal("malum:umbral_spirit"));
+        assertEquals("",SoulHarvestPolicy.combatSignal("other:aerial_spirit"));
+        assertEquals("tyr_progression:combat_spirit/aerial",SoulHarvestPolicy.combatSignal("malum:aerial_spirit"));
+        assertEquals(0,SoulHarvestPolicy.transferred(0,5,0));
+        assertEquals(0,SoulHarvestPolicy.transferred(5,5,5));
+        int partial=SoulHarvestPolicy.transferred(5,5,3);
+        assertEquals(2,partial);
+        assertEquals(0,SoulHarvestPolicy.transferred(5-partial,5,3));
+        assertEquals(3,SoulHarvestPolicy.transferred(5-partial,3,0));
+        assertEquals(2,SoulHarvestPolicy.transferred(2,16,0));
+        for(int total=1;total<=64;total++)for(int marked=0;marked<=total;marked++)
+            for(int left=0;left<=total;left++){
+                int moved=SoulHarvestPolicy.transferred(marked,total,left);
+                assertTrue(moved>=0&&moved<=total-left);
+                assertEquals(marked,moved+SoulHarvestPolicy.transferred(marked-moved,left,0));
+            }
+    }
+    @Test void lichInventoryProofStillRequiresAllNineAtFiveEach(){
         var counts=new HashMap<String,Integer>();
         assertEquals(9,SoulHarvestPolicy.SPIRITS.size());
         SoulHarvestPolicy.SPIRITS.forEach(id->counts.put(id,5));

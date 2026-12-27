@@ -31,6 +31,10 @@ public final class ClothingApi {
     private static final TagKey<Item> VITAE_ORBS=TagKey.create(Registries.ITEM,
         ResourceLocation.fromNamespaceAndPath("neovitae","orbs"));
 
+    static boolean freeOffhand(LivingEntity player){
+        return player.getOffhandItem().isEmpty() || player.getOffhandItem().is(VITAE_ORBS);
+    }
+
     /** The orb's native blood shield is allowed, even while blocking. */
     static boolean suspendsMonk(ItemStack offhand){
         return !offhand.isEmpty()&&!offhand.is(VITAE_ORBS)

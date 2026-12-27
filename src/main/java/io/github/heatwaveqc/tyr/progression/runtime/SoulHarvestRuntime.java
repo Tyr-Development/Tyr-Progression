@@ -106,9 +106,11 @@ public final class SoulHarvestRuntime {
     private static void deed(ServerPlayer p,String signal){
         if(actor(p))ProgressionApi.recordFiltered(p,Signal.external(signal),path->pending(p,path.id(),signal));
     }
+    // Lich retains its separate inventory proof. Monk uses confirmed deliveries only.
     public static void playerTick(PlayerTickEvent.Post event){
         if(!(event.getEntity() instanceof ServerPlayer p)||p.tickCount%20!=0||!actor(p)||
-            !supported("malum","1.8.2")||PathRegistry.all().keySet().stream().noneMatch(path->pending(p,path,COLLECTION)))return;
+            !supported("malum","1.8.2")||PathRegistry.all().keySet().stream()
+                .noneMatch(path->!MonkTraining.PATH.equals(path)&&pending(p,path,COLLECTION)))return;
         var counts=new HashMap<String,Integer>();
         var inv=p.getInventory();
         for(int i=0;i<inv.getContainerSize();i++){
@@ -117,7 +119,8 @@ public final class SoulHarvestRuntime {
             String id=BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if(SoulHarvestPolicy.SPIRITS.contains(id))counts.merge(id,Math.min(5,stack.getCount()),(a,b)->Math.min(5,a+b));
         }
-        if(SoulHarvestPolicy.collection(counts))deed(p,COLLECTION);
+        if(SoulHarvestPolicy.collection(counts))ProgressionApi.recordFiltered(p,Signal.external(COLLECTION),
+            path->!MonkTraining.PATH.equals(path.id())&&pending(p,path.id(),COLLECTION));
     }
     public static void crystalDeed(ServerPlayer p){if(supported("eidolon_repraised","0.5.0.8"))deed(p,CRYSTAL);}
 }

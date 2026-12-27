@@ -148,15 +148,25 @@ public final class NativeLootBonuses {
         boolean direct=source.getDirectEntity()==player;
         var tool=direct?player.getMainHandItem():source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow?arrow.getWeaponItem():null;
         double total=0;int cap=8;
+        Boolean spellEligible=null;
         for(var a:ActiveEffects.type(player,"virtual_looting")){
             var fx=a.effect();
             boolean universal=io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(fx.params(),"all_living",false);
-            if(tool==null&&!universal)continue;
-            if(io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(fx.params(),"direct_melee",false)&&
-                (!direct||!source.is(DamageTypes.PLAYER_ATTACK)))continue;
-            if((!fx.emptyHand()||direct&&tool!=null&&tool.isEmpty())&&
-                Selectors.entity(fx.selector(),victim)&&(universal||Selectors.item(fx.weapon(),tool))&&Selectors.damageSource(fx.damageTag(),source))
-                {total+=fx.amountPerRank()*a.rank();cap=Math.max(cap,io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.integer(fx.params(),"max_total",8,1,32));}
+            if(!Selectors.entity(fx.selector(),victim))continue;
+            boolean optedIn="true".equals(fx.params().get("unarmed_spell"));
+            if(optedIn&&!ClothingApi.freeOffhand(player))continue;
+            // Check launch provenance at most once per formula, only for
+            // opted-in effects which could not already use direct melee.
+            boolean melee=direct&&source.is(DamageTypes.PLAYER_ATTACK);
+            if(optedIn&&!melee&&spellEligible==null)spellEligible=SpellTraining.reaping(player,victim,source);
+            if(!(optedIn&&Boolean.TRUE.equals(spellEligible))){
+                if(tool==null&&!universal)continue;
+                if(!melee&&io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(fx.params(),"direct_melee",false))continue;
+                if(fx.emptyHand()&&(!direct||tool==null||!tool.isEmpty()))continue;
+                if(!universal&&!Selectors.item(fx.weapon(),tool)||!Selectors.damageSource(fx.damageTag(),source))continue;
+            }
+            total+=fx.amountPerRank()*a.rank();
+            cap=Math.max(cap,io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.integer(fx.params(),"max_total",8,1,32));
         }
         return io.github.heatwaveqc.tyr.progression.foundation.UtilityMath.virtualLevel(
             EidolonTechniques.looting(player,source,total),cap);

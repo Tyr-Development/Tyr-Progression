@@ -109,6 +109,8 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(EidolonTechniques::deathbringer);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::harvest);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
+        NeoForge.EVENT_BUS.addListener(CombatSpirits::remainder);
+        NeoForge.EVENT_BUS.addListener(CombatSpirits::pickup);
         NeoForge.EVENT_BUS.addListener(SoulHarvestRuntime::playerTick);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,SoulHarvestRuntime::arthana);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::beforeTick);

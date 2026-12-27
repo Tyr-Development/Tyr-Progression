@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.core;
 
 import io.github.heatwaveqc.tyr.progression.data.ChannelConfig;
+import io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.util.*;
@@ -32,14 +33,20 @@ public final class RankFeedback {
             var skills=index.get(path.id()+"#"+deed.id());
             if(skills==null)continue;
             boolean done=now.contains(deed.id());
-            // A partial fraction makes sense only for one measurable criterion.
-            if(!done&&deed.criteria().size()!=1)continue;
-            var objective=deed.criteria().getFirst();
-            if(SkillChallenges.isOffering(objective.event()))continue;
-            int required=objective.count();
-            var key=ProgressionMath.counterKey(deed.id(),0);
-            int value=after.criterionCount(key);
-            if(value<=before.criterionCount(key)||!done&&(required==1||value>=required))continue;
+            // Only the combat spirit checklist has homogeneous, additive units.
+            boolean spirits=deed.criteria().size()>1&&deed.criteria().stream().allMatch(c->
+                c.event().equals("external")&&c.selector().startsWith(SoulHarvestPolicy.COMBAT));
+            if(!done&&!spirits&&deed.criteria().size()!=1)continue;
+            if(SkillChallenges.isOffering(deed.criteria().getFirst().event()))continue;
+            int required=0,previous=0,value=0;
+            for(int i=0;i<(spirits?deed.criteria().size():1);i++){
+                int goal=deed.criteria().get(i).count();
+                var key=ProgressionMath.counterKey(deed.id(),i);
+                required+=goal;
+                previous+=Math.min(goal,before.criterionCount(key));
+                value+=Math.min(goal,after.criterionCount(key));
+            }
+            if(value<=previous||!done&&(required==1||value>=required))continue;
             for(String skill:skills){
                 int rank=before.skillRank(skill);
                 if(done){
