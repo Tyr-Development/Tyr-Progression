@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tmm.transformations.mixin;
 
 import net.minecraft.server.level.ServerPlayer;
 import io.github.heatwaveqc.tmm.transformations.core.NativeSpeciesJoinGuard;
+import io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags;
 import io.github.heatwaveqc.tmm.transformations.core.ProviderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -20,5 +21,11 @@ public abstract class NewbieWerewolfAcquisitionMixin {
                 player, ProviderState.JAWR_LYCANTHROPE, "Werewolf")) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "setLevel(Lnet/minecraft/server/level/ServerPlayer;I)V",
+            at = @At("RETURN"), remap = false)
+    private void tyr$afterWerewolfChange(ServerPlayer player, int level, CallbackInfo ci) {
+        ProviderFlags.changed(player);
     }
 }

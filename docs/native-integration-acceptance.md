@@ -1,11 +1,3 @@
 # Native integration acceptance fixture
 
 Harmless documentation-only fixture for Progression #5 and Standards #103. This file exists solely to exercise the installed exact-current integration controller and its paired module/wrapper receipt. No production behavior, dependencies, workflows, settings or release changes. Observe the missing-grant hold, exact authenticated shadow receipt and revocation before activation; native protected merge/replay acceptance requires separate owner opt-in. Do not manually merge this fixture.
-
-### Sparse spellbook recovery (#231)
-
-The TMM integration pins at `0abdb302748e7910e20c78a0329fac29e263d965` were checked against the downloaded JAR hashes. Corail Tombstone 9.5.6 iterates from the last slot toward zero in `CompatibilityCurio.autoEquip`. Its per-handler method receives a stack and handler with no original slot index. Curios 9.6.1 excludes inactive slots in the two-argument `findCurio`. Iron's 3.16.4 rebuilds its server selection for a cast but caches its client manager. Its generic Curios pass skips all spellbooks. This establishes the placement behavior and a possible stale client selection. It does not establish the cause of the reported casting failure in a live game.
-
-Progression preserves actual indexed identities, gives the first available book priority over other Curio implements when the primary is missing and refreshes native client selection after local stack, active state, capacity or full inventory sync. No stack write, slot grant or new cast path is involved. Changes to Corail's restore ordering belong with the shared compatibility owner.
-
-For gameplay acceptance, use a disposable player with one, two and three legal slots. Compare normal equip, empty primary, inactive secondaries, a lone last book, duplicate spells at different tiers, other casting implements and multiple distinct books. Die and recover with Keep Inventory disabled, then repeat with it enabled. Record active slot counts, indexed stacks, selected spell, tier, exact highlighted book, mana debit and cooldown. Repeat after respec, relog, dimension travel and with another player nearby. Check that removing the only book invalidates its selection and does not move, duplicate or delete any stack.

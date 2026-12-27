@@ -103,7 +103,7 @@ public final class IronAssimilation {
     }
 
     public static boolean affinity(String path, String skill) {
-        return supported && IntrinsicFocus.MONK.equals(path) && AFFINITY_SKILL.equals(skill);
+        return IntrinsicFocus.MONK.equals(path) && AFFINITY_SKILL.equals(skill);
     }
 
     /** A repeated payment must name the observed balance. Since every valid payment
@@ -130,6 +130,7 @@ public final class IronAssimilation {
     }
 
     public static boolean pay(ServerPlayer player) {
+        if (!supported) return false;
         var next = attune(player, player.getMainHandItem());
         if (next == null) {
             player.displayClientMessage(Component.literal("Offer a Ring of Affinity attuned to one enabled spell."), true);

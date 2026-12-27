@@ -229,7 +229,7 @@ public final class ProgressionApi {
     /** The request identifies one displayed deed, never an item, level, price or reward.
      * Re-resolve it against the live Path so a duplicate request cannot pay the next rank. */
     public static boolean offer(ServerPlayer player, String pathId, String skillId, String deedId) {
-        if (!eligibleEarner(player)) return false;
+        if (!eligibleEarner(player) || !player.isAlive()) return false;
         var path = PathRegistry.get(pathId);
         var skill = path == null ? null : path.skill(skillId);
         if (skill == null || !PathRegistry.skillEligible(player, pathId, skillId)) return false;

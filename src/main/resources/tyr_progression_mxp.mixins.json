@@ -33,6 +33,8 @@
     "RelicFinderMixin",
     "RelicSynergyMixin",
     "RelicFluidMixin",
+    "RelicMovementMixin",
+    "RelicElectricityMixin",
     "RelicMagnitudeMixin",
     "RelicLootMixin",
     "IronNativeCooldownMixin",

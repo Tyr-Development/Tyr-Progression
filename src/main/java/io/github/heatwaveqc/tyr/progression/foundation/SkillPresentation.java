@@ -11,13 +11,17 @@ public final class SkillPresentation {
         AVAILABLE(0xFF234937, 0xFF78CA93),
         IN_PROGRESS(0xFF203C57, 0xFF81B9EF),
         MASTERED(0xFF51401F, 0xFFF1CF71),
-        OWNED_BLOCKED(0xFF414B5D, 0xFFCBD5E1);
+        OWNED_BLOCKED(0xFF414B5D, 0xFFCBD5E1),
+        DORMANT(0xFF303030, 0xFF969696);
 
         public final int fill, accent;
         State(int fill, int accent) {
             this.fill = fill;
             this.accent = accent;
         }
+    }
+    public static State state(int owned,int maximum,boolean buyable,boolean dormant){
+        return dormant ? State.DORMANT : state(owned,maximum,buyable);
     }
     public static State state(int owned,int maximum,boolean buyable){
         if(maximum>0&&owned>=maximum)return State.MASTERED;

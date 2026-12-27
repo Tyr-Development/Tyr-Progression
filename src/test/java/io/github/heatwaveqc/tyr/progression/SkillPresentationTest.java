@@ -33,6 +33,18 @@ class SkillPresentationTest {
         assertEquals(SkillPresentation.State.MASTERED,SkillPresentation.state(5,5,false));
         assertEquals(SkillPresentation.State.MASTERED,SkillPresentation.state(5,5,true));
     }
+    @Test void dormancyOverridesEveryRankAndAvailabilityWithoutHidingMastery(){
+        for(int owned : List.of(0,1,5)) for(boolean buyable : List.of(true,false)){
+            var state=SkillPresentation.state(owned,5,buyable,true);
+            assertEquals(SkillPresentation.State.DORMANT,state);
+            for(int color : List.of(state.accent,state.fill)){
+                assertEquals(color&255,(color>>>8)&255);
+                assertEquals(color&255,(color>>>16)&255);
+            }
+            assertEquals(SkillPresentation.state(owned,5,buyable),
+                SkillPresentation.state(owned,5,buyable,false));
+        }
+    }
     private static SkillPresentation.Choice node(String id,String group,int owned,List<String> all,List<String> any){
         return new SkillPresentation.Choice(id,group,owned,all,any);
     }

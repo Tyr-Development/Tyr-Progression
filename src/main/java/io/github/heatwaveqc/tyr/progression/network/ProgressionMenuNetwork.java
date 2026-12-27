@@ -13,6 +13,7 @@ import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.foundation.TreeSnapshot;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
@@ -64,11 +65,14 @@ public final class ProgressionMenuNetwork {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record Snapshot(String json) implements CustomPacketPayload {
+    public record Snapshot(byte[] bytes) implements CustomPacketPayload {
+        Snapshot(String json) { this(TreeSnapshot.encode(json)); }
+        String json() { return TreeSnapshot.decode(bytes); }
         public static final Type<Snapshot> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID, "menu_snapshot"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> CODEC =
-                StreamCodec.composite(ByteBufCodecs.stringUtf8(262144), Snapshot::json, Snapshot::new);
+                StreamCodec.of((buf,data)->buf.writeByteArray(data.bytes()),
+                    buf->new Snapshot(buf.readByteArray(TreeSnapshot.WIRE_LIMIT)));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -77,7 +81,7 @@ public final class ProgressionMenuNetwork {
     private static final Map<UUID, Long> LAST_MUTATION = new HashMap<>();
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1")
+        event.registrar("2")
                 .playToServer(Request.TYPE, Request.CODEC, (payload, context) -> {
                     if (!(context.player() instanceof ServerPlayer player)) return;
                     context.enqueueWork(() -> send(player, payload.path(), true));
@@ -439,14 +443,13 @@ public final class ProgressionMenuNetwork {
             }
         }
         json.add("skills", skills);
-        String payload=json.toString();
-        if(payload.length()>262144){
-            // Optional numerical previews must not prevent the ordinary tree from opening.
-            for(var entry:skills)entry.getAsJsonObject().remove("effect_preview");
-            payload=json.toString();
+        try {
+            PacketDistributor.sendToPlayer(player,new Snapshot(json.toString()));
+        } catch (IllegalArgumentException tooLarge) {
+            ProgressionMod.LOGGER.warn("Cannot send skill tree {}",pathId,tooLarge);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Unable to open this tree. Check the server log."),true);
+            return;
         }
-        if(payload.length()>262144){ProgressionMod.LOGGER.warn("Tree snapshot too large: {}",pathId);return;}
-        PacketDistributor.sendToPlayer(player, new Snapshot(payload));
         LAST_VIEW.put(player.getUUID(),pathId);
         if(browsing)player.setData(preference,pathId);
     }

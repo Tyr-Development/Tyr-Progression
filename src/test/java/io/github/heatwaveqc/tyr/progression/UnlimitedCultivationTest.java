@@ -472,4 +472,67 @@ class UnlimitedCultivationTest {
             assertEquals("monk/"+skill.id().substring(ROOT.length()),effect.params().get("power"));
         }
     }
+
+    /** Exercise all versions at once. An isolated provider test cannot catch
+     * conflicting receipt keys, or menu size when every family is enabled. */
+    @Test void installedProviderMatrixAndFullTreeTransport() throws Exception {
+        var raw=assembled(mod->switch(mod) {
+            case "irons_spellbooks" -> "1.21.1-3.16.4";
+            case "goety" -> "3.2.3";
+            case "primalmagick" -> "6.0.7";
+            case "ars_conflux" -> "0.1.56";
+            case "ars_elemental" -> "0.7.11.3";
+            case "ars_elemancy" -> "1.18.3";
+            case "ars_additions" -> "1.21.1-21.3.0";
+            case "relics" -> "0.12.9";
+            case "artifacts" -> "13.2.5";
+            case "reliquified_artifacts" -> "1.0.9";
+            case "reliquified_ars_nouveau" -> "0.8.2";
+            default -> installed(mod);
+        });
+        var path=TestPaths.read(MONK,raw);
+        var powers=path.skills().stream().filter(s->s.id().startsWith(RelicDiscipline.ROOT)).toList();
+        assertEquals(74,powers.size());
+        var receipts=powers.stream().map(s->s.id()+"_1").toList();
+        var mastery=new Cultivation.Mastery(List.of(receipts));
+        assertFalse(mastery.meets(receipts.subList(0,9),true));
+        assertFalse(mastery.meets(Collections.nCopies(10,receipts.getFirst()),true));
+        assertTrue(mastery.meets(receipts.subList(0,10),true));
+        String json=raw.toString();
+        byte[] encoded=io.github.heatwaveqc.tyr.progression.foundation.TreeSnapshot.encode(json);
+        assertEquals(json,io.github.heatwaveqc.tyr.progression.foundation.TreeSnapshot.decode(encoded));
+
+        var core=new TreeSet<String>();
+        for(var row:read("paths/core.json").getAsJsonArray("skills")){
+            var skill=row.getAsJsonObject();
+            if(!skill.get("id").getAsString().startsWith("tyr_progression:tmm_magic_"))continue;
+            for(var element:skill.getAsJsonArray("effects")){
+                var fx=element.getAsJsonObject();
+                String target=fx.get(fx.has("attribute")?"attribute":"target").getAsString();
+                assertTrue(core.add(fx.get("type").getAsString()+"/"+target),target);
+            }
+        }
+        assertEquals(47,core.size());
+        var classic=new TreeSet<String>();
+        var unlimited=new TreeSet<String>();
+        for(var skill:path.skills()) for(var fx:skill.effects()){
+            String target=fx.type().equals("attribute")?fx.attribute():fx.selector();
+            String binding=fx.type()+"/"+target;
+            if(!core.contains(binding))continue;
+            if(skill.id().startsWith(ROOT))unlimited.add(binding);
+            else if(Set.of("inner_reservoir","inner_wellspring","inner_thrift","inner_potency","arcane_attunement")
+                    .contains(skill.id().substring(skill.id().lastIndexOf('/')+1))) {
+                assertTrue(fx.unarmored(),binding);
+                assertTrue(classic.add(binding),binding);
+            }
+        }
+        assertEquals(core,classic);
+        // These general abilities do not have a separate Unlimited improvement.
+        core.removeIf(id->id.contains("/scriptor:") || id.contains("/voidscape:")
+            || id.contains("/witchery:") || id.equals("magic_potency/eidolon_repraised:frost"));
+        assertTrue(unlimited.containsAll(core),()->{
+            var missing=new TreeSet<>(core);missing.removeAll(unlimited);
+            return "Missing Unlimited provider grants "+missing;
+        });
+    }
 }

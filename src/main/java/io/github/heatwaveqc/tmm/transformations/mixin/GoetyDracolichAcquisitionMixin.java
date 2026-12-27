@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tmm.transformations.mixin;
 
 import io.github.heatwaveqc.tmm.transformations.core.NativeSpeciesJoinGuard;
+import io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags;
 import io.github.heatwaveqc.tmm.transformations.core.ProviderState;
 import io.github.heatwaveqc.tmm.transformations.dracolich.DracolichAcquisitionGuard;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,5 +26,11 @@ public abstract class GoetyDracolichAcquisitionMixin {
                 DracolichAcquisitionGuard.goety(player, lich), "Goety"))) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "setLich(Lnet/minecraft/world/entity/player/Player;Z)V",
+            at = @At("RETURN"), remap = false)
+    private static void tyr$afterGoetyLichChange(Player player, boolean lich, CallbackInfo ci) {
+        if (player instanceof ServerPlayer server) ProviderFlags.changed(server);
     }
 }
