@@ -42,6 +42,7 @@ class UnlimitedCultivationTest {
             case "apothic_enchanting" -> "1.6.4";
             case "rootsclassic" -> "1.21.1-1.5.10";
             case "witchery" -> "0.5.42";
+            case "eidolon_repraised" -> "0.5.0.8";
             case "botania" -> "3.0.1";
             case "extrabotany" -> "1.0.4";
             case "ars_nouveau" -> "5.14.0";
@@ -178,7 +179,7 @@ class UnlimitedCultivationTest {
     @Test void assembledDiscountsUseThePersonalQuoteOnceAndPreserveRankUnits() throws Exception {
         var full=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
         var classic=full.skill("tyr_progression:classic/inner_thrift");
-        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media")){
+        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra","hexcasting:media","mahoutsukai:scroll")){
             var grants=classic.effects().stream().filter(e->e.selector().equals(target)).toList();
             assertEquals(1,grants.size(),target);
             var effect=grants.getFirst();
@@ -198,6 +199,41 @@ class UnlimitedCultivationTest {
         assertEquals(1.6,power.getFirst().amountPerRank()*psi.maxRank(),1e-9);
         var bare=TestPaths.read(MONK,assembled(mod->mod.equals("psitweaks")?null:installed(mod)));
         assertTrue(bare.skill(ROOT+"psi_recovery").effects().stream().noneMatch(e->e.attribute().startsWith("psitweaks:")));
+    }
+
+    @Test void eidolonToolsAreIndependentDirectFistPowers() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        for (String id:List.of("athame","cleaving_axe","deathbringer")) {
+            var fx=path.skill(ROOT+"eidolon_"+id).effects().getFirst();
+            assertTrue(fx.emptyHand() && fx.unarmored());
+            assertEquals("monk/eidolon_"+id,fx.params().get("power"));
+        }
+    }
+
+    @Test void eidolonConsumesOneExactSlotPerAccessoryAndSharesTheThreeTargetingModes() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var slots=new HashMap<String,String>();
+        for(var row:raw.getAsJsonArray("milestones")){
+            var criterion=row.getAsJsonObject().getAsJsonArray("criteria").get(0).getAsJsonObject();
+            if (criterion.has("sacrifice_purchased_slot") && criterion.get("target").getAsString().startsWith("eidolon_repraised:"))
+                assertNull(slots.put(criterion.get("target").getAsString(),criterion.get("sacrifice_purchased_slot").getAsString()));
+        }
+        assertEquals(11,slots.size());
+        assertEquals("charm",slots.get("eidolon_repraised:prestigious_palm"));
+        assertEquals("necklace",slots.get("eidolon_repraised:sanguine_amulet"));
+        assertEquals("ring",slots.get("eidolon_repraised:angels_sight"));
+        int modes=0;
+        for(var row:raw.getAsJsonArray("skills")){
+            var skill=row.getAsJsonObject();
+            if(!skill.get("id").getAsString().startsWith(ROOT+"eidolon_curio_angels_sight"))continue;
+            assertEquals(ROOT+"eidolon_curio_angels_sight_1",skill.getAsJsonArray("auto_achievements").get(0).getAsString());
+            assertEquals("tyr_progression:angels_sight",skill.getAsJsonObject("activation").get("exclusive_group").getAsString());
+            modes++;
+        }
+        assertEquals(3,modes);
+        var absent=assembled(id -> id.equals("curios") ? null : installed(id));
+        for(var row:absent.getAsJsonArray("skills"))
+            assertFalse(row.getAsJsonObject().get("id").getAsString().startsWith(ROOT+"eidolon_curio_"));
     }
 
     @Test void witcheryFocusOffersRequireIndependentNativeTools() throws Exception {
@@ -366,5 +402,18 @@ class UnlimitedCultivationTest {
         var missing=TestPaths.read(MONK,assembled(mod->mod.equals("lodestone")?null:installed(mod)));
         assertNull(missing.skill(ROOT+"malum/rune_of_culling"));
         assertNull(missing.skill(ROOT+"gaze/rune_of_ymir"));
+    }
+
+    @Test void mahouFocusConsumesExactlyTheScrollItCasts() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var scrolls=path.skills().stream().filter(s->s.id().startsWith(ROOT+"mahou/scroll_")).toList();
+        assertEquals(12,scrolls.size());
+        for (var skill:scrolls) {
+            var deed=path.milestones().stream().filter(d->d.id().equals(skill.id()+"_1")).findFirst().orElseThrow();
+            assertEquals("mahoutsukai:"+skill.id().substring((ROOT+"mahou/").length()),deed.criteria().getFirst().selector());
+            var effect=skill.effects().getFirst();
+            assertTrue(effect.emptyHand() && effect.unarmored());
+            assertEquals("monk/"+skill.id().substring(ROOT.length()),effect.params().get("power"));
+        }
     }
 }

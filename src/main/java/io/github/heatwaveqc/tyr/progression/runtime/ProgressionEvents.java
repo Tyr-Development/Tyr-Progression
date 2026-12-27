@@ -104,6 +104,8 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,MiningUtilities::attune);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,MiningUtilities::click);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,MiningUtilities::speed);
+        NeoForge.EVENT_BUS.addListener(EidolonTechniques::athame);
+        NeoForge.EVENT_BUS.addListener(EidolonTechniques::deathbringer);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::harvest);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
         NeoForge.EVENT_BUS.addListener(SoulHarvestRuntime::playerTick);

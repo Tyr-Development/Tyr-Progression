@@ -86,6 +86,7 @@ class CoreMagicPilotTest {
                 java.util.Map.entry("magic_cost_discount/botania:tool",.3d),
                 java.util.Map.entry("psitweaks:spell_damage_factor",1d),
                 java.util.Map.entry("magic_cost_discount/hexcasting:media",.3d),
+                java.util.Map.entry("magic_cost_discount/mahoutsukai:scroll",.3d),
                 java.util.Map.entry("malum:charge_capacity",1d),
                 java.util.Map.entry("malum:charge_recovery_rate",1d),
                 java.util.Map.entry("malum:arcane_resonance",1d),

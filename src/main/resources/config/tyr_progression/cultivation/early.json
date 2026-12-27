@@ -85,11 +85,12 @@
         {
           "id": "mahou_wellspring",
           "title": "Flowing Circuit",
-          "description": "Cultivate mana circuits to amplify positive Mahou recovery. Hunger, rest and ley lines still matter.",
+          "description": "Cultivate mana circuits to improve Mahou recovery and lower the initial cost of personal scroll spells. Hunger, rest and ley lines still matter.",
           "offers": [
             {"target":"mahoutsukai:mana_circuit"},
             {"target":"mahoutsukai:mana_circuit_magitech"}
           ],
+          "also_inherit": {"mahoutsukai":"perfect_efficiency"},
           "inherit": "eternal_wellspring"
         },
         {
@@ -556,6 +557,32 @@
             {"target":"neovitae:blood_orb_transcendent"}
           ],
           "inherit": "perfect_efficiency"
+        }
+      ]
+    },
+    {
+      "mod":"eidolon_repraised", "version":"0.5.0.8", "name":"Eidolon", "independent":true,
+      "skills":[
+        {
+          "id":"eidolon_athame", "title":"Athame Palm",
+          "description":"Sneak-use eligible plants to forage. Direct fist blows deal 3.4 times damage to Endermen, Endermites and the Ender Dragon. Double earned fist Looting and add one level within its cap.",
+          "offers":[{"target":"eidolon_repraised:athame"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/eidolon_athame"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"eidolon_cleaving_axe", "title":"Cleaving Palm",
+          "description":"Direct fist kills can yield eligible heads through the Axe of Cleaving’s normal chance. Earned Looting improves the roll.",
+          "offers":[{"target":"eidolon_repraised:cleaving_axe"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/eidolon_cleaving_axe"},"per_rank":1,"empty_hand":true,"unarmored":true}]
+        },
+        {
+          "id":"eidolon_deathbringer", "title":"Deathbringer Palm",
+          "description":"Direct fist hits apply the scythe’s 45 seconds of Undeath to eligible living foes outside boss fights. Crystal Ritual soul harvesting remains separate.",
+          "offers":[{"target":"eidolon_repraised:deathbringer_scythe"}],
+          "activation":{"mode":"toggle"},
+          "effects":[{"type":"path_power","params":{"power":"monk/eidolon_deathbringer"},"per_rank":1,"empty_hand":true,"unarmored":true}]
         }
       ]
     },

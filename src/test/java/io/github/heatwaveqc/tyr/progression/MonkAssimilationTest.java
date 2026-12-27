@@ -110,6 +110,26 @@ class MonkAssimilationTest {
         assertEquals(5,caps);
     }
 
+    @Test void goetyGearDoesNotCountAsRelicsOrStackMultipleVestments() throws Exception {
+        var tree = assemble("1.0.9");
+        var gear = new HashSet<String>();
+        for (var entry : tree.getAsJsonArray("skills")) {
+            var skill = entry.getAsJsonObject();
+            String id = skill.get("id").getAsString();
+            if (!id.startsWith(ROOT+"goety_gear/")) continue;
+            String receipt = skill.getAsJsonArray("auto_achievements").get(0).getAsString();
+            var cost = find(tree,"milestones",receipt.substring(ROOT.length())).getAsJsonArray("criteria").get(0).getAsJsonObject();
+            String item = cost.get("target").getAsString();
+            String slot = cost.get("sacrifice_purchased_slot").getAsString();
+            assertTrue(gear.add(item));
+            assertEquals(item,skill.getAsJsonArray("effects").get(1).getAsJsonObject().get("target").getAsString());
+            assertEquals(slot.equals("ring") ? "" : "tyr_progression:goety_" + slot,ActivationSpec.read(skill).exclusiveGroup());
+            for (var group : tree.getAsJsonArray("discipline_mastery"))
+                assertFalse(group.getAsJsonArray().asList().stream().anyMatch(value -> value.getAsString().equals(receipt)));
+        }
+        assertEquals(43,gear.size());
+    }
+
     @Test void improvementFollowsNativeScalingDirectionAndCaps() {
         assertEquals(11,RelicMastery.scale(10,1,0,20),1e-8);
         assertEquals(10,RelicMastery.scale(11,20,0,30),1e-8);

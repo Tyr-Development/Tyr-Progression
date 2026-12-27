@@ -365,7 +365,8 @@
             0.3
           ]
         },
-        {"type": "magic_cost_discount","target": "hexcasting:media","rank_values": [0.06,0.12,0.18,0.24,0.3]}
+        {"type": "magic_cost_discount","target": "hexcasting:media","rank_values": [0.06,0.12,0.18,0.24,0.3]},
+        {"type": "magic_cost_discount","target": "mahoutsukai:scroll","rank_values": [0.06,0.12,0.18,0.24,0.3]}
       ]
     },
     {

@@ -29,6 +29,7 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
             adapters.add(new IronFocus());
             IronAssimilation.register();
         }
+        if (versions.exact("mahoutsukai","1.21.1-v1.36.31")) MahouFocus.register(adapters);
         if (versions.exact("ars_nouveau", "5.14.0")) adapters.add(new ArsFocus());
         if (versions.exact("psi", "1.21.1-110"))
             PsiFocus.register(adapters, versions.exact("psitweaks", "1.21.1-0.10.10-hotfix"));

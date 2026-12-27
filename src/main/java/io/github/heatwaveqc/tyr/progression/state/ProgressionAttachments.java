@@ -23,6 +23,10 @@ public final class ProgressionAttachments {
     public static final Supplier<AttachmentType<Modes>> PLAYER_MODES =
         ATTACHMENTS.register("player_modes", () -> AttachmentType.builder(Modes::empty)
             .serialize(Modes.CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<Map<ResourceLocation,ItemStack>>> INNER_EIDOLON =
+        ATTACHMENTS.register("inner_eidolon", () -> AttachmentType.builder(() -> Map.<ResourceLocation,ItemStack>of())
+            .serialize(com.mojang.serialization.Codec.unboundedMap(ResourceLocation.CODEC,ItemStack.CODEC))
+            .copyOnDeath().build());
     public static final Supplier<AttachmentType<Map<ResourceLocation,InnerRelic>>> INNER_RELICS =
         ATTACHMENTS.register("inner_relics", () -> AttachmentType.builder(() -> Map.<ResourceLocation,InnerRelic>of())
             .serialize(com.mojang.serialization.Codec.unboundedMap(ResourceLocation.CODEC,InnerRelic.CODEC))

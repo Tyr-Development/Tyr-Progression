@@ -94,7 +94,7 @@ class UnlimitedMonkRecoveryTest {
                     roots.addProperty("target","rootsclassic:terra");
                     effects.add(roots);
                     if(thrift){
-                        for(String source:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","hexcasting:media")){
+                        for(String source:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","hexcasting:media","mahoutsukai:scroll")){
                             var quote=roots.deepCopy();
                             quote.addProperty("target",source);
                             effects.add(quote);

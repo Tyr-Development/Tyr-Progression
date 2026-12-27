@@ -77,6 +77,20 @@ public final class ToolForms {
             return;
         }
         if(!(event.getEntity() instanceof ServerPlayer p)||!usable(p)||USING.get()!=null||!allowed(p,event.getPos()))return;
+        var athame=EidolonTechniques.forage(p);
+        if(!athame.isEmpty() && p.canInteractWithBlock(event.getPos(),0)
+                && athame.getItem().isEnabled(p.level().enabledFeatures())
+                && !p.getCooldowns().isOnCooldown(athame.getItem())){
+            USING.set(event);
+            try{
+                var result=athame.useOn(new VirtualContext(p,athame,event.getHitVec()));
+                if(result!=InteractionResult.PASS){
+                    event.setCanceled(true);
+                    event.setCancellationResult(result);
+                    return;
+                }
+            }finally{USING.remove();}
+        }
         var active=selected(p);
         if(active==null)return;
         var state=p.serverLevel().getBlockState(event.getPos());

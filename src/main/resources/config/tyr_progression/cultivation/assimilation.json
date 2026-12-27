@@ -374,6 +374,423 @@
         {"id":"gaze/rune_of_fafnir","title":"Rune of Fafnir","description":"Offer the rune and a permanently purchased rune slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_fafnir","sacrifice_purchased_slot":"rune"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"internal_rune","rune":"gaze:rune_of_fafnir"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_fafnir","params":{"passive":true}}]},
         {"id":"gaze/rune_of_eir","title":"Rune of Eir","description":"Offer the rune and a permanently purchased rune slot. Toggle its native effects while unarmored.","offers":[{"target":"gaze:rune_of_eir","sacrifice_purchased_slot":"rune"}],"activation":{"mode":"toggle"},"effects":[{"type":"path_power","params":{"power":"internal_rune","rune":"gaze:rune_of_eir"},"per_rank":1,"unarmored":true},{"type":"equipment_exclusion","target":"gaze:rune_of_eir","params":{"passive":true}}]}
       ]
+    },
+    {
+      "mod": "eidolon_repraised",
+      "version": "0.5.0.8",
+      "accessories": true,
+      "name": "Eidolon",
+      "independent": true,
+      "skills": [
+        {
+          "id": "eidolon_curio_soulbone_amulet",
+          "title": "Soulbone Heart",
+          "description": "Restore two soul health on kills. Eidolon controls ethereal health, its growth and the cap.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:soulbone_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_soulbone_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:soulbone_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_sanguine_amulet",
+          "title": "Sanguine Reserve",
+          "description": "Store up to 40 health when full and well fed. The native amulet consumes food to fill its reserve and spends it to heal you.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:sanguine_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_sanguine_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:sanguine_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_glass_hand",
+          "title": "Glass Hand",
+          "description": "Deal 80% more damage. While active, you take five times as much damage from every source.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:glass_hand",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_glass_hand"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:glass_hand",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_void_amulet",
+          "title": "Void Refuge",
+          "description": "Cancel a projectile hit. The native amulet must recover for 100 active ticks before it can protect you again.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:void_amulet",
+              "sacrifice_purchased_slot": "necklace"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_void_amulet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:void_amulet",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_mind_shielding_plate",
+          "title": "Shielded Mind",
+          "description": "Prevent nausea and use the native plate’s experience retention on death.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:mind_shielding_plate",
+              "sacrifice_purchased_slot": "head"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_mind_shielding_plate"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:mind_shielding_plate",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_warded_mail",
+          "title": "Warded Body",
+          "description": "Convert witch-resistant damage to ordinary damage. This uses Eidolon’s native conversion, which removes the original attack source.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:warded_mail",
+              "sacrifice_purchased_slot": "body"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_warded_mail"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:warded_mail",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_gravity_belt",
+          "title": "Light Step",
+          "description": "Reduce base gravity by 48% and apply the native belt’s reduced fall distance.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:gravity_belt",
+              "sacrifice_purchased_slot": "belt"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_gravity_belt"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.gravity",
+              "operation": "add_multiplied_base",
+              "per_rank": -0.48,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:gravity_belt",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_resolute_belt",
+          "title": "Resolute Stance",
+          "description": "Gain 0.8 knockback resistance and repel living attackers on impact.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:resolute_belt",
+              "sacrifice_purchased_slot": "belt"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_resolute_belt"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.knockback_resistance",
+              "operation": "add_value",
+              "per_rank": 0.8,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:resolute_belt",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_prestigious_palm",
+          "title": "Prestigious Palm",
+          "description": "Reach blocks 3.2 blocks farther. This does not extend attack reach.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:prestigious_palm",
+              "sacrifice_purchased_slot": "charm"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "minecraft:player.block_interaction_range",
+              "operation": "add_value",
+              "per_rank": 3.2,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:prestigious_palm",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_enervating_ring",
+          "title": "Enervating Chant",
+          "description": "Increase native chanting speed by 40%. Signs, prayers and costs stay with Eidolon.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:enervating_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "eidolon_repraised:chanting_speed",
+              "operation": "add_multiplied_base",
+              "per_rank": 0.4,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:enervating_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_angels_sight",
+          "title": "Archangel’s Sight • All",
+          "description": "Direct eligible projectiles toward living targets, including players. The ring also unlocks two narrower targeting modes.",
+          "offers": [
+            {
+              "target": "eidolon_repraised:angels_sight",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:angels_sight"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_angels_sight"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:angels_sight",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_angels_sight_nonplayer",
+          "title": "Archangel’s Sight • Creatures",
+          "description": "Direct eligible projectiles toward living targets other than players.",
+          "share_challenge": "eidolon_curio_angels_sight_1",
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:angels_sight"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_angels_sight_nonplayer"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:angels_sight",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "eidolon_curio_angels_sight_hostile",
+          "title": "Archangel’s Sight • Hostile",
+          "description": "Direct eligible projectiles toward enemies only.",
+          "share_challenge": "eidolon_curio_angels_sight_1",
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:angels_sight"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/eidolon_curio_angels_sight_hostile"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "eidolon_repraised:angels_sight",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

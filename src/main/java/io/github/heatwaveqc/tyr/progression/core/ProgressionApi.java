@@ -292,6 +292,7 @@ public final class ProgressionApi {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(challenges.describe(deed)), true);
             return false;
         }
+        if (!io.github.heatwaveqc.tyr.progression.runtime.MahouFocus.accepts(player,skillId,hand)) return false;
         if (!BotanicalPowers.accepts(player,skillId,hand)) return false;
         // Prepare the immutable result before consuming. No callbacks or external rewards between writes.
         var earned = before.get(pathId).withCounter(ProgressionMath.counterKey(deedId, 0), cost.count());
@@ -302,8 +303,12 @@ public final class ProgressionApi {
         }
         var next = before.with(pathId, ProgressionMath.completeMilestone(earned, deed))
                 .withEconomy(before.economy().withAchievement(deedId), PathRegistry.economyCatalog());
-        if (skillId.startsWith(io.github.heatwaveqc.tyr.progression.data.RelicDiscipline.ROOT)) {
+        if (skillId.startsWith(io.github.heatwaveqc.tyr.progression.data.RelicDiscipline.ROOT)
+                || skillId.startsWith(io.github.heatwaveqc.tyr.progression.runtime.relics.GoetyGarments.ROOT)) {
             if (count != 1 || !io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.pay(
+                    player,skillId,cost.purchasedSlot())) return false;
+        } else if (skillId.startsWith(io.github.heatwaveqc.tyr.progression.runtime.curios.EidolonAccessories.ROOT)) {
+            if (count != 1 || !io.github.heatwaveqc.tyr.progression.runtime.curios.EidolonAccessories.pay(
                     player,skillId,cost.purchasedSlot())) return false;
         } else if (affinity) {
             if (count != 1 || !cost.purchasedSlot().equals("ring") || !IronAssimilation.pay(player)) return false;

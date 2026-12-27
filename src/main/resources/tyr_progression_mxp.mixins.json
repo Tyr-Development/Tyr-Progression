@@ -21,6 +21,7 @@
     "IronAffinityPowerMixin",
     "IronIntrinsicCurioMixin",
     "GoetyIntrinsicWandMixin",
+    "GoetyIntrinsicCurioMixin",
     "GoetyIntrinsicFocusMixin",
     "GoetyIntrinsicLookupMixin",
     "PrimalIntrinsicManaMixin",
@@ -326,6 +327,8 @@
     "FeyDustObservationMixin",
     "HexereiWhistleObservationMixin",
     "MalumSoulHarvestMixin",
+    "EidolonAccessoryMixin",
+    "EidolonCleavingMixin",
     "EidolonSoulHarvestMixin",
     "GoetySoulHarvestAttackMixin"
   ],
