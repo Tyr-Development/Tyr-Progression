@@ -48,6 +48,9 @@ final class HarvestSchemas {
         },"radial_mining");
         catalog.add(true,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
+            if(p.containsKey("rod")&&(!fx.emptyHand()||!fx.unarmored()||!fx.selector().equals(p.get("rod"))
+                    ||!io.github.heatwaveqc.tyr.progression.foundation.DivinationPolicy.valid(fx.selector())))
+                throw new IllegalArgumentException("Invalid native rod selection");
             bounded(a,0,12);scoped(fx);integer(p,"interval_ticks",60,40,200);integer(p,"max_targets",8,1,16);
         },"ore_sense");
         catalog.add(false,false,fx->{

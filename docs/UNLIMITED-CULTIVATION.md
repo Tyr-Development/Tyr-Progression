@@ -46,3 +46,11 @@ Select Inner CAD, empty the main hand and store physical CADs outside your inven
 | Disable one armor trigger | `/psifocus disable boots` |
 
 After a full exosuit offering, use `helmet`, `chestplate`, `leggings` or `boots` instead of `cad` in the load and select commands. Each supports its own three programs. Selecting or loading a program enables that piece. Test the configured helmet sensor, receiving damage, ticking and jumping separately. A full M.O.V.A.L. suit takes over those triggers on PsiTweaks 1.21.1-0.10.10-hotfix. Validate that incompatible batteries and armor tiers never contribute duplicate bonuses. Check program selection and actual outstanding Psi across swaps, death and relog. No sacrificed item can be withdrawn.
+
+### Shared divination (TMM #721)
+
+Theurgy 1.79.0 and Occultism 1.227.0 use the existing exclusive sense, twelve-block radius and loaded, protected-position checks. A sacrifice unlocks one selectable technique. No extra scan loop or personal alchemy resource is created. The three historical sample techniques keep their save IDs.
+
+- Select a general rod technique, empty both hands and sneak-use the block to attune. A Theurgy rod checks the live incorrect-tool, allowed and disallowed block tags, then uses the native variant mapping. The four tiers stay independently selectable because their tags can diverge on reload. Occultism resolves its native Otherworld mappings with the actual server ore setting and no creative bypass.
+- Offer the actual linked sulfur or amethyst rod. An unbound stack cannot complete that offering. A different linked sulfur rod of the same grade may be offered later to replace the saved link. The native recipe determines the block or tag, including custom sulfur source mappings.
+- For gameplay verification, compare each native rod and its matching sense with a stone, a log, a permitted and a denied ore and a material above tier. Check custom tag changes, rebinding, no scan through claim protection, a chunk boundary, relog and provider removal.

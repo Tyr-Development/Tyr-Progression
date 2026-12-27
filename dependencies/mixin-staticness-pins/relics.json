@@ -1,0 +1,13 @@
+{
+  "source": "Tyr-Development/Too-Much-Magic-Modpack@0abdb302748e7910e20c78a0329fac29e263d965",
+  "providers": [
+    {
+      "mod": "relics",
+      "filename": "relics-1.21.1-0.12.9.jar",
+      "algorithm": "sha1",
+      "digest": "6b17e3a3292bf678415b4763cf830df1d01ebc33",
+      "url": "https://cdn.modrinth.com/data/OCJRPujW/versions/CWPAvFMI/relics-1.21.1-0.12.9.jar",
+      "pack_path": "mods/relics.pw.toml"
+    }
+  ]
+}

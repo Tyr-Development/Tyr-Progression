@@ -48,6 +48,8 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.ApothicTechniques.register();
         io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.register();
         io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.register();
+        io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.register();
+        modBus.addListener(io.github.heatwaveqc.tyr.progression.runtime.relics.RelicNetwork::register);
         io.github.heatwaveqc.tyr.progression.runtime.HoverRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.AppearanceRuntime.register();
         HunterItems.ITEMS.register(modBus);

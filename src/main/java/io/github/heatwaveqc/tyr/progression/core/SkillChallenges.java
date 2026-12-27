@@ -130,7 +130,7 @@ public final class SkillChallenges {
             if(!done.contains(id)&&prerequisite!=null&&!prerequisite.title().isBlank())
                 return "Requires "+prerequisite.title();
         }
-        if(first.event().equals("offer_consolidation"))return "Pay "+first.count()+" vanilla XP levels";
+        if(first.event().equals("offer_consolidation"))return "Pay vanilla XP for the next rank";
         return first.event().equals("offer_book")
             ? "Main hand • Book level "+first.count()+"+ • "+label(first.selector())
             : "Main hand • "+first.count()+" × "+label(first.selector())

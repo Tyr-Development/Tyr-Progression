@@ -241,11 +241,27 @@ public final class MiningUtilities {
             scan(p,a);break;
         }
     }
+    static void attune(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event){
+        if(event.isCanceled()||!(event.getEntity() instanceof ServerPlayer p)||!usable(p)
+                ||event.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND||!p.isShiftKeyDown()
+                ||!p.getMainHandItem().isEmpty()||!p.getOffhandItem().isEmpty()
+                ||!allowed(p,p.serverLevel(),event.getPos(),true))return;
+        for(var power:ActiveEffects.type(p,"ore_sense")){
+            String rod=power.effect().params().get("rod");
+            if(rod==null||!Divination.attune(p,rod,p.serverLevel().getBlockState(event.getPos())))return;
+            p.displayClientMessage(Component.literal(Divination.status(p,rod)),true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+    }
     private record Seen(BlockPos pos,double distance){}
     private static void scan(ServerPlayer p,EffectRuntime.Active a){
         var level=p.serverLevel();var center=p.blockPosition();var fx=a.effect();
         int radius=(int)MechanicalSpec.scaled(fx.amountPerRank(),a.rank(),12);
         if(radius<1)return;
+        var matches=Divination.targets(p,fx);
+        if(matches==null)return;
         int cap=MechanicalSpec.integer(fx.params(),"max_targets",8,1,16);
         var nearest=new PriorityQueue<Seen>(Comparator.comparingDouble(Seen::distance).reversed());
         for(var cursor:BlockPos.betweenClosed(center.offset(-radius,-radius,-radius),center.offset(radius,radius,radius))){
@@ -253,11 +269,11 @@ public final class MiningUtilities {
             if(d>radius*radius||level.isOutsideBuildHeight(cursor)||!level.hasChunkAt(cursor))continue;
             if(nearest.size()==cap&&nearest.peek().distance()<=d)continue;
             var state=level.getBlockState(cursor);
-            if(!state.is(Tags.Blocks.ORES)||!Selectors.block(fx.selector(),state)||!allowed(p,level,cursor,true))continue;
+            if(state.isAir()||!matches.test(state)||!allowed(p,level,cursor,true))continue;
             if(nearest.size()==cap)nearest.remove();
             nearest.add(new Seen(cursor.immutable(),d));
         }
-        if(nearest.isEmpty()){p.displayClientMessage(Component.literal("Ore sense: no matching ore nearby"),true);return;}
+        if(nearest.isEmpty()){p.displayClientMessage(Component.literal("No matching material nearby"),true);return;}
         var sorted=nearest.stream().sorted(Comparator.comparingDouble(Seen::distance)).toList();
         for(var seen:sorted){
             var pos=seen.pos();
@@ -270,6 +286,6 @@ public final class MiningUtilities {
             var point=eye.add(vector.scale(n*.4));
             level.sendParticles(p,ParticleTypes.END_ROD,true,point.x,point.y,point.z,1,0,0,0,0);
         }
-        p.displayClientMessage(Component.literal("Ore sense: nearest at "+first.getX()+", "+first.getY()+", "+first.getZ()),true);
+        p.displayClientMessage(Component.literal("Nearest material at "+first.getX()+", "+first.getY()+", "+first.getZ()),true);
     }
 }

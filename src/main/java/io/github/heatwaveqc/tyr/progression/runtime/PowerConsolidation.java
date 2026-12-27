@@ -8,6 +8,9 @@ import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.util.ArrayList;
 import java.util.List;
+import io.github.heatwaveqc.tyr.progression.foundation.SmitePrice;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -28,6 +31,7 @@ public final class PowerConsolidation {
     private static final ResourceLocation FOUNDATION=ResourceLocation.parse("tyr_progression:foundation/minecraft/generic.attack_damage");
     private static volatile List<ConsolidationCurve.Step> steps;
     private static int mana;
+    private static double nerf;
     public static void invalidate(){steps=null;}
 
     private static List<ConsolidationCurve.Step> schedule(){
@@ -45,6 +49,7 @@ public final class PowerConsolidation {
             var entries=new ArrayList<ConsolidationCurve.Step>();
             for(int i=1;i<=ConsolidationCurve.RANKS;i++)entries.add(curve.step(i));
             mana=curve.mana();
+            nerf=config.getField("POWER_CONSOLIDATION_NERF_FACTOR").getDouble(null);
             return steps=List.copyOf(entries);
         }catch(ReflectiveOperationException|RuntimeException|LinkageError e){
             com.mojang.logging.LogUtils.getLogger().warn("Cannot resolve Mahou sword growth",e);
@@ -57,20 +62,45 @@ public final class PowerConsolidation {
         return Selectors.item("mahoutsukai:morgan",sword)?2:0;
     }
     public static Track initiate(Track state,int kind){return state.withCounter(KIND,kind);}
-    public static boolean canAdvance(ServerPlayer player,Track track,int levels){
-        int rank=track.skillRank(POWER);
+    private static SmitePrice.Price price(ServerPlayer player,int rank){
         var ladder=schedule();
-        return rank<ladder.size() && track.criterionCount(KIND)!=0 && player.experienceLevel>=levels &&
-            ladder.get(rank).eligible(track.criterionCount(KILLS),track.criterionCount(BOSSES));
+        if(rank>=ladder.size())return null;
+        double before=rank==0?ConsolidationCurve.FIST:ladder.get(rank-1).damage();
+        int cost=player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.SMITE).value().getAnvilCost();
+        return SmitePrice.forGain(ladder.get(rank).damage()-before,nerf,cost);
     }
-    public static String objective(Track state,int levels){
+    private static long balance(ServerPlayer player){
+        return SmitePrice.points(player.experienceLevel)+Math.round(player.experienceProgress*player.getXpNeededForNextLevel());
+    }
+    public static boolean canAdvance(ServerPlayer player,Track track){
+        int rank=track.skillRank(POWER);
+        var price=price(player,rank);
+        return price!=null && track.criterionCount(KIND)!=0 && balance(player)>=price.points() &&
+            schedule().get(rank).eligible(track.criterionCount(KILLS),track.criterionCount(BOSSES));
+    }
+    public static boolean pay(ServerPlayer player,Track track){
+        if(!canAdvance(player,track))return false;
+        int cost=price(player,track.skillRank(POWER)).points();
+        long after=balance(player)-cost;
+        // Resolve the remainder in integer points. A single large negative float-progress
+        // adjustment loses precision at late ranks. Vanilla totalExperience can be stale after anvils.
+        int level=SmitePrice.level(after);
+        player.setExperienceLevels(level);
+        player.setExperiencePoints((int)(after-SmitePrice.points(level)));
+        player.totalExperience=Math.max(0,player.totalExperience-cost);
+        return true;
+    }
+    public static String objective(ServerPlayer player,Track state){
         int rank=state.skillRank(POWER);
         var ladder=schedule();
+        var price=price(player,rank);
+        if(price==null)return "No reachable Smite V damage increase in the current configuration";
         if(rank>=ladder.size())return "Mahou growth unavailable";
         var next=ladder.get(rank);
         if(next.bosses()<0)return "Beyond the configured Mahou upgrade ladder";
         return (state.criterionCount(KIND)==2?"Villagers":"Undead")+" "+state.criterionCount(KILLS)+"/"+next.paidKills()
-            +" • Withers "+state.criterionCount(BOSSES)+"/"+next.bosses()+" • "+mana+" Mahou per kill • "+levels+" XP levels";
+            +" • Withers "+state.criterionCount(BOSSES)+"/"+next.bosses()+" • "+mana+" Mahou per kill • "+price.books()+" × Smite V • "+price.points()+" XP points";
     }
 
     /** Post-death drop collection only. Read the ledger after the native debit so its callbacks cannot be lost. */
@@ -89,7 +119,7 @@ public final class PowerConsolidation {
         if(!boss && !Selectors.entity(kind==2?"#tyr_progression:morgan_targets":"#tyr_progression:caliburn_targets",victim))return;
         var next=ladder.get(rank);
         String key=boss?BOSSES:KILLS;
-        if(next.bosses()<0 || state.criterionCount(key)>=(boss?next.bosses():next.paidKills()))return;
+        if(next.bosses()<0 || price(player,rank)==null || state.criterionCount(key)>=(boss?next.bosses():next.paidKills()))return;
         if(mana>0 && (!(MxpReflect.staticCall(MANA,"countMana",player) instanceof Integer available) || available<mana
                 || !(MxpReflect.staticCall(MANA,"drainMana",player,mana,false,false) instanceof Integer paid) || paid!=mana))return;
         var ledger=player.getData(ProgressionAttachments.LEDGER.get());

@@ -72,6 +72,8 @@ public final class Cultivation {
                     RealmOfferings.apply(path);
                 }
                 if (config.has("practice")) PracticeRanks.apply(path, config, version.apply("artifacts") != null);
+                if (config.has("relics"))
+                    discipline(path, RelicDiscipline.build(config.getAsJsonArray("relics"),version), templates, major, inherited, version);
                 if (config.has("disciplines")) for (var row : config.getAsJsonArray("disciplines"))
                     discipline(path, row.getAsJsonObject(), templates, major, inherited, version);
             }
@@ -96,6 +98,7 @@ public final class Cultivation {
             case "witchery" -> io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.arthanaSupported(installed);
             case "rootsclassic" -> installed.equals("1.21.1-1.5.10");
             case "hexcasting" -> installed.equals("0.11.1-19+neoforge.1.21.1");
+            case "theurgy" -> installed.equals("1.79.0");
             case "occultism" -> installed.equals("1.227.0");
             case "botania" -> installed.equals("3.0.1");
             case "apothic_enchanting" -> EnchantingProviderPolicy.techniques(version);
@@ -261,7 +264,11 @@ public final class Cultivation {
         public boolean meets(List<String> receipts, boolean pinnacle) {
             if (groups.size() < 4 && !pinnacle) return false;
             var done = new HashSet<>(receipts);
-            return groups.stream().filter(done::containsAll).count() >= Math.min(4, groups.size());
+            return groups.stream().filter(group -> {
+                if (group.isEmpty() || !group.getFirst().startsWith(RelicDiscipline.ROOT)) return done.containsAll(group);
+                return group.stream().filter(key -> key.startsWith(RelicDiscipline.ROOT)).distinct()
+                        .filter(done::contains).limit(RelicDiscipline.MASTERY).count() == RelicDiscipline.MASTERY;
+            }).count() >= Math.min(4, groups.size());
         }
         public String receipt() { return GRAND_MASTER; }
     }

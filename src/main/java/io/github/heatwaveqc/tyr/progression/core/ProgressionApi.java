@@ -14,6 +14,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
 import io.github.heatwaveqc.tyr.progression.runtime.ArsFocus;
 import io.github.heatwaveqc.tyr.progression.runtime.curios.CurioAccess;
+import io.github.heatwaveqc.tyr.progression.runtime.Divination;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.Discoveries;
 import io.github.heatwaveqc.tyr.progression.state.Modes;
@@ -236,6 +237,14 @@ public final class ProgressionApi {
             player.getInventory().setChanged();
             return true;
         }
+        String rod=Divination.rod(skill);
+        if(Divination.REPLACE.equals(deedId)){
+            if(!state.joined()||state.skillRank(skillId)<1||!Divination.canReplace(player,rod)
+                    ||!Divination.capture(player,rod))return false;
+            player.getMainHandItem().shrink(1);
+            player.getInventory().setChanged();
+            return true;
+        }
         boolean phial = HexPhial.matches(pathId, skillId);
         if (phial && HexPhial.REPLACE.equals(deedId)) {
             if (!state.joined() || state.skillRank(skillId) < 1 || !HexPhial.bind(player)) return false;
@@ -264,7 +273,7 @@ public final class ProgressionApi {
                 cost.event().equals("offer_item") && Selectors.item(cost.selector(), hand), level);
         boolean advance=cost.event().equals("offer_consolidation");
         if(advance && (!skillId.equals(PowerConsolidation.POWER)
-                || !PowerConsolidation.canAdvance(player,state,cost.count())))return false;
+                || !PowerConsolidation.canAdvance(player,state)))return false;
         if (!advance && count == 0) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(challenges.describe(deed)), true);
             return false;
@@ -278,13 +287,19 @@ public final class ProgressionApi {
         }
         var next = before.with(pathId, ProgressionMath.completeMilestone(earned, deed))
                 .withEconomy(before.economy().withAchievement(deedId), PathRegistry.economyCatalog());
-        if (affinity) {
+        if (skillId.startsWith(io.github.heatwaveqc.tyr.progression.data.RelicDiscipline.ROOT)) {
+            if (count != 1 || !io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.pay(
+                    player,skillId,cost.purchasedSlot())) return false;
+        } else if (affinity) {
             if (count != 1 || !cost.purchasedSlot().equals("ring") || !IronAssimilation.pay(player)) return false;
         } else if (phial) {
             if (count != 1 || !cost.purchasedSlot().isEmpty() || !HexPhial.bind(player)) return false;
         } else if (!cost.purchasedSlot().isEmpty() && !CurioAccess.payOffering(player, cost.purchasedSlot())) return false;
-        if(advance)player.giveExperienceLevels(-cost.count());
+        if(advance){
+            if(!PowerConsolidation.pay(player,state))return false;
+        }
         else {
+            if (!Divination.capture(player,rod))return false;
             if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
             ArsFocus.remember(player, deedId, hand);
             hand.shrink(count);

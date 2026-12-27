@@ -1,0 +1,93 @@
+package io.github.heatwaveqc.tyr.progression;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.heatwaveqc.tyr.progression.data.ActivationSpec;
+import io.github.heatwaveqc.tyr.progression.data.Cultivation;
+import io.github.heatwaveqc.tyr.progression.data.RelicDiscipline;
+import io.github.heatwaveqc.tyr.progression.foundation.RelicMastery;
+import io.github.heatwaveqc.tyr.progression.model.Definition;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
+
+class MonkAssimilationTest {
+    private static final String ROOT = "tyr_progression:unlimited/";
+    @TempDir Path directory;
+
+    private JsonObject assemble(String conversion) throws Exception {
+        var input = TestFiles.source("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
+        var raw = JsonParser.parseString(Files.readString(input)).getAsJsonObject();
+        var modules = new JsonArray();
+        List.of("realms","practice","early","intrinsic","assimilation","relics").forEach(modules::add);
+        var versions = Map.of("apotheosis","8.9.0","irons_spellbooks","1.21.1-3.16.4","ars_nouveau","5.14.0",
+                "curios","9.6.1+1.21.1","relics","0.12.9","artifacts","13.2.5","reliquified_artifacts",conversion);
+        Cultivation.assemble(raw,modules,directory,versions::get);
+        return raw;
+    }
+
+    private static JsonObject find(JsonObject tree,String section,String id) {
+        return tree.getAsJsonArray(section).asList().stream().map(e -> e.getAsJsonObject())
+                .filter(e -> e.get("id").getAsString().equals(ROOT + id)).findFirst().orElseThrow();
+    }
+
+    @Test void focusIsSharedWithTheOriginalSacrificeAndUpgradesNeedAllMaterials() throws Exception {
+        var tree = assemble("1.0.9");
+        for (var provider : List.of("ars","iron")) {
+            var focus = find(tree,"skills",provider + "_focus");
+            assertEquals("tyr_progression:intrinsic_focus",ActivationSpec.read(focus).exclusiveGroup());
+            assertEquals(ROOT + provider + "_reservoir_1",focus.getAsJsonArray("auto_achievements").get(0).getAsString());
+        }
+        assertEquals(ROOT + "ars_apprentice_4",find(tree,"skills","ars_apprentice")
+                .getAsJsonArray("auto_achievements").get(0).getAsString());
+        assertEquals(ROOT + "ars_archmage_5",find(tree,"skills","ars_archmage")
+                .getAsJsonArray("auto_achievements").get(0).getAsString());
+        var ring = find(tree,"milestones","iron_affinity_ring_1").getAsJsonArray("criteria").get(0).getAsJsonObject();
+        assertEquals("irons_spellbooks:affinity_ring",ring.get("target").getAsString());
+        assertEquals("ring",ring.get("sacrifice_purchased_slot").getAsString());
+    }
+
+    @Test void convertedArtifactsNeedActualRelicsAndTenDistinctMasteries() throws Exception {
+        for (String version : List.of("1.0.9","unsupported")) {
+            var tree = assemble(version);
+            var ids = new ArrayList<String>();
+            var items = new HashSet<String>();
+            for (var entry : tree.getAsJsonArray("skills")) {
+                var skill = entry.getAsJsonObject();
+                if (!skill.get("id").getAsString().startsWith(RelicDiscipline.ROOT)) continue;
+                var id = skill.getAsJsonArray("auto_achievements").get(0).getAsString();
+                ids.add(id);
+                var cost = find(tree,"milestones",id.substring(ROOT.length())).getAsJsonArray("criteria").get(0).getAsJsonObject();
+                String item = cost.get("target").getAsString();
+                assertTrue(items.add(item));
+                assertFalse(cost.get("sacrifice_purchased_slot").getAsString().isEmpty());
+                assertEquals(item,skill.getAsJsonArray("effects").get(1).getAsJsonObject().get("target").getAsString());
+            }
+            assertEquals(version.equals("1.0.9") ? 59 : 14,items.size());
+            assertFalse(items.contains("relics:experience_disperser"));
+            var rule = new Cultivation.Mastery(List.of(ids));
+            var receipts = new ArrayList<>(ids.subList(0,9));
+            receipts.add(ids.getFirst());
+            assertFalse(rule.meets(receipts,true));
+            receipts.add(ids.get(9));
+            assertTrue(rule.meets(receipts,true));
+        }
+    }
+
+    @Test void improvementFollowsNativeScalingDirectionAndCaps() {
+        assertEquals(11,RelicMastery.scale(10,1,0,20),1e-8);
+        assertEquals(10,RelicMastery.scale(11,20,0,30),1e-8);
+        assertEquals(1,RelicMastery.scale(.99,.5,0,1),1e-8);
+        assertEquals(.25,RelicMastery.scale(.25,.75,.25,1),1e-8);
+        assertEquals(0,RelicMastery.scale(0,2,0,4),1e-8);
+        assertThrows(IllegalArgumentException.class,() -> new Definition.Criterion("offer_item","#curios:ring",1,"ring"));
+        assertThrows(IllegalArgumentException.class,() -> new Definition.Criterion("offer_item","artifacts:onion_ring",2,"bracelet"));
+    }
+}

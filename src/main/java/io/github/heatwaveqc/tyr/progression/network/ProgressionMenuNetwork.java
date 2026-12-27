@@ -16,6 +16,7 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HexPhial;
 import io.github.heatwaveqc.tyr.progression.runtime.IronAssimilation;
+import io.github.heatwaveqc.tyr.progression.runtime.Divination;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -306,10 +307,10 @@ public final class ProgressionMenuNetwork {
                 var cost=deed.criteria().getFirst();
                 boolean growth=cost.event().equals("offer_consolidation");
                 item.addProperty("objective", growth
-                    ? io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.objective(state,cost.count())
+                    ? io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.objective(player,state)
                     : challenges.describe(deed));
                 if (eligible && challenges.payable(deed)
-                        && (!growth || io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.canAdvance(player,state,cost.count()))
+                        && (!growth || io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.canAdvance(player,state))
                         && ProgressionMath.meetsPrerequisites(path, state, skill)
                         && PathRegistry.milestoneEligible(player, pathId, deed.id()))
                     item.addProperty("offer", deed.id());
@@ -324,6 +325,14 @@ public final class ProgressionMenuNetwork {
                 item.addProperty("objective", HexPhial.status(player)
                     + (replacing ? " — Offer the larger Phial to replace both charge and capacity." : ""));
                 if (replacing) item.addProperty("offer", HexPhial.REPLACE);
+            }
+            if(owned>0&&eligible&&state.joined()){
+                String rod=Divination.rod(skill);
+                if(!rod.isEmpty()){
+                    boolean replace=Divination.canReplace(player,rod);
+                    item.addProperty("objective",Divination.status(player,rod)+(replace?" — Offer this rod to replace the current link.":""));
+                    if(replace)item.addProperty("offer",Divination.REPLACE);
+                }
             }
             if(practice && owned<skill.maxRank())
                 item.add("practice",strings(challenges.practice(achievements,instructions)));

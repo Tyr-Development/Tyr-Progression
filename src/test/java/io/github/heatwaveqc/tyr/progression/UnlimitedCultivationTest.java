@@ -36,6 +36,7 @@ class UnlimitedCultivationTest {
 
     static String installed(String mod){
         return switch(mod){
+            case "theurgy" -> "1.79.0";
             case "aquamirae" -> "7.2.13";
             case "apotheosis" -> "8.9.0";
             case "apothic_enchanting" -> "1.6.4";
@@ -50,6 +51,29 @@ class UnlimitedCultivationTest {
             case "mahoutsukai" -> "1.21.1-v1.36.31";
             default -> "1";
         };
+    }
+
+    @Test void allTenRodsUseTheSharedGuardedSenseAndNativeAcquisition() throws Exception {
+        var raw=assembled(UnlimitedCultivationTest::installed);
+        var path=TestPaths.read(MONK,raw);
+        var rods=new HashSet<String>();
+        for(var skill:path.skills())for(var fx:skill.effects()){
+            if(!fx.params().containsKey("rod"))continue;
+            String rod=fx.params().get("rod");
+            assertTrue(rods.add(rod));
+            assertEquals("ore_sense",fx.type());
+            assertTrue(fx.emptyHand()&&fx.unarmored());
+            assertEquals(12,fx.amountPerRank());
+            assertTrue(io.github.heatwaveqc.tyr.progression.foundation.DivinationPolicy.valid(rod));
+            var deed=path.milestones().stream().filter(d->d.id().equals(skill.id()+"_1")).findFirst().orElseThrow();
+            assertEquals("offer_item",deed.criteria().getFirst().event());
+            assertEquals(rod,deed.criteria().getFirst().selector());
+        }
+        assertEquals(10,rods.size());
+        for(String id:List.of("tag:iron","minecraft:budding_amethyst","#c:ores/iron")){
+            var stored=io.github.heatwaveqc.tyr.progression.foundation.DivinationPolicy.encode(id);
+            assertEquals(id,io.github.heatwaveqc.tyr.progression.foundation.DivinationPolicy.decode(stored));
+        }
     }
 
     @Test void witchArmorFollowsCompleteKinshipAndOnlyEnhancesNativeMagic() throws Exception {

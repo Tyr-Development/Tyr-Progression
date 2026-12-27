@@ -98,10 +98,277 @@
       ]
     },
     {
+      "mod": "occultism",
+      "name": "Occultism",
+      "independent": true,
+      "skills": [
+        {
+          "id": "otherworld_divination",
+          "title": "Otherworld Attunement",
+          "description": "Offer the divination rod. Activate, empty both hands and sneak-use a valid block. Track the native Otherworld material within twelve blocks. The native configuration decides ore eligibility.",
+          "offers": [
+            {
+              "target": "occultism:divination_rod"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "occultism:divination_rod",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "occultism:divination_rod"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "mod": "theurgy",
       "name": "Theurgy",
       "independent": true,
       "skills": [
+        {
+          "id": "divination_rod_t1",
+          "title": "Stone Rod Attunement",
+          "description": "Offer a stone divination rod. Select this sense, empty both hands and sneak-use an eligible block to track its material within twelve blocks. Uses native tier and block tags.",
+          "offers": [
+            {
+              "target": "theurgy:divination_rod_t1"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:divination_rod_t1",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:divination_rod_t1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "divination_rod_t2",
+          "title": "Iron Rod Attunement",
+          "description": "Offer a iron divination rod. Select this sense, empty both hands and sneak-use an eligible block to track its material within twelve blocks. Uses native tier and block tags.",
+          "offers": [
+            {
+              "target": "theurgy:divination_rod_t2"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:divination_rod_t2",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:divination_rod_t2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "divination_rod_t3",
+          "title": "Diamond Rod Attunement",
+          "description": "Offer a diamond divination rod. Select this sense, empty both hands and sneak-use an eligible block to track its material within twelve blocks. Uses native tier and block tags.",
+          "offers": [
+            {
+              "target": "theurgy:divination_rod_t3"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:divination_rod_t3",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:divination_rod_t3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "divination_rod_t4",
+          "title": "Netherite Rod Attunement",
+          "description": "Offer a netherite divination rod. Select this sense, empty both hands and sneak-use an eligible block to track its material within twelve blocks. Uses native tier and block tags.",
+          "offers": [
+            {
+              "target": "theurgy:divination_rod_t4"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:divination_rod_t4",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:divination_rod_t4"
+              }
+            }
+          ]
+        },
+        {
+          "id": "abundant_sulfur_divination",
+          "title": "Abundant Sulfur Attunement",
+          "description": "Offer a linked abundant sulfur rod. Select this sense to track its crafted block or tag within twelve blocks. Offering a different link of this grade replaces the current link.",
+          "offers": [
+            {
+              "target": "theurgy:sulfur_attuned_divination_rod_abundant"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:sulfur_attuned_divination_rod_abundant",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:sulfur_attuned_divination_rod_abundant"
+              }
+            }
+          ]
+        },
+        {
+          "id": "common_sulfur_divination",
+          "title": "Common Sulfur Attunement",
+          "description": "Offer a linked common sulfur rod. Select this sense to track its crafted block or tag within twelve blocks. Offering a different link of this grade replaces the current link.",
+          "offers": [
+            {
+              "target": "theurgy:sulfur_attuned_divination_rod_common"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:sulfur_attuned_divination_rod_common",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:sulfur_attuned_divination_rod_common"
+              }
+            }
+          ]
+        },
+        {
+          "id": "rare_sulfur_divination",
+          "title": "Rare Sulfur Attunement",
+          "description": "Offer a linked rare sulfur rod. Select this sense to track its crafted block or tag within twelve blocks. Offering a different link of this grade replaces the current link.",
+          "offers": [
+            {
+              "target": "theurgy:sulfur_attuned_divination_rod_rare"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:sulfur_attuned_divination_rod_rare",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:sulfur_attuned_divination_rod_rare"
+              }
+            }
+          ]
+        },
+        {
+          "id": "precious_sulfur_divination",
+          "title": "Precious Sulfur Attunement",
+          "description": "Offer a linked precious sulfur rod. Select this sense to track its crafted block or tag within twelve blocks. Offering a different link of this grade replaces the current link.",
+          "offers": [
+            {
+              "target": "theurgy:sulfur_attuned_divination_rod_precious"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:sulfur_attuned_divination_rod_precious",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:sulfur_attuned_divination_rod_precious"
+              }
+            }
+          ]
+        },
+        {
+          "id": "budding_amethyst_divination",
+          "title": "Amethyst Attunement",
+          "description": "Offer a budding-amethyst-linked rod to track budding amethyst within twelve blocks.",
+          "offers": [
+            {
+              "target": "theurgy:amethyst_divination_rod"
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:ore_sense"
+          },
+          "effects": [
+            {
+              "type": "ore_sense",
+              "target": "theurgy:amethyst_divination_rod",
+              "per_rank": 12,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "rod": "theurgy:amethyst_divination_rod"
+              }
+            }
+          ]
+        },
         {
           "id": "iron_divination",
           "title": "Iron Divination",

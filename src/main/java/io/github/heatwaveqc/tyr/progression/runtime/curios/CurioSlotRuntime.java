@@ -71,6 +71,7 @@ public final class CurioSlotRuntime {
             int total = io.github.heatwaveqc.tyr.progression.foundation.CurioCapacityMath.spellbookCapacity(first, paidBooks);
             if (total > 0) desired.put(SPELLBOOK, modifier("spellbook", total));
         }
+        io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.slots(player,desired);
         CurioAccess.reconcile(player, desired);
     }
     private static AttributeModifier modifier(String path, int amount) {
