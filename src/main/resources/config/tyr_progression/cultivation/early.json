@@ -176,12 +176,13 @@
         {
           "id": "ars_wellspring",
           "title": "Source Flow",
-          "description": "Use sourcelinks to cultivate greater natural mana recovery.",
+          "description": "Cultivate Ars mana recovery and reduce the cost of personal Ars spells.",
           "offers": [
             {"target":"ars_nouveau:agronomic_sourcelink"},
             {"target":"ars_nouveau:volcanic_sourcelink"},
             {"target":"ars_nouveau:vitalic_sourcelink"}
           ],
+          "also_inherit": {"ars_nouveau": "perfect_efficiency"},
           "inherit": "eternal_wellspring"
         },
         {
@@ -230,12 +231,13 @@
         {
           "id": "iron_wellspring",
           "title": "Arcane Flow",
-          "description": "Raise personal mana regeneration with arcane essences, ingots and runes.",
+          "description": "Raise personal mana regeneration and reduce the cost of Iron’s spells.",
           "offers": [
             {"target":"irons_spellbooks:arcane_essence","count":8},
             {"target":"irons_spellbooks:arcane_ingot","count":4},
             {"target":"irons_spellbooks:arcane_rune"}
           ],
+          "also_inherit": {"irons_spellbooks": "perfect_efficiency"},
           "inherit": "eternal_wellspring"
         },
         {

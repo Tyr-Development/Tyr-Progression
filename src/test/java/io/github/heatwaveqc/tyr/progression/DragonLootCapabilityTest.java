@@ -50,6 +50,16 @@ class DragonLootCapabilityTest {
         assertThrows(IllegalArgumentException.class,()->parse(fortune.replace("\"held_mining\":true","\"held_mining\":true,\"native_mining\":\"dragon_claw\"")));
         assertThrows(IllegalArgumentException.class,()->parse(looting.replace("\"per_rank\":3","\"per_rank\":3,\"empty_hand\":true")));
     }
+    @Test void wildcardMeleeCanSelectAFistButCannotMixItWithAWeapon(){
+        String fist="""
+            {"type":"virtual_looting","target":"*","empty_hand":true,"per_rank":1,
+             "params":{"direct_melee":true,"max_total":10}}
+            """;
+        assertDoesNotThrow(()->parse(fist));
+        assertThrows(IllegalArgumentException.class,()->parse(fist.replace("\"direct_melee\":true","\"direct_melee\":false")));
+        assertThrows(IllegalArgumentException.class,()->parse(fist.replace("\"empty_hand\":true","\"empty_hand\":false")));
+        assertThrows(IllegalArgumentException.class,()->parse(fist.replace("\"per_rank\":1","\"per_rank\":1,\"weapon\":\"#test:gold_weapons\"")));
+    }
     @Test void harvestYieldHasExplicitCropAndProduceAndBounds(){
         String fx="""
             {"type":"harvest_yield","target":"minecraft:wheat","per_rank":0.5,

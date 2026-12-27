@@ -38,6 +38,34 @@ class ArsThreadSlotsTest {
         assertEquals(2,ArsThreadSlots.find(n -> n==1?"used":"off","off",12));
     }
 
+    @Test void everyTierUsesActualPedestalInputsAndPaysOnlyAfterTheLastStep() throws Exception {
+        var raw=JsonParser.parseString(Files.readString(TestFiles.processed(
+            "data/tyr_progression/tyr_progression/paths/monk.json"))).getAsJsonObject();
+        var modules=JsonParser.parseString("[\"realms\",\"practice\",\"ars\"]").getAsJsonArray();
+        Cultivation.assemble(raw,modules,directory,UnlimitedCultivationTest::installed);
+        var tree=TestPaths.read(MONK,raw);
+        var costs=new java.util.HashMap<String,io.github.heatwaveqc.tyr.progression.model.Definition.Milestone>();
+        tree.milestones().forEach(m->costs.put(m.id(),m));
+        var end=raw.getAsJsonArray("skills").asList().stream().map(e->e.getAsJsonObject())
+            .filter(s->s.get("id").getAsString().equals(ROOT+"end")).findFirst().orElseThrow();
+        assertEquals(12,tree.skill(ROOT+"blaze").maxRank());
+        assertEquals(12,tree.skill(ROOT+"end").maxRank());
+        for(int rank=1;rank<=12;rank++){
+            var rods=costs.get(ROOT+"blaze_"+rank).criteria().getFirst();
+            assertEquals("#c:rods/blaze",rods.selector());
+            assertEquals(2,rods.count());
+            String id=ROOT+"end_"+rank;
+            assertEquals(id,end.getAsJsonArray("auto_achievements").get(rank-1).getAsString());
+            var finalStep=costs.get(id);
+            assertEquals("minecraft:chorus_fruit", finalStep.criteria().getFirst().selector());
+            assertEquals(1,finalStep.criteria().getFirst().count());
+            var prior=costs.get(finalStep.after().iterator().next());
+            assertEquals("#c:ender_pearls",prior.criteria().getFirst().selector());
+            assertEquals(2,prior.criteria().getFirst().count());
+            if(rank>1)assertTrue(prior.after().contains(ROOT+"end_"+(rank-1)));
+        }
+    }
+
     @Test void threadIsLearnedExactlyOnceWithAnActualItemAndTheCorrectProvider() throws Exception {
         for(String version : new String[]{"5.13.5","5.14.0"}){
             var input=TestFiles.processed("data/tyr_progression/tyr_progression/paths/monk.json");

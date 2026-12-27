@@ -114,6 +114,10 @@ public final class Cultivation {
             skill.addProperty("base_cost", 0);
             var offers = skill.remove("offers").getAsJsonArray();
             boolean all = skill.has("requires_all") && skill.remove("requires_all").getAsBoolean();
+            int steps = skill.has("offers_per_rank")
+                    ? skill.remove("offers_per_rank").getAsBigDecimal().intValueExact() : all ? offers.size() : 1;
+            if (steps < 1 || offers.size() % steps != 0 || all && steps != offers.size())
+                throw new IllegalArgumentException("Incomplete rank offering for " + id);
             String previous = required.isEmpty() || independent ? GRADUATION : required.getFirst();
             var receipts = new JsonArray();
             int i = 0;
@@ -121,14 +125,17 @@ public final class Cultivation {
                 var criterion = price.getAsJsonObject();
                 if (!criterion.has("event")) criterion.addProperty("event", "offer_item");
                 if (!criterion.has("count")) criterion.addProperty("count", 1);
-                String receipt = id + "_" + (++i);
+                // Preserve existing terminal receipt IDs when adding prerequisite payments.
+                int rank = i / steps + 1;
+                int part = ++i % steps;
+                String receipt = id + "_" + (all ? i : rank + (part == 0 ? "" : "_part_" + part));
                 var deed = milestone(receipt, previous, skill.get("title").getAsString(), criterion);
                 var frontier = new JsonObject();
                 frontier.addProperty("type", "advancement");
                 frontier.addProperty("id", "apotheosis:progression/frontier");
                 deed.add("eligibility", frontier);
                 path.getAsJsonArray("milestones").add(deed);
-                if (!all || i == offers.size()) receipts.add(receipt);
+                if (part == 0) receipts.add(receipt);
                 previous = receipt;
             }
             if (receipts.isEmpty()) throw new IllegalArgumentException("Missing challenge for " + id);
@@ -136,18 +143,16 @@ public final class Cultivation {
             skill.addProperty("max_rank", receipts.size());
             if (skill.has("inherit")) {
                 String key = skill.remove("inherit").getAsString();
-                if (!SHARED.contains(key) || !inherited.add(namespace + ":" + key))
-                    throw new IllegalArgumentException("Unknown or duplicate discipline benefit " + key);
                 var template = templates.get(key);
                 var effects = new JsonArray();
-                for (var item : template.getAsJsonArray("effects")) {
-                    var effect = item.getAsJsonObject().deepCopy();
-                    var target = effect.get(effect.has("attribute") ? "attribute" : "target");
-                    if (!target.getAsString().startsWith(namespace + ":")) continue;
-                    effect.addProperty("per_rank", effect.get("per_rank").getAsDouble() * .8);
-                    effects.add(effect);
+                int ranks = template == null ? 0 : template.get("max_rank").getAsInt();
+                inherit(effects, templates, inherited, namespace, key, ranks);
+                if (skill.has("also_inherit")) {
+                    for (var grant : skill.remove("also_inherit").getAsJsonObject().entrySet()) {
+                        if (version.apply(grant.getKey()) != null)
+                            inherit(effects, templates, inherited, grant.getKey(), grant.getValue().getAsString(), ranks);
+                    }
                 }
-                if (effects.isEmpty()) throw new IllegalArgumentException("No native effect for " + id);
                 skill.add("effects", effects);
                 skill.add("legacy_paid_skill", template.get("id"));
                 skill.add("max_rank", template.get("max_rank"));
@@ -159,6 +164,26 @@ public final class Cultivation {
         var lanes = path.getAsJsonArray("lane_order");
         if (!lanes.contains(new com.google.gson.JsonPrimitive(name))) lanes.add(name);
         if (row.has("major") && row.get("major").getAsBoolean()) major.add(List.copyOf(required));
+    }
+
+    // One offering may train several native benefits. Keep each template's full-scale
+    // bonus even when the primary training uses a different number of rank units.
+    private static void inherit(JsonArray effects, Map<String,JsonObject> templates, Set<String> inherited,
+                                String namespace, String key, int ranks) {
+        var template = templates.get(key);
+        if (ranks < 1 || template == null || !SHARED.contains(key) || !inherited.add(namespace + ":" + key))
+            throw new IllegalArgumentException("Unknown or duplicate discipline benefit " + namespace + ":" + key);
+        int before = effects.size();
+        double scale = .8 * ((double)template.get("max_rank").getAsInt() / ranks);
+        for (var item : template.getAsJsonArray("effects")) {
+            var effect = item.getAsJsonObject();
+            var target = effect.get(effect.has("attribute") ? "attribute" : "target");
+            if (!target.getAsString().startsWith(namespace + ":")) continue;
+            var copy = effect.deepCopy();
+            copy.addProperty("per_rank", effect.get("per_rank").getAsDouble() * scale);
+            effects.add(copy);
+        }
+        if (effects.size() == before) throw new IllegalArgumentException("No native effect for " + namespace + ":" + key);
     }
 
     private static JsonObject milestone(String id, String previous, String title, JsonObject criterion) {

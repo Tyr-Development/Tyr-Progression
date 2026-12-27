@@ -48,6 +48,61 @@ class UnlimitedCultivationTest {
         };
     }
 
+    @Test void reapingPalmsApplyToLivestockWithoutAwardingHostilePractice() throws Exception {
+        var path=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var classic=path.skill("tyr_progression:classic/reaping_palm").effects().getFirst();
+        var greater=path.skill(ROOT+"greater_reaping_palm").effects().getFirst();
+        for(var fx:List.of(classic,greater)){
+            assertEquals("virtual_looting",fx.type());
+            assertTrue(fx.emptyHand() && fx.unarmored());
+            assertEquals("minecraft:player_attack",fx.damageTag());
+            assertEquals("true",fx.params().get("direct_melee"));
+            assertEquals("*",fx.selector());
+        }
+        assertEquals("3",classic.params().get("max_total"));
+        assertEquals("10",greater.params().get("max_total"));
+        var training=path.milestones().stream().filter(m->m.id().startsWith(ROOT+"practice/greater_reaping_palm/")
+            ||m.id().startsWith("tyr_progression:classic/reap_")).toList();
+        assertEquals(10,training.size());
+        for(String id:List.of("minecraft:cow","minecraft:zombie","unknown:monster")){
+            var kill=new io.github.heatwaveqc.tyr.progression.core.Signal("unarmed_kill",id,
+                id.equals("minecraft:zombie")?Set.of("tyr_progression:monk_training_hostiles"):Set.of());
+            assertEquals(id.equals("minecraft:zombie"),training.stream().flatMap(m->m.criteria().stream())
+                .anyMatch(c->kill.matchesCriterion(MONK,c.event(),c.selector())));
+            for(var ranks:List.of(new int[]{0,0,0},new int[]{1,0,1},new int[]{3,0,3},new int[]{3,7,10})){
+                double levels=(kill.matches("unarmed_kill",classic.selector())?classic.amountPerRank()*ranks[0]:0)
+                    +(kill.matches("unarmed_kill",greater.selector())?greater.amountPerRank()*ranks[1]:0);
+                assertEquals(ranks[2],io.github.heatwaveqc.tyr.progression.foundation.UtilityMath.virtualLevel(
+                    levels,Integer.parseInt((ranks[1]>0?greater:classic).params().get("max_total"))),id);
+            }
+        }
+    }
+
+    @Test void assembledDiscountsUseThePersonalQuoteOnceAndPreserveRankUnits() throws Exception {
+        var full=TestPaths.read(MONK,assembled(UnlimitedCultivationTest::installed));
+        var classic=full.skill("tyr_progression:classic/inner_thrift");
+        for(String target:List.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","botania:tool","rootsclassic:terra")){
+            var grants=classic.effects().stream().filter(e->e.selector().equals(target)).toList();
+            assertEquals(1,grants.size(),target);
+            var effect=grants.getFirst();
+            assertTrue(effect.unarmored());
+            for(int rank=1;rank<=5;rank++)assertEquals(.06*rank,effect.atRank(rank).amountPerRank()*rank,1e-9);
+            double total=0;
+            for(var skill:full.skills())if(skill.id().startsWith(ROOT))for(var fx:skill.effects())
+                if(fx.type().equals("magic_cost_discount") && target.equals(fx.selector())){
+                    assertTrue(fx.unarmored());
+                    total+=fx.amountPerRank()*skill.maxRank();
+                }
+            assertEquals(target.equals("botania:tool")?.32:.48,total,1e-9,target);
+        }
+        var psi=full.skill(ROOT+"psi_recovery");
+        var power=psi.effects().stream().filter(e->"psitweaks:spell_damage_factor".equals(e.attribute())).toList();
+        assertEquals(1,power.size());
+        assertEquals(1.6,power.getFirst().amountPerRank()*psi.maxRank(),1e-9);
+        var bare=TestPaths.read(MONK,assembled(mod->mod.equals("psitweaks")?null:installed(mod)));
+        assertTrue(bare.skill(ROOT+"psi_recovery").effects().stream().noneMatch(e->e.attribute().startsWith("psitweaks:")));
+    }
+
     @Test void allChallengesAreBoundAndReachableWithoutSpending() throws Exception {
         var raw=assembled(UnlimitedCultivationTest::installed);
         var systems=ChannelConfig.definitions(Map.of(),1.02);

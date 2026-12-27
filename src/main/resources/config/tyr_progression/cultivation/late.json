@@ -193,12 +193,13 @@
         {
           "id": "psi_recovery",
           "title": "Psionic Recovery",
-          "description": "Offer basic, overclocked and hyperclocked CAD cores to improve Psi recovery outside your casting delay.",
+          "description": "Improve Psi recovery outside casting delay, reduce CAD costs and boost damage for spells using PsiTweaks.",
           "offers": [
             {"target": "psi:cad_core_basic"},
             {"target": "psi:cad_core_overclocked"},
             {"target": "psi:cad_core_hyperclocked"}
           ],
+          "also_inherit": {"psi": "perfect_efficiency", "psitweaks": "transcendent_potency"},
           "inherit": "eternal_wellspring"
         }
       ]
