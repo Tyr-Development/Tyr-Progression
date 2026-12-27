@@ -30,6 +30,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -304,7 +305,7 @@ public final class ProgressionMenuNetwork {
         var completion=PathRegistry.masteryCompletions().get(pathId);
         var pages = new DisciplinePages();
         var mastery = completion == null ? null : completion.disciplines();
-        var receipts = new java.util.HashSet<>(state.milestones());
+        var receipts = RelicAssimilation.masteryReceipts(player,state.milestones());
         if(completion!=null){
             json.addProperty("remembered_page",player.getData(ProgressionAttachments.LAST_MONK_PAGE.get()));
             json.addProperty("phase_gate",completion.milestone());
@@ -423,6 +424,8 @@ public final class ProgressionMenuNetwork {
             if (completion!=null && practice && started && present.phase().equals("classic"))
                 json.addProperty("graduation_started",true);
             item.addProperty("owned", owned);
+            if (owned>0 && skill.id().startsWith(io.github.heatwaveqc.tyr.progression.data.RelicDiscipline.ROOT))
+                item.addProperty("relic_mastered",receipts.contains(skill.id()+"_1"));
             item.addProperty("maximum", skill.maxRank());
             item.addProperty("required_rank", skill.nextRequiredRank(owned));
             if(owned<skill.maxRank()&&skill.nextInvestedRequirement(owned)>0){

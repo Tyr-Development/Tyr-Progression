@@ -22,7 +22,19 @@ class MonkAssimilationTest {
     private static final String ROOT = "tyr_progression:unlimited/";
     @TempDir Path directory;
 
+    // A historical full pack snapshot for offline graph tests only.
+    static JsonArray wearables() {
+        try {
+            return JsonParser.parseString(Files.readString(TestFiles.source("src/test/resources/relic-wearables.json")))
+                    .getAsJsonObject().getAsJsonArray("relics");
+        } catch (java.io.IOException failure) { throw new AssertionError(failure); }
+    }
+
     private JsonObject assemble(String conversion) throws Exception {
+        return assemble(conversion,wearables());
+    }
+
+    private JsonObject assemble(String conversion,JsonArray roster) throws Exception {
         var input = TestFiles.source("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
         var raw = JsonParser.parseString(Files.readString(input)).getAsJsonObject();
         var modules = new JsonArray();
@@ -33,7 +45,7 @@ class MonkAssimilationTest {
         versions.put("ars_elemental","0.7.11.3");
         versions.put("ars_additions","1.21.1-21.3.0");
         versions.put("ars_elemancy","1.18.3");
-        Cultivation.assemble(raw,modules,directory,versions::get);
+        Cultivation.assemble(raw,modules,directory,versions::get,id -> 0,() -> roster);
         return raw;
     }
 
@@ -83,6 +95,43 @@ class MonkAssimilationTest {
             receipts.add(ids.get(9));
             assertTrue(rule.meets(receipts,true));
         }
+    }
+
+    @Test void tenPaidIdentitiesAreNotTenMasteries() {
+        var receipts = new ArrayList<String>();
+        for (int i=0;i<11;i++) receipts.add(RelicDiscipline.skill("relics:item_"+i)+"_1");
+        var rule = new Cultivation.Mastery(List.of(List.copyOf(receipts)));
+        var mastered = new HashSet<String>();
+        receipts.add(ROOT+"some_other_skill");
+        assertEquals(java.util.Set.of(ROOT+"some_other_skill"),RelicDiscipline.masteryReceipts(receipts,mastered));
+        mastered.addAll(receipts.subList(0,9));
+        mastered.add(receipts.getFirst());
+        mastered.add(RelicDiscipline.skill("relics:unpaid")+"_1");
+        assertEquals(0,rule.completed(RelicDiscipline.masteryReceipts(receipts,mastered)));
+        mastered.add(receipts.get(10));
+        assertEquals(1,rule.completed(RelicDiscipline.masteryReceipts(receipts,mastered)));
+        var reduced = new Cultivation.Mastery(List.of(receipts.subList(0,10)));
+        assertEquals(0,reduced.completed(RelicDiscipline.masteryReceipts(receipts,mastered)));
+        assertEquals(12,receipts.size());
+    }
+
+    @Test void effectiveRosterCanShrinkAndRecoverWithoutASecondBanList() throws Exception {
+        assertEquals("",RelicDiscipline.slot(java.util.stream.Stream.of("all")));
+        assertEquals("ring",RelicDiscipline.slot(java.util.stream.Stream.of("curio","ring","all")));
+        assertEquals("curio",RelicDiscipline.slot(java.util.stream.Stream.of("curio")));
+        var roster=wearables();
+        String ring="relics:ring_of_the_seven_deadly_sins";
+        var full=TestPaths.read("tyr_progression:monk",assemble("1.0.9",roster));
+        assertNotNull(full.skill(RelicDiscipline.skill(ring)));
+        roster.asList().removeIf(e->ring.equals(e.getAsJsonObject().get("item").getAsString()));
+        var limited=TestPaths.read("tyr_progression:monk",assemble("1.0.9",roster));
+        assertNull(limited.skill(RelicDiscipline.skill(ring)));
+        assertNotNull(limited.skill(RelicDiscipline.skill("relics:jellyfish_necklace")));
+        assertEquals(73,limited.skills().stream().filter(s->s.id().startsWith(RelicDiscipline.ROOT)).count());
+        assertFalse(RelicDiscipline.supported("relics",mod -> null));
+        assertFalse(RelicDiscipline.supported("relics",mod -> "other"));
+        assertTrue(assemble("1.0.9",new JsonArray()).getAsJsonArray("skills").asList().stream()
+                .noneMatch(e->e.getAsJsonObject().get("id").getAsString().startsWith(RelicDiscipline.ROOT)));
     }
 
     @Test void goetyUsesEachPaidStaffOnceAndPrimalUsesMatchedCaps() throws Exception {

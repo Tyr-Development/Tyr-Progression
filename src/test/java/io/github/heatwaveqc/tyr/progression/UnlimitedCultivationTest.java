@@ -34,7 +34,7 @@ class UnlimitedCultivationTest {
             var config = new com.electronwill.nightconfig.toml.TomlParser().parse(input);
             config.<List<String>>get("cultivation").forEach(modules::add);
         }
-        Cultivation.assemble(raw,modules,directory,mods,caps);
+        Cultivation.assemble(raw,modules,directory,mods,caps,MonkAssimilationTest::wearables);
         return HarvestGeneration.expand(MONK,raw,(i,b)->ClassicMonkCandidateTest.vanillaSurvey()).path();
     }
 

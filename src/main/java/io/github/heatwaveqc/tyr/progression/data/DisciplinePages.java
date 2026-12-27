@@ -22,7 +22,8 @@ public final class DisciplinePages {
         var page = pages.computeIfAbsent(spec.page(), id -> new Page(spec.lane()));
         page.total++;
         int rank = node.get("owned").getAsInt();
-        if (rank >= node.get("maximum").getAsInt()) page.finished++;
+        if (node.has("relic_mastered") ? node.get("relic_mastered").getAsBoolean()
+                : rank >= node.get("maximum").getAsInt()) page.finished++;
         page.started |= rank > 0 || node.has("started") && node.get("started").getAsBoolean();
         if (spec.masteryGroup() >= 0) {
             page.groups.add(spec.masteryGroup());

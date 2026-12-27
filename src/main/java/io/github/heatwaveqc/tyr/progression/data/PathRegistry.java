@@ -322,7 +322,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                             Cultivation.assemble(base, row.getAsJsonArray("cultivation"), directory.resolveSibling("cultivation"),
                                     PathRegistry::providerVersion, enchantmentId -> registries==null ? 0 : registries
                                         .registryOrThrow(Registries.ENCHANTMENT)
-                                        .getHolder(ResourceLocation.parse(enchantmentId)).map(h -> h.value().getMaxLevel()).orElse(0));
+                                        .getHolder(ResourceLocation.parse(enchantmentId)).map(h -> h.value().getMaxLevel()).orElse(0),
+                                    () -> io.github.heatwaveqc.tyr.progression.runtime.relics.RelicAssimilation.catalogue(PathRegistry::providerVersion));
                         } catch(java.io.IOException ex) {
                             throw new IllegalArgumentException("Cannot read cultivation data",ex);
                         }

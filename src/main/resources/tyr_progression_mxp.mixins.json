@@ -32,6 +32,8 @@
     "PrimalIntrinsicManaMixin",
     "PrimalRuneLootMixin",
     "RelicFinderMixin",
+    "RelicStudyMixin",
+    "RelicStudyWriteMixin",
     "RelicSynergyMixin",
     "RelicFluidMixin",
     "RelicMovementMixin",

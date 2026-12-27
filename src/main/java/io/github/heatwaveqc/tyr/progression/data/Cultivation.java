@@ -36,6 +36,11 @@ public final class Cultivation {
 
     public static void assemble(JsonObject path, JsonArray modules, Path directory, Function<String,String> version,
                                 ToIntFunction<String> maxLevel) throws IOException {
+        assemble(path,modules,directory,version,maxLevel,JsonArray::new);
+    }
+
+    public static void assemble(JsonObject path, JsonArray modules, Path directory, Function<String,String> version,
+                                ToIntFunction<String> maxLevel, java.util.function.Supplier<JsonArray> wearables) throws IOException {
         var skills = path.getAsJsonArray("skills");
         var templates = new HashMap<String,JsonObject>();
         for (var entry : skills) {
@@ -80,7 +85,7 @@ public final class Cultivation {
                 }
                 if (config.has("practice")) PracticeRanks.apply(path, config, version.apply("artifacts") != null);
                 if (config.has("relics"))
-                    discipline(path, RelicDiscipline.build(config.getAsJsonArray("relics"),version), templates, major, inherited, version, maxLevel);
+                    discipline(path, RelicDiscipline.build(wearables.get(),version), templates, major, inherited, version, maxLevel);
                 if (config.has("disciplines")) for (var row : config.getAsJsonArray("disciplines"))
                     discipline(path, row.getAsJsonObject(), templates, major, inherited, version, maxLevel);
             }
