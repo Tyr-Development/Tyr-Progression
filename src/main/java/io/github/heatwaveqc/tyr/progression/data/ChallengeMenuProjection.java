@@ -43,8 +43,13 @@ public final class ChallengeMenuProjection {
                     var item=new JsonObject();
                     item.addProperty("text",text.text());item.addProperty("key",text.key());
                     item.addProperty("goal",criterion.count());
-                    item.addProperty("current",done?criterion.count():Math.min(criterion.count(),current.criterionCount(ProgressionMath.counterKey(m.id(),i))));
-                    started |= item.get("current").getAsInt()>0;
+                    String key=ProgressionMath.counterKey(m.id(),i);
+                    int value=done?criterion.count():Math.min(criterion.count(),current.criterionCount(key));
+                    int thirds=done?0:current.criterionCount(key+"/thirds");
+                    item.addProperty("current",value);
+                    if(thirds>0)item.addProperty("fraction",io.github.heatwaveqc.tyr.progression.core.SkillChallenges
+                            .progressText(value,thirds,criterion.count()));
+                    started |= value>0 || thirds>0;
                     criteria.add(item);
                 }
                 row.addProperty("started",started);

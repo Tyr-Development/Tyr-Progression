@@ -6,7 +6,6 @@ import io.github.heatwaveqc.tyr.progression.data.Cultivation;
 import io.github.heatwaveqc.tyr.progression.data.DisciplinePages;
 import io.github.heatwaveqc.tyr.progression.data.PresentationSpec;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillPages;
-import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import static io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.*;
@@ -45,6 +44,7 @@ class SkillPagesTest {
         assertFalse(nodes.containsKey("@ars"));
         var graduate=new SkillPages(menu(locked,true),nodes);
         assertEquals(HUB,graduate.restore("ars"));
+        assertFalse(graduate.crossPage(HUB,extra));
         assertFalse(nodes.get("@ars").get("eligible").getAsBoolean());
         assertEquals(List.of(HUB),graduate.options());
         var index=new SkillPages(menu(summary.project(null,Set.of(),true),true),nodes);
@@ -54,6 +54,9 @@ class SkillPagesTest {
         assertEquals(HUB,index.restore(HUB));
         assertEquals("ars",SkillPages.of(extra));
         assertEquals(HUB,SkillPages.of(hub));
+        assertTrue(index.crossPage("ars",hub));
+        assertTrue(index.crossPage(HUB,extra));
+        assertFalse(index.crossPage("ars",base));
         assertEquals(HUB,SkillPages.of(nodes.get("@ars")));
         assertFalse(nodes.get("@ars").has("offer"));
         assertTrue(index.shows("ars","shared"));

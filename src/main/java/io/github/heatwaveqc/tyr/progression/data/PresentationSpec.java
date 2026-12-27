@@ -11,7 +11,7 @@ public record PresentationSpec(String title,String description,String lane,Strin
     public PresentationSpec(String title,String description,String lane,String phase,String role){this(title,description,lane,phase,role,List.of());}
     public PresentationSpec(String title,String description,String lane,String phase){this(title,description,lane,phase,"");}
     public PresentationSpec(String title,String description,String lane){this(title,description,lane,"");}
-    public PresentationSpec {if(!java.util.Set.of("","classic","unlimited").contains(phase))throw new IllegalArgumentException("Invalid skill phase");if(!java.util.Set.of("","capstone").contains(role))throw new IllegalArgumentException("Invalid node role");
+    public PresentationSpec {if(!java.util.Set.of("","classic","unlimited").contains(phase))throw new IllegalArgumentException("Invalid skill phase");if(!java.util.Set.of("","capstone","realm").contains(role))throw new IllegalArgumentException("Invalid node role");
         if(!page.isEmpty() && (!phase.equals("unlimited") || !page.matches("[a-z0-9_.-]{1,64}")
                 || page.equals("hub") || page.equals("classic")))
             throw new IllegalArgumentException("Invalid Unlimited discipline ID " + page);

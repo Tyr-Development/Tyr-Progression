@@ -21,6 +21,11 @@ class ChallengeMenuProjectionTest {
             new ChallengeHudSpec.Objective("t:a",List.of(new ChallengeHudSpec.Text("First deed",""))),
             new ChallengeHudSpec.Objective("t:b",List.of(new ChallengeHudSpec.Text("Second deed","")))),"left");
         var track=Track.empty().joinedAtRankOne(0).withCounter(ProgressionMath.counterKey("t:a",0),2);
+        var partial=Track.empty().joinedAtRankOne(0).withCounter(ProgressionMath.counterKey("t:a",0)+"/thirds",1);
+        var first=ChallengeMenuProjection.project(path,partial,List.of(lane)).get(0).getAsJsonObject()
+                .getAsJsonArray("entries").get(0).getAsJsonObject();
+        assertTrue(first.get("started").getAsBoolean());
+        assertEquals("1/3 of 5",first.getAsJsonArray("criteria").get(0).getAsJsonObject().get("fraction").getAsString());
         var rows=ChallengeMenuProjection.project(path,track,List.of(lane)).get(0).getAsJsonObject().getAsJsonArray("entries");
         assertTrue(rows.get(0).getAsJsonObject().get("started").getAsBoolean());
         assertFalse(rows.get(1).getAsJsonObject().get("started").getAsBoolean());

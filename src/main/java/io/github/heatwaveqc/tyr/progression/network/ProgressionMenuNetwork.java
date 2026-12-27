@@ -302,6 +302,9 @@ public final class ProgressionMenuNetwork {
             challenge.addProperty("title",upcoming.title());
             challenge.addProperty("progress",upcoming.current());
             challenge.addProperty("goal",upcoming.total());
+            String key=ProgressionMath.counterKey(upcoming.milestoneId(),upcoming.criterionIndex());
+            int thirds=state.criterionCount(key+"/thirds");
+            if(thirds>0)challenge.addProperty("fraction",SkillChallenges.progressText(upcoming.current(),thirds,upcoming.total()));
             json.add("next_challenge",challenge);
         }
         long invested=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.investedRanks(ledger,pathId,PathRegistry.config());
@@ -339,11 +342,13 @@ public final class ProgressionMenuNetwork {
                     : challenges.describe(deed));
                 if (io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.BRANCH.equals(skill.id()))
                     item.addProperty("objective","Offer a Mystic Branch (an Ent Twig anointed with Mystic Ungent).");
-                if (eligible && challenges.payable(deed)
-                        && io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skill.id(),player.getMainHandItem())
-                        && (!growth || io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation.canAdvance(player,state))
+                boolean open = eligible && challenges.prerequisitesMet(deed)
                         && ProgressionMath.meetsPrerequisites(path, state, skill)
-                        && PathRegistry.milestoneEligible(player, pathId, deed.id()))
+                        && PathRegistry.milestoneEligible(player, pathId, deed.id());
+                if (!open) item.addProperty("challenge_locked",true);
+                if (open && challenges.payable(deed)
+                        && io.github.heatwaveqc.tyr.progression.runtime.JawrFocus.accepts(skill.id(),player.getMainHandItem())
+                        && (!growth || PowerConsolidation.canAdvance(player,state)))
                     item.addProperty("offer", deed.id());
             }
             if (owned > 0 && eligible && state.joined() && IronAssimilation.affinity(pathId,skill.id())
@@ -388,6 +393,8 @@ public final class ProgressionMenuNetwork {
                         + (needsPinnacle ? pinnacle ? " · Pinnacle reached" : " · Reach Pinnacle" : ""));
             }
             if (automatic) item.addProperty("started", started);
+            if (completion!=null && practice && started && present.phase().equals("classic"))
+                json.addProperty("graduation_started",true);
             item.addProperty("owned", owned);
             item.addProperty("maximum", skill.maxRank());
             item.addProperty("required_rank", skill.nextRequiredRank(owned));

@@ -1,8 +1,23 @@
 # Unlimited Monk playtest
 
-After Classic graduation, open Monk and choose an Unlimited discipline. Each skill shows the next deed or sacrifice. For an offering, hold the exact stack or enchanted book in the main hand and choose **Sacrifice**. Each book unlocks one step and consumes the entire book, including any other enchantments. A stale click cannot buy the following rank. The server checks the held item and current objective again.
+After Classic graduation, open Monk and choose **Unlimited**. The hub holds realm objectives, Grand Master of Flowers, general training and links to installed disciplines. Each skill shows the next deed or sacrifice. For an offering, hold the exact stack or enchanted book in the main hand and choose **Sacrifice**. Each book unlocks one step and consumes the entire book, including any other enchantments. A stale click cannot buy the following rank. The server checks the held item and current objective again.
 
 Unlimited requires Apotheosis. Native realm advancements gate practice. Frontier also opens the individual mod disciplines. The five offerings cost five matching salvage items apiece. The first four replace only the equipment criterion in packs with the Monk advancement alternatives. The player still needs Newbie graduation, an Invader, the Wither and the Ender Dragon respectively. Mythic is a milestone within Pinnacle.
+
+## Finding a discipline
+
+Unlock Frontier, then click a discipline on the hub or use the dropdown beside **Hub**. Scroll the list or use its arrows. **Hub** returns to general training. **Classic** returns to the original tree. Reopening Monk restores the last page. If a provider disappears or becomes unavailable, the menu returns to the hub.
+
+Grey means no work recorded, blue means progress and gold means completion. Read the text for eligibility. A sacrifice can be available while still grey. An unfinished rank turns blue as soon as the server records a qualifying action or an installment. A suspended Path keeps its earned colors and shows why it is inactive.
+
+Major discipline links show the requirements for Grand Master of Flowers. The tooltip identifies which skills count. Other links count fully trained skills. Use **Details** to follow a named prerequisite on another page. The arrow takes you to that skill.
+
+## Navigation and progress checks
+
+- Try Classic before graduation, then graduate before reaching Frontier. Check the locked links and the Frontier objective. Advance through normal play and use both a hub link and the dropdown. Check small, medium and large GUI scales, including the last page of the list.
+- Select Depths Fury in Aquatic Attunement and follow the Flowing Water link in Details. Pan and zoom, select a skill, toggle **Hide max**, switch pages and return. Leave the screen open through a refresh. Reopen Monk, reconnect and compare two players with different selections. Remove a provider in a disposable test profile and check the fallback.
+- Test an untouched payment, one piece of Manasteel Weave, a complete set, partial first-rank practice, partial owned ranks, a completed deed and a suspended Path. Check the graph, guided rows, tooltip, activation key, transient rank notice and available actions. Check another Path with both earned and purchasable skills. An owned paid skill blocked from buying another rank stays grey-blue.
+- Verify that navigating cannot buy, activate, consume an item or repeat a reward. Confirm Iron’s core mastery with untrained optional accessories and the tenth distinct mastered relic with others still untrained.
 
 ## What to try
 
@@ -15,6 +30,8 @@ Unlimited requires Apotheosis. Native realm advancements gate practice. Frontier
 ## Configuration and limits
 
 The bundled config/tyr_progression/paths/monk.toml selects cultivation modules under config/tyr_progression/cultivation. A server with a custom Monk TOML must include the cultivation list to opt into these rules. Individual JSON files there override bundled modules. Keep realms and practice enabled. The datapack retains its original effect templates for assembly.
+
+A discipline row defaults to its stable `mod` ID as its page. Set `page` to the parent ID for an add-on, or to an empty string for a shared hub lane. The first loaded lane names the page. Renaming a lane keeps the saved page. The IDs `classic` and `hub` are reserved. Keep the existing `major` rows and receipts when adjusting presentation.
 
 For playtesting, inherited magic bonuses use 80% of the old per-rank values. Grand Master of Flowers requires four completed major disciplines among Mahou, Ars core, Iron’s, Malum, Goety and the combined Artifacts and Relics discipline. With fewer than four installed, complete all available groups and reach Pinnacle. These defaults need balance review.
 

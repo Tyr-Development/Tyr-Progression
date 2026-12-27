@@ -34,6 +34,12 @@ public final class SkillPages {
         if (!node.has("phase") || !node.get("phase").getAsString().equals("unlimited")) return CLASSIC;
         return node.has("page") ? node.get("page").getAsString() : HUB;
     }
+    public boolean crossPage(String current,JsonObject target) {
+        if (target==null) return false;
+        String other=of(target);
+        return !current.equals(other) && restore(other).equals(other);
+    }
+
     public boolean shows(String page,String deed) {
         var owners=rewards.get(deed);
         return owners==null ? CLASSIC.equals(page) : owners.contains(page);

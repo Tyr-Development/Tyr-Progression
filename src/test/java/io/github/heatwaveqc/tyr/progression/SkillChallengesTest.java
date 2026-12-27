@@ -22,6 +22,21 @@ class SkillChallengesTest {
         return new Definition.Path("test:path", "", List.of(0L), 0, List.of(), milestones, List.of());
     }
 
+    @Test void firstStyleThirdCountsBeforeAnyRankOrWholeKill() {
+        var deed=new Milestone("test:style", List.of(new Criterion("unarmed_kill","test:mob",4)),List.of(),0,0);
+        var path=path(List.of(deed));
+        var ranks=List.of(deed.id());
+        var fresh=ProgressionMath.join(path,Track.empty());
+        var empty=new SkillChallenges(path,fresh,Set.of(),List.of(ranks));
+        assertFalse(empty.started(ranks,deed));
+        var partial=fresh.withCounter(ProgressionMath.counterKey(deed.id(),0)+"/thirds",1);
+        var menu=new SkillChallenges(path,partial,Set.of(),List.of(ranks));
+        assertTrue(menu.started(ranks,deed));
+        assertTrue(menu.describe(deed).contains("1/3 of 4"));
+        assertEquals("2 1/3 of 4",SkillChallenges.progressText(2,1,4));
+        assertEquals("4/4",SkillChallenges.progressText(4,1,4));
+    }
+
     @Test void onlyTheExactStackOrMatchingBookCanPay() {
         assertEquals(0, SkillChallenges.payment(MATERIAL, 4, true, 0));
         assertEquals(0, SkillChallenges.payment(MATERIAL, 64, false, 3));
