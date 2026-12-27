@@ -41,7 +41,7 @@ public final class RelicDiscipline {
             skill.addProperty("id","relic/" + key(item));
             skill.addProperty("title",relic.get("name").getAsString());
             skill.addProperty("description","Offer this relic at maximum native rank and level with its abilities mastered. "
-                    + "Permanently lose one purchased " + slot + " slot. Toggle its powers at 110% strength within native limits. Master any ten distinct relics.");
+                    + "Permanently lose one purchased " + slot + " slot. Toggle its powers at 110% strength within native limits. Use Inner Relic Action for modes. Sneak to select. Master any ten distinct relics.");
             var activation = new JsonObject();
             activation.addProperty("mode","toggle");
             skill.add("activation",activation);

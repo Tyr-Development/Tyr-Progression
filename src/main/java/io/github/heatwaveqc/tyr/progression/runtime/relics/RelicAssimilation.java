@@ -167,6 +167,14 @@ public final class RelicAssimilation {
         return ItemStack.EMPTY;
     }
 
+    static java.util.List<ItemStack> enabledRelics(ServerPlayer player) {
+        if (!relics || !player.hasData(ProgressionAttachments.RELIC_SESSION.get())) return java.util.List.of();
+        var session = player.getData(ProgressionAttachments.RELIC_SESSION.get());
+        return session.active.entrySet().stream().filter(e -> !GoetyGarments.matches(e.getKey())
+                && !ArsAccessories.matches(e.getKey()) && allowed(player,e.getKey()))
+                .map(e -> e.getValue().stack()).toList();
+    }
+
     public static ItemStack find(Entity owner, Item item) {
         if (api == null || !(owner instanceof Player player) || !player.hasData(ProgressionAttachments.RELIC_SESSION.get()))
             return ItemStack.EMPTY;
@@ -181,11 +189,17 @@ public final class RelicAssimilation {
     public static double magnitude(Object stat, double value) {
         if (api == null) return value;
         var ability = call(stat,"getAbilityData");
+        boolean synergy = ability==null;
+        if (synergy) ability = call(stat,"getSynergyData");
         var data = call(call(ability,"getAbilitiesData"),"getRelicData");
         if (!(call(data,"getEntity") instanceof Player player) || !(call(data,"getStack") instanceof ItemStack stack)
                 || stack.isEmpty() || find(player,stack.getItem()) != stack) return value;
         var template = call(stat,"getTemplate");
         var bounds = call(template,"getThresholdValue");
+        if (synergy && call(bounds,"getMinValue") instanceof Number first && call(bounds,"getMaxValue") instanceof Number last) {
+            double start = first.doubleValue(), end = last.doubleValue();
+            return RelicMastery.scale(value,start,end,Math.min(start,end),Math.max(start,end));
+        }
         if (call(bounds,"getMinValue") instanceof Number min && call(bounds,"getMaxValue") instanceof Number max
                 && call(call(template,"getInitialValue"),"getMaxValue") instanceof Number initial
                 && call(call(template,"getTargetValue"),"getTargetValue") instanceof Number target)
@@ -261,7 +275,11 @@ public final class RelicAssimilation {
 
     private static void start(Player player, Session state, ResourceLocation id, InnerRelic relic)
             throws ReflectiveOperationException {
-        Object context = api.slot.newInstance(relic.slot(),player,0,false,false);
+        // The provider may address an action packet by slot. A retained relic must
+        // never address the unrelated physical Curio now occupying index zero.
+        String identifier = GoetyGarments.matches(id) || ArsAccessories.matches(id) ? relic.slot()
+                : "tyr_inner_" + id.getNamespace() + "_" + id.getPath();
+        Object context = api.slot.newInstance(identifier,player,0,false,false);
         state.contexts.put(id,context);
         state.active.put(id,relic);
         if (!ArsAccessories.radial(id)) api.equip.invoke(relic.stack().getItem(),context,ItemStack.EMPTY,relic.stack());

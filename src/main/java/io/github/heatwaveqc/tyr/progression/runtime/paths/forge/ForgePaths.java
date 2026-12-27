@@ -88,12 +88,26 @@ public final class ForgePaths {
         }
         if (!path.equals(SMITH)) hand.shrink(1);
         if (path.equals(GOLEM)) offhand.shrink(4);
-        gift(p,path);
+        if (!path.equals(SMITH)) gift(p,path);
         if (path.equals(GOLEM)) {
             AttributeRuntime.reconcile(p);
             p.setHealth(p.getMaxHealth());
         }
         return notice(p,"Joined "+path.substring(NS.length())+".",true);
+    }
+
+    /** Smith also admits qualified players through the ordinary Path enrollment command. */
+    public static void afterJoin(ServerPlayer p,String path) {
+        if (path.equals(SMITH)) gift(p,path);
+    }
+
+    /** A voluntary departure is different from temporary loss of eligibility.
+     * End fitting and release the real items before another same-tick interaction. */
+    public static void afterLeave(ServerPlayer p,String path) {
+        if (path.equals(GOLEM)) Plating.release(p);
+        else if (path.equals(DWARF)) Dwarf.walk(p);
+        else return;
+        AttributeRuntime.reconcile(p);
     }
 
     private static void gift(ServerPlayer p,String path) {

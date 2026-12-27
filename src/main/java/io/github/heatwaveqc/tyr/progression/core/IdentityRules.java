@@ -8,6 +8,7 @@ import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.ascension.AscensionPaths;
+import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.martial.RoninFactions;
 import java.util.HashSet;
@@ -74,11 +75,8 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
         if(p==null)return "";
         if(path.equals(NS+"scholar")){
             var ledger=p.getData(ProgressionAttachments.LEDGER.get());
-            if(ledger.get(path).joined()&&ledger.get(NS+"gilded").joined()){
-                var forms=ProviderFlags.adminSnapshot(p);
-                if(forms.get(Form.GOETY_LICH)!=Presence.PRESENT||forms.get(Form.FORBIDDEN_MAGIC_LICH)!=Presence.PRESENT)
-                    return "Restore both lichdoms to use Scholar while Gilded.";
-            }
+            if(ledger.get(path).joined()&&ledger.get(NS+"gilded").joined())
+                return scholarRestoration(ProviderFlags.adminSnapshot(p));
         }else if(path.equals(NS+"sapient_slime")){
             var ledger=p.getData(ProgressionAttachments.LEDGER.get());
             if(ledger.get(path).joined()){
@@ -92,15 +90,27 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
         return "";
     }
 
+    static String scholarRestoration(Snapshot forms) {
+        return forms.get(Form.GOETY_LICH)==Presence.PRESENT && forms.get(Form.FORBIDDEN_MAGIC_LICH)==Presence.PRESENT
+            ? "" : "Restore both lichdoms to use Scholar while Gilded.";
+    }
+
     public static boolean canUnlockUnlimited(ServerPlayer player) {
-        if(DedicatedHuman.chosen(player)||!DedicatedHuman.human(ProviderFlags.adminSnapshot(player)))return false;
-        for(var row:player.getData(ProgressionAttachments.LEDGER.get()).paths().entrySet())
+        return !DedicatedHuman.chosen(player) && canUnlockUnlimited(
+            player.getData(ProgressionAttachments.LEDGER.get()),ProviderFlags.adminSnapshot(player));
+    }
+    static boolean canUnlockUnlimited(Ledger ledger,Snapshot forms) {
+        if(!DedicatedHuman.human(forms))return false;
+        for(var row:ledger.paths().entrySet())
             if(row.getValue().joined()&&BaselinePaths.isSpecialist(row.getKey())&&!row.getKey().equals(NS+"monk"))return false;
         return true;
     }
-    private static boolean unlimited(ServerPlayer player) {
-        var monk=player.getData(ProgressionAttachments.LEDGER.get()).get(NS+"monk");
+    static boolean unlimited(Ledger ledger) {
+        var monk=ledger.get(NS+"monk");
         return monk.joined()&&monk.completed(DedicatedHuman.UNLIMITED);
+    }
+    static boolean unlimitedBlocks(Ledger ledger,String requested) {
+        return unlimited(ledger)&&BaselinePaths.isSpecialist(requested)&&!requested.equals(NS+"monk");
     }
 
     public Set<String> current(ServerPlayer p) {
@@ -128,7 +138,7 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
 
     public boolean join(ServerPlayer p,String path,Snapshot forms) {
         if(!BaselinePaths.isSpecialist(path))return true;
-        if(unlimited(p)&&!path.equals(NS+"monk"))return false;
+        if(unlimitedBlocks(p.getData(ProgressionAttachments.LEDGER.get()),path))return false;
         if(path.equals(NS+"monk")&&p.getData(ProgressionAttachments.LEDGER.get()).get(path).completed(DedicatedHuman.UNLIMITED)
                 &&!canUnlockUnlimited(p))return false;
         var held=current(p,forms);
@@ -139,13 +149,15 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
     }
     public boolean acquire(ServerPlayer p,Snapshot forms,Form form) {
         var held=current(p,forms);
-        return !unlimited(p)&&permits(held,nativeName(form),AberrationPaths.family(p))
+        return !unlimited(p.getData(ProgressionAttachments.LEDGER.get()))
+            && permits(held,nativeName(form),AberrationPaths.family(p))
             && !RoninFactions.conflict(held,nativeName(form));
     }
     public static boolean canAscend(ServerPlayer p,String lineage) {
         var rules=PathRegistry.snapshot().access().identities();
         var nativeState=ProviderFlags.adminSnapshot(p);
-        return !nativeState.hasUnknown()&&!DedicatedHuman.chosen(p)&&!unlimited(p)
+        return !nativeState.hasUnknown()&&!DedicatedHuman.chosen(p)
+            &&!unlimited(p.getData(ProgressionAttachments.LEDGER.get()))
             &&rules.permits(rules.current(p,nativeState),lineage,AberrationPaths.family(p));
     }
 }

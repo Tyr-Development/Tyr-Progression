@@ -91,3 +91,9 @@ challenges = ["tyr_progression:classic/three_fist_finishes", "tyr_progression:cl
 ```
 
 This shortened example needs matching catalog entries. Use a full milestone object in `challenges` to preserve an existing receipt ID. Its `after` array references other catalog deeds. The loader includes each dependency once. Set `strict_order` to true to reject early progress. Without it, a player can bank progress before qualifying for completion. An explicit `skill_id` keeps the existing skill save key. The original single `challenge` with a criteria array keeps its local receipt. A Path can select `harvest_families` by ID for the existing tool survey. The regression test assembles the seven real Classic combat candidates in isolation. The separate [Classic practice conversion](https://github.com/Tyr-Development/Tyr-Progression/issues/114) still owns migration of the live Monk schedule.
+
+### Departure and restoration
+
+Test Smith through normal enrollment as well as `/forgepath smith`. The apprenticeship must precede either route. Dwarf and Golem require the matching petition even after voluntary departure. The body deed survives, while the ordinary economy policy handles purchased ranks. Depart mid-fitting and immediately rejoin to check that an unfinished fitting cannot resume. Depart while wearing plating and verify that the same items become removable and maximum health reconciles immediately.
+
+The two approved pairs have no dependency on any third identity. Either partner can continue alone after the other leaves. A temporary eligibility failure must suppress effects and preserve ownership and the fitted item markers. Restoring eligibility should not require another initiation. Test entering a conflicting native transformation in both directions. The shared native form checks should reject the acquisition before any offering is consumed.

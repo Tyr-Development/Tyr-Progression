@@ -23,6 +23,7 @@ public final class ClientKeys {
     private static final String DEMON = NativeSkillKeys.categoryForPath("tyr_progression:sexy_demon");
     public static final KeyMapping SKILLS = key("skills",GLFW.GLFW_KEY_K,GENERAL);
     public static final KeyMapping WHEEL = key("focus_wheel",GLFW.GLFW_KEY_UNKNOWN,MONK);
+    public static final KeyMapping INNER_RELIC = key("inner_relic",GLFW.GLFW_KEY_UNKNOWN,MONK);
     public static final KeyMapping FOCUS = key("focus_cast",GLFW.GLFW_KEY_UNKNOWN,MONK);
     public static final KeyMapping BLINK = key("blink",GLFW.GLFW_KEY_V,MONK);
     public static final KeyMapping ARMOR = key("armor",GLFW.GLFW_KEY_UNKNOWN,MONK);
@@ -44,6 +45,7 @@ public final class ClientKeys {
         event.register(BLINK);
         event.register(FOCUS);
         event.register(WHEEL);
+        event.register(INNER_RELIC);
         event.register(ARMOR);
         event.register(TREASURE);
         event.register(GLIDE);
@@ -110,6 +112,7 @@ public final class ClientKeys {
             if (minecraft.screen != null) {
                 while(FOCUS.consumeClick()){}
                 while(WHEEL.consumeClick()){}
+                while(INNER_RELIC.consumeClick()){}
                 while(CHARM.consumeClick()){}
                 while(TAME.consumeClick()){}
                 while(FEIGN_DEATH.consumeClick()){}
@@ -125,6 +128,7 @@ public final class ClientKeys {
                 var action = io.github.heatwaveqc.tyr.progression.runtime.IntrinsicFocus.clientAction(minecraft.player);
                 cast(action,FOCUS);
             }
+            send(INNER_RELIC,"inner_relic");
             send(CHARM,"charm");
             while(TAME.consumeClick()) {
                 if(!nativeUse && minecraft.player.getMainHandItem().isEmpty())

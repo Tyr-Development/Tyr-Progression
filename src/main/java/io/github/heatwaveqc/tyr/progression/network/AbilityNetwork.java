@@ -94,6 +94,10 @@ public final class AbilityNetwork {
                     return;
                 }
                 if (IntrinsicFocus.handle(player,action)) return;
+                if (action.equals("inner_relic")) {
+                    io.github.heatwaveqc.tyr.progression.runtime.relics.RelicActions.press(player);
+                    return;
+                }
                 if (action.equals("hex_staff")) {
                     io.github.heatwaveqc.tyr.progression.runtime.HexStaffFocus.open(player);
                     return;

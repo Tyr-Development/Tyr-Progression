@@ -129,6 +129,7 @@ public final class ProgressionApi {
         }
         player.setData(ProgressionAttachments.LEDGER.get(),next);
         DedicatedHuman.afterChange(player,next,pathId);
+        io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.afterJoin(player,pathId);
         return true;
     }
 
@@ -150,6 +151,7 @@ public final class ProgressionApi {
         player.setData(ProgressionAttachments.LEDGER.get(),changed);
         DedicatedHuman.afterChange(player,changed,"");
         io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.afterLeave(player,pathId);
+        io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.afterLeave(player,pathId);
         clearPathDiscoveries(player,pathId);
         io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,pathId);
         return true;
@@ -179,6 +181,7 @@ public final class ProgressionApi {
         DedicatedHuman.afterChange(player,next,"");
         for(String id:departed){
             io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationPaths.afterLeave(player,id);
+            io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePaths.afterLeave(player,id);
             clearPathDiscoveries(player,id);
             io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.stopPath(player,id);
         }

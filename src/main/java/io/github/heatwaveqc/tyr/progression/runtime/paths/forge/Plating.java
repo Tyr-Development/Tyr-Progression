@@ -4,6 +4,7 @@ import static io.github.heatwaveqc.tyr.progression.runtime.paths.forge.ForgePath
 
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
+import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -100,6 +101,14 @@ public final class Plating {
         if (JOBS.remove(p)!=null) notice(p,"Fitting interrupted.",false);
     }
 
+    static void release(ServerPlayer p) {
+        interrupt(p);
+        for (var slot:SLOTS) {
+            var worn=p.getItemBySlot(slot);
+            if (marked(p,worn)) unbolt(worn);
+        }
+    }
+
     private static void damaged(LivingDamageEvent.Post e) {
         if (e.getEntity() instanceof ServerPlayer p && e.getNewDamage()>0) interrupt(p);
     }
@@ -132,7 +141,7 @@ public final class Plating {
             var worn=p.getItemBySlot(slot);
             if (worn.isEmpty()) continue;
             if (marked(p,worn)) {
-                if (!golem && !PathPowers.active(p,GOLEM)) unbolt(worn);
+                if (!golem && !p.getData(ProgressionAttachments.LEDGER.get()).get(GOLEM).joined()) unbolt(worn);
             } else if (golem) {
                 p.setItemSlot(slot,ItemStack.EMPTY);
                 p.getInventory().placeItemBackInInventory(worn);

@@ -31,6 +31,8 @@
     "GoetyIntrinsicLookupMixin",
     "PrimalIntrinsicManaMixin",
     "RelicFinderMixin",
+    "RelicSynergyMixin",
+    "RelicFluidMixin",
     "RelicMagnitudeMixin",
     "RelicLootMixin",
     "IronNativeCooldownMixin",
