@@ -6,17 +6,27 @@ import io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Server-reloaded policy. Vanilla defaults to allow; other namespaces require explicit opt-in. */
+/** Server-reloaded policy. Exact denials apply to all namespaces. */
 public record HunterMutationPolicy(long targetDurationTicks, float exhaustionPerMutationTick,
                                    int maximumAmplifier, Set<String> effectBlacklist,
-                                   Set<String> moddedEffectWhitelist) {
+                                   Set<String> moddedEffectWhitelist, boolean restrictModded) {
     public HunterMutationPolicy {
         effectBlacklist = Set.copyOf(effectBlacklist);
         moddedEffectWhitelist = Set.copyOf(moddedEffectWhitelist);
     }
-    /** Source compatibility for old callers and legacy datapacks. */
+    /** An explicitly supplied legacy whitelist still restricts modded IDs, even when empty. */
+    public HunterMutationPolicy(long target,float exhaustion,int amplifier,Set<String> blacklist,Set<String> whitelist){
+        this(target,exhaustion,amplifier,blacklist,whitelist,true);
+    }
     public HunterMutationPolicy(long target,float exhaustion,int amplifier,Set<String> blacklist){
-        this(target,exhaustion,amplifier,blacklist,Set.of());
+        this(target,exhaustion,amplifier,blacklist,Set.of(),false);
+    }
+    public HunterMutationPolicy withAdditionalDenials(Set<String> ids){
+        if(ids.isEmpty())return this;
+        var denied=new HashSet<>(effectBlacklist);
+        denied.addAll(ids);
+        return new HunterMutationPolicy(targetDurationTicks,exhaustionPerMutationTick,maximumAmplifier,
+            denied,moddedEffectWhitelist,restrictModded);
     }
     public static HunterMutationPolicy parse(JsonObject path) {
         if (!path.has("hunter_mutations")) return null;
@@ -29,7 +39,7 @@ public record HunterMutationPolicy(long targetDurationTicks, float exhaustionPer
         for (String key : required)
             if (!json.has(key)) throw new IllegalArgumentException("Missing hunter_mutations key: " + key);
         if(json.has("effect_blacklist")==json.has("vanilla_effect_blacklist"))
-            throw new IllegalArgumentException("Supply exactly one of vanilla_effect_blacklist or legacy effect_blacklist");
+            throw new IllegalArgumentException("Supply exactly one of effect_blacklist or legacy vanilla_effect_blacklist");
         long target = json.get("target_duration_ticks").getAsLong();
         float exhaustion = json.get("exhaustion_per_mutation_tick").getAsFloat();
         int amplifier = json.get("maximum_amplifier").getAsInt();
@@ -37,14 +47,14 @@ public record HunterMutationPolicy(long targetDurationTicks, float exhaustionPer
             || !Float.isFinite(exhaustion) || exhaustion < 0 || exhaustion > 0.05f
             || amplifier < 0 || amplifier > 9)
             throw new IllegalArgumentException("Unsafe Hunter mutation target, hunger cost or potency");
-        boolean legacy=json.has("effect_blacklist");
-        Set<String> denied=readIds(json,legacy?"effect_blacklist":"vanilla_effect_blacklist");
+        boolean legacy=json.has("vanilla_effect_blacklist");
+        Set<String> denied=readIds(json,legacy?"vanilla_effect_blacklist":"effect_blacklist");
         Set<String> allowedMods=readIds(json,"modded_effect_whitelist");
-        if(!legacy&&denied.stream().anyMatch(id->!id.startsWith("minecraft:")))
+        if(legacy&&denied.stream().anyMatch(id->!id.startsWith("minecraft:")))
             throw new IllegalArgumentException("vanilla_effect_blacklist accepts only minecraft IDs");
         if(allowedMods.stream().anyMatch(id->id.startsWith("minecraft:")))
             throw new IllegalArgumentException("modded_effect_whitelist accepts only non-minecraft IDs");
-        return new HunterMutationPolicy(target,exhaustion,amplifier,denied,allowedMods);
+        return new HunterMutationPolicy(target,exhaustion,amplifier,denied,allowedMods,json.has("modded_effect_whitelist"));
     }
     private static Set<String> readIds(JsonObject json,String key){
         if(!json.has(key))return Set.of();
@@ -62,6 +72,6 @@ public record HunterMutationPolicy(long targetDurationTicks, float exhaustionPer
     }
     public boolean eligible(String effectId, boolean instantaneous) {
         return !instantaneous && MutationPowerPolicy.validId(effectId) && !effectBlacklist.contains(effectId)
-            && (effectId.startsWith("minecraft:")||moddedEffectWhitelist.contains(effectId));
+            && (!restrictModded||effectId.startsWith("minecraft:")||moddedEffectWhitelist.contains(effectId));
     }
 }

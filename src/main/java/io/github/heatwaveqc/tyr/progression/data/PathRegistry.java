@@ -223,7 +223,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         pending=null;
         // Minecraft binds registry tags after ordinary resource listeners.
         // Opt-in paths must use the NEW tags, not the previous world's tags.
-        if(data.values().stream().anyMatch(e->e.isJsonObject()&&e.getAsJsonObject().has("harvest_generation"))){
+        if(data.values().stream().anyMatch(e->e.isJsonObject()&&
+            (e.getAsJsonObject().has("harvest_generation")||e.getAsJsonObject().has("hunter_mutations")))){
             var copied=new HashMap<ResourceLocation,JsonElement>();
             data.forEach((k,v)->copied.put(k,v.deepCopy()));
             pending=new Pending(Map.copyOf(copied),manager);
@@ -358,6 +359,14 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         Map<String,PotionEnrollmentTrigger> triggers = new HashMap<>();
         Map<String,HunterXpPolicy> xpPolicies = new HashMap<>();
         Map<String,HunterMutationPolicy> mutations = new HashMap<>();
+        // Resolve pack exclusions once, after the new tags bind. All readers use the same snapshot.
+        var packDenials=new java.util.HashSet<String>();
+        if(registries!=null){
+            var tag=net.minecraft.tags.TagKey.create(Registries.MOB_EFFECT,
+                ResourceLocation.parse("tyr_progression:hunter_mutation_blacklist"));
+            for(var effect:registries.registryOrThrow(Registries.MOB_EFFECT).getTagOrEmpty(tag))
+                effect.unwrapKey().ifPresent(key->packDenials.add(key.location().toString()));
+        }
         Map<String,JsonObject> rawPaths=new HashMap<>();
         Map<String,java.util.Set<Form>> nativePairs=new HashMap<>();
         Map<String,TrainingXpSpec> newTraining=new HashMap<>();
@@ -437,7 +446,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 if(element.getAsJsonObject().has("hunter_xp")||element.getAsJsonObject().has("computed_xp"))
                     throw new IllegalArgumentException("Computed XP belongs in experience_systems");
                 HunterMutationPolicy mutationPolicy = HunterMutationPolicy.parse(element.getAsJsonObject());
-                if (mutationPolicy != null) mutations.put(path.id(),mutationPolicy);
+                if (mutationPolicy != null) mutations.put(path.id(),mutationPolicy.withAdditionalDenials(packDenials));
                 nextPresentation.put(new GateKey(path.id(),"",-1),PresentationSpec.parse(raw));
                 var rite=FoodRiteSpec.parse(raw);
                 if(rite!=null)rites.put(path.id(),new FoodRite(rite,Eligibility.parse(rite.when())));

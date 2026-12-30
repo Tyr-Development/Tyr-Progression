@@ -25,7 +25,7 @@ class HunterMutationPolicyTest {
         assertTrue(p.eligible("minecraft:speed",false));
         assertFalse(p.eligible("minecraft:absorption",false));
         assertFalse(p.eligible("modded:instant_effect",true));
-        assertFalse(p.eligible("modded:ordinary",false));
+        assertTrue(p.eligible("modded:ordinary",false));
         assertTrue(p.moddedEffectWhitelist().isEmpty());
         assertEquals(2,TestPaths.read("test:mutagenic_hunter",source).maxRank());
     }
@@ -48,6 +48,29 @@ class HunterMutationPolicyTest {
         settings.add("modded_effect_whitelist",JsonParser.parseString("[]"));
         settings.add("vanilla_effect_blacklist",JsonParser.parseString("[\"example:blessing\"]"));
         assertThrows(IllegalArgumentException.class,()->HunterMutationPolicy.parse(root));
+    }
+
+    @Test void packDenialSuspendsSavedMutationAndBeatsExplicitPermission(){
+        String id="apothic_attributes:flying";
+        var policy=HunterMutationPolicy.parse(JsonParser.parseString(CONFIG).getAsJsonObject());
+        var restricted=policy.withAdditionalDenials(java.util.Set.of(id));
+        assertTrue(policy.eligible(id,false));
+        assertTrue(restricted.eligible("apothic_attributes:knowledge",false));
+        assertFalse(restricted.eligible(id,false));
+        assertFalse(restricted.eligible("minecraft:absorption",false));
+        var legacy=new HunterMutationPolicy(720000,0.0005f,3,java.util.Set.of(id),java.util.Set.of(id));
+        assertFalse(legacy.eligible(id,false));
+        var saved=io.github.heatwaveqc.tyr.progression.state.HunterMutationState.empty().credit(id,0,720000,720000);
+        var ledger=io.github.heatwaveqc.tyr.progression.state.MutationLedger.empty().with("test:path",saved);
+        assertEquals(-1,ledger.amplifier(id,java.util.Map.of("test:path",restricted),key->true));
+        assertEquals(0,ledger.amplifier(id,java.util.Map.of("test:path",policy),key->true));
+        assertEquals(720000,saved.progress(id,0));
+    }
+
+    @Test void explicitEmptyLegacyWhitelistStillRestricts(){
+        var root=JsonParser.parseString(CONFIG).getAsJsonObject();
+        root.getAsJsonObject("hunter_mutations").add("modded_effect_whitelist",JsonParser.parseString("[]"));
+        assertFalse(HunterMutationPolicy.parse(root).eligible("test:other",false));
     }
 
     @Test void invalidConfigurationFailsClosed() {
@@ -74,6 +97,8 @@ class HunterMutationPolicyTest {
             assertEquals(0.0005f,p.exhaustionPerMutationTick());
             assertFalse(p.eligible("minecraft:saturation",false));
             assertTrue(p.eligible("minecraft:night_vision",false));
+            assertTrue(p.eligible("apothic_attributes:knowledge",false));
+            assertFalse(p.eligible("tombstone:ghostly_shape",false));
         }
     }
 }
