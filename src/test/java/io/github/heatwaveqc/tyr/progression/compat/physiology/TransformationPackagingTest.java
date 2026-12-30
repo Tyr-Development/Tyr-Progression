@@ -46,7 +46,7 @@ class TransformationPackagingTest {
             "NewbieDragonAcquisitionMixin", "GoetyDracolichAcquisitionMixin",
             "ForbiddenMagicDracolichAcquisitionMixin", "DragonSurvivalDeathRepeatMixin",
             "BotaniaThermalilyNoCooldownMixin", "BotaniaThermalilyFiftyEndoflamesMixin",
-            "MahouCatalystExchangeMixin")));
+            "MahouCatalystExchangeMixin", "MahouFaeFoodMixin")));
         assertTrue(client.containsAll(java.util.Set.of(
             "DracolichModelLoadMixin", "DracolichDragonModelMixin",
             "DracolichGlowLayerMixin", "DracolichArmorLayerMixin")));

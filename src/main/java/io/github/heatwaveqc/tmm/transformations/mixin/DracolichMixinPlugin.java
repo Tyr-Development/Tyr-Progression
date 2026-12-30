@@ -35,7 +35,7 @@ public final class DracolichMixinPlugin implements IMixinConfigPlugin {
             case "BotaniaThermalilyNoCooldownMixin", "BotaniaThermalilyFiftyEndoflamesMixin" ->
                 list.getMods().stream().anyMatch(mod -> mod.getModId().equals("botania")
                     && NativeProviderVersions.botania(mod.getVersion().toString()));
-            case "MahouCatalystExchangeMixin" ->
+            case "MahouCatalystExchangeMixin", "MahouFaeFoodMixin" ->
                 reviewed(list,"mahoutsukai",NativeProviderVersions::mahou);
             default -> false; // Explicitly review every future optional target
         };
