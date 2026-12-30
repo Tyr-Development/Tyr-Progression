@@ -92,7 +92,9 @@ public final class MxpGainHud {
             var row=list.get((start+i)%list.size());
             var rank=row.rank();
             boolean done=rank.current()==rank.required();
-            String suffix="  R"+rank.rank()+(done?" earned":"  "+rank.current()+"/"+rank.required());
+            String amount=rank.percentage()?(rank.current()<100?"<1%":rank.current()/100+"%")
+                :rank.current()+"/"+rank.required();
+            String suffix="  R"+rank.rank()+(done?" earned":"  "+amount);
             String title=mc.font.plainSubstrByWidth(rank.title(),Math.max(1,width-mc.font.width(suffix)))+suffix;
             draw(g,x,y,width,(double)rank.current()/rank.required(),
                 MxpFeedbackMath.alpha(p.tickCount-row.received(),HOLD,FADE),title,true);
@@ -102,17 +104,18 @@ public final class MxpGainHud {
     private static void draw(net.minecraft.client.gui.GuiGraphics g,int x,int y,int width,double fraction,int a,String title,boolean practice){
         var mc=Minecraft.getInstance();
         int filled=(int)Math.round((width-2)*fraction);
+        if(practice&&fraction<1)filled=Math.clamp(filled,1,width-3);
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,a/255f);
         try{
             g.blit(TEXTURE,x,y,0f,0f,width,7,184,14);
-            if(filled>0&&!practice)g.blit(TEXTURE,x+1,y+1,1f,8f,filled,5,184,14);
+            if(practice)com.mojang.blaze3d.systems.RenderSystem.setShaderColor(.92f,.70f,1f,a/255f);
+            if(filled>0)g.blit(TEXTURE,x+1,y+1,1f,8f,filled,5,184,14);
         }finally{
             com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,1f);
             com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         }
-        if(practice&&filled>0)g.fill(x+1,y+1,x+1+filled,y+6,alpha(0xb45eff,a));
         g.drawString(mc.font,title,x+(width-mc.font.width(title))/2,y-11,alpha(0xe6cbff,a),true);
     }
 }
