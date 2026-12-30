@@ -1,6 +1,9 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
+import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
+import net.minecraft.server.MinecraftServer;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -31,11 +34,33 @@ import java.util.Set;
 public final class StandPotionEligibility {
     private StandPotionEligibility() {}
 
-    private static volatile Set<String> standardMixPotions = Set.of();
-    private static volatile Set<PotionContents> customRecipeOutputs = Set.of();
+    /** Publish both recipe sets together, including empty results after removals. */
+    record Recipes(Set<String> potions, Set<PotionContents> custom) {
+        Recipes {
+            potions = Set.copyOf(potions);
+            custom = Set.copyOf(custom);
+        }
+        boolean contains(PotionContents contents) {
+            if (contents == null) return false;
+            if (!contents.customEffects().isEmpty()) return custom.contains(contents);
+            return contents.potion().flatMap(holder -> holder.unwrapKey())
+                .map(key -> potions.contains(key.location().toString())).orElse(false);
+        }
+    }
+    private static final Recipes EMPTY = new Recipes(Set.of(), Set.of());
+    private static volatile Recipes recipes = EMPTY;
 
     public static void serverStarted(ServerStartedEvent event) {
-        var brewing = event.getServer().overworld().potionBrewing();
+        refresh(event.getServer());
+    }
+
+    public static void datapackSync(OnDatapackSyncEvent event) {
+        // Global sync follows recipe application. Individual joins never rebuild the index.
+        if (event.getPlayer() == null) refresh(event.getPlayerList().getServer());
+    }
+
+    private static void refresh(MinecraftServer server) {
+        var brewing = server.overworld().potionBrewing();
         Set<String> allowed = new HashSet<>();
         List<ItemStack> regularBottles = new ArrayList<>();
 
@@ -54,7 +79,8 @@ public final class StandPotionEligibility {
         }
 
         for (IBrewingRecipe recipe : brewing.getRecipes()) {
-            // Our own mutagen conversion output cannot license another source.
+            // Do not query our conversion against the previous reload's index.
+            if (recipe == HunterBrewing.CONVERSION) continue;
             List<ItemStack> reagents = new ArrayList<>();
             for (ItemStack candidate : ingredientCandidates) {
                 try {
@@ -88,24 +114,36 @@ public final class StandPotionEligibility {
             }
         }
 
-        standardMixPotions = Set.copyOf(allowed);
-        customRecipeOutputs = Set.copyOf(customOutputs);
-        ProgressionMod.LOGGER.info(
-            "Hunter mutation stand-brew eligibility: {} registered potion types, {} exact custom recipe results",
-            standardMixPotions.size(),customRecipeOutputs.size());
+        var next = new Recipes(allowed, customOutputs);
+        recipes = next;
+        // Audit actual outputs only, including each part of multi-effect recipes.
+        var outputs = new HashSet<>(next.custom());
+        for (var bottle : regularBottles) {
+            var contents = bottle.get(DataComponents.POTION_CONTENTS);
+            if (next.contains(contents)) outputs.add(contents);
+        }
+        PathRegistry.mutationPolicies().forEach((path, policy) -> {
+            var eligible = new java.util.TreeSet<String>();
+            var denied = new java.util.TreeSet<String>();
+            for (var contents : outputs) {
+                for (var effect : contents.getAllEffects()) {
+                    var key = BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
+                    if (key == null) continue;
+                    String id = key.toString();
+                    (HunterMutations.validEffect(policy, effect) ? eligible : denied).add(id);
+                }
+            }
+            ProgressionMod.LOGGER.info(
+                "Hunter brewing {} ({} potions, {} custom results) eligible={} excluded={}",
+                path, next.potions().size(), next.custom().size(), eligible, denied);
+        });
     }
 
     public static void serverStopped(ServerStoppedEvent event) {
-        standardMixPotions = Set.of();
-        customRecipeOutputs = Set.of();
+        recipes = EMPTY;
     }
 
     public static boolean eligible(PotionContents contents) {
-        if (contents == null) return false;
-        if (!contents.customEffects().isEmpty())
-            return customRecipeOutputs.contains(contents);
-        return contents.potion().flatMap(holder -> holder.unwrapKey())
-            .map(key -> standardMixPotions.contains(key.location().toString()))
-            .orElse(false);
+        return recipes.contains(contents);
     }
 }

@@ -72,7 +72,7 @@ Permanent vanilla mutation effects now derive from saved MutationLedger, use sep
 
 ### Nov 24 owner clarification — configurable mutation policy (supersedes fixed vanilla adapter admission)
 
-Pack builders may configure the Path's `hunter_mutations` object with `vanilla_effect_blacklist` (exact minecraft registry IDs) and `modded_effect_whitelist` (exact non-minecraft registry IDs, defaults empty). The existing `effect_blacklist` is accepted as a backwards-compatible alias, including historical non-vanilla exclusions; deny wins. Supply only one blacklist field. Existing TMM blacklist remains unchanged; all modded effects excluded by default. Instantaneous effects remain ineligible and the native brewing-stand source gate still applies. Removing an allowed effect from policy suspends the saved mutation and its hunger tax without losing progress; re-enabling restores it. No runtime code required for ordinary modded attributes/conditional queries/native periodic effects. Opt-in does not automatically reproduce provider-specific on-add/on-remove state transitions, hidden resource pools, unique lifecycle or client effects; pack builders must audit those before whitelisting. Generic native periodic callback pauses while an actual potion of that type is active to avoid duplicate ticking; regeneration retains explicit strongest-wins behavior. Snapshot version 3 accepts validated namespaced IDs, not a hardcoded fifteen-effect set. Matching client/server required.
+[Hunter brewing policy and migration](../docs/HUNTER-BREWING.md) supersede the historical default denial of modded effects. Use exact effect IDs across namespaces. Retain a legacy whitelist only for an intentionally restricted pack.
 
 Example (illustrative subset; preserve the shipped blacklist when adding entries):
 
@@ -82,8 +82,7 @@ Example (illustrative subset; preserve the shipped blacklist when adding entries
     "target_duration_ticks": 720000,
     "exhaustion_per_mutation_tick": 0.0005,
     "maximum_amplifier": 3,
-    "vanilla_effect_blacklist": ["minecraft:absorption", "minecraft:saturation"],
-    "modded_effect_whitelist": []
+    "effect_blacklist": ["minecraft:absorption", "minecraft:saturation"]
   }
 }
 ```

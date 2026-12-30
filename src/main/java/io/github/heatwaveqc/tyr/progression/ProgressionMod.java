@@ -78,6 +78,7 @@ public final class ProgressionMod {
         NeoForge.EVENT_BUS.addListener(ProgressionCommands::register);
         NeoForge.EVENT_BUS.addListener(HunterBrewing::register);
         NeoForge.EVENT_BUS.addListener(StandPotionEligibility::serverStarted);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, StandPotionEligibility::datapackSync);
         NeoForge.EVENT_BUS.addListener(StandPotionEligibility::serverStopped);
         NeoForge.EVENT_BUS.addListener(FoodPolicyRegistry::serverStopped);
         NeoForge.EVENT_BUS.addListener(MagicAffinityRegistry::serverStopped);

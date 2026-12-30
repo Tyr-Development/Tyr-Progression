@@ -37,7 +37,7 @@ public final class HunterMutations {
         return location == null ? "" : location.toString();
     }
 
-    private static boolean validEffect(HunterMutationPolicy policy, MobEffectInstance effect) {
+    static boolean validEffect(HunterMutationPolicy policy, MobEffectInstance effect) {
         if (effect.getDuration() <= 0 || effect.getAmplifier() < 0) return false;
         String id = effectId(effect);
         return policy.eligible(id,effect.getEffect().value().isInstantenous());
