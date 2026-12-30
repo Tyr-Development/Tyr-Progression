@@ -164,8 +164,6 @@
     "AstralSourceMixin",
     "AstralStrengthMixin",
     "AstralUsageMixin",
-    "MahouBoundaryDamageMixin",
-    "MahouTerminalDamageMixin",
     "NeoWellDamageMixin",
     "JawrVampireEffectsMixin",
     "JawrFeedingMixin",

@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "dependencies/tyr-library.json"
-REPO = "heatwaveqc/Tyr-Library"
+REPO = "Tyr-Development/Tyr-Library"
 MOD = "tyr_library"
 HEX40 = re.compile(r"[0-9a-f]{40}")
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -88,6 +88,13 @@ def verify_library_dependency(dependencies, version):
         raise ValueError(f"Expected one required Tyr Library dependency [{version},) on both sides")
 
 
+def verify_damage_hooks(names):
+    # Library yields when either legacy owner hook is on the classpath, even if unregistered.
+    for hook in ("MahouBoundaryDamageMixin", "MahouTerminalDamageMixin"):
+        require(f"io/github/heatwaveqc/tyr/progression/mxp/mixin/{hook}.class" not in names,
+                f"Legacy hook disables Library attribution: {hook}")
+
+
 def verify_archive(lock, archive):
     require(lock["status"] == "verified", "No artifact without verified published Library")
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
@@ -98,6 +105,7 @@ def verify_archive(lock, archive):
         m = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
         require(len(m["mods"]) == 1 and m["mods"][0]["modId"] == "tyr_progression" and m["mods"][0]["version"] == props["mod_version"], "Wrong Progression identity")
         verify_library_dependency(m["dependencies"]["tyr_progression"], lock["version"])
+        verify_damage_hooks(names)
         allowed = ("io/github/heatwaveqc/tyr/progression/", "io/github/heatwaveqc/tmm/transformations/")
         require(all(n.startswith(allowed) for n in names if n.endswith(".class")), "Unexpected bundled dependency classes")
         require(not any(n.lower().endswith(".jar") or n.startswith(("design/", "compat/", "META-INF/jarjar/")) for n in names), "Bundled JAR or archived donor content")

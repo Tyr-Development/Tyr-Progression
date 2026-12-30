@@ -119,7 +119,7 @@ neoForge.ideSyncTask keyCatalog
 // A standalone build owns its reviewed inputs, not its calling workflow.
 // Both shared CI and release rehearsal execute this same read-only check/jar path.
 def libraryLock = metadataLibraryLock
-if (libraryLock.status != 'verified' || libraryLock.repository != 'heatwaveqc/Tyr-Library' || libraryLock.mod_id != 'tyr_library')
+if (libraryLock.status != 'verified' || libraryLock.repository != 'Tyr-Development/Tyr-Library' || libraryLock.mod_id != 'tyr_library')
     throw new GradleException('A verified published Library lock is required for standalone builds')
 if (['enchantingCompileModsDir','tyrLibraryArtifactJar','tyrLibraryArtifactManifest','tyrLibraryDevelopmentJar','tyrLibraryDevelopmentSha256'].any { providers.gradleProperty(it).isPresent() })
     throw new GradleException('Use the committed standalone dependency locks; no external classpath substitution')

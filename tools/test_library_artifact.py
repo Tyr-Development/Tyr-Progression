@@ -36,13 +36,20 @@ class LibraryLockTest(unittest.TestCase):
     def test_library_runtime_minimum(self):
         check = lib.verify_library_dependency
         dep = {"modId": "tyr_library", "type": "required", "side": "BOTH",
-               "ordering": "AFTER", "versionRange": "[0.2.1,)"}
-        check([dep], "0.2.1")
+               "ordering": "AFTER", "versionRange": "[0.4.0,)"}
+        check([dep], "0.4.0")
         for deps in ([], [dep, dep], [dict(dep, type="optional")], [dict(dep, side="CLIENT")],
-                     [dict(dep, ordering="NONE")], [dict(dep, versionRange="[0.2.1]")],
-                     [dict(dep, versionRange="[0.2.0,)")], [dict(dep, versionRange="[0.3.0,)")]):
+                     [dict(dep, ordering="NONE")], [dict(dep, versionRange="[0.4.0]")],
+                     [dict(dep, versionRange="[0.5.0,)")], [dict(dep, versionRange="[0.3.0,)")]):
             with self.subTest(deps=deps), self.assertRaises(ValueError):
-                check(deps, "0.2.1")
+                check(deps, "0.4.0")
+
+    def test_either_legacy_owner_disables_library(self):
+        package = "io/github/heatwaveqc/tyr/progression/mxp/mixin/"
+        lib.verify_damage_hooks([package + "MahouDrainLifeCapacityMixin.class"])
+        for hook in ("MahouBoundaryDamageMixin", "MahouTerminalDamageMixin"):
+            with self.subTest(hook=hook), self.assertRaisesRegex(ValueError, "Legacy hook disables"):
+                lib.verify_damage_hooks([f"{package}{hook}.class"])
 
     def test_pending_is_not_distributable(self):
         lock = self.read()
