@@ -71,6 +71,42 @@ class RankFeedbackTest {
         assertEquals(START.xp(),earned.xp());
     }
 
+    @Test void fortunateHandsWeightsCappedCriteriaAndKeepsTooltipCounts(){
+        var criteria=List.of(new Definition.Criterion("barehand_block_break","#c:ores",100),
+            new Definition.Criterion("barehand_block_break","#test:precious",10));
+        var deed=new Definition.Milestone("test:two",criteria,List.of("test:one"),0,0);
+        var path=new Definition.Path(PATH.id(),"",List.of(0L),0,List.of(),List.of(deed),List.of());
+        String ores=ProgressionMath.counterKey("test:two",0),rare=ProgressionMath.counterKey("test:two",1);
+        var first=START.complete("test:one").withSkill("test:speed",1,0);
+        var one=first.withCounter(ores,1);
+        assertTrue(RankFeedback.changed(path,START,START.withCounter(ores,1),INDEX).isEmpty());
+        assertEquals(50,RankFeedback.changed(path,first,one,INDEX).getFirst().current());
+        var mixed=one.withCounter(ores,50).withCounter(rare,2);
+        var row=RankFeedback.changed(path,one,mixed,INDEX).getFirst();
+        assertTrue(row.percentage());
+        assertEquals(2,row.rank());
+        assertEquals(3500,row.current());
+        assertEquals(10000,row.required());
+        var tip=new SkillChallenges(path,mixed,Set.of(),List.of()).describe(deed);
+        assertTrue(tip.contains("50/100")&&tip.contains("2/10"),tip);
+        var capped=mixed.withCounter(ores,125);
+        assertEquals(6000,RankFeedback.changed(path,mixed,capped,INDEX).getFirst().current());
+        assertTrue(RankFeedback.changed(path,capped,capped.withCounter(ores,130),INDEX).isEmpty());
+        var full=capped.withCounter(rare,10);
+        assertTrue(RankFeedback.changed(path,capped,full,INDEX).isEmpty());
+        assertTrue(RankFeedback.changed(path,full,full.complete(deed.id()).withSkill("test:speed",2,0),INDEX)
+            .getFirst().complete());
+    }
+
+    @Test void fractionalPracticeDoesNotWaitForAWholeUnit(){
+        String key=ProgressionMath.counterKey("test:one",0);
+        var partial=START.withCounter(key+"/thirds",1);
+        var row=RankFeedback.changed(PATH,START,partial,INDEX).getFirst();
+        assertTrue(row.percentage());
+        assertEquals(667,row.current());
+        assertTrue(RankFeedback.changed(PATH,partial,START,INDEX).isEmpty());
+    }
+
     @Test void binaryOnlyShowsActualCompletion(){
         var pending=START.withCounter(ProgressionMath.counterKey("test:binary",0),1);
         assertTrue(RankFeedback.changed(PATH,START,pending,INDEX).isEmpty());

@@ -37,7 +37,7 @@ public final class MxpGainFeedback {
             var title=PathRegistry.presentation(row.path(),row.skill()).title();
             if(title.isBlank())title=row.skill().substring(row.skill().lastIndexOf(':')+1).replace('_',' ');
             MxpGainNetwork.send(p,new MxpGainNetwork.Rank(row.path()+"#"+row.skill(),title.substring(0,Math.min(120,title.length())),
-                row.rank(),row.current(),row.required()));
+                row.rank(),row.current(),row.required(),row.percentage()));
         }
     }
     public static void register(){

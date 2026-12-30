@@ -9,7 +9,10 @@ import java.util.*;
 /** Reload-time reverse index. Project only advancing counters, never wallet or login state. */
 public final class RankFeedback {
     private RankFeedback() {}
-    public record Advance(String path,String skill,int rank,int current,int required) {
+    public record Advance(String path,String skill,int rank,int current,int required,boolean percentage) {
+        public Advance(String path,String skill,int rank,int current,int required){
+            this(path,skill,rank,current,required,false);
+        }
         public boolean complete(){return current==required;}
     }
 
@@ -33,27 +36,38 @@ public final class RankFeedback {
             var skills=index.get(path.id()+"#"+deed.id());
             if(skills==null)continue;
             boolean done=now.contains(deed.id());
-            // Only the combat spirit checklist has homogeneous, additive units.
-            boolean spirits=deed.criteria().size()>1&&deed.criteria().stream().allMatch(c->
-                c.event().equals("external")&&c.selector().startsWith(SoulHarvestPolicy.COMBAT));
-            if(!done&&!spirits&&deed.criteria().size()!=1)continue;
             if(SkillChallenges.isOffering(deed.criteria().getFirst().event()))continue;
-            int required=0,previous=0,value=0;
-            for(int i=0;i<(spirits?deed.criteria().size():1);i++){
+            if(!done&&!prior.containsAll(deed.after()))continue;
+            // Equal weights for AND conditions. Cap each separately, even when a
+            // precious ore increments both the overall and the precious counter.
+            boolean spirits=deed.criteria().size()>1&&deed.criteria().stream().allMatch(c->
+                c.event().equals("external")&&c.selector().startsWith(SoulHarvestPolicy.COMBAT)
+                    &&c.count()==deed.criteria().getFirst().count());
+            boolean percentage=deed.criteria().size()>1&&!spirits;
+            long total=0,count=0;
+            double previous=0,progress=0;
+            for(int i=0;i<deed.criteria().size();i++){
                 int goal=deed.criteria().get(i).count();
-                var key=ProgressionMath.counterKey(deed.id(),i);
-                required+=goal;
-                previous+=Math.min(goal,before.criterionCount(key));
-                value+=Math.min(goal,after.criterionCount(key));
+                String key=ProgressionMath.counterKey(deed.id(),i);
+                int oldThirds=before.criterionCount(key+"/thirds");
+                int thirds=after.criterionCount(key+"/thirds");
+                percentage|=thirds>0;
+                previous+=Math.min(1,(before.criterionCount(key)+oldThirds/3.0)/goal);
+                progress+=Math.min(1,(after.criterionCount(key)+thirds/3.0)/goal);
+                total+=goal;
+                count+=Math.min(goal,after.criterionCount(key));
             }
-            if(value<=previous||!done&&(required==1||value>=required))continue;
+            if(!done&&(progress<=previous||progress>=deed.criteria().size()))continue;
+            percentage|=total>Integer.MAX_VALUE;
+            int required=percentage?10_000:(int)total;
+            int value=percentage?Math.clamp(Math.round(required*progress/deed.criteria().size()),1,required-1):(int)count;
             for(String skill:skills){
                 int rank=before.skillRank(skill);
                 if(done){
                     if(after.skillRank(skill)>rank)
                         result.put(skill,new Advance(path.id(),skill,after.skillRank(skill),required,required));
                 }else if(after.skillRank(skill)==rank){
-                    result.putIfAbsent(skill,new Advance(path.id(),skill,rank+1,value,required));
+                    result.putIfAbsent(skill,new Advance(path.id(),skill,rank+1,value,required,percentage));
                 }
             }
         }
