@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.11-dev — Hunter brewing, Monk training and player attribution
 
 - Learn the Dwarf, Smith, Scholar, Hearthkeeper, Beastfriend and Bare Zerker rites from Core → Path Rites. Perform them in survival. Rōnin can recover a completed, blocked oath at a bounty board.
+- Hunters can use non-instant effects from registered brewing recipes across mods. Bottle eligible Iron’s cauldron potions before adding Bio-Mutagen in a stand. [Blacklist and reload behavior](docs/HUNTER-BREWING.md).
+- Train internal relics in the Relics interface and learn seven additional Unlimited book techniques. Soul-Shattering Palm tracks collected combat spirits. Reaping Palm recognizes eligible unarmed spell kills.
+- See partial progress for Fortunate Hands and other multi-part challenges on the purple rank bar. Match client and server versions for the updated display.
+- Install Tyr Library 0.4.0 or later on both sides. It now identifies the caster for Drain Life. Use the matching Trader’s Vengeance update for shared attribution.
 
 ## 0.1.10-dev — Path combinations, initiation and personal magic
 
