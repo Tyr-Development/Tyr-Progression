@@ -720,36 +720,47 @@ class UnlimitedCultivationTest {
         byte[] encoded=io.github.heatwaveqc.tyr.progression.foundation.TreeSnapshot.encode(json);
         assertEquals(json,io.github.heatwaveqc.tyr.progression.foundation.TreeSnapshot.decode(encoded));
 
+        var paired=Map.of(
+            "reservoir_1","inner_reservoir", "wellspring_1","inner_wellspring",
+            "thrift_1","inner_thrift", "potency_1","inner_potency", "quickening","arcane_attunement");
         var core=new TreeSet<String>();
+        var checked=new HashSet<String>();
         for(var row:read("paths/core.json").getAsJsonArray("skills")){
             var skill=row.getAsJsonObject();
-            if(!skill.get("id").getAsString().startsWith("tyr_progression:tmm_magic_"))continue;
-            for(var element:skill.getAsJsonArray("effects")){
-                var fx=element.getAsJsonObject();
-                String target=fx.get(fx.has("attribute")?"attribute":"target").getAsString();
-                assertTrue(core.add(fx.get("type").getAsString()+"/"+target),target);
+            String prefix="tyr_progression:tmm_magic_";
+            String id=skill.get("id").getAsString();
+            if(!id.startsWith(prefix))continue;
+            String stat=id.substring(prefix.length());
+            assertTrue(paired.containsKey(stat) && checked.add(stat),id);
+            var expected=bindings(skill);
+            for(String key:expected)assertTrue(core.add(key),key);
+            var classic=path.skill("tyr_progression:classic/"+paired.get(stat));
+            assertNotNull(classic,id);
+            var actual=new TreeSet<String>();
+            for(var fx:classic.effects()){
+                String key=fx.type()+"/"+(fx.type().equals("attribute")?fx.attribute():fx.selector());
+                assertTrue(fx.unarmored(),key);
+                assertTrue(actual.add(key),key);
+            }
+            assertEquals(expected,actual,id);
+            if(stat.equals("potency_1")){
+                var scholar=read("skill_catalog/scholar.json").getAsJsonObject("abilities")
+                    .getAsJsonObject("tyr_progression:scholar/comparative_magic");
+                assertEquals(expected,bindings(scholar),"Comparative Magic");
             }
         }
+        assertEquals(paired.keySet(),checked);
         var personalTools=Set.of("magic_cost_discount/embers:personal","magic_cost_discount/pastel:ink",
             "magic_cost_discount/evilcraft:carried_blood","magic_cost_discount/mahoutsukai:staff",
             "magic_cost_discount/primalmagick:wand","magic_potency/embers:personal",
             "magic_cast_time_reduction/embers:personal","magic_cooldown_reduction/embers:personal",
             "magic_potency/malum:staff","magic_cast_time_reduction/malum:staff");
         assertTrue(core.containsAll(personalTools));
-        var classic=new TreeSet<String>();
         var unlimited=new TreeSet<String>();
-        for(var skill:path.skills()) for(var fx:skill.effects()){
+        for(var skill:path.skills()) if(skill.id().startsWith(ROOT)) for(var fx:skill.effects()){
             String target=fx.type().equals("attribute")?fx.attribute():fx.selector();
-            String binding=fx.type()+"/"+target;
-            if(!core.contains(binding))continue;
-            if(skill.id().startsWith(ROOT))unlimited.add(binding);
-            else if(Set.of("inner_reservoir","inner_wellspring","inner_thrift","inner_potency","arcane_attunement")
-                    .contains(skill.id().substring(skill.id().lastIndexOf('/')+1))) {
-                assertTrue(fx.unarmored(),binding);
-                assertTrue(classic.add(binding),binding);
-            }
+            unlimited.add(fx.type()+"/"+target);
         }
-        assertEquals(core,classic);
         assertTrue(unlimited.containsAll(personalTools));
         // These general abilities do not have a separate Unlimited improvement.
         core.removeIf(id->id.contains("/dragonsurvival:") || id.contains("/scriptor:") || id.contains("/voidscape:")
@@ -759,5 +770,15 @@ class UnlimitedCultivationTest {
             var missing=new TreeSet<>(core);missing.removeAll(unlimited);
             return "Missing Unlimited provider grants "+missing;
         });
+    }
+    private static Set<String> bindings(JsonObject skill){
+        var keys=new TreeSet<String>();
+        for(var element:skill.getAsJsonArray("effects")){
+            var fx=element.getAsJsonObject();
+            String target=fx.get(fx.has("attribute")?"attribute":"target").getAsString();
+            String key=fx.get("type").getAsString()+"/"+target;
+            assertTrue(keys.add(key),key);
+        }
+        return keys;
     }
 }
