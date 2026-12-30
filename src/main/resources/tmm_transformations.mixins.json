@@ -15,6 +15,7 @@
     "NewbieWerewolfAcquisitionMixin",
     "NewbieDragonAcquisitionMixin",
     "MahouCatalystExchangeMixin",
+    "MahouFaeFoodMixin",
     "JawrVampireFoodPenaltyMixin"
   ],
   "injectors": {

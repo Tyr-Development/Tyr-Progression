@@ -4,9 +4,11 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import io.github.heatwaveqc.tmm.transformations.magic.MahouCatalystDustBridge;
 import java.util.List;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
  * Pinned Mahou 1.36.31 (audit run 44013489360):
@@ -17,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.At;
  *
  * The first ItemStack.getItem in ifItemFoundAbove is consumed ONLY by
  * instanceof PowderedCatalyst. Change that expression, not the stack or
- * entity. All subsequent reads, mana debits, RNG, output, shrink and discard
- * remain byte-for-byte native. No callback on global ticks or entity mutation.
+ * entity. Canonicalize just the result constructor's item after native
+ * payment and random selection. Native count, shrink and discard are unchanged.
  */
 @Pseudo
 @Mixin(targets = "stepsword.mahoutsukai.tile.exchange.CatalystExchangeMahoujinTileEntity", remap = false)
@@ -35,5 +37,17 @@ public abstract class MahouCatalystExchangeMixin {
     )
     private Item tmm$acceptNeoVitaeAtNativeCatalystCheck(Item original) {
         return MahouCatalystDustBridge.eligibilityItem(original);
+    }
+
+    @ModifyArg(
+        method = "ifItemFoundAbove(Lnet/minecraft/world/entity/item/ItemEntity;)Z",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;<init>(Lnet/minecraft/world/level/ItemLike;)V", remap = false),
+        index = 0,
+        remap = false,
+        require = 1,
+        allow = 1
+    )
+    private ItemLike tmm$canonicalCatalystResult(ItemLike original) {
+        return MahouCatalystDustBridge.canonicalOutput(original.asItem());
     }
 }
