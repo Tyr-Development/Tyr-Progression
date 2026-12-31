@@ -56,7 +56,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             var condition=gates.get(key);return condition!=null&&condition.test(player);
         }
         public boolean eligible(ServerPlayer player,String path){
-            return (!compatibility.professions().contains(path) || !DedicatedHuman.suspended(player,path))
+            return !DedicatedHuman.suspended(player,path)
                 && IdentityRules.missingPrerequisite(player,path).isEmpty()
                 && test(player,new GateKey(path,"",-1));
         }
@@ -542,9 +542,13 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         // completes before the one publication write.
         IdentityRules identities;
         var matrix=ResourceLocation.parse("tyr_progression:tyr_progression/combinations.json");
-        try(var input=manager.getResourceOrThrow(matrix).openAsReader()){
-            identities=IdentityRules.read(com.google.gson.JsonParser.parseReader(input).getAsJsonObject());
-        } catch(java.io.IOException ex){throw new IllegalArgumentException("Missing "+matrix,ex);}
+        var companions=ResourceLocation.parse("tyr_progression:tyr_progression/unlimited_companions.json");
+        try(var input=manager.getResourceOrThrow(matrix).openAsReader();
+                var whitelist=manager.getResourceOrThrow(companions).openAsReader()){
+            identities=IdentityRules.read(com.google.gson.JsonParser.parseReader(input).getAsJsonObject(),
+                com.google.gson.JsonParser.parseReader(whitelist).getAsJsonObject(),nextCompatibility.professions(),
+                (first,second)->nextCompatibility.canCoexist(next,first,second));
+        } catch(java.io.IOException ex){throw new IllegalArgumentException("Missing "+matrix+" or "+companions,ex);}
         var access=new Access(identities,nextCompatibility,NativePhysiologyGateway.withApprovedPairData(nativePairs),
             modes,triggers,nextGates,nextActivations,nextPurchase,nextRankPurchase,nextLiveRanks,attackPreviews);
         var economyConfig=new Economy(config,economy,newTraining,xpPolicies,newEconomyGates,newSourceGates);

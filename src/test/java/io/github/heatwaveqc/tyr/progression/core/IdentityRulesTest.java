@@ -18,33 +18,37 @@ class IdentityRulesTest {
 
     private static IdentityRules policy() throws Exception {
         var file = TestFiles.processed("data/tyr_progression/tyr_progression/combinations.json");
-        return IdentityRules.read(JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+        var matrix=JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        var whitelist=JsonParser.parseString(Files.readString(TestFiles.processed("data/tyr_progression/tyr_progression/unlimited_companions.json"))).getAsJsonObject();
+        var professions=matrix.getAsJsonArray("professions").asList().stream()
+            .map(row->NS+row.getAsString()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+        return IdentityRules.read(matrix,whitelist,professions,(a,b)->true);
     }
 
     @Test void unlimitedWithoutDedicatedHumanExcludesEveryOtherSpecializationInBothDirections() throws Exception {
+        var rules = policy();
         var human = Snapshot.allAbsent();
         String monk = NS+"monk";
         var classic = Ledger.empty().with(BaselinePaths.CORE,OWNED).with(monk,OWNED);
         var unlimited = classic.with(monk,OWNED.complete(DedicatedHuman.UNLIMITED));
-        assertTrue(IdentityRules.canUnlockUnlimited(classic,human,false));
+        assertTrue(rules.canUnlockUnlimited(classic,human,false));
         assertFalse(IdentityRules.unlimited(classic));
         assertTrue(IdentityRules.unlimited(unlimited));
-        assertFalse(IdentityRules.unlimitedBlocks(unlimited,BaselinePaths.CORE,false));
-        assertFalse(IdentityRules.unlimitedBlocks(unlimited,monk,false));
-        var rules = policy();
+        assertFalse(rules.unlimitedBlocks(unlimited,BaselinePaths.CORE,false));
+        assertFalse(rules.unlimitedBlocks(unlimited,monk,false));
         assertTrue(rules.permits(Set.of("monk","cave_dragon","sea_dragon"),"forest_dragon",""));
         for (String id : rules.identities()) {
             if (id.equals("monk")) continue;
             String requested = NS+id;
-            assertFalse(IdentityRules.canUnlockUnlimited(classic.with(requested,OWNED),human,false),id);
-            assertTrue(IdentityRules.unlimitedBlocks(unlimited,requested,false),id);
-            assertFalse(IdentityRules.unlimitedBlocks(classic,requested,false),id);
+            assertFalse(rules.canUnlockUnlimited(classic.with(requested,OWNED),human,false),id);
+            assertTrue(rules.unlimitedBlocks(unlimited,requested,false),id);
+            assertFalse(rules.unlimitedBlocks(classic,requested,false),id);
         }
         for (Form form : Form.values()) {
             var states = new EnumMap<>(human.states());
             for (Presence state : Set.of(Presence.PRESENT,Presence.UNKNOWN)) {
                 states.put(form,state);
-                assertFalse(IdentityRules.canUnlockUnlimited(classic,new Snapshot(states),false),form.name());
+                assertFalse(rules.canUnlockUnlimited(classic,new Snapshot(states),false),form.name());
             }
         }
         assertEquals(OWNED,classic.get(monk));

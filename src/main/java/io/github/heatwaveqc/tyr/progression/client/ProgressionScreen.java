@@ -442,7 +442,9 @@ public final class ProgressionScreen extends Screen {
                 boolean on=data.get("dedicated_human").getAsBoolean();
                 humanChoice.active=blocker.isEmpty();
                 humanChoice.setMessage(Component.literal("Dedicated Human "+(on?"ON":"OFF")));
-                String hint=blocker.isEmpty() ? "Three compatible professions, no transformations. Unlimited allows Hunter, Smith or Scholar. Only Smith and Scholar may coexist, if both joined before finishing Classic. Switching off pauses all Unlimited companions or the ordinary third profession." : blocker;
+                String companions=data.has("unlimited_companions")?data.get("unlimited_companions").getAsString():"configured professions";
+                String hint=blocker.isEmpty() ? "Three compatible professions, no transformations. Unlimited companions: "
+                    +(companions.isBlank()?"none":companions)+". One before or after Unlimited; two compatible companions must both join before finishing Classic. Switching off pauses all Unlimited companions or the ordinary third profession." : blocker;
                 if(humanChoice.getTooltip()==null || !hint.equals(humanHint)){
                     humanHint=hint;
                     humanChoice.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(hint)));

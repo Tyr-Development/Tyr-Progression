@@ -18,12 +18,24 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Whole-set admission at the pre-payment boundary. Provider identities count even
  * before a skill tree is opened. A native body and its own tree count once. */
-public record IdentityRules(Set<String> identities,Set<Set<String>> combinations) {
+public record IdentityRules(Set<String> identities,Set<Set<String>> combinations,
+                            Set<String> unlimitedCompanions,Set<Set<String>> unlimitedCompanionSets) {
     private static final String NS="tyr_progression:";
     private static final Set<String> LICHES=Set.of("goety_lich","forbidden_magic_lich");
     private static final Set<String> DRAGONS=Set.of("cave_dragon","forest_dragon","sea_dragon");
     private static final Set<String> NATIVE=Set.of("dragon","lich","vampire","werewolf");
     public static final IdentityRules EMPTY=new IdentityRules(Set.of(),Set.of());
+
+    public IdentityRules(Set<String> identities,Set<Set<String>> combinations) {
+        this(identities,combinations,Set.of(),Set.of());
+    }
+    public IdentityRules {
+        identities=Set.copyOf(identities);
+        combinations=combinations.stream().map(Set::copyOf).collect(java.util.stream.Collectors.toUnmodifiableSet());
+        unlimitedCompanions=Set.copyOf(unlimitedCompanions);
+        unlimitedCompanionSets=unlimitedCompanionSets.stream().map(Set::copyOf)
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
 
     public static IdentityRules read(JsonObject data) {
         var ids=new HashSet<String>();
@@ -39,6 +51,45 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
                 throw new IllegalArgumentException("Invalid or repeated combination "+array);
         }
         return new IdentityRules(Set.copyOf(ids),Set.copyOf(groups));
+    }
+
+    /** Resolve the server whitelist with the same immutable generation as ordinary Path rules.
+     * A listed profession never implies a new Classic combination or a pairwise exception. */
+    public static IdentityRules read(JsonObject data,JsonObject configuration,Set<String> registeredProfessions,
+            java.util.function.BiPredicate<String,String> canCoexist) {
+        var matrix=read(data);
+        if(!configuration.keySet().equals(Set.of("professions")) || !configuration.get("professions").isJsonArray())
+            throw new IllegalArgumentException("Unlimited companion configuration requires a professions array");
+        var declared=new HashSet<String>();
+        for(var item:data.getAsJsonArray("professions"))declared.add(qualified(item.getAsString()));
+        var whitelist=new HashSet<String>();
+        for(var item:configuration.getAsJsonArray("professions")){
+            if(!item.isJsonPrimitive()||!item.getAsJsonPrimitive().isString())
+                throw new IllegalArgumentException("Unlimited companion must be a profession ID");
+            String id=item.getAsString();
+            if(MONK.equals(id)||!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")
+                    ||!declared.contains(id)||!registeredProfessions.contains(id)||!whitelist.add(id))
+                throw new IllegalArgumentException("Invalid or duplicate Unlimited companion "+id);
+        }
+        // Compile effective groups once, not on every effect or admission query.
+        var permitted=new HashSet<Set<String>>();
+        for(var group:matrix.combinations()) {
+            if(!declared.contains(MONK)||!registeredProfessions.contains(MONK)
+                    ||!group.contains("monk")||group.size()>3)continue;
+            var companions=new HashSet<String>();
+            for(String member:group)if(!member.equals("monk"))companions.add(qualified(member));
+            if(!whitelist.containsAll(companions))continue;
+            boolean compatible=true;
+            for(String first:group)for(String second:group)if(first.compareTo(second)<0
+                    && (!matrix.combinations().contains(Set.of(first,second))
+                        || !canCoexist.test(qualified(first),qualified(second))))compatible=false;
+            if(compatible)permitted.add(Set.copyOf(companions));
+        }
+        return new IdentityRules(matrix.identities(),matrix.combinations(),whitelist,permitted);
+    }
+    public Set<String> availableUnlimitedCompanions() {
+        return unlimitedCompanions.stream().filter(id->unlimitedCompanionSets.contains(Set.of(id)))
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     public boolean permits(Set<String> before,String add,String family) {
@@ -63,6 +114,7 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
     }
 
     private static String local(String id) {return id.startsWith(NS)?id.substring(NS.length()):id;}
+    private static String qualified(String id) {return id.contains(":")?id:NS+id;}
     private static String nativeName(Form form) {
         return switch(form){
             case JAWR_VAMPIRE->"vampire";
@@ -96,50 +148,66 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
             ? "" : "Restore both lichdoms to use Scholar while Gilded.";
     }
 
-    private static final String MONK=NS+"monk", SMITH=NS+"smith", SCHOLAR=NS+"scholar", HUNTER=NS+"hunter";
-    private static final Set<String> COMPANIONS=Set.of(SMITH,SCHOLAR,HUNTER);
-    private static final String TRIO=NS+"classic/scholar_smith_before_unlimited";
+    private static final String MONK=NS+"monk";
+    private static final String LEGACY_TRIO=NS+"classic/scholar_smith_before_unlimited";
+    private static final Set<String> LEGACY_PAIR=Set.of(NS+"scholar",NS+"smith");
+    private static final String PREDECESSOR=NS+"classic/companions_before_unlimited";
 
-    static boolean companion(String path) { return path!=null&&COMPANIONS.contains(path); }
-    static boolean both(Ledger ledger) { return ledger.get(SMITH).joined()&&ledger.get(SCHOLAR).joined(); }
-    // Hunter is a single-companion exception. The existing exact Smith/Scholar
-    // predecessor receipt does not authorize either Hunter-containing triple.
-    static boolean hunterWithAnother(Ledger ledger) {
-        return ledger.get(HUNTER).joined()&&(ledger.get(SMITH).joined()||ledger.get(SCHOLAR).joined());
+    // Count held (including dormant) specialists, not just currently eligible ones.
+    private static Set<String> heldCompanions(Ledger ledger) {
+        var held=new HashSet<String>();
+        for(var row:ledger.paths().entrySet())
+            if(row.getValue().joined()&&BaselinePaths.isSpecialist(row.getKey())&&!MONK.equals(row.getKey()))
+                held.add(row.getKey());
+        return held;
     }
-    static boolean witnessed(Ledger ledger) { return ledger.get(MONK).criterionCount(TRIO)>0; }
-
-    // Only the server's actual Classic completion may witness the three-Path predecessor.
-    static Track graduation(Ledger ledger,Track completed) {
-        return ledger.get(MONK).joined()&&!unlimited(ledger)&&both(ledger)&&completed.completed(DedicatedHuman.UNLIMITED)
-            ? completed.withCounter(TRIO,1) : completed;
+    private static String predecessorKey(Set<String> pair) {
+        // Resource IDs cannot contain '|', so this encoding binds one exact unordered pair.
+        return PREDECESSOR+"|"+String.join("|",pair.stream().sorted().toList());
+    }
+    static boolean witnessed(Ledger ledger,Set<String> pair) {
+        var monk=ledger.get(MONK);
+        return pair.size()==2&&(monk.criterionCount(predecessorKey(pair))>0
+            || LEGACY_PAIR.equals(pair)&&monk.criterionCount(LEGACY_TRIO)>0);
+    }
+    private boolean permitsCompanions(Set<String> held) {
+        return held.isEmpty()||unlimitedCompanionSets.contains(held);
+    }
+    boolean activeUnlimitedCompanions(Ledger ledger) {
+        var held=heldCompanions(ledger);
+        return permitsCompanions(held)&&(held.size()<2||witnessed(ledger,held));
+    }
+    // Only the authoritative first Classic completion can witness its exact legal predecessor.
+    Track graduation(Ledger ledger,Track completed,Snapshot forms,boolean dedicated) {
+        if(!ledger.get(MONK).joined()||unlimited(ledger)||!completed.completed(DedicatedHuman.UNLIMITED)
+                ||!canUnlockUnlimited(ledger,forms,dedicated))return completed;
+        var held=heldCompanions(ledger);
+        return held.size()==2 ? completed.withCounter(predecessorKey(held),1) : completed;
     }
 
     public static boolean canUnlockUnlimited(ServerPlayer player) {
-        return canUnlockUnlimited(player.getData(ProgressionAttachments.LEDGER.get()),
-            ProviderFlags.adminSnapshot(player),DedicatedHuman.chosen(player));
+        return PathRegistry.snapshot().access().identities().canUnlockUnlimited(
+            player.getData(ProgressionAttachments.LEDGER.get()),ProviderFlags.adminSnapshot(player),
+            DedicatedHuman.chosen(player));
     }
-    static boolean canUnlockUnlimited(Ledger ledger,Snapshot forms,boolean dedicated) {
+    boolean canUnlockUnlimited(Ledger ledger,Snapshot forms,boolean dedicated) {
         if(!DedicatedHuman.human(forms))return false;
         var monk=ledger.get(MONK);
         if(!monk.joined()&&!monk.completed(DedicatedHuman.UNLIMITED))return false;
-        for(var row:ledger.paths().entrySet()){
-            var path=row.getKey();
-            if(row.getValue().joined()&&BaselinePaths.isSpecialist(path)&&!MONK.equals(path)
-                    &&!(dedicated&&companion(path)))return false;
-        }
-        // A returning Unlimited Monk cannot use two later enrollments as a Classic predecessor.
-        return !hunterWithAnother(ledger)
-            && (!both(ledger)||!monk.completed(DedicatedHuman.UNLIMITED)||witnessed(ledger));
+        var held=heldCompanions(ledger);
+        if(!held.isEmpty()&&(!dedicated||!permitsCompanions(held)))return false;
+        // A returning Unlimited Monk cannot turn a later/different pair into a Classic predecessor.
+        return held.size()<2||!monk.completed(DedicatedHuman.UNLIMITED)||witnessed(ledger,held);
     }
     static boolean unlimited(Ledger ledger) {
         var monk=ledger.get(MONK);
         return monk.joined()&&monk.completed(DedicatedHuman.UNLIMITED);
     }
-    static boolean unlimitedBlocks(Ledger ledger,String requested,boolean dedicated) {
+    boolean unlimitedBlocks(Ledger ledger,String requested,boolean dedicated) {
         if(!unlimited(ledger)||!BaselinePaths.isSpecialist(requested)||MONK.equals(requested))return false;
-        if(!dedicated||!companion(requested))return true;
-        return COMPANIONS.stream().anyMatch(path->!path.equals(requested)&&ledger.get(path).joined());
+        if(!dedicated||!permitsCompanions(Set.of(requested)))return true;
+        // A dormant companion still occupies its slot. No second acquisition after graduation.
+        return heldCompanions(ledger).stream().anyMatch(path->!path.equals(requested));
     }
 
     public Set<String> current(ServerPlayer p) {
@@ -187,7 +255,7 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
         if(unlimitedBlocks(ledger,path,DedicatedHuman.chosen(p))
                 || unlimited(ledger)&&!DedicatedHuman.human(forms))return false;
         if(path.equals(MONK)&&ledger.get(path).completed(DedicatedHuman.UNLIMITED)
-                &&!canUnlockUnlimited(p))return false;
+                &&!canUnlockUnlimited(ledger,forms,DedicatedHuman.chosen(p)))return false;
         var held=current(p,forms);
         var requested=local(path);
         if(NATIVE.contains(requested))return !RoninFactions.conflict(held,"")
