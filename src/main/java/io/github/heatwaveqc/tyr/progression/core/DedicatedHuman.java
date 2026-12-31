@@ -68,7 +68,7 @@ public final class DedicatedHuman {
         if (!BaselinePaths.isSpecialist(path) || ledger.get(path).joined()) return "";
         if (chosen(modes) && !professions.contains(path)) return "Dedicated Human blocks transformations";
         if (IdentityRules.unlimitedBlocks(ledger,path,chosen(modes)))
-            return "Unlimited allows only Smith or Scholar with Dedicated Human. Both must precede Unlimited.";
+            return "Unlimited allows Hunter, Smith or Scholar with Dedicated Human. Only Smith and Scholar may coexist, if both preceded Unlimited.";
         int capacity = chosen(modes) || !modes.get(THIRD, "").isEmpty() ? 3 : 2;
         if (professions.contains(path) && count(ledger, professions) >= capacity)
             return "No free profession slot";
@@ -101,6 +101,7 @@ public final class DedicatedHuman {
             if (MONK.equals(path)) return false;
             if (IdentityRules.companion(path) && ledger.get(path).joined())
                 return !chosen(modes) || !human(forms) || transformed(ledger,professions)
+                    || IdentityRules.hunterWithAnother(ledger)
                     || IdentityRules.both(ledger) && !IdentityRules.witnessed(ledger);
         }
         return !path.isEmpty() && path.equals(modes.get(THIRD, ""))

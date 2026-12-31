@@ -52,17 +52,19 @@ class DedicatedHumanTest {
         var unlimited=CORE.with(A,graduated);
         assertTrue(IdentityRules.canUnlockUnlimited(classic,HUMAN,true));
         assertFalse(IdentityRules.canUnlockUnlimited(CORE,HUMAN,true));
-        assertFalse(IdentityRules.canUnlockUnlimited(TWO,HUMAN,true));
-        assertFalse(joinBlocker(B,unlimited,ON,jobs).isEmpty());
-        for (String first:Set.of(C,smith)) {
-            String second=first.equals(C)?smith:C;
+        assertTrue(IdentityRules.canUnlockUnlimited(TWO,HUMAN,true));
+        for (String first:Set.of(B,C,smith)) {
             assertTrue(IdentityRules.canUnlockUnlimited(classic.with(first,HELD),HUMAN,true));
             assertEquals("",joinBlocker(first,unlimited,ON,jobs));
             assertFalse(joinBlocker(first,unlimited,OFF,jobs).isEmpty());
             var pair=unlimited.with(first,HELD);
-            assertFalse(joinBlocker(second,pair,ON,jobs).isEmpty());
+            for (String second:Set.of(B,C,smith)) if (!first.equals(second))
+                assertFalse(joinBlocker(second,pair,ON,jobs).isEmpty());
+            assertFalse(IdentityRules.canUnlockUnlimited(classic.with(first,HELD),HUMAN,false));
             assertTrue(suspended(first,pair,OFF,jobs,HUMAN));
-            assertFalse(suspended(first,pair,ON,jobs,HUMAN));
+            assertFalse(suspended(first,pair,reload(ON),jobs,HUMAN));
+            assertTrue(suspended(first,pair,ON,jobs,state(Form.GOETY_LICH,Presence.PRESENT)));
+            assertTrue(suspended(first,pair,ON,jobs,state(Form.GOETY_LICH,Presence.UNKNOWN)));
         }
         var before=classic.with(C,THREE.get(C)).with(smith,HELD);
         assertTrue(IdentityRules.canUnlockUnlimited(before,HUMAN,true));
@@ -70,6 +72,7 @@ class DedicatedHumanTest {
         assertFalse(IdentityRules.witnessed(before.with(A,IdentityRules.graduation(before,HELD))));
         var after=before.with(A,IdentityRules.graduation(before,graduated));
         assertTrue(IdentityRules.witnessed(after));
+        assertFalse(joinBlocker(B,after,ON,jobs).isEmpty());
         assertFalse(IdentityRules.canUnlockUnlimited(before.with(A,Track.empty().complete(UNLIMITED)),HUMAN,true));
         assertTrue(IdentityRules.canUnlockUnlimited(after,HUMAN,true));
         for (String third:Set.of(A,C,smith)) {
@@ -82,6 +85,39 @@ class DedicatedHumanTest {
         }
         assertEquals(3,after.get(C).skillRank("test:rank"));
         assertEquals(7,after.get(C).criterionCount("test:trial"));
+    }
+    @Test void hunterCompanionIsNeverAnAdditionalUnlimitedTriple() {
+        String smith="tyr_progression:smith";
+        var jobs=Set.of(A,B,C,smith,OTHER);
+        var classic=CORE.with(A,HELD);
+        var hunter=HELD.withSkill("test:hunter_rank",3,1).withCounter("test:trial",7);
+        var before=classic.with(B,hunter);
+        var graduated=IdentityRules.graduation(before,HELD.complete(UNLIMITED));
+        var after=before.with(A,graduated);
+        assertFalse(IdentityRules.witnessed(after));
+        assertTrue(IdentityRules.canUnlockUnlimited(before,HUMAN,true));
+        assertTrue(IdentityRules.canUnlockUnlimited(after,HUMAN,true));
+        assertFalse(IdentityRules.canUnlockUnlimited(after,HUMAN,false));
+        assertFalse(suspended(B,after,reload(ON),jobs,HUMAN));
+        assertTrue(suspended(B,after,reload(OFF),jobs,HUMAN));
+        assertEquals(hunter,after.get(B));
+        assertFalse(joinBlocker(OTHER,after,ON,jobs).isEmpty());
+        assertFalse(joinBlocker(FORM,after,ON,jobs).isEmpty());
+        for (String other:Set.of(C,smith)) {
+            var classicTriple=before.with(other,HELD);
+            assertFalse(IdentityRules.canUnlockUnlimited(classicTriple,HUMAN,true));
+            assertFalse(joinBlocker(other,after,ON,jobs).isEmpty());
+            assertFalse(joinBlocker(B,classic.with(A,graduated).with(other,HELD),ON,jobs).isEmpty());
+            var formerlyWitnessed=classic.with(C,HELD).with(smith,HELD);
+            var oldReceipt=IdentityRules.graduation(formerlyWitnessed,graduated);
+            var invalid=classicTriple.with(A,oldReceipt);
+            assertTrue(IdentityRules.witnessed(invalid));
+            assertFalse(IdentityRules.canUnlockUnlimited(invalid,HUMAN,true));
+            assertTrue(suspended(B,invalid,ON,jobs,HUMAN));
+            assertTrue(suspended(other,invalid,ON,jobs,HUMAN));
+            assertFalse(suspended(A,invalid,ON,jobs,HUMAN));
+            assertEquals(hunter,invalid.get(B));
+        }
     }
     @Test void reversibleChoiceAndEveryForcedFormPreserveTheExactThirdSlot() {
         for (var third : Set.of(A,B,C)) {
