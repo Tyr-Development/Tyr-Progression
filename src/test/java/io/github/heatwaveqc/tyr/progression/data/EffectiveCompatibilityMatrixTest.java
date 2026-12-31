@@ -109,7 +109,7 @@ class EffectiveCompatibilityMatrixTest {
                     inputs.put(name + "/" + root.relativize(file).toString().replace('\\','/'), file);
             }
         }
-        for (String name : List.of("combinations.json","skill_catalog.json"))
+        for (String name : List.of("combinations.json","unlimited_companions.json","skill_catalog.json"))
             inputs.put(name,DATA.resolve(name));
         String module = "java/io/github/heatwaveqc/tyr/progression/";
         for (String name : List.of("core/IdentityRules", "core/DedicatedHuman", "core/BaselinePaths",
@@ -147,7 +147,18 @@ class EffectiveCompatibilityMatrixTest {
         var compatibility = PathCompatibility.parse(raw, paths);
         assertEquals(JOBS.stream().map(name -> NS + name).collect(Collectors.toSet()), compatibility.professions());
         var json = resource(DATA.resolve("combinations.json"));
-        var policy = IdentityRules.read(json);
+        var policy = IdentityRules.read(json,resource(DATA.resolve("unlimited_companions.json")),
+            compatibility.professions(),(first,second)->compatibility.canCoexist(paths,first,second));
+        var expectedCompanions=Set.of(NS+"beastfriend",NS+"hearthkeeper",NS+"hunter",NS+"scholar",NS+"smith");
+        assertEquals(expectedCompanions,policy.unlimitedCompanions());
+        var expectedUnlimited=new java.util.HashSet<Set<String>>();
+        for(String first:expectedCompanions){
+            expectedUnlimited.add(Set.of(first));
+            for(String second:expectedCompanions)if(!first.equals(second))expectedUnlimited.add(Set.of(first,second));
+        }
+        assertEquals(15,expectedUnlimited.size());
+        assertEquals(expectedUnlimited,policy.unlimitedCompanionSets(),
+            "The five solo companions and ten two-companion Classic predecessors require the ordinary filter");
         assertEquals(JOBS, strings(json,"professions"));
         assertEquals(roster, policy.identities());
         var review = AdmissionReview.read(Files.readAllLines(TestFiles.source(FIXTURE)), roster);
@@ -184,7 +195,7 @@ class EffectiveCompatibilityMatrixTest {
 
             Each case is a held set, the next requested identity, and optionally a Slime family.
             Membership and ordered exceptions use IdentityRules.permits. A match only checks this
-            admission layer. A third profession requires Dedicated Human. Core and lifecycle
+            admission layer. The default Unlimited companion whitelist permits five individual\n            companions and ten exact compatible pre-graduation pairs. A third profession requires Dedicated Human. Core and lifecycle
             baselines do not consume specialization slots. Unspecified ritual order remains open.
 
             - A · Verify release pins and packaged overrides. Compare cases.tsv for legacy filters.

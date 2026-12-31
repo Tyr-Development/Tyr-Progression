@@ -209,11 +209,13 @@ public final class ProgressionMenuNetwork {
             json.add("enrollment_options",RiteGuide.options(player));
             json.addProperty("dedicated_human", DedicatedHuman.chosen(player));
             json.addProperty("human_blocker", DedicatedHuman.choiceBlocker(player));
+            var companions=PathRegistry.snapshot().access().identities().availableUnlimitedCompanions();
+            json.addProperty("unlimited_companions",String.join(", ",companions.stream().sorted()
+                .map(id->{var title=PathRegistry.presentation(id,"").title();return title.isBlank()?id:title;}).toList()));
         }
-        if (DedicatedHuman.suspended(player,pathId))
-            json.addProperty("suspension", DedicatedHuman.chosen(player)
-                ? "Profession suspended. Return to human form."
-                : "Profession suspended. Enable Dedicated Human in Wizard.");
+        String suspension=DedicatedHuman.suspensionReason(player,pathId);
+        if (!suspension.isEmpty())
+            json.addProperty("suspension",suspension);
         else if(state.joined()&&!PathRegistry.eligible(player,pathId)) {
             String restore=io.github.heatwaveqc.tyr.progression.core.IdentityRules.missingPrerequisite(player,pathId);
             json.addProperty("suspension",restore.isEmpty()?switch(pathId) {

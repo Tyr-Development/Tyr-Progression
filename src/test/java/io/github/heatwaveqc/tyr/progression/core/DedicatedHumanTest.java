@@ -4,6 +4,13 @@ import static io.github.heatwaveqc.tyr.progression.core.DedicatedHuman.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.mojang.serialization.JsonOps;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.heatwaveqc.tyr.progression.TestFiles;
+import io.github.heatwaveqc.tyr.progression.state.LedgerTestRoundTrip;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.stream.Collectors;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.*;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.Modes;
@@ -15,6 +22,34 @@ import org.junit.jupiter.api.Test;
 class DedicatedHumanTest {
     private static final String A="tyr_progression:monk", B="tyr_progression:hunter", C="tyr_progression:scholar";
     private static final String OTHER="test:fourth", FORM="tyr_progression:gilded";
+    private static final String NS="tyr_progression:";
+    private static final List<String> DEFAULT_COMPANIONS=List.of(NS+"beastfriend",NS+"hearthkeeper",B,C,NS+"smith");
+    private static final JsonObject MATRIX=resource("combinations.json");
+    private static final JsonObject WHITELIST=resource("unlimited_companions.json");
+    private static final Set<String> REGISTERED=MATRIX.getAsJsonArray("professions").asList().stream()
+        .map(item->NS+item.getAsString()).collect(Collectors.toUnmodifiableSet());
+    private static final IdentityRules RULES=policy(MATRIX,WHITELIST);
+    private static JsonObject resource(String name) {
+        try{return JsonParser.parseString(Files.readString(TestFiles.processed(
+            "data/tyr_progression/tyr_progression/"+name))).getAsJsonObject();}
+        catch(java.io.IOException ex){throw new AssertionError(ex);}
+    }
+    private static IdentityRules policy(JsonObject matrix,JsonObject whitelist) {
+        return IdentityRules.read(matrix,whitelist,REGISTERED,(a,b)->true);
+    }
+    private static JsonObject configured(List<String> ids) {
+        var result=new JsonObject();
+        var entries=new com.google.gson.JsonArray();
+        ids.forEach(entries::add);
+        result.add("professions",entries);
+        return result;
+    }
+    private static String block(String path,Ledger ledger,Modes modes,Set<String> professions) {
+        return joinBlocker(path,ledger,modes,professions,RULES);
+    }
+    private static boolean paused(String path,Ledger ledger,Modes modes,Set<String> professions,Snapshot forms) {
+        return suspended(path,ledger,modes,professions,forms,RULES);
+    }
     private static final Set<String> JOBS=Set.of(A,B,C,OTHER);
     private static final Track HELD=Track.empty().joinedAtRankOne(0);
     private static final Ledger CORE=Ledger.empty().with(BaselinePaths.CORE,HELD);
@@ -37,107 +72,211 @@ class DedicatedHumanTest {
         assertEquals("",choiceBlocker(TWO,OFF,JOBS,HUMAN));
         assertFalse(choiceBlocker(CORE.with(FORM,HELD),OFF,JOBS,HUMAN).isEmpty());
         assertTrue(choiceBlocker(CORE.with(A,HELD.complete(UNLIMITED)),OFF,JOBS,HUMAN).isEmpty());
-        assertTrue(joinBlocker(A,CORE.with(A,Track.empty().complete(UNLIMITED)),ON,JOBS).isEmpty());
-        assertFalse(joinBlocker(FORM,CORE,ON,JOBS).isEmpty());
-        assertEquals("",joinBlocker(A,CORE,ON,JOBS));
-        assertFalse(joinBlocker(C,TWO,OFF,JOBS).isEmpty());
-        assertEquals("",joinBlocker(C,TWO,ON,JOBS));
-        assertFalse(joinBlocker(OTHER,THREE,ON,JOBS).isEmpty());
+        assertTrue(block(A,CORE.with(A,Track.empty().complete(UNLIMITED)),ON,JOBS).isEmpty());
+        assertFalse(block(FORM,CORE,ON,JOBS).isEmpty());
+        assertEquals("",block(A,CORE,ON,JOBS));
+        assertFalse(block(C,TWO,OFF,JOBS).isEmpty());
+        assertEquals("",block(C,TWO,ON,JOBS));
+        assertFalse(block(OTHER,THREE,ON,JOBS).isEmpty());
     }
-    @Test void unlimitedCompanionsNeedTheChoiceAndTheTripleNeedsTheOriginalGraduation() {
-        String smith="tyr_progression:smith";
-        var jobs=Set.of(A,C,smith,B);
+    @Test void everyWhitelistedProfessionCanJoinBeforeOrAfterButOnlyOneLateCompanion() {
         var classic=CORE.with(A,HELD);
         var graduated=HELD.complete(UNLIMITED);
         var unlimited=CORE.with(A,graduated);
-        assertTrue(IdentityRules.canUnlockUnlimited(classic,HUMAN,true));
-        assertFalse(IdentityRules.canUnlockUnlimited(CORE,HUMAN,true));
-        assertTrue(IdentityRules.canUnlockUnlimited(TWO,HUMAN,true));
-        for (String first:Set.of(B,C,smith)) {
-            assertTrue(IdentityRules.canUnlockUnlimited(classic.with(first,HELD),HUMAN,true));
-            assertEquals("",joinBlocker(first,unlimited,ON,jobs));
-            assertFalse(joinBlocker(first,unlimited,OFF,jobs).isEmpty());
-            var pair=unlimited.with(first,HELD);
-            for (String second:Set.of(B,C,smith)) if (!first.equals(second))
-                assertFalse(joinBlocker(second,pair,ON,jobs).isEmpty());
-            assertFalse(IdentityRules.canUnlockUnlimited(classic.with(first,HELD),HUMAN,false));
-            assertTrue(suspended(first,pair,OFF,jobs,HUMAN));
-            assertFalse(suspended(first,pair,reload(ON),jobs,HUMAN));
-            assertTrue(suspended(first,pair,ON,jobs,state(Form.GOETY_LICH,Presence.PRESENT)));
-            assertTrue(suspended(first,pair,ON,jobs,state(Form.GOETY_LICH,Presence.UNKNOWN)));
-        }
-        var before=classic.with(C,THREE.get(C)).with(smith,HELD);
-        assertTrue(IdentityRules.canUnlockUnlimited(before,HUMAN,true));
-        assertFalse(IdentityRules.canUnlockUnlimited(before,HUMAN,false));
-        assertFalse(IdentityRules.witnessed(before.with(A,IdentityRules.graduation(before,HELD))));
-        var after=before.with(A,IdentityRules.graduation(before,graduated));
-        assertTrue(IdentityRules.witnessed(after));
-        assertFalse(joinBlocker(B,after,ON,jobs).isEmpty());
-        assertFalse(IdentityRules.canUnlockUnlimited(before.with(A,Track.empty().complete(UNLIMITED)),HUMAN,true));
-        assertTrue(IdentityRules.canUnlockUnlimited(after,HUMAN,true));
-        for (String third:Set.of(A,C,smith)) {
-            var saved=reload(afterChange(ON,before,jobs,third));
-            for (String id:Set.of(A,C,smith)) {
-                assertEquals(!id.equals(A),suspended(id,after,choose(saved,false),jobs,HUMAN));
-                assertEquals(!id.equals(A),suspended(id,after,saved,jobs,state(Form.GOETY_LICH,Presence.PRESENT)));
-                assertFalse(suspended(id,after,saved,jobs,HUMAN));
+        assertTrue(RULES.canUnlockUnlimited(classic,HUMAN,true));
+        assertTrue(RULES.canUnlockUnlimited(classic,HUMAN,false));
+        assertFalse(RULES.canUnlockUnlimited(CORE,HUMAN,true));
+        for (String first:DEFAULT_COMPANIONS) {
+            var before=classic.with(first,HELD);
+            assertTrue(RULES.canUnlockUnlimited(before,HUMAN,true),first);
+            assertFalse(RULES.canUnlockUnlimited(before,HUMAN,false),first);
+            assertEquals("",block(first,unlimited,ON,REGISTERED),first);
+            assertFalse(block(first,unlimited,OFF,REGISTERED).isEmpty(),first);
+            var pair=before.with(A,RULES.graduation(before,graduated,HUMAN,true));
+            assertTrue(RULES.canUnlockUnlimited(pair,HUMAN,true),first);
+            assertFalse(paused(first,pair,reload(ON),REGISTERED,HUMAN),first);
+            assertTrue(paused(first,pair,reload(OFF),REGISTERED,HUMAN),first);
+            for (String second:DEFAULT_COMPANIONS) if (!first.equals(second)) {
+                assertFalse(block(second,pair,ON,REGISTERED).isEmpty(),first+" + "+second);
+                assertFalse(block(second,unlimited.with(first,HELD),ON,REGISTERED).isEmpty());
+            }
+            for (Presence p:Set.of(Presence.PRESENT,Presence.UNKNOWN)) {
+                var forced=state(Form.GOETY_LICH,p);
+                assertFalse(RULES.canUnlockUnlimited(before,forced,true));
+                assertTrue(paused(first,pair,ON,REGISTERED,forced));
             }
         }
-        assertEquals(3,after.get(C).skillRank("test:rank"));
-        assertEquals(7,after.get(C).criterionCount("test:trial"));
-    }
-    @Test void hunterCompanionIsNeverAnAdditionalUnlimitedTriple() {
-        String smith="tyr_progression:smith";
-        var jobs=Set.of(A,B,C,smith,OTHER);
-        var classic=CORE.with(A,HELD);
-        var hunter=HELD.withSkill("test:hunter_rank",3,1).withCounter("test:trial",7);
-        var before=classic.with(B,hunter);
-        var graduated=IdentityRules.graduation(before,HELD.complete(UNLIMITED));
-        var after=before.with(A,graduated);
-        assertFalse(IdentityRules.witnessed(after));
-        assertTrue(IdentityRules.canUnlockUnlimited(before,HUMAN,true));
-        assertTrue(IdentityRules.canUnlockUnlimited(after,HUMAN,true));
-        assertFalse(IdentityRules.canUnlockUnlimited(after,HUMAN,false));
-        assertFalse(suspended(B,after,reload(ON),jobs,HUMAN));
-        assertTrue(suspended(B,after,reload(OFF),jobs,HUMAN));
-        assertEquals(hunter,after.get(B));
-        assertFalse(joinBlocker(OTHER,after,ON,jobs).isEmpty());
-        assertFalse(joinBlocker(FORM,after,ON,jobs).isEmpty());
-        for (String other:Set.of(C,smith)) {
-            var classicTriple=before.with(other,HELD);
-            assertFalse(IdentityRules.canUnlockUnlimited(classicTriple,HUMAN,true));
-            assertFalse(joinBlocker(other,after,ON,jobs).isEmpty());
-            assertFalse(joinBlocker(B,classic.with(A,graduated).with(other,HELD),ON,jobs).isEmpty());
-            var formerlyWitnessed=classic.with(C,HELD).with(smith,HELD);
-            var oldReceipt=IdentityRules.graduation(formerlyWitnessed,graduated);
-            var invalid=classicTriple.with(A,oldReceipt);
-            assertTrue(IdentityRules.witnessed(invalid));
-            assertFalse(IdentityRules.canUnlockUnlimited(invalid,HUMAN,true));
-            assertTrue(suspended(B,invalid,ON,jobs,HUMAN));
-            assertTrue(suspended(other,invalid,ON,jobs,HUMAN));
-            assertFalse(suspended(A,invalid,ON,jobs,HUMAN));
-            assertEquals(hunter,invalid.get(B));
+        for(String excluded:List.of(NS+"ronin",NS+"bare_zerker",FORM,OTHER)) {
+            assertFalse(RULES.canUnlockUnlimited(classic.with(excluded,HELD),HUMAN,true));
+            assertFalse(block(excluded,unlimited,ON,REGISTERED).isEmpty());
         }
     }
+
+    @Test void everyDefaultPairRequiresItsExactFirstClassicGraduationAndRetainsState() {
+        var classic=CORE.with(A,HELD);
+        var graduated=HELD.complete(UNLIMITED);
+        var paid=HELD.withSkill("test:rank",3,1).withCounter("test:trial",7);
+        // Both companion orders of every pair, and each possible third enrollee.
+        for(String first:DEFAULT_COMPANIONS)for(String second:DEFAULT_COMPANIONS)if(!first.equals(second)){
+            var pair=Set.of(first,second);
+            var before=classic.with(first,paid).with(second,HELD);
+            assertTrue(RULES.canUnlockUnlimited(before,HUMAN,true),pair.toString());
+            assertFalse(RULES.canUnlockUnlimited(before,HUMAN,false));
+            assertFalse(RULES.canUnlockUnlimited(before,state(Form.GOETY_LICH,Presence.UNKNOWN),true));
+            assertFalse(IdentityRules.witnessed(before.with(A,RULES.graduation(before,HELD,HUMAN,true)),pair));
+            assertFalse(IdentityRules.witnessed(before.with(A,RULES.graduation(before,graduated,HUMAN,false)),pair));
+            var after=LedgerTestRoundTrip.reload(before.with(A,RULES.graduation(before,graduated,HUMAN,true)));
+            assertTrue(IdentityRules.witnessed(after,pair));
+            assertTrue(RULES.canUnlockUnlimited(after,HUMAN,true));
+            assertFalse(RULES.canUnlockUnlimited(before.with(A,graduated),HUMAN,true));
+            var inactiveMonk=new Track(false,after.get(A).xp(),after.get(A).rank(),after.get(A).points(),
+                after.get(A).skills(),after.get(A).milestones(),after.get(A).counters());
+            assertTrue(RULES.canUnlockUnlimited(after.with(A,inactiveMonk),HUMAN,true),
+                "Restore the exact legitimate predecessor");
+            for(String third:Set.of(A,first,second)) {
+                var modes=reload(afterChange(ON,before,REGISTERED,third));
+                for(String companion:pair){
+                    assertFalse(paused(companion,after,modes,REGISTERED,HUMAN));
+                    assertTrue(paused(companion,after,choose(modes,false),REGISTERED,HUMAN));
+                    assertTrue(paused(companion,after,modes,REGISTERED,state(Form.GOETY_LICH,Presence.PRESENT)));
+                }
+                assertFalse(paused(A,after,choose(modes,false),REGISTERED,HUMAN));
+            }
+            assertEquals(paid,after.get(first));
+            for(String other:DEFAULT_COMPANIONS)if(!pair.contains(other)) {
+                assertFalse(block(other,after,ON,REGISTERED).isEmpty());
+                assertFalse(RULES.canUnlockUnlimited(before.with(other,HELD),HUMAN,true));
+                assertFalse(RULES.canUnlockUnlimited(after.with(other,HELD),HUMAN,true));
+                var altered=classic.with(first,paid).with(other,HELD).with(A,after.get(A));
+                assertFalse(RULES.canUnlockUnlimited(altered,HUMAN,true));
+                assertTrue(paused(first,altered,ON,REGISTERED,HUMAN));
+                assertTrue(paused(other,altered,ON,REGISTERED,HUMAN));
+                // An already-completed Monk never creates new proof after leaving/changing companions.
+                assertEquals(after.get(A),RULES.graduation(altered,after.get(A),HUMAN,true));
+            }
+            var departed=classic.with(first,paid).with(A,after.get(A));
+            assertFalse(block(second,departed,ON,REGISTERED).isEmpty(),"No second admission after actual graduation");
+            assertFalse(block(OTHER,after,ON,REGISTERED).isEmpty());
+            assertFalse(block(FORM,after,ON,REGISTERED).isEmpty());
+        }
+    }
+
+    @Test void legacyReceiptCanOnlyRestoreTheOriginalSmithScholarPair() {
+        String smith=NS+"smith";
+        var original=HELD.complete(UNLIMITED).withCounter(NS+"classic/scholar_smith_before_unlimited",1);
+        var classic=CORE.with(A,original);
+        var legacy=LedgerTestRoundTrip.reload(classic.with(C,HELD).with(smith,HELD));
+        assertTrue(RULES.canUnlockUnlimited(legacy,HUMAN,true));
+        assertTrue(IdentityRules.witnessed(legacy,Set.of(C,smith)));
+        assertFalse(paused(C,legacy,ON,REGISTERED,HUMAN));
+        for(String other:DEFAULT_COMPANIONS)if(!Set.of(C,smith).contains(other)) {
+            var altered=classic.with(C,HELD).with(other,HELD);
+            assertFalse(IdentityRules.witnessed(altered,Set.of(C,other)));
+            assertFalse(RULES.canUnlockUnlimited(altered,HUMAN,true));
+            assertTrue(paused(C,altered,ON,REGISTERED,HUMAN));
+            assertTrue(paused(other,altered,ON,REGISTERED,HUMAN));
+        }
+    }
+
+    @Test void whitelistAndOrdinaryCompatibilityReloadKeepHeldSlotsButSuspendThenRestoreEffects() {
+        var first=NS+"beastfriend";
+        var second=NS+"hearthkeeper";
+        var pair=Set.of(first,second);
+        var companion=HELD.withSkill("test:rank",4,2).withCounter("test:receipt",9);
+        var before=CORE.with(A,HELD).with(first,companion).with(second,HELD);
+        var after=LedgerTestRoundTrip.reload(before.with(A,
+            RULES.graduation(before,HELD.complete(UNLIMITED),HUMAN,true)));
+        var reduced=policy(MATRIX,configured(DEFAULT_COMPANIONS.stream().filter(x->!x.equals(second)).toList()));
+        var matrix=MATRIX.deepCopy();
+        var groups=matrix.getAsJsonArray("combinations");
+        for(int i=groups.size()-1;i>=0;i--){
+            var entry=groups.get(i).getAsJsonArray();
+            var ids=entry.asList().stream().map(x->NS+x.getAsString()).collect(Collectors.toSet());
+            if(ids.equals(Set.of(A,first,second)))groups.remove(i);
+        }
+        var noTriple=policy(matrix,WHITELIST);
+        var nativeBlocked=IdentityRules.read(MATRIX,WHITELIST,REGISTERED,
+            (a,b)->!(Set.of(a,b).equals(pair)));
+        for(var restriction:List.of(reduced,noTriple,nativeBlocked)) {
+            assertFalse(restriction.canUnlockUnlimited(after,HUMAN,true));
+            assertTrue(suspended(first,after,ON,REGISTERED,HUMAN,restriction));
+            assertTrue(suspended(second,after,ON,REGISTERED,HUMAN,restriction));
+            assertFalse(suspended(A,after,ON,REGISTERED,HUMAN,restriction));
+            for(String third:DEFAULT_COMPANIONS)if(!pair.contains(third))
+                assertFalse(joinBlocker(third,after,ON,REGISTERED,restriction).isEmpty());
+            assertEquals(companion,after.get(first));
+            assertTrue(IdentityRules.witnessed(after,pair));
+            assertEquals(after,LedgerTestRoundTrip.reload(after));
+            assertFalse(paused(first,after,ON,REGISTERED,HUMAN));
+            assertFalse(paused(second,after,ON,REGISTERED,HUMAN));
+        }
+        var one=policy(MATRIX,configured(List.of(first)));
+        assertTrue(one.canUnlockUnlimited(CORE.with(A,HELD).with(first,companion),HUMAN,true));
+        assertFalse(one.canUnlockUnlimited(CORE.with(A,HELD).with(second,HELD),HUMAN,true));
+        var removedSingle=CORE.with(A,HELD.complete(UNLIMITED)).with(second,companion);
+        assertTrue(suspended(second,removedSingle,ON,REGISTERED,HUMAN,one));
+        assertFalse(joinBlocker(first,removedSingle,ON,REGISTERED,one).isEmpty());
+        assertEquals(companion,removedSingle.get(second));
+        var empty=policy(MATRIX,configured(List.of()));
+        assertTrue(empty.canUnlockUnlimited(CORE.with(A,HELD),HUMAN,true));
+        assertFalse(empty.canUnlockUnlimited(before,HUMAN,true));
+        // Listing another genuine profession cannot bypass the whole-set matrix.
+        var invalidPair=policy(MATRIX,configured(List.of(NS+"ronin",NS+"bare_zerker")));
+        assertTrue(invalidPair.availableUnlimitedCompanions().isEmpty());
+        assertFalse(invalidPair.canUnlockUnlimited(CORE.with(A,HELD).with(NS+"ronin",HELD),HUMAN,true));
+    }
+
+    @Test void aConfiguredCustomProfessionRequiresItsOwnOrdinaryMatrixMembership() {
+        String custom="example:artisan";
+        var matrix=MATRIX.deepCopy();
+        matrix.getAsJsonArray("professions").add(custom);
+        var professions=new java.util.HashSet<>(REGISTERED);
+        professions.add(custom);
+        var whitelist=configured(List.of(custom));
+        var incompatible=IdentityRules.read(matrix,whitelist,professions,(a,b)->true);
+        assertTrue(incompatible.availableUnlimitedCompanions().isEmpty());
+        var pair=new com.google.gson.JsonArray();
+        pair.add("monk");
+        pair.add(custom);
+        matrix.getAsJsonArray("combinations").add(pair);
+        var allowed=IdentityRules.read(matrix,whitelist,professions,(a,b)->true);
+        assertEquals(Set.of(custom),allowed.availableUnlimitedCompanions());
+        var classic=CORE.with(A,HELD);
+        assertTrue(allowed.canUnlockUnlimited(classic.with(custom,HELD),HUMAN,true));
+        assertEquals("",joinBlocker(custom,classic.with(A,HELD.complete(UNLIMITED)),ON,professions,allowed));
+        var blocked=IdentityRules.read(matrix,whitelist,professions,(a,b)->false);
+        assertFalse(blocked.canUnlockUnlimited(classic.with(custom,HELD),HUMAN,true));
+    }
+
+    @Test void malformedAndNonProfessionWhitelistEntriesAreRejectedBeforePublication() {
+        for(var ids:List.of(List.of(A),List.of(FORM),List.of("bad:missing"),List.of(B,B),List.of("hunter")))
+            assertThrows(IllegalArgumentException.class,()->policy(MATRIX,configured(ids)));
+        assertThrows(IllegalArgumentException.class,()->policy(MATRIX,new JsonObject()));
+        assertThrows(IllegalArgumentException.class,()->policy(MATRIX,
+            JsonParser.parseString("{\"professions\":[false]}").getAsJsonObject()));
+        assertThrows(IllegalArgumentException.class,()->IdentityRules.read(MATRIX,configured(List.of(B)),
+            Set.of(A,C),(a,b)->true));
+    }
+
     @Test void reversibleChoiceAndEveryForcedFormPreserveTheExactThirdSlot() {
         for (var third : Set.of(A,B,C)) {
             var saved=reload(afterChange(ON,THREE,JOBS,third));
             var paused=reload(choose(saved,false));
-            assertFalse(joinBlocker(OTHER,THREE,paused,JOBS).isEmpty());
-            assertEquals("",joinBlocker(FORM,THREE,paused,JOBS));
+            assertFalse(block(OTHER,THREE,paused,JOBS).isEmpty());
+            assertEquals("",block(FORM,THREE,paused,JOBS));
             for (var id : Set.of(A,B,C)) {
-                assertEquals(id.equals(third),suspended(id,THREE,paused,JOBS,HUMAN));
-                assertFalse(suspended(id,THREE,choose(paused,true),JOBS,HUMAN));
+                assertEquals(id.equals(third),paused(id,THREE,paused,JOBS,HUMAN));
+                assertFalse(paused(id,THREE,choose(paused,true),JOBS,HUMAN));
                 for (var form : Form.values()) {
                     var forced=state(form,Presence.PRESENT);
                     assertFalse(choiceBlocker(THREE,paused,JOBS,forced).isEmpty());
-                    assertEquals(id.equals(third),suspended(id,THREE,saved,JOBS,forced));
-                    assertEquals(id.equals(third),suspended(id,THREE,paused,JOBS,forced));
-                    assertFalse(suspended(id,THREE,saved,JOBS,HUMAN));
+                    assertEquals(id.equals(third),paused(id,THREE,saved,JOBS,forced));
+                    assertEquals(id.equals(third),paused(id,THREE,paused,JOBS,forced));
+                    assertFalse(paused(id,THREE,saved,JOBS,HUMAN));
                 }
             }
-            assertTrue(suspended(third,THREE.with(FORM,HELD),saved,JOBS,HUMAN));
-            assertTrue(suspended(third,THREE,saved,JOBS,state(Form.GOETY_LICH,Presence.UNKNOWN)));
+            assertTrue(paused(third,THREE.with(FORM,HELD),saved,JOBS,HUMAN));
+            assertTrue(paused(third,THREE,saved,JOBS,state(Form.GOETY_LICH,Presence.UNKNOWN)));
             assertEquals(3,THREE.get(C).skillRank("test:rank"));
             assertEquals(7,THREE.get(C).criterionCount("test:trial"));
         }
@@ -154,12 +293,12 @@ class DedicatedHumanTest {
     @Test void actualDepartureAllowsADifferentThirdButSwitchingOffDoesNot() {
         var saved=afterChange(ON,THREE,JOBS,C);
         var off=choose(saved,false);
-        assertTrue(suspended(C,THREE,off,JOBS,HUMAN));
+        assertTrue(paused(C,THREE,off,JOBS,HUMAN));
         var removed=afterChange(off,TWO,JOBS,"");
-        assertFalse(joinBlocker(OTHER,TWO,removed,JOBS).isEmpty());
+        assertFalse(block(OTHER,TWO,removed,JOBS).isEmpty());
         var other=TWO.with(OTHER,HELD);
         var updated=afterChange(choose(removed,true),other,JOBS,OTHER);
-        assertTrue(suspended(OTHER,other,choose(updated,false),JOBS,HUMAN));
+        assertTrue(paused(OTHER,other,choose(updated,false),JOBS,HUMAN));
         assertFalse(chosen(afterChange(updated,Ledger.empty(),JOBS,"")));
     }
 }

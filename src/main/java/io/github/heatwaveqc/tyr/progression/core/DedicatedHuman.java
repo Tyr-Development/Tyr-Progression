@@ -64,11 +64,11 @@ public final class DedicatedHuman {
         player.setData(ProgressionAttachments.PLAYER_MODES.get(), choose(modes(player), enable));
         return true;
     }
-    static String joinBlocker(String path, Ledger ledger, Modes modes, Set<String> professions) {
+    static String joinBlocker(String path, Ledger ledger, Modes modes, Set<String> professions, IdentityRules policy) {
         if (!BaselinePaths.isSpecialist(path) || ledger.get(path).joined()) return "";
         if (chosen(modes) && !professions.contains(path)) return "Dedicated Human blocks transformations";
-        if (IdentityRules.unlimitedBlocks(ledger,path,chosen(modes)))
-            return "Unlimited allows Hunter, Smith or Scholar with Dedicated Human. Only Smith and Scholar may coexist, if both preceded Unlimited.";
+        if (policy.unlimitedBlocks(ledger,path,chosen(modes)))
+            return "Unlimited requires Dedicated Human and a configured compatible companion. Two companions must both precede Unlimited.";
         int capacity = chosen(modes) || !modes.get(THIRD, "").isEmpty() ? 3 : 2;
         if (professions.contains(path) && count(ledger, professions) >= capacity)
             return "No free profession slot";
@@ -76,8 +76,9 @@ public final class DedicatedHuman {
     }
     static String joinBlocker(ServerPlayer player, String path, Ledger ledger) {
         var modes = modes(player);
-        var professions = professions();
-        String reason = joinBlocker(path, ledger, modes, professions);
+        var snapshot = PathRegistry.snapshot();
+        var professions = snapshot.access().compatibility().professions();
+        String reason = joinBlocker(path, ledger, modes, professions, snapshot.access().identities());
         if (reason.isEmpty() && chosen(modes) && professions.contains(path) && count(ledger, professions) == 2
                 && (!human(ProviderFlags.adminSnapshot(player)) || transformed(ledger, professions)))
             return "Return to human form before adding a third profession";
@@ -96,23 +97,39 @@ public final class DedicatedHuman {
         Modes next = afterChange(old, ledger, professions(), joined);
         if (old != next) player.setData(ProgressionAttachments.PLAYER_MODES.get(), next);
     }
-    static boolean suspended(String path, Ledger ledger, Modes modes, Set<String> professions, Snapshot forms) {
+    private static String suspensionReason(String path,Ledger ledger,Modes modes,Set<String> professions,
+            Snapshot forms,IdentityRules policy) {
         if (IdentityRules.unlimited(ledger)) {
-            if (MONK.equals(path)) return false;
-            if (IdentityRules.companion(path) && ledger.get(path).joined())
-                return !chosen(modes) || !human(forms) || transformed(ledger,professions)
-                    || IdentityRules.hunterWithAnother(ledger)
-                    || IdentityRules.both(ledger) && !IdentityRules.witnessed(ledger);
+            if (MONK.equals(path)) return "";
+            if (BaselinePaths.isSpecialist(path)&&ledger.get(path).joined()) {
+                if (!chosen(modes)) return "Profession suspended. Enable Dedicated Human in Wizard.";
+                if (!human(forms)||transformed(ledger,professions)) return "Profession suspended. Return to human form.";
+                if (!policy.activeUnlimitedCompanions(ledger))
+                    return "Profession suspended. Restore a configured compatible companion set; two require the original Classic graduation receipt.";
+                return "";
+            }
         }
-        return !path.isEmpty() && path.equals(modes.get(THIRD, ""))
-            && (!chosen(modes) || !human(forms) || transformed(ledger, professions));
+        if (!path.isEmpty()&&path.equals(modes.get(THIRD,""))) {
+            if (!chosen(modes)) return "Profession suspended. Enable Dedicated Human in Wizard.";
+            if (!human(forms)||transformed(ledger,professions)) return "Profession suspended. Return to human form.";
+        }
+        return "";
     }
-    public static boolean suspended(ServerPlayer player, String path) {
-        if (player == null) return false;
-        var modes = modes(player);
-        var ledger = ledger(player);
-        if (!path.equals(modes.get(THIRD, "")) && !(IdentityRules.companion(path)
-                && ledger.get(path).joined() && IdentityRules.unlimited(ledger))) return false;
-        return suspended(path, ledger, modes, professions(), ProviderFlags.adminSnapshot(player));
+    static boolean suspended(String path, Ledger ledger, Modes modes, Set<String> professions, Snapshot forms,
+            IdentityRules policy) {
+        return !suspensionReason(path,ledger,modes,professions,forms,policy).isEmpty();
+    }
+    public static String suspensionReason(ServerPlayer player,String path) {
+        if (player==null||!BaselinePaths.isSpecialist(path)) return "";
+        var modes=modes(player);
+        var ledger=ledger(player);
+        if (!path.equals(modes.get(THIRD,""))&&
+                !(ledger.get(path).joined()&&!MONK.equals(path)&&IdentityRules.unlimited(ledger)))return "";
+        var access=PathRegistry.snapshot().access();
+        return suspensionReason(path,ledger,modes,access.compatibility().professions(),
+            ProviderFlags.adminSnapshot(player),access.identities());
+    }
+    public static boolean suspended(ServerPlayer player,String path) {
+        return !suspensionReason(player,path).isEmpty();
     }
 }
