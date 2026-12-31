@@ -45,6 +45,10 @@ final class LedgerCodec {
                 Codec.BOOL.optionalFieldOf("administrative",false).forGetter(ExperienceEconomy.PaidRank::administrative)
             ).apply(i,ExperienceEconomy.PaidRank::new));
 
+    // Decode only. Never scan permanent history on a live award or player clone.
+    private static final Codec<Set<String>> FIRSTS = RECEIPT_SET.xmap(
+            LegacyActionReceipts::retainFirsts, java.util.function.Function.identity());
+
     private static final Codec<ExperienceEconomy.Ledger> ECONOMY_CODEC =
             RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING,DECIMAL_XP).fieldOf("current_xp")
@@ -53,7 +57,7 @@ final class LedgerCodec {
                     .forGetter(ExperienceEconomy.Ledger::paidRanks),
                 RECEIPT_SET.fieldOf("achievements")
                     .forGetter(ExperienceEconomy.Ledger::achievements),
-                RECEIPT_SET.fieldOf("one_time_rewards")
+                FIRSTS.fieldOf("one_time_rewards")
                     .forGetter(ExperienceEconomy.Ledger::rewardReceipts),
                 RECEIPT_SET.fieldOf("recent_transactions")
                     .forGetter(ExperienceEconomy.Ledger::recentTransactions)

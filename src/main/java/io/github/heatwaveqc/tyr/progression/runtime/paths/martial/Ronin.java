@@ -97,7 +97,7 @@ public final class Ronin {
     public static void redeemed(ServerPlayer p, UUID issuance, boolean unharmed) {
         if (!eligible(p) || issuance == null) return;
         if (PathPowers.active(p, RONIN)) {
-            if (PathPowers.reward(p, RONIN + "/contract", issuance.toString(), 1 + .2 * rank(p, "oathkeeper")))
+            if (PathPowers.committed(p, RONIN + "/contract", issuance, 1 + .2 * rank(p, "oathkeeper")))
                 vow(p, unharmed);
             return;
         }
@@ -119,7 +119,7 @@ public final class Ronin {
     /** FTB must supply its newly completed quest receipt for the actual participant. */
     public static void questCompleted(ServerPlayer p, UUID completion, boolean unharmed) {
         if (completion != null && eligible(p) && PathPowers.active(p, RONIN)
-            && PathPowers.reward(p, RONIN + "/quest", completion.toString(), 1)) vow(p, unharmed);
+            && PathPowers.committed(p, RONIN + "/quest", completion, 1)) vow(p, unharmed);
     }
 
     private static void vow(ServerPlayer p, boolean unharmed) {
@@ -338,7 +338,7 @@ public final class Ronin {
         Beastfriend.victory(p, target);
         if (!PathPowers.active(p, RONIN)) return;
         if (RoninFactions.matches(p,target,"enemies"))
-            PathPowers.reward(p, RONIN + "/enemy", target.getStringUUID(), 1);
+            rewardKill(e, p, RONIN + "/enemy", 1);
         String key = "vendetta/" + p.getUUID();
         if (now(p) < target.getPersistentData().getLong(key)) {
             target.getPersistentData().remove(key);

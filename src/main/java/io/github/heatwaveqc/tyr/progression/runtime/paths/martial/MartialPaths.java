@@ -11,6 +11,11 @@ import io.github.heatwaveqc.tyr.progression.runtime.paths.aberration.AberrationP
 import io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -47,9 +52,31 @@ public final class MartialPaths {
                 .getCompound(NS + "martial").getBoolean(path)
                 ? Condition.Result.PASS : Condition.Result.FAIL);
         }
+        NeoForge.EVENT_BUS.addListener(MartialPaths::finishKills);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> KILLS.clear());
         Beastfriend.register();
         Ronin.register();
         BareZerker.register();
+    }
+
+    // LOWEST listeners can still be followed by a cancellation or a rescue.
+    // Capture eligibility/weight at the hit, then verify the actual death at tick end.
+    private record Kill(LivingDeathEvent event, ServerPlayer actor, String source, double units) {}
+    private static final ArrayList<Kill> KILLS = new ArrayList<>();
+
+    static void rewardKill(LivingDeathEvent event, ServerPlayer actor, String source, double units) {
+        KILLS.add(new Kill(event, actor, source, units));
+    }
+
+    private static void finishKills(ServerTickEvent.Post tick) {
+        if (KILLS.isEmpty()) return;
+        var pending = java.util.List.copyOf(KILLS);
+        KILLS.clear();
+        for (var kill : pending) {
+            var victim = kill.event.getEntity();
+            if (kill.event.isCanceled() || !victim.isDeadOrDying()) continue;
+            PathPowers.committed(kill.actor, kill.source, victim.getUUID(), kill.units);
+        }
     }
 
     static boolean eligible(ServerPlayer p) {

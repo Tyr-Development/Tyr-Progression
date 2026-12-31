@@ -43,7 +43,7 @@ final class Beastfriend {
     private Beastfriend() {}
     private static final String SCALED = BEAST + "/scaled", WOUND = BEAST + "/wound", BOND = BEAST + "/owner";
     private record Feeding(ServerPlayer p, Mob pet, ItemStack stack, int count, float health, double chance) {}
-    private record Birth(ServerPlayer p, Animal a, Animal b, AgeableMob child) {}
+    private record Birth(BabyEntitySpawnEvent event, ServerPlayer p, Animal a, Animal b, AgeableMob child) {}
     private static final Map<Mob, Feeding> FEEDS = new HashMap<>();
     private static final Map<AgeableMob, Birth> BIRTHS = new HashMap<>();
 
@@ -343,7 +343,7 @@ final class Beastfriend {
     private static void birth(BabyEntitySpawnEvent e) {
         if (!e.isCanceled() && e.getCausedByPlayer() instanceof ServerPlayer p && e.getChild() != null
             && e.getParentA() instanceof Animal a && e.getParentB() instanceof Animal b && PathPowers.active(p, BEAST))
-            BIRTHS.put(e.getChild(), new Birth(p, a, b, e.getChild()));
+            BIRTHS.put(e.getChild(), new Birth(e, p, a, b, e.getChild()));
     }
 
     private static void attempted(AnimalTameEvent e) {
@@ -354,9 +354,11 @@ final class Beastfriend {
     private static void commit(ServerTickEvent.Post e) {
         if (BIRTHS.isEmpty() && FEEDS.isEmpty()) return;
         for (var b : BIRTHS.values()) {
+            if (b.event.isCanceled() || b.event.getChild() != b.child
+                || b.child.getPersistentData().hasUUID(BEAST + "/breeder")) continue;
             if (!b.child.isAddedToLevel() || !b.child.isAlive() || !eligible(b.p)) continue;
             b.child.getPersistentData().putUUID(BEAST + "/breeder", b.p.getUUID());
-            PathPowers.reward(b.p, BEAST + "/birth", b.child.getStringUUID(), 1);
+            PathPowers.committed(b.p, BEAST + "/birth", b.child.getUUID(), 1);
             int rank = rank(b.p, "good_stock");
             for (var parent : new Animal[]{b.a, b.b})
                 if (parent.getAge() > 0) parent.setAge(Math.round(parent.getAge() * (1 - .1f * rank)));

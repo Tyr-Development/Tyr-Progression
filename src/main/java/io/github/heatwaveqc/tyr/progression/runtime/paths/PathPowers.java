@@ -37,11 +37,21 @@ public final class PathPowers {
     /** One invocation for one committed action. Null firstId means repeatable.
      * The catalog owns the price. Multiple eligible subscribers still pay once. */
     public static boolean reward(ServerPlayer player,String key,String firstId,double units) {
+        return award(player,key,"action:"+UUID.randomUUID(),firstId,units);
+    }
+
+    /** Stable committed event, scoped by the recipient ledger, system and source.
+     * The provider owns the commit. Duplicate callbacks use the bounded replay window. */
+    public static boolean committed(ServerPlayer player,String key,UUID event,double units) {
+        return award(player,key,"action:"+java.util.Objects.requireNonNull(event),null,units);
+    }
+
+    private static boolean award(ServerPlayer player,String key,String transaction,String firstId,double units) {
         if(!Double.isFinite(units)||units<=0)return false;
         var award=PathRegistry.config().subscribed(key,id->active(player,id));
         if(award==null)return false;
         return ProgressionApi.awardConfiguredXp(player,award.systemId(),award.category(),
-            "action:"+UUID.randomUUID(),firstId==null?null:award.receipt(firstId),
+            transaction,firstId==null?null:award.receipt(firstId),
             award.nominal().multiply(BigDecimal.valueOf(units)),false);
     }
 }
