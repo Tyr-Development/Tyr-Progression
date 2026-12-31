@@ -50,7 +50,7 @@ public final class RiteGuide {
         return choices;
     }
 
-    static String label(String id) {
+    public static String label(String id) {
         String name = id.substring(id.indexOf(':') + 1).replace('_', ' ');
         return name.isBlank() ? id : Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
