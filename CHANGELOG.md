@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.12-dev — Wizard, Path rites and Unlimited Monk companions
+
+- Graduate automatically into Wizard (existing Core identity). Return investments in retired non-caster skills without removing other progress; gain Crystal Thrift and Clockwork Reprise where the required providers are installed. Open Wizard → Path Rites to see survival initiation requirements, progress, conflicts and native route availability. Improved rejection and Rōnin feedback.
+- With Dedicated Human and an actual human form, Unlimited Monk can retain up to two allowed companion professions already selected during Classic Monk. A single companion can be selected before or after graduation. Defaults: Scholar, Smith, Hunter, Beastfriend and Hearthkeeper; all ten valid pairs work when earned before graduation. Existing Smith + Scholar evidence remains valid. Server datapacks can override the [companion whitelist](docs/PATH-ADMISSION-QA.md); existing ineligible companions pause rather than lose progress.
+- Keep repeatable Path actions out of permanent MXP first-action history; recover matching legacy receipts and preserve genuine first-action awards without changing the XP curve.
+- Normalize supported Mahou exchange results and Fae food comparisons for shared iron, gold and quartz powders while preserving native diamond, emerald, Ender and Eye powders.
+- Intended for paired client/server testing. Install Tyr Library 0.4.0 or later on both sides. Source and native packaging checks do not establish gameplay acceptance; verify the [Path admission checks](docs/PATH-ADMISSION-QA.md) and the matched TMM providers.
+
 ## 0.1.11-dev — Hunter brewing, Monk training and player attribution
 
 - Learn the Dwarf, Smith, Scholar, Hearthkeeper, Beastfriend and Bare Zerker rites from Core → Path Rites. Perform them in survival. Rōnin can recover a completed, blocked oath at a bounty board.
