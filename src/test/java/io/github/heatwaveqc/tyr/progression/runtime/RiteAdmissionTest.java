@@ -22,4 +22,13 @@ class RiteAdmissionTest {
             assertTrue(state.getBoolean(key));
         }
     }
+
+    @Test void oneActionableReasonComesFromTheConfiguredPotionConditions() {
+        var trigger = new io.github.heatwaveqc.tyr.progression.data.PotionEnrollmentTrigger(
+            "minecraft:potion", java.util.List.of("minecraft:poison"), "minecraft:regeneration",
+            "minecraft:adventure/kill_a_mob", java.util.List.of("minecraft:poison"), "test:rite");
+        assertEquals("Earn Monster Hunter first.", Enrollment.missing(trigger, false, false, ""));
+        assertEquals("Drink while Regeneration is active.", Enrollment.missing(trigger, false, true, ""));
+        assertEquals("", Enrollment.missing(trigger, true, true, ""));
+    }
 }

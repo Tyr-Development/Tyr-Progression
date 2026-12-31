@@ -122,7 +122,7 @@ public final class ProgressionApi {
         if(player==null||player.getServer()==null||!player.getServer().isSameThread())return "Server thread required";
         if(PathRegistry.get(pathId)==null)return "Unknown path";
         if(BaselinePaths.isBaseline(pathId)||BaselinePaths.isCore(pathId)||"automatic".equals(PathRegistry.enrollment(pathId)))
-            return "Baseline, Core or automatic path cannot be manually removed";
+            return "You cannot manually remove Wizard or another automatic or baseline Path.";
         if(!player.getData(ProgressionAttachments.LEDGER.get()).get(pathId).joined())return "Path not joined";
         return "";
     }
@@ -179,7 +179,7 @@ public final class ProgressionApi {
 
     /**
      * Operator-only Newbie restoration is a destructive stage transition:
-     * no specialist or automatic Core investment may remain active during
+     * no specialist or automatic Wizard investment may remain active during
      * the Newbie stage, but personal milestone and one-time receipt history stays.
      * Call only from the trusted stage setter, never from client packets.
      */

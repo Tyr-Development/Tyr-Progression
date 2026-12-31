@@ -15,8 +15,8 @@ public final class AdminDiagnosis {
         var catalog=PathRegistry.economyCatalog();
         var expected=BaselinePaths.reconcile(ledger,newbie);
         if(!expected.equals(ledger))issues.add("Baseline membership disagrees with saved stage; use repair");
-        if(!newbie&&!ledger.get(BaselinePaths.CORE).joined())issues.add("Graduate lacks Core; use repair");
-        if(newbie&&ledger.get(BaselinePaths.CORE).joined())issues.add("Newbie retains Core; manual stage recovery required");
+        if(!newbie&&!ledger.get(BaselinePaths.CORE).joined())issues.add("Graduate lacks Wizard. Use repair.");
+        if(newbie&&ledger.get(BaselinePaths.CORE).joined())issues.add("Newbie retains Wizard. Recover the stage manually.");
         if(newbie&&BaselinePaths.hasSpecialist(ledger))issues.add("Newbie retains specialist membership; manual stage recovery required");
         for(var row:ledger.economy().currentXp().entrySet()){
             var spec=catalog.systems().get(row.getKey());

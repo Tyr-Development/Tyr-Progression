@@ -524,7 +524,7 @@ public final class AdminCapabilities {
         }
     }
     private static final class Stage implements Handler<ServerPlayer>{
-        public String description(){return "Player stage; grant graduates through normal gateway; reset restores Newbie and removes specialist and Core ranks";}
+        public String description(){return "Player stage; grant graduates through normal gateway; reset restores Newbie and removes specialist and Wizard ranks";}
         public Collection<String> keys(ServerPlayer p){return List.of("player");}
         private String raw(ServerPlayer p){return io.github.heatwaveqc.tyr.progression.core.ProgressionApi.mode(p,
             io.github.heatwaveqc.tyr.progression.runtime.NewbieMode.KEY,io.github.heatwaveqc.tyr.progression.runtime.NewbieMode.NEWBIE);}
@@ -535,7 +535,7 @@ public final class AdminCapabilities {
             var old=raw(p);var prior=ledger(p);
             if(action==Action.RESET&&"newbie".equals(old)&&(io.github.heatwaveqc.tyr.progression.core.BaselinePaths.hasSpecialist(prior)||prior.get(io.github.heatwaveqc.tyr.progression.core.BaselinePaths.CORE).joined()))
                 throw new IllegalArgumentException("Already Newbie with inconsistent investments; manual scoped recovery required");
-            return new Change(old,action==Action.GRANT?"regular; normal graduation hooks":"newbie with specialist and Core ranks removed under the configured XP policy",()->{
+            return new Change(old,action==Action.GRANT?"regular; normal graduation hooks":"newbie with specialist and Wizard ranks removed under the configured XP policy",()->{
                 if(!raw(p).equals(old)||!ledger(p).equals(prior))throw new IllegalStateException("Player stage changed");
                 if(action==Action.GRANT){
                     if(!Set.of("newbie","regular").contains(old))throw new IllegalArgumentException("Invalid stage; use explicit Newbie reset before graduation");

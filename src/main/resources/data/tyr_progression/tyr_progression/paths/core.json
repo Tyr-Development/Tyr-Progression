@@ -731,55 +731,10 @@
       ]
     },
     {
-      "id": "tyr_progression:core_health_boost",
-      "title": "Health Boost",
-      "description": "Gain 4 maximum HP per rank; +20 HP at mastery.",
-      "lane": "Survival",
-      "max_rank": 5,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:generic.max_health",
-          "operation": "add_value",
-          "per_rank": 4
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_block_reach",
-      "title": "Block Reach",
-      "description": "Gain 1.125 blocks of ordinary block interaction range per rank; normal interaction permissions remain.",
-      "lane": "Utility",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:player.block_interaction_range",
-          "operation": "add_value",
-          "per_rank": 1.125
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_attack_damage",
-      "title": "Attack Damage",
-      "description": "Increase melee attack damage by 50% per rank, including weapon attack attributes; +150% at mastery.",
-      "lane": "Combat",
+      "id": "tyr_progression:crystal_thrift",
+      "title": "Crystal Thrift",
+      "description": "Hold an amethyst shard in your off hand when a supported Ars Nouveau, Iron’s or Goety spell is priced. Save 3% per rank. The shard stays in your hand.",
+      "lane": "Prepared Casting",
       "max_rank": 3,
       "required_rank": 1,
       "rank_costs": [
@@ -790,192 +745,54 @@
       "xp_channel": "tyr_progression:mxp",
       "effects": [
         {
-          "type": "attribute",
-          "attribute": "minecraft:generic.attack_damage",
-          "operation": "add_multiplied_total",
-          "per_rank": 0.5
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_sneaking_speed",
-      "title": "Sneak Speed",
-      "description": "Gain 50% of ordinary sneaking speed per rank.",
-      "lane": "Movement",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
+          "type": "magic_cost_discount",
+          "target": "ars_nouveau:spell",
+          "rank_values": [
+            0.03,
+            0.06,
+            0.09
+          ],
+          "when": {
+            "type": "equipped",
+            "slot": "offhand",
+            "target": "minecraft:amethyst_shard"
+          }
+        },
         {
-          "type": "attribute",
-          "attribute": "minecraft:player.sneaking_speed",
-          "operation": "add_value",
-          "per_rank": 0.15
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_speed_boost",
-      "title": "Movement Speed",
-      "description": "Gain 50% of ordinary ground movement speed per rank; +200% at mastery.",
-      "lane": "Movement",
-      "max_rank": 4,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
+          "type": "magic_cost_discount",
+          "target": "irons_spellbooks:spell",
+          "rank_values": [
+            0.03,
+            0.06,
+            0.09
+          ],
+          "when": {
+            "type": "equipped",
+            "slot": "offhand",
+            "target": "minecraft:amethyst_shard"
+          }
+        },
         {
-          "type": "attribute",
-          "attribute": "minecraft:generic.movement_speed",
-          "operation": "add_value",
-          "per_rank": 0.05
+          "type": "magic_cost_discount",
+          "target": "goety:spell",
+          "rank_values": [
+            0.03,
+            0.06,
+            0.09
+          ],
+          "when": {
+            "type": "equipped",
+            "slot": "offhand",
+            "target": "minecraft:amethyst_shard"
+          }
         }
       ]
     },
     {
-      "id": "tyr_progression:core_swim_speed",
-      "title": "Swim Speed",
-      "description": "Gain 50% of native base swim speed per rank.",
-      "lane": "Movement",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "neoforge:swim_speed",
-          "operation": "add_multiplied_base",
-          "per_rank": 0.5
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_excavation",
-      "title": "Mining Speed",
-      "description": "Increase native block break speed by 25% per rank; harvest tiers are unchanged.",
-      "lane": "Utility",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:player.block_break_speed",
-          "operation": "add_multiplied_base",
-          "per_rank": 0.25
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_metabolism",
-      "title": "Metabolism",
-      "description": "Each ordinary exhaustion debit has a 10% per rank chance to spare its saturation or hunger point. Exhaustion is still spent.",
-      "lane": "Survival",
-      "max_rank": 5,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "hunger_consumption_prevention",
-          "per_rank": 0.1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_wisdom",
-      "title": "Wisdom",
-      "description": "Gain 50% more positive vanilla experience per rank, up to +200%; MXP is unchanged.",
-      "lane": "Utility",
-      "max_rank": 4,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "vanilla_xp_bonus",
-          "target": "*",
-          "per_rank": 0.5
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_warding",
-      "title": "Warding",
-      "description": "Reduce classified elemental and direct magic damage by 10% per rank, once per hit.",
-      "lane": "Survival",
-      "max_rank": 5,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "damage_multiplier",
-          "damage_tag": "#tyr_progression:core_warding",
-          "per_rank": 0.1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_attack_speed",
-      "title": "Attack Speed",
-      "description": "Gain 50% of native base attack speed per rank.",
-      "lane": "Combat",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:generic.attack_speed",
-          "operation": "add_multiplied_base",
-          "per_rank": 0.5
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_ranged_damage",
-      "title": "Ranged Damage",
-      "description": "Gain 50% arrow damage per rank (including thrown tridents); stacks with Projectile Speed. Requires Apothic Attributes.",
-      "lane": "Combat",
+      "id": "tyr_progression:clockwork_reprise",
+      "title": "Clockwork Reprise",
+      "description": "Hold a clock in your off hand when a supported Iron’s, Goety or Ars Conflux spell sets its cooldown. Shorten that cooldown by 5% per rank. Keep the clock.",
+      "lane": "Prepared Casting",
       "max_rank": 3,
       "required_rank": 1,
       "rank_costs": [
@@ -986,209 +803,46 @@
       "xp_channel": "tyr_progression:mxp",
       "effects": [
         {
-          "type": "attribute",
-          "attribute": "apothic_attributes:arrow_damage",
-          "operation": "add_value",
-          "per_rank": 0.5
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_projectile_speed",
-      "title": "Projectile Speed",
-      "description": "Gain 50% arrow and thrown-trident velocity per rank. Velocity also increases arrow impact damage. Requires Apothic Attributes.",
-      "lane": "Combat",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
+          "type": "magic_cooldown_reduction",
+          "target": "ars_nouveau:spell",
+          "rank_values": [
+            0.05,
+            0.1,
+            0.15
+          ],
+          "when": {
+            "type": "equipped",
+            "slot": "offhand",
+            "target": "minecraft:clock"
+          }
+        },
         {
-          "type": "attribute",
-          "attribute": "apothic_attributes:arrow_velocity",
-          "operation": "add_value",
-          "per_rank": 0.5
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_jump_strength",
-      "title": "Jump Strength",
-      "description": "Gain 50% of native base jump strength per rank.",
-      "lane": "Movement",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
+          "type": "magic_cooldown_reduction",
+          "target": "irons_spellbooks:spell",
+          "rank_values": [
+            0.05,
+            0.1,
+            0.15
+          ],
+          "when": {
+            "type": "equipped",
+            "slot": "offhand",
+            "target": "minecraft:clock"
+          }
+        },
         {
-          "type": "attribute",
-          "attribute": "minecraft:generic.jump_strength",
-          "operation": "add_multiplied_base",
-          "per_rank": 0.5
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_knockback_resistance",
-      "title": "Knockback Resistance",
-      "description": "Gain 10 percentage points of native knockback resistance per rank.",
-      "lane": "Survival",
-      "max_rank": 5,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:generic.knockback_resistance",
-          "operation": "add_value",
-          "per_rank": 0.1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_fall_resistance",
-      "title": "Fall Resistance",
-      "description": "Reduce fall damage by 10% per rank.",
-      "lane": "Survival",
-      "max_rank": 5,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "damage_multiplier",
-          "damage_tag": "minecraft:fall",
-          "per_rank": 0.1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_breath_holding",
-      "title": "Breath Holding",
-      "description": "Increase expected underwater breath duration by 50% per rank; not permanent water breathing.",
-      "lane": "Survival",
-      "max_rank": 4,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:generic.oxygen_bonus",
-          "operation": "add_value",
-          "per_rank": 0.5
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_armor_penetration",
-      "title": "Armor Penetration",
-      "description": "Ignore 10 percentage points of enemy armor per rank using Apothic Attributes armor shred.",
-      "lane": "Combat",
-      "max_rank": 4,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "apothic_attributes:armor_shred",
-          "operation": "add_value",
-          "per_rank": 0.1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_luck",
-      "title": "Luck",
-      "description": "Gain one native Luck point per rank.",
-      "lane": "Utility",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:generic.luck",
-          "operation": "add_value",
-          "per_rank": 1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_critical_strike",
-      "title": "Critical Strike",
-      "description": "Gain 10 percentage points of critical chance per rank using Apothic Attributes.",
-      "lane": "Combat",
-      "max_rank": 3,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "apothic_attributes:crit_chance",
-          "operation": "add_value",
-          "per_rank": 0.1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_critical_damage",
-      "title": "Critical Damage",
-      "description": "Gain 0.5 critical damage multiplier per rank using Apothic Attributes; ordinary 1.5 becomes 2.5 at mastery.",
-      "lane": "Combat",
-      "max_rank": 2,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "apothic_attributes:crit_damage",
-          "operation": "add_value",
-          "per_rank": 0.5
+          "type": "magic_cooldown_reduction",
+          "target": "goety:spell",
+          "rank_values": [
+            0.05,
+            0.1,
+            0.15
+          ],
+          "when": {
+            "type": "equipped",
+            "slot": "offhand",
+            "target": "minecraft:clock"
+          }
         }
       ]
     },
@@ -1216,6 +870,6 @@
       ]
     }
   ],
-  "title": "Core Magic",
-  "description": "Universal magical advancement. Uses the shared MXP wallet."
+  "title": "Wizard",
+  "description": "Every graduate can develop their spellcasting here. Spend shared MXP points without using a profession slot."
 }

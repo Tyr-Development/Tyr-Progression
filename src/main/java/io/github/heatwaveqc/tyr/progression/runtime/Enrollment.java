@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.RiteGuide;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Presence;
 import io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags;
@@ -89,6 +90,44 @@ public final class Enrollment {
         }
     }
 
+    public static String preview(ServerPlayer player, String path) {
+        var timed = PathRegistry.timedEnrollments().get(path);
+        if (timed != null) {
+            var step = sunsetTicks.getOrDefault(player.getUUID(), Map.of()).getOrDefault(path, IDLE);
+            return timed.label() + " " + step.ticks() + "/" + timed.ticks() + " ticks.";
+        }
+        var food = PathRegistry.foodRites().get(path);
+        if (food != null) return food.conditions().test(player)
+            ? "Conditions met now. Check your diet before eating." : "Required conditions are not met here.";
+        var potion = PathRegistry.potionTriggers().get(path);
+        if (potion == null) return "";
+        String dimension = player.level().dimension().location().toString();
+        return missing(potion, effect(player, potion), advancement(player, potion), dimension);
+    }
+
+    private static boolean effect(ServerPlayer player, PotionEnrollmentTrigger trigger) {
+        if (trigger.requiredEffect().isEmpty()) return true;
+        var holder = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(trigger.requiredEffect()));
+        return holder.isPresent() && player.hasEffect(holder.get());
+    }
+
+    private static boolean advancement(ServerPlayer player, PotionEnrollmentTrigger trigger) {
+        if (trigger.requiredAdvancement().isEmpty()) return true;
+        var advancement = player.server.getAdvancements().get(ResourceLocation.parse(trigger.requiredAdvancement()));
+        return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
+    }
+
+    static String missing(PotionEnrollmentTrigger trigger, boolean active, boolean earned, String dimension) {
+        if (!trigger.requiredDimension().isEmpty() && !trigger.requiredDimension().equals(dimension))
+            return "Drink in " + RiteGuide.label(trigger.requiredDimension()) + ".";
+        if (!trigger.requiredAdvancement().isEmpty() && !earned)
+            return "Earn " + (trigger.requiredAdvancement().equals("minecraft:adventure/kill_a_mob")
+                ? "Monster Hunter" : RiteGuide.label(trigger.requiredAdvancement())) + " first.";
+        if (!trigger.requiredEffect().isEmpty() && !active)
+            return "Drink while " + RiteGuide.label(trigger.requiredEffect()) + " is active.";
+        return "";
+    }
+
     /**
      * Trusted server callback after a drink has fully finished. The supplied ItemStack is
      * the pre-consumption item from LivingEntityUseItemEvent.Finish, not the empty bottle.
@@ -97,36 +136,32 @@ public final class Enrollment {
     public static void potionFinished(ServerPlayer player, ItemStack consumed) {
         if (!NewbieMode.mayInitiate(player) || consumed.isEmpty()) return;
         var contents = consumed.get(DataComponents.POTION_CONTENTS);
-        if (contents == null || !contents.customEffects().isEmpty()) return;
+        if (contents == null) return;
         String itemId = BuiltInRegistries.ITEM.getKey(consumed.getItem()).toString();
         String potionId = contents.potion()
             .flatMap(holder -> holder.unwrapKey())
             .map(key -> key.location().toString()).orElse("");
+        String rejection = "";
         for (Map.Entry<String,PotionEnrollmentTrigger> entry : PathRegistry.potionTriggers().entrySet()) {
             String path = entry.getKey();
             if (ProgressionApi.track(player,path).joined()) continue;
             PotionEnrollmentTrigger trigger = entry.getValue();
             if (!trigger.item().equals(itemId) || !trigger.potions().contains(potionId)) continue;
+            if (!contents.customEffects().isEmpty()) {
+                rejection = RiteGuide.label(path) + " — use a potion without added effects.";
+                continue;
+            }
             String dimension = player.level().dimension().location().toString();
-            if (!trigger.requiredDimension().isEmpty() && !trigger.requiredDimension().equals(dimension)) continue;
-            boolean effectActive = false;
-            if (!trigger.requiredEffect().isEmpty()) {
-                var requiredEffect = BuiltInRegistries.MOB_EFFECT.getHolder(
-                    ResourceLocation.parse(trigger.requiredEffect())).orElse(null);
-                if (requiredEffect == null) continue;
-                effectActive = player.hasEffect(requiredEffect);
+            boolean effectActive = effect(player, trigger);
+            boolean earned = advancement(player, trigger);
+            if (!trigger.matches(itemId,potionId,effectActive,earned,dimension)) {
+                rejection = RiteGuide.label(path) + " — " + missing(trigger, effectActive, earned, dimension);
+                continue;
             }
-            boolean earned = false;
-            if (!trigger.requiredAdvancement().isEmpty()) {
-                var advancement = player.server.getAdvancements().get(
-                    ResourceLocation.parse(trigger.requiredAdvancement()));
-                earned = advancement != null
-                    && player.getAdvancements().getOrStartProgress(advancement).isDone();
+            if (!ProgressionApi.join(player,path)) {
+                rejection = RiteGuide.rejection(player,path);
+                continue;
             }
-            if (!trigger.matches(itemId,potionId,effectActive,earned,dimension)) continue;
-            // This method is the single authority: mutual exclusion and external join vetoes
-            // belong in ProgressionApi.join, never merely in this consumable event handler.
-            if (!ProgressionApi.join(player,path)) continue;
             for (String effectId : trigger.clearEffects()) {
                 var effect = BuiltInRegistries.MOB_EFFECT.getHolder(
                     ResourceLocation.parse(effectId)).orElse(null);
@@ -135,21 +170,27 @@ public final class Enrollment {
             ProgressionApi.recordExternal(player,trigger.completionEvent());
             player.displayClientMessage(Component.literal("Trial complete: "
                 + path + " unlocked"),false);
-            break; // exactly one enrollment per completed drink
+            return; // exactly one enrollment per completed drink
         }
+        if (!rejection.isEmpty()) player.displayClientMessage(Component.literal(rejection),false);
     }
 
     /** Invoke only on completed real food consumption, before subsequent food event rewards. */
     public static void foodFinished(ServerPlayer player,ItemStack consumed){
         if(!NewbieMode.mayInitiate(player)||consumed.isEmpty()||consumed.getFoodProperties(player)==null)return;
+        String rejection = "";
         for(var entry:PathRegistry.foodRites().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()){
             String path=entry.getKey();var rite=entry.getValue();
             if(ProgressionApi.track(player,path).joined()||!Selectors.item(rite.spec().target(),consumed)||!rite.conditions().test(player))continue;
-            if(!ProgressionApi.join(player,path))continue;
+            if(!ProgressionApi.join(player,path)){
+                rejection = RiteGuide.rejection(player,path);
+                continue;
+            }
             if(!rite.spec().completionEvent().isEmpty())ProgressionApi.recordExternal(player,rite.spec().completionEvent());
             player.displayClientMessage(Component.literal("Rite complete: "+path+" unlocked"),false);
-            break;
+            return;
         }
+        if (!rejection.isEmpty()) player.displayClientMessage(Component.literal(rejection),false);
     }
     /** Before native mobInteract: a recognized offering is reserved for enrollment,
      * not passed through to an NPC's unrelated enchantment/trade handler on rejection. */
@@ -227,7 +268,7 @@ public final class Enrollment {
                 if(ProgressionApi.join(player,path)){
                     ProgressionApi.recordExternal(player,ritual.completionEvent());
                     player.displayClientMessage(Component.literal(ritual.label()+" complete: "+path+" unlocked"),false);
-                }
+                } else player.displayClientMessage(Component.literal(RiteGuide.rejection(player,path)),true);
             }
         }
         if(timers!=null&&timers.isEmpty())clear(player);

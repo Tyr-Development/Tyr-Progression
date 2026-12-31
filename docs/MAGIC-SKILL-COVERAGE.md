@@ -1,6 +1,37 @@
-# Personal magic checks for #226
+# Wizard and personal magic
 
-The bundled Core and Classic Monk definitions each carry 69 bindings for the five common benefits. Reservoir has 8 bindings, Wellspring 9, Thrift 18, Potency 14 and Quickening 20. Scholar’s Comparative Magic shares the 14 Potency targets. A cell can use more than one binding, for example cast time and cooldown. The table names the native quantity to observe. An empty cell (—) has no verified ordinary personal modifier in this integration. The supported versions come from the provider contracts and the module's pinned archive checks. This is a source and test inventory. A gameplay pass needs the installed server and client.
+## Wizard for Alpha (#256)
+
+Every graduate gets Wizard automatically, including players who use the approved graduation skip. It takes no profession slot and has no rite. The first spellbook, Scholar's excavation credit, Dedicated Human, transformations and shared menu services keep their existing rules. Newbies must graduate first.
+
+Wizard offers **38 paid ranks** when all providers are present. Reservoir, Wellspring, Thrift and Potency have five ranks each, Quickening has ten and Expanded Library has two. The two new skills each cost one shared MXP point per rank, up to three ranks each. Expanding Ideaspace still awards four free challenges with its supported PsiTweaks provider.
+
+### Preparing a spell
+
+Use your main hand for the casting tool. Choose an offhand item before casting and keep it equipped through the cast. The item occupies the slot that would otherwise hold a shield or another tool. Neither skill consumes the item.
+
+| Skill | Server check | Result per rank | Supported personal casts |
+|---|---|---|---|
+| Crystal Thrift | Amethyst shard in the off hand when the spell is priced | Save 3% of the spell quote, up to 9%. A price of 100 becomes 97, 94 or 91 before other modifiers. | Ars Nouveau spells, Iron’s spells and Goety wand spells |
+| Clockwork Reprise | Clock in the off hand when a cooldown is assigned | Shorten the new cooldown by 5%, up to 15%. A 100-tick cooldown becomes 95, 90 or 85 ticks. | Iron’s spell cooldowns, Goety wand cooldowns and Ars Conflux result cooldowns with a verified spell context |
+
+A single check sees only the item equipped then. Changing hands between pricing and cooldown assignment can affect the later check. The clock leaves current timers, cast windup, channel duration and pulse cadence alone. A managed Ars ’n Spells quote keeps the original rate through repricing. There is no second discount at payment. Free casts remain free, and integer rounding can hide a small change.
+
+On Ars and Iron’s, Crystal Thrift adds to Thrift at the original quote. Both at maximum give a 39% discount before other effects. Goety applies its native soul discount separately and preserves a positive debit. Quickening uses native attributes on these providers. Clockwork Reprise then scales the timer supplied by the provider. Each existing quote or timer adapter caps the combined direct reduction at 95% and keeps a positive integer minimum of one. Neither focus increases MXP.
+
+The server offers a new skill only if it can use a supported adapter. The checked versions are Ars Nouveau 5.13.5 or 5.14.0, Iron’s 3.16.3 or 3.16.4 for Minecraft 1.21.1, Goety 3.2.3 and Ars Conflux 0.1.56. Ars Nouveau by itself supports only Crystal Thrift. With Ars ’n Spells installed, the shared pricing adapter requires a complete approved version group. Removing an optional provider hides unsupported purchases and keeps earned ranks for its return.
+
+### Existing characters
+
+The save ID remains `tyr_progression:core`. On reconciliation, 21 retired skills release their committed points, up to 68 former default ranks. Warding also retires because it reduces incoming damage independently of casting. Removing the commitments leaves lifetime MXP unchanged and clears any corresponding administrative debt. Reconnecting, respawning and reloading cannot issue a second payment. A copied default `core.toml` selection updates in memory. A custom subset drops retired IDs and keeps its chosen skills. Add `tyr_progression:crystal_thrift` and `tyr_progression:clockwork_reprise` explicitly to opt such a subset into the new skills.
+
+For a live upgrade check, record a mixed character's balance, purchases, maximum health, attributes, spellbook access, brushings, Ideaspace challenges and profession or form. Compare after login, death, reload and reconnect. Expect one Wizard tree, the same earned XP, returned points, no retired bonuses and unchanged casting progress. Check a fresh Newbie and both graduation routes independently. Test each focus at rank zero, one and three alongside an empty off hand, then repeat without a provider. Observe the server's actual resource debit or time until the next allowed cast. Confirm that removing the health bonus clamps current health to the new maximum without healing.
+
+`WizardUpgradeTest` exercises mixed purchases, repeated reconciliation and administrative debt. `WizardCastingTest` checks provider selection, equipment gates, loaded ranks, quote and timer math. These tests leave actual native hand changes, player cloning and on-screen feedback for the live pass.
+
+## Shared provider coverage (#226)
+
+The bundled Wizard and Classic Monk definitions each carry 69 bindings for the five common benefits. Reservoir has 8 bindings, Wellspring 9, Thrift 18, Potency 14 and Quickening 20. Scholar’s Comparative Magic shares the 14 Potency targets. A cell can use more than one binding, for example cast time and cooldown. The table names the native quantity to observe. An empty cell (—) has no verified ordinary personal modifier in this integration. The supported versions come from the provider contracts and the module's pinned archive checks. This is a source and test inventory. A gameplay pass needs the installed server and client.
 
 | Provider | Reservoir | Wellspring | Thrift | Potency | Quickening |
 |---|---|---|---|---|---|
@@ -28,7 +59,7 @@ The bundled Core and Classic Monk definitions each carry 69 bindings for the fiv
 
 ## Evidence and boundaries
 
-- `CoreMagicPilotTest` checks all endpoints and intermediate ranks. `UnlimitedMonkRecoveryTest` independently compares Classic and the original Unlimited templates. `UnlimitedCultivationTest.installedProviderMatrixAndFullTreeTransport` assembles supported families together and compares each Classic benefit with the corresponding Core benefit, checks Scholar’s Potency targets, applicable Unlimited effects and the complete compressed graph. Core receives its own grants. Classic requires an unarmored Monk. Dragon, Witchery blood, Eidolon chants, Scriptor and Voidscape lack a separate Unlimited increase. A native Dragon can combine with Classic under the admission rules. Unlimited excludes the form.
+- `CoreMagicPilotTest` checks all endpoints and intermediate ranks. `UnlimitedMonkRecoveryTest` independently compares Classic and the original Unlimited templates. `UnlimitedCultivationTest.installedProviderMatrixAndFullTreeTransport` assembles supported families together and compares each Classic benefit with the corresponding Wizard benefit, checks Scholar’s Potency targets, applicable Unlimited effects and the complete compressed graph. Wizard receives its own grants. Classic requires an unarmored Monk. Dragon, Witchery blood, Eidolon chants, Scriptor and Voidscape lack a separate Unlimited increase. A native Dragon can combine with Classic under the admission rules. Unlimited excludes the form.
 - Ars Nouveau 5.14.0 and Iron’s 3.16.4 under Ars 'n Spells 3.4.3 have a managed quote owner. Check initial admission and final-event repricing against the same undiscounted spell. Test native-only, managed and crossover casts, including addons that resolve through these parents. Keep the native owner and one payment. Check a canceled spell and an account just below the undiscounted cost. Preserve nominal XP receipts. Check both long casting and a continuous spell whose useful duration must stay intact.
 - Dragon Survival 2.0.76 uses a base mana reference of one plus the learned species Magic rank. Gear and temporary mana from vanilla XP stay outside it. Check each species and a cured player. Compare an activation, ticking debit and release timer on the server and owning client. Passive, reserved and XP conversion rules remain native. Compare direct and secondary damage separately.
 - In Forbidden & Arcanus 2.6.1 compare a real Magic Wand and Inner Magic Wand. The latter shares the first Aureal Current offering. Tap the cast key to charge while empty-handed. A fresh wand uses its native Aureal cost component, 30 ticks and 5 missile damage before bonuses. Check insufficient Aureal, an early release, a canceled channel, changing equipment and actual surviving balance. Scaling the missile leaves its damage source alone. The forge has its own storage rules.
@@ -58,4 +89,4 @@ A dash means there is no grant here. A wand, tank or battery is not by itself a 
 
 ## Runtime acceptance
 
-On two non-operator players record versions, server configuration, active paths, equipment, skill ranks, displayed quote and native resource, timer or effect before and after. Check rank zero, one and maximum, Core alone and alongside Classic, plus relevant Unlimited training. Remove armor and put it back, respec, switch focus, repeat after death and reconnect. The second player supplies a control. Repeat with the optional provider missing. A registry entry or successful archive audit cannot establish gameplay equivalence.
+On two non-operator players record versions, server configuration, active paths, equipment, skill ranks, displayed quote and native resource, timer or effect before and after. Check rank zero, one and maximum, Wizard alone and alongside Classic, plus relevant Unlimited training. Remove armor and put it back, respec, switch focus, repeat after death and reconnect. The second player supplies a control. Repeat with the optional provider missing. A registry entry or successful archive audit cannot establish gameplay equivalence.

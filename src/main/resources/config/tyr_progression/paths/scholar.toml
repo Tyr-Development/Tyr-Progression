@@ -14,7 +14,7 @@ subscriptions = [
     "tyr_progression:scholar/theory",
     "tyr_progression:scholar/chapter"
 ]
-# All are required at enrollment. Core counts completed brushings before enrollment.
+# All are required at enrollment. Wizard counts completed brushings before enrollment.
 entry_conditions = ["tyr_progression:local_brewery", "tyr_progression:enchanter", "tyr_progression:field_archaeology"]
 
 [[skills]]

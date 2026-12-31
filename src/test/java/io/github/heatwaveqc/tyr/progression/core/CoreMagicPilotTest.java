@@ -150,7 +150,7 @@ class CoreMagicPilotTest {
         }
     }
 
-    @Test void completeCoreCandidateMatchesApprovedBindingsAndBudget() throws Exception {
+    @Test void automaticWizardKeepsCasterBudgetAndFreeChallenges() throws Exception {
         try (var raw = CoreMagicPilotTest.class.getResourceAsStream("/data/tyr_progression/tyr_progression/paths/core.json")) {
             assertNotNull(raw);
             var parsed=JsonParser.parseReader(new InputStreamReader(raw,StandardCharsets.UTF_8)).getAsJsonObject();
@@ -159,7 +159,9 @@ class CoreMagicPilotTest {
                 io.github.heatwaveqc.tyr.progression.data.ChannelConfig.treeInput(parsed,systems));
             io.github.heatwaveqc.tyr.progression.data.ChannelConfig.bind(systems,
                 java.util.Map.of(definition.id(),definition),java.util.Map.of(definition.id(),parsed));
-            assertEquals(28,definition.skills().size());
+            assertEquals("Wizard",parsed.get("title").getAsString());
+            assertEquals(9,definition.skills().size());
+            assertTrue(definition.skills().stream().noneMatch(skill -> WizardUpgrade.RETIRED.contains(skill.id())));
             var expected=java.util.Map.ofEntries(
                 java.util.Map.entry("core_health_boost", 5),
                 java.util.Map.entry("core_block_reach", 2),
@@ -182,50 +184,9 @@ class CoreMagicPilotTest {
                 java.util.Map.entry("core_luck", 2),
                 java.util.Map.entry("core_critical_strike", 3),
                 java.util.Map.entry("core_critical_damage", 2));
-            var amounts=java.util.Map.ofEntries(
-                java.util.Map.entry("core_health_boost", 4.0),
-                java.util.Map.entry("core_block_reach", 1.125),
-                java.util.Map.entry("core_attack_damage", 0.5),
-                java.util.Map.entry("core_sneaking_speed", 0.15),
-                java.util.Map.entry("core_speed_boost", 0.05),
-                java.util.Map.entry("core_swim_speed", 0.5),
-                java.util.Map.entry("core_excavation", 0.25),
-                java.util.Map.entry("core_metabolism", 0.1),
-                java.util.Map.entry("core_wisdom", 0.5),
-                java.util.Map.entry("core_warding", 0.1),
-                java.util.Map.entry("core_attack_speed", 0.5),
-                java.util.Map.entry("core_ranged_damage", 0.5),
-                java.util.Map.entry("core_projectile_speed", 0.5),
-                java.util.Map.entry("core_jump_strength", 0.5),
-                java.util.Map.entry("core_knockback_resistance", 0.1),
-                java.util.Map.entry("core_fall_resistance", 0.1),
-                java.util.Map.entry("core_breath_holding", 0.5),
-                java.util.Map.entry("core_armor_penetration", 0.1),
-                java.util.Map.entry("core_luck", 1.0),
-                java.util.Map.entry("core_critical_strike", 0.1),
-                java.util.Map.entry("core_critical_damage", 0.5));
-            var bindings=java.util.Map.ofEntries(
-                java.util.Map.entry("core_health_boost", "attribute/minecraft:generic.max_health/add_value"),
-                java.util.Map.entry("core_block_reach", "attribute/minecraft:player.block_interaction_range/add_value"),
-                java.util.Map.entry("core_attack_damage", "attribute/minecraft:generic.attack_damage/add_multiplied_total"),
-                java.util.Map.entry("core_sneaking_speed", "attribute/minecraft:player.sneaking_speed/add_value"),
-                java.util.Map.entry("core_speed_boost", "attribute/minecraft:generic.movement_speed/add_value"),
-                java.util.Map.entry("core_swim_speed", "attribute/neoforge:swim_speed/add_multiplied_base"),
-                java.util.Map.entry("core_excavation", "attribute/minecraft:player.block_break_speed/add_multiplied_base"),
-                java.util.Map.entry("core_metabolism", "hunger_consumption_prevention//"),
-                java.util.Map.entry("core_wisdom", "vanilla_xp_bonus//"),
-                java.util.Map.entry("core_warding", "damage_multiplier/#tyr_progression:core_warding/"),
-                java.util.Map.entry("core_attack_speed", "attribute/minecraft:generic.attack_speed/add_multiplied_base"),
-                java.util.Map.entry("core_ranged_damage", "attribute/apothic_attributes:arrow_damage/add_value"),
-                java.util.Map.entry("core_projectile_speed", "attribute/apothic_attributes:arrow_velocity/add_value"),
-                java.util.Map.entry("core_jump_strength", "attribute/minecraft:generic.jump_strength/add_multiplied_base"),
-                java.util.Map.entry("core_knockback_resistance", "attribute/minecraft:generic.knockback_resistance/add_value"),
-                java.util.Map.entry("core_fall_resistance", "damage_multiplier/minecraft:fall/"),
-                java.util.Map.entry("core_breath_holding", "attribute/minecraft:generic.oxygen_bonus/add_value"),
-                java.util.Map.entry("core_armor_penetration", "attribute/apothic_attributes:armor_shred/add_value"),
-                java.util.Map.entry("core_luck", "attribute/minecraft:generic.luck/add_value"),
-                java.util.Map.entry("core_critical_strike", "attribute/apothic_attributes:crit_chance/add_value"),
-                java.util.Map.entry("core_critical_damage", "attribute/apothic_attributes:crit_damage/add_value"));
+            assertEquals(68,expected.values().stream().mapToInt(i -> i).sum());
+            assertEquals(WizardUpgrade.RETIRED,expected.keySet().stream().map(id -> "tyr_progression:"+id)
+                .collect(java.util.stream.Collectors.toSet()));
             var seen=new HashSet<String>();
             int points=0;
             for(var entry:parsed.getAsJsonArray("skills")){
@@ -249,20 +210,13 @@ class CoreMagicPilotTest {
                 assertEquals(ranks,skill.getAsJsonArray("rank_costs").size(),id);
                 for(var cost:skill.getAsJsonArray("rank_costs")){assertEquals(1,cost.getAsInt(),id);points++;}
                 assertEquals("tyr_progression:mxp",skill.get("xp_channel").getAsString());
-                if(!id.startsWith("core_"))continue;
-                assertEquals(expected.get(id).intValue(),ranks,id);
-                assertEquals(1,skill.getAsJsonArray("effects").size(),id);
-                var fx=skill.getAsJsonArray("effects").get(0).getAsJsonObject();
-                assertEquals(amounts.get(id).doubleValue(),fx.get("per_rank").getAsDouble(),1e-12,id);
-                String binding=fx.get("type").getAsString()+"/"+(fx.has("attribute")?fx.get("attribute").getAsString():fx.has("damage_tag")?fx.get("damage_tag").getAsString():"")+"/"+(fx.has("operation")?fx.get("operation").getAsString():"");
-                assertEquals(bindings.get(id),binding,id);
             }
-            assertTrue(seen.containsAll(expected.keySet()));
-            assertEquals(100,points);
+            assertTrue(seen.containsAll(java.util.Set.of("ideaspace","crystal_thrift","clockwork_reprise")));
+            assertEquals(38,points);
         }
     }
 
-    @Test void wardingUsesOneAggregateTagAndMetabolismHasOneBoundedRoll() throws Exception {
+    @Test void legacyDamageTagAndSharedHungerMathRemainAvailableToCustomData() throws Exception {
         try(var raw=CoreMagicPilotTest.class.getResourceAsStream("/data/tyr_progression/tags/damage_type/core_warding.json")){
             assertNotNull(raw);
             var tag=JsonParser.parseReader(new InputStreamReader(raw,StandardCharsets.UTF_8)).getAsJsonObject();

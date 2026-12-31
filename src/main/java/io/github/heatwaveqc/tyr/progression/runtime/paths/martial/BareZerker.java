@@ -86,6 +86,13 @@ public final class BareZerker {
         return true;
     }
 
+    public static String preview(ServerPlayer p) {
+        var saved = p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG)
+            .getCompound(NS + "martial");
+        int count = trial(p) && saved.getLong("night") == p.level().getDayTime() / 24000 ? saved.getInt("nightKills") : 0;
+        return "This night " + Math.min(count, 5) + "/5.";
+    }
+
     private static boolean trial(ServerPlayer p) {
         return p.level().isNight() && p.level().dimensionType().hasSkyLight()
             && ClothingApi.isUnarmored(p) && !shield(p);

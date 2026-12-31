@@ -329,6 +329,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                             throw new IllegalArgumentException("Cannot read cultivation data",ex);
                         }
                     }
+                    if (io.github.heatwaveqc.tyr.progression.core.BaselinePaths.isCore(id))
+                        WizardCasting.selectProviders(base, PathRegistry::providerVersion);
                     if(id.equals("tyr_progression:core") && !net.neoforged.fml.ModList.get()
                             .getModContainerById("psitweaks").map(m->m.getModInfo().getVersion().toString())
                             .filter(io.github.heatwaveqc.tyr.progression.runtime.Ideaspace.VERSION::equals).isPresent()){
