@@ -300,7 +300,7 @@ public final class BareZerker {
             s.putInt("nightKills", s.getInt("nightKills") + 1);
             return;
         }
-        PathPowers.reward(p, BARE + "/kill", e.getEntity().getStringUUID(), VerifiedCombatXp.baselineHealth(e.getEntity()));
+        rewardKill(e, p, BARE + "/kill", VerifiedCombatXp.baselineHealth(e.getEntity()));
         long time = now(p);
         if (time >= s.getLong("fallback") && p.getItemBySlot(EquipmentSlot.HEAD).is(ClothingItems.WHITE_CAP.get())
             && !p.getInventory().contains(stack -> Selectors.item("#tyr_progression:blood_doses", stack))) {
@@ -350,7 +350,7 @@ public final class BareZerker {
         var original = data.getUUID(ORIGINAL);
         data.remove(ORIGINAL);
         if (active(p) && !io.github.heatwaveqc.tyr.progression.runtime.SpellMiningScope.captures(p.serverLevel(),block.getBlockPos()))
-            PathPowers.reward(p, BARE + "/magic_object", original.toString(), 1);
+            PathPowers.committed(p, BARE + "/magic_object", original, 1);
     }
 
     // Do not persist a paid interval across sessions or transfer it to a different sigil.

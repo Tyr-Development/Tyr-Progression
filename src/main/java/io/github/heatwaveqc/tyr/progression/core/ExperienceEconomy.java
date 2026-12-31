@@ -306,8 +306,12 @@ public final class ExperienceEconomy {
         var xp = new HashMap<>(current.currentXp());
         xp.put(system.id(), nextXp);
         var tx = ReceiptHistory.appendRecent(current.recentTransactions(),txReceipt,MAX_RECENT_TRANSACTIONS);
-        var completed = new HashSet<>(current.rewardReceipts());
-        if (firstReceipt != null) completed.add(firstReceipt);
+        // Ledger already owns an immutable set. Copy only when adding a first.
+        var completed = current.rewardReceipts();
+        if (firstReceipt != null) {
+            completed = new HashSet<>(completed);
+            completed.add(firstReceipt);
+        }
         var result = new Ledger(xp, current.paidRanks(), current.achievements(), completed, tx);
         return new Award(result, nextXp.subtract(oldXp), true);
     }
