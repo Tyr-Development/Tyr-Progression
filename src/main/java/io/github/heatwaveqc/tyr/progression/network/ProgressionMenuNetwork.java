@@ -238,7 +238,7 @@ public final class ProgressionMenuNetwork {
         if (DedicatedHuman.suspended(player,pathId))
             json.addProperty("suspension", DedicatedHuman.chosen(player)
                 ? "Profession suspended. Return to human form."
-                : "Profession suspended. Enable Dedicated Human in Core.");
+                : "Profession suspended. Enable Dedicated Human in Wizard.");
         else if(state.joined()&&!PathRegistry.eligible(player,pathId)) {
             String restore=io.github.heatwaveqc.tyr.progression.core.IdentityRules.missingPrerequisite(player,pathId);
             json.addProperty("suspension",restore.isEmpty()?switch(pathId) {
@@ -498,7 +498,7 @@ public final class ProgressionMenuNetwork {
             if (completion != null) pages.include(present, item);
             skills.add(item);
         }
-        // External native rewards are ordinary graph nodes in Core's server
+        // External native rewards are ordinary graph nodes in Wizard's server
         // projection, not extra Path ranks or an alternate payment ledger.
         if ("tyr_progression:core".equals(pathId)) {
             for (var reward : io.github.heatwaveqc.tyr.progression.runtime.external.ExternalRewardConfig.current().values()) {

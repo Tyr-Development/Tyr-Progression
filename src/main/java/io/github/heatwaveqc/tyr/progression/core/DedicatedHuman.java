@@ -11,7 +11,7 @@ import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Core choice. Keep the third profession's identity across reloads, independent of map order. */
+/** Wizard choice. Keep the third profession's identity across reloads, independent of map order. */
 public final class DedicatedHuman {
     private DedicatedHuman() {}
     private static final String CHOICE = "tyr_progression:dedicated_human";
@@ -50,7 +50,7 @@ public final class DedicatedHuman {
         return !forms.hasUnknown() && !forms.states().containsValue(Presence.PRESENT);
     }
     static String choiceBlocker(Ledger ledger, Modes modes, Set<String> professions, Snapshot forms) {
-        if (!ledger.get(BaselinePaths.CORE).joined()) return "Graduate to Core first.";
+        if (!ledger.get(BaselinePaths.CORE).joined()) return "Graduate to Wizard first.";
         if (chosen(modes)) return "";
         if (!human(forms) || transformed(ledger, professions)) return "Requires human form without transformations.";
         return "";

@@ -108,7 +108,10 @@ final class PathAssembly {
         if(source.contains("include_skills")){
             if(!result.has("extends_existing"))throw new IllegalArgumentException("Missing base Path for include_skills");
             var selection=new JsonArray();
-            for(String key:source.<List<String>>get("include_skills"))selection.add(key);
+            List<String> requested = source.get("include_skills");
+            if (io.github.heatwaveqc.tyr.progression.core.BaselinePaths.isCore(path))
+                requested = WizardCasting.selection(requested);
+            for(String key:requested)selection.add(key);
             result.add("include_skills",selection);
         }
         if(result.has("extends_existing")&&!source.contains("skills"))return result;

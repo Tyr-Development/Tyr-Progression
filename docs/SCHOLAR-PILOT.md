@@ -1,6 +1,6 @@
 # Path configuration and playtest notes
 
-The [server templates](../src/main/resources/config/tyr_progression/paths) cover 24 Path IDs. A single Dragon tree represents all lineages. One Lich tree handles either lichdom and Archlich. Core, Newbie and Normie stay outside the specialist limit. The approved [profession](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Professions.md) and [form](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Forms.md) tables describe the intended balance.
+The [server templates](../src/main/resources/config/tyr_progression/paths) cover 24 Path IDs. A single Dragon tree represents all lineages. One Lich tree handles either lichdom and Archlich. Wizard, Newbie and Normie stay outside the specialist limit. The approved [profession](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Professions.md) and [form](https://github.com/Tyr-Development/Tyr-Progression/blob/e39343bf10c32a0fdd0bf52c8ecbd882e49dfb02/design/skill-trees-2026-12-19/Forms.md) tables describe the intended balance.
 
 ## Configuration
 
@@ -57,7 +57,7 @@ For Hearthkeeper, log out as the cook, eat two identical prepared meals as anoth
 
 ## Playing the new Paths
 
-After graduation, Core → Path Rites explains each initiation. Complete the final action in the world. The server checks eligibility at the final act. A qualifying tenth bounty directly enrolls Rōnin. Successful native Vampire, Werewolf, Lich and Dragon transformations enroll their corresponding Paths. Cure and restore each form without buying the same ranks again.
+After graduation, Wizard → Path Rites explains each initiation. Complete the final action in the world. The server checks eligibility at the final act. A qualifying tenth bounty directly enrolls Rōnin. Successful native Vampire, Werewolf, Lich and Dragon transformations enroll their corresponding Paths. Cure and restore each form without buying the same ranks again.
 
 | Path | What to try |
 |---|---|
@@ -74,7 +74,7 @@ After graduation, Core → Path Rites explains each initiation. Complete the fin
 | Spawn | Successful initiation replaces Hunter if applicable. Sneak and use an echo shard at a Deep Dark catalyst under Darkness. Use `/tyr_anatomy` for trials, choices and remolting. A complete build combines 50 trunk ranks, two major organs and three minor organs. |
 | Dragon | Use `/tyrdragon evolve` after mastery while holding the Elder Dragon Heart. Use `/tyrdragon breath` to select a learned breath. Check 100, 175 and 300 cumulative ranks and native costs. |
 
-[Approved combinations](../src/main/resources/data/tyr_progression/tyr_progression/combinations.json) describe whole sets. Order is checked before acquiring another identity. Confirm Hunter before Lich, Sea Dragon before Spawn, Gold Fairy before Bare Zerker and Scholar last on Gilded Archlich. With Dedicated Human enabled in Core, add three compatible professions. Turning it off or a forced transformation must suspend the same third profession through relog and retain its allocated points. Re-enable the choice or cure the transformation to recover access. Unlimited is the exception. With Dedicated Human, add Smith or Scholar in either order. To retain both, enroll both with Classic Monk before earning Unlimited. Disabling Dedicated Human then pauses both companions and leaves Unlimited active.
+[Approved combinations](../src/main/resources/data/tyr_progression/tyr_progression/combinations.json) describe whole sets. Order is checked before acquiring another identity. Confirm Hunter before Lich, Sea Dragon before Spawn, Gold Fairy before Bare Zerker and Scholar last on Gilded Archlich. With Dedicated Human enabled in Wizard, add three compatible professions. Turning it off or a forced transformation must suspend the same third profession through relog and retain its allocated points. Re-enable the choice or cure the transformation to recover access. Unlimited is the exception. With Dedicated Human, add Smith or Scholar in either order. To retain both, enroll both with Classic Monk before earning Unlimited. Disabling Dedicated Human then pauses both companions and leaves Unlimited active.
 
 ## Multi-rank training
 

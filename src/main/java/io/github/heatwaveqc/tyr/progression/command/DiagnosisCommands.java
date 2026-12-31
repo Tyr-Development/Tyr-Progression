@@ -21,7 +21,7 @@ final class DiagnosisCommands {
     static LiteralArgumentBuilder<CommandSourceStack> repair(){
         return Commands.literal("repair").requires(s->s.hasPermission(2))
             .then(Commands.argument("player",EntityArgument.player())
-                .executes(ctx->{reply(ctx,"Preview: repair baseline/Core projection and refresh native observations and owned effects only; use confirm.");return report(ctx);})
+                .executes(ctx->{reply(ctx,"Repair the baseline and Wizard projection and refresh native observations and owned effects only. Use confirm to proceed.");return report(ctx);})
                 .then(Commands.literal("confirm").executes(ctx->{
                     var p=EntityArgument.getPlayer(ctx,"player");
                     if(p.getServer()==null||!p.getServer().isSameThread())return 0;

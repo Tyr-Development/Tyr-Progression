@@ -11,7 +11,7 @@ import java.util.function.Predicate;
  * First-class, mutually exclusive player baseline Paths.
  *
  * Newbie and Normie have no private XP currency or purchased ranks.
- * Core is universal for graduates and is never a specialist Path.
+ * Wizard is universal for graduates and is never a specialist Path.
  * This is a pure player-ledger reconciliation, not an enrollment shortcut:
  * only the trusted Newbie graduation/admin gateway chooses the stage.
  */
@@ -46,13 +46,13 @@ public final class BaselinePaths {
     }
 
     /**
-     * Baseline projection changes no XP, Core purchase, milestone, achievement
-     * or specialist investment. Normie is the graduated fallback only when no
+     * Baseline projection preserves XP, live Wizard purchases, milestones, achievements
+     * and specialist investment. Normie is the graduated fallback only when no
      * specialist Path is active; it is never concurrently joined with one.
      * Reconciliation is idempotent and does not count as a punitive Path change.
      */
     public static Ledger reconcile(Ledger source, boolean newbie) {
-        Ledger next = source;
+        Ledger next = WizardUpgrade.retire(source);
         boolean normie = !newbie && !hasSpecialist(source);
         if (source.get(NEWBIE).joined() != newbie)
             next = next.with(NEWBIE, baseline(source.get(NEWBIE), newbie));
