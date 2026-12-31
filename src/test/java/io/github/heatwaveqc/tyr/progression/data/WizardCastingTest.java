@@ -27,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WizardCastingTest {
+    @TempDir Path directory;
     private static final String PATH = BaselinePaths.CORE;
     private static final String SHARD = "minecraft:amethyst_shard", CLOCK = "minecraft:clock";
     private static final String COST = "magic_cost_discount", TIMER = "magic_cooldown_reduction";
@@ -46,7 +47,7 @@ class WizardCastingTest {
         return PathJson.read(PATH,ChannelConfig.treeInput(tree,Map.of(XpChannel.MXP,XpChannel.mxp(1.02))));
     }
 
-    @Test void copiedDefaultsAndFreshGraduationKeepOneAutomaticTrack(@TempDir Path directory) throws Exception {
+    @Test void copiedDefaultsAndFreshGraduationKeepOneAutomaticTrack() throws Exception {
         var raw = source(FULL);
         var path = parse(raw);
         var config = PathAssembly.configured(directory,BundledPathsTest.catalog()).get(PATH);
