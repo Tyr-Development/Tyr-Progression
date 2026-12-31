@@ -48,7 +48,8 @@ public final class Smithing {
 
     public static String missing(ServerPlayer p) {
         if (!supported()) return "Requires Apotheosis 8.9.0.";
-        var state=data(p);
+        var state=p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG)
+            .getCompound(NS+"forge");
         var out=new StringJoiner(", ");
         for (var item:APPRENTICESHIP) {
             String name=item.getDefaultInstance().getHoverName().getString();

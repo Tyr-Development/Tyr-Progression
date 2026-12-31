@@ -168,6 +168,13 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
     }
 
     public boolean join(ServerPlayer p,String path,Snapshot forms) {
+        return permitsEntry(p,path,forms,AberrationPaths.spawnRite(p,path));
+    }
+    // Forecast the validated catalyst exchange without ever setting its transient rite flag.
+    boolean preview(ServerPlayer p,String path,Snapshot forms) {
+        return permitsEntry(p,path,forms,path.equals(NS+"spawn"));
+    }
+    private boolean permitsEntry(ServerPlayer p,String path,Snapshot forms,boolean spawnRite) {
         if(!BaselinePaths.isSpecialist(path))return true;
         var ledger=p.getData(ProgressionAttachments.LEDGER.get());
         if(unlimitedBlocks(ledger,path,DedicatedHuman.chosen(p))
@@ -178,7 +185,7 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
         var requested=local(path);
         if(NATIVE.contains(requested))return !RoninFactions.conflict(held,"")
             && (held.size()<2||combinations.contains(held));
-        return permitsJoin(held,requested,AberrationPaths.family(p),AberrationPaths.spawnRite(p,path));
+        return permitsJoin(held,requested,AberrationPaths.family(p),spawnRite);
     }
     public boolean acquire(ServerPlayer p,Snapshot forms,Form form) {
         var held=current(p,forms);

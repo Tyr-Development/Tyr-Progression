@@ -32,8 +32,11 @@ final class VowProviders {
     private static final Map<ServerPlayer, Claim> CLAIMS = new HashMap<>();
     private static boolean listening;
 
+    static boolean supportsTrial() {
+        return installed("bountiful", "8.0.0-beta.2");
+    }
     static void register() {
-        if (installed("bountiful", "8.0.0-beta.2")) {
+        if (supportsTrial()) {
             NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, VowProviders::board);
             NeoForge.EVENT_BUS.addListener(VowProviders::finish);
         }

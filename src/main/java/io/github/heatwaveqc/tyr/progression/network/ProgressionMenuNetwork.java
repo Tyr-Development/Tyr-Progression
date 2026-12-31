@@ -12,6 +12,7 @@ import io.github.heatwaveqc.tyr.progression.data.DisciplinePages;
 import io.github.heatwaveqc.tyr.progression.runtime.PowerConsolidation;
 import io.github.heatwaveqc.tyr.progression.core.DedicatedHuman;
 import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
+import io.github.heatwaveqc.tyr.progression.core.RiteGuide;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation;
@@ -47,32 +48,6 @@ import java.util.UUID;
  */
 public final class ProgressionMenuNetwork {
     private ProgressionMenuNetwork() {}
-
-    // This preview has no server mutation. Only the actual survival rite can enroll a player.
-    private static final java.util.List<String> RITES=java.util.List.of(
-        "tyr_progression:dwarf","tyr_progression:golem","tyr_progression:smith","tyr_progression:scholar",
-        "tyr_progression:hearthkeeper","tyr_progression:beastfriend","tyr_progression:bare_zerker","tyr_progression:ronin");
-
-    private static JsonArray enrollmentOptions(ServerPlayer player) {
-        var choices=new JsonArray();
-        for (String id:RITES) {
-            if (!"manual".equals(PathRegistry.enrollment(id)) || ProgressionApi.track(player,id).joined()) continue;
-            // Body, bell and paint conditions include the act itself. Don't promise admission in advance.
-            String reason="";
-            if (id.equals("tyr_progression:smith")) {
-                String missing=io.github.heatwaveqc.tyr.progression.runtime.paths.forge.Smithing.missing(player);
-                if (!missing.isEmpty()) reason="Still needed — "+missing;
-            }
-            var option=new JsonObject();
-            var spec=PathRegistry.presentation(id,"");
-            option.addProperty("id",id);
-            option.addProperty("title",spec.title());
-            option.addProperty("description",spec.description());
-            option.addProperty("blocker",reason);
-            choices.add(option);
-        }
-        return choices;
-    }
 
     public record Request(String path) implements CustomPacketPayload {
         public static final Type<Request> TYPE = new Type<>(
@@ -231,7 +206,7 @@ public final class ProgressionMenuNetwork {
         json.addProperty("joined", state.joined());
         json.addProperty("eligible",PathRegistry.eligible(player,pathId));
         if (BaselinePaths.isCore(pathId)) {
-            json.add("enrollment_options",enrollmentOptions(player));
+            json.add("enrollment_options",RiteGuide.options(player));
             json.addProperty("dedicated_human", DedicatedHuman.chosen(player));
             json.addProperty("human_blocker", DedicatedHuman.choiceBlocker(player));
         }

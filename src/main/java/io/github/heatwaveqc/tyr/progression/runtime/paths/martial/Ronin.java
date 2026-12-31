@@ -85,12 +85,31 @@ public final class Ronin {
 
     /** Bountiful abandonment, death or equipment violation cancels the current attempt. */
     public static void abandon(ServerPlayer p) {
+        reset(p, "The attempt ended.");
+    }
+
+    private static void reset(ServerPlayer p, String reason) {
         var s = state(p);
         if (!s.getBoolean("attempt")) return;
         s.remove("attempt");
         s.remove("drank");
         s.remove("bounties");
         s.remove(RONIN);
+        p.displayClientMessage(Component.literal("Rōnin trial reset. " + reason), false);
+    }
+
+    public static String preview(ServerPlayer player) {
+        if (!VowProviders.supportsTrial()) return "Requires Bountiful 8.0.0-beta.2.";
+        var s = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG)
+            .getCompound(NS + "martial");
+        return trialStatus(s.getBoolean(RONIN), s.getBoolean("attempt"), s.getCompound("bounties").size(), s.getBoolean("drank"));
+    }
+
+    static String trialStatus(boolean complete, boolean started, int count, boolean drank) {
+        if (complete) return "10/10. Resolve any Path conflict and revisit the board in trial gear.";
+        if (!started) return "0/10. Visit a board in trial gear to start.";
+        if (count == 0) return "0/10. Turn in your first bounty.";
+        return count + "/10. " + (drank ? "Drink recorded. Turn in a different bounty." : "Drink before your next turn-in.");
     }
 
     /** Trusted provider callback. The identity must be the issued contract, not its template. */
@@ -101,7 +120,7 @@ public final class Ronin {
                 vow(p, unharmed);
             return;
         }
-        if (!trialGear(p)) { abandon(p); return; }
+        if (!trialGear(p)) { reset(p, "Check your armor and weapons."); return; }
         var s = state(p);
         if (!s.getBoolean("attempt")) return;
         var ids = s.getCompound("bounties");
@@ -109,6 +128,7 @@ public final class Ronin {
         ids.putBoolean(issuance.toString(), true);
         s.put("bounties", ids);
         s.remove("drank");
+        if (ids.size() < 10) p.displayClientMessage(Component.literal("Rōnin " + trialStatus(false, true, ids.size(), false)), false);
         if (ids.size() == 10) {
             s.putBoolean(RONIN, true);
             s.remove("attempt");
@@ -130,7 +150,10 @@ public final class Ronin {
         if (!(e.getEntity() instanceof ServerPlayer p) || !eligible(p) || !DietPermissions.alcohol(e.getItem())
             || ItemStack.matches(e.getItem(), e.getResultStack())) return;
         var s = state(p);
-        if (s.getBoolean("attempt") && !s.getCompound("bounties").isEmpty() && trialGear(p)) s.putBoolean("drank", true);
+        if (s.getBoolean("attempt") && !s.getCompound("bounties").isEmpty() && trialGear(p) && !s.getBoolean("drank")) {
+            s.putBoolean("drank", true);
+            p.displayClientMessage(Component.literal("Rōnin trial drink recorded."), true);
+        }
         int amount = 2 * rank(p, "roadside_inn");
         if (amount > 0 && now(p) >= s.getLong("inn")) {
             s.putLong("inn", now(p) + 1200);
@@ -142,7 +165,7 @@ public final class Ronin {
         if (!(e.getEntity() instanceof ServerPlayer p) || !eligible(p)) return;
         var s = state(p);
         if (!PathPowers.active(p, RONIN)) {
-            if (s.getBoolean("attempt") && !trialGear(p)) abandon(p);
+            if (s.getBoolean("attempt") && !trialGear(p)) reset(p, "Check your armor and weapons.");
             if (s.getBoolean("roninActive")) {
                 s.remove("roninActive");
                 s.remove("roninSince");
@@ -322,7 +345,7 @@ public final class Ronin {
     private static void death(LivingDeathEvent e) {
         if (e.isCanceled() || e.getEntity().level().isClientSide) return;
         var target = e.getEntity();
-        if (target instanceof ServerPlayer dead) abandon(dead);
+        if (target instanceof ServerPlayer dead) reset(dead, "You died.");
         var p = OwnedMagicDamage.hunterOwner(target, e.getSource());
         if (p == null && e.getSource().getEntity() instanceof ServerPlayer actor && actor != target) p = actor;
         if (p == null || !eligible(p)) return;
