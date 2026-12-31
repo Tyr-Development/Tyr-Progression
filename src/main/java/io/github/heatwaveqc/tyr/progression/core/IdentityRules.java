@@ -96,11 +96,17 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
             ? "" : "Restore both lichdoms to use Scholar while Gilded.";
     }
 
-    private static final String MONK=NS+"monk", SMITH=NS+"smith", SCHOLAR=NS+"scholar";
+    private static final String MONK=NS+"monk", SMITH=NS+"smith", SCHOLAR=NS+"scholar", HUNTER=NS+"hunter";
+    private static final Set<String> COMPANIONS=Set.of(SMITH,SCHOLAR,HUNTER);
     private static final String TRIO=NS+"classic/scholar_smith_before_unlimited";
 
-    static boolean companion(String path) { return SMITH.equals(path)||SCHOLAR.equals(path); }
+    static boolean companion(String path) { return path!=null&&COMPANIONS.contains(path); }
     static boolean both(Ledger ledger) { return ledger.get(SMITH).joined()&&ledger.get(SCHOLAR).joined(); }
+    // Hunter is a single-companion exception. The existing exact Smith/Scholar
+    // predecessor receipt does not authorize either Hunter-containing triple.
+    static boolean hunterWithAnother(Ledger ledger) {
+        return ledger.get(HUNTER).joined()&&(ledger.get(SMITH).joined()||ledger.get(SCHOLAR).joined());
+    }
     static boolean witnessed(Ledger ledger) { return ledger.get(MONK).criterionCount(TRIO)>0; }
 
     // Only the server's actual Classic completion may witness the three-Path predecessor.
@@ -123,7 +129,8 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
                     &&!(dedicated&&companion(path)))return false;
         }
         // A returning Unlimited Monk cannot use two later enrollments as a Classic predecessor.
-        return !both(ledger)||!monk.completed(DedicatedHuman.UNLIMITED)||witnessed(ledger);
+        return !hunterWithAnother(ledger)
+            && (!both(ledger)||!monk.completed(DedicatedHuman.UNLIMITED)||witnessed(ledger));
     }
     static boolean unlimited(Ledger ledger) {
         var monk=ledger.get(MONK);
@@ -132,7 +139,7 @@ public record IdentityRules(Set<String> identities,Set<Set<String>> combinations
     static boolean unlimitedBlocks(Ledger ledger,String requested,boolean dedicated) {
         if(!unlimited(ledger)||!BaselinePaths.isSpecialist(requested)||MONK.equals(requested))return false;
         if(!dedicated||!companion(requested))return true;
-        return ledger.get(SMITH.equals(requested)?SCHOLAR:SMITH).joined();
+        return COMPANIONS.stream().anyMatch(path->!path.equals(requested)&&ledger.get(path).joined());
     }
 
     public Set<String> current(ServerPlayer p) {
