@@ -15,7 +15,7 @@ public final class HarvestGeneration {
         public Result {trials=Map.copyOf(trials);}
     }
     private static final Set<String> FIELDS=Set.of("id","item_selector","block_selector",
-        "count","after","prefer_tools","exclude_tools","training_blocks","companion_tools","harvest_selector","lane","unarmored","hud_group","baseline_families","phase","exclusive_blocks","speed_exceptions");
+        "count","after","prefer_tools","exclude_tools","training_blocks","companion_tools","harvest_selector","lane","unarmored","hud_group","baseline_families","phase","exclusive_blocks","speed_exceptions","optional_special");
     private record Baseline(String blockSelector,Set<String> blocks,Set<String> tools,Set<String> receipts) {}
     private static String id(String value,boolean tag){
         if(!value.matches((tag?"#?":"")+"[a-z0-9_.-]+:[a-z0-9_./-]+"))
@@ -81,6 +81,10 @@ public final class HarvestGeneration {
     }
     public static Result expand(String pathId,JsonObject input,
             BiFunction<String,String,Map<String,Set<String>>> survey){
+        return expand(pathId,input,survey,block->true);
+    }
+    public static Result expand(String pathId,JsonObject input,
+            BiFunction<String,String,Map<String,Set<String>>> survey,java.util.function.Predicate<String> trainable){
         var copy=input.deepCopy();
         if(!copy.has("harvest_generation"))return new Result(copy,Map.of());
         var definitions=copy.remove("harvest_generation").getAsJsonArray();
@@ -119,21 +123,59 @@ public final class HarvestGeneration {
             if(!Set.of("","classic","unlimited").contains(phase))throw new IllegalArgumentException("Invalid harvest phase");
             var fingerprints=new TreeMap<>(survey.apply(items,blocks));
             excluded.forEach(fingerprints::remove);
+            if(!baselineFamilies.isEmpty()){
+                // Survey only usable training deltas. A machine or unbreakable state
+                // must not manufacture an otherwise indistinguishable tier.
+                var usable=new HashMap<String,Boolean>();
+                fingerprints.replaceAll((tool,states)->{
+                    var filtered=new TreeSet<>(states);
+                    filtered.removeIf(b->!covered.contains(b)&&!usable.computeIfAbsent(b,trainable::test));
+                    return Set.copyOf(filtered);
+                });
+            }
             var companionTools=companions(row,fingerprints.keySet());
             String harvestSelector=row.has("harvest_selector")?id(value(row,"harvest_selector"),true):blocks;
             // Opt-in native compatibility restrictions, applied to the graph and to the earned effect.
             var reservations=row.has("exclusive_blocks")?row.getAsJsonObject("exclusive_blocks"):new JsonObject();
             if(reservations.size()>8)throw new IllegalArgumentException("Too many exclusive block selectors");
+            var speedExceptions=row.has("speed_exceptions")?row.getAsJsonObject("speed_exceptions"):new JsonObject();
+            boolean optional=bool(row,"optional_special",false);
+            var reservedBySelector=new HashMap<String,Set<String>>();
+            boolean available=true;
+            for(var key:reservations.keySet()){
+                var reserved=new TreeSet<String>();
+                survey.apply(items,id(key,true)).values().forEach(reserved::addAll);
+                reservedBySelector.put(key,reserved);
+                if(optional){
+                    if(reserved.isEmpty()||!Collections.disjoint(covered,reserved))available=false;
+                    for(var t:reservations.getAsJsonArray(key))if(!fingerprints.containsKey(t.getAsString()))available=false;
+                }
+            }
+            if(optional)for(var tool:speedExceptions.keySet()){
+                var target=value(speedExceptions.getAsJsonObject(tool),"target");
+                for(var raw:overrides.getAsJsonArray(tool)){
+                    String block=raw.getAsString();
+                    if(!fingerprints.getOrDefault(tool,Set.of()).contains(block)
+                            ||!reservedBySelector.getOrDefault(target,Set.of()).contains(block))available=false;
+                }
+            }
+            if(!available){
+                // Keep the reserved tags off unrelated tools even for a partial provider.
+                for(var tool:Set.copyOf(speedExceptions.keySet())){
+                    fingerprints.remove(tool);
+                    overrides.remove(tool);
+                    speedExceptions.remove(tool);
+                }
+            }
             var exclusions=new TreeMap<String,Set<String>>();
             for(var entry:reservations.entrySet()){
                 String selector=id(entry.getKey(),true);
                 var permitted=new TreeSet<String>();
                 for(var tool:entry.getValue().getAsJsonArray())permitted.add(id(tool.getAsString(),false));
-                if(permitted.isEmpty()||!fingerprints.keySet().containsAll(permitted))
+                if(permitted.isEmpty()||available&&!fingerprints.keySet().containsAll(permitted))
                     throw new IllegalArgumentException("Exclusive blocks need present native representatives");
-                var reserved=new TreeSet<String>();
-                survey.apply(items,selector).values().forEach(reserved::addAll);
-                if(!Collections.disjoint(covered,reserved))
+                var reserved=reservedBySelector.get(selector);
+                if(available&&!Collections.disjoint(covered,reserved))
                     throw new IllegalArgumentException("Exclusive blocks already covered by baseline");
                 fingerprints.replaceAll((tool,states)->{
                     if(permitted.contains(tool))return states;
@@ -141,7 +183,6 @@ public final class HarvestGeneration {
                     var remaining=new TreeSet<>(states);remaining.removeAll(reserved);return Set.copyOf(remaining);
                 });
             }
-            var speedExceptions=row.has("speed_exceptions")?row.getAsJsonObject("speed_exceptions"):new JsonObject();
             var usedSpeed=new HashSet<String>();
             // Earlier fully required families already provide their union; remove only those tools and blocks.
             priorTools.forEach(fingerprints::remove);

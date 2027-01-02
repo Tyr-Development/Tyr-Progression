@@ -324,6 +324,10 @@ class UnlimitedMonkRecoveryTest {
                     mechanical.remove("presentation_role");
                 }
                 var expected=authored.get(id);
+                if(id.endsWith("/perfect_metabolism")){
+                    assertTrue(mechanical.get("description").getAsString().contains("Works with a bound Elixir"));
+                    mechanical.add("description",expected.get("description"));
+                }
                 if(id.endsWith("/heavenly_kick"))mechanical.add("description",expected.get("description"));
                 if(id.equals("tyr_progression:unlimited/resonant_palm")||id.equals("tyr_progression:unlimited/shattering_palm")){
                     // #103 changes the crouch controls and text. #124 and #128 allow consecutive areas and veins.

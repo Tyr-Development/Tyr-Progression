@@ -86,6 +86,10 @@ public final class NativeHarvest {
         });
         return java.util.Map.copyOf(fingerprints);
     }
+    public static boolean trainable(String block){
+        var state=BuiltInRegistries.BLOCK.get(ResourceLocation.parse(block)).defaultBlockState();
+        return !state.hasBlockEntity()&&state.getDestroySpeed(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,BlockPos.ZERO)>=0;
+    }
     static boolean canHarvest(ServerPlayer p,BlockState state){
         if(!ToolForms.usable(p))return false;
         for(var active:ActiveEffects.type(p,"native_harvest")){

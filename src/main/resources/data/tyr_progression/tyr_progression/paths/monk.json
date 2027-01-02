@@ -4553,7 +4553,7 @@
       "title": "Perfect Metabolism",
       "lane": "Tempering the Body",
       "phase": "unlimited",
-      "description": "While unarmored, restore 0.1 saturation per rank every five seconds, up to one at rank ten. Does not restore hunger, cannot exceed current hunger, and does not bypass a bound Elixir of Life. No saturation recovery while feigning death.",
+      "description": "While unarmored, restore 0.1 saturation per rank every five seconds, up to one at rank ten. Works with a bound Elixir of Life. Saturation cannot exceed current hunger and hunger itself is unchanged. No saturation recovery while feigning death.",
       "max_rank": 10,
       "base_cost": 1,
       "step_cost": 0,
