@@ -2,14 +2,16 @@
   "abilities": {
     "tyr_progression:scholar/field_notes": {
       "title": "Field Notes",
-      "description": "Brush a ruin. Sneak and use an empty hand on a block to scout nearby loaded chunks for unvisited sites and cycle clues. Toggle bearings here or bind a key in Controls.",
+      "description": "Complete a brushing to map one random unknown structure within 512 blocks by default. Search covers known terrain. Visit in person to earn discovery credit. Toggle one-time bearings here or in Controls.",
       "activation": {"mode": "toggle", "default_on": true},
       "effects": [
         {
           "type": "path_power",
           "per_rank": 1,
           "params": {
-            "power": "scholar/field_notes"
+            "power": "scholar/field_notes",
+            "search_radius": 512,
+            "radius_per_rank": 128
           }
         }
       ]
@@ -133,7 +135,7 @@
     },
     "tyr_progression:scholar/surveyor": {
       "title": "Surveyor",
-      "description": "Hold a map to highlight already recorded sites within 48 blocks +24 per level → 168. Map highlights also work with bearings hidden.",
+      "description": "Hold a map to trace nearby boundaries of known structures within 48 blocks + 24 per level, up to 168. Works with bearings hidden.",
       "effects": [
         {
           "type": "path_power",
@@ -159,7 +161,7 @@
     },
     "tyr_progression:scholar/cartographer": {
       "title": "Cartographer",
-      "description": "Remember one more visited site and choose among one more nearby exploration clue per rank, up to six of each.",
+      "description": "Extend the search after a completed brushing by 128 blocks per rank by default. Rank V reaches 1,152 blocks. Each success reveals at most one genuinely new place.",
       "effects": [
         {
           "type": "path_power",

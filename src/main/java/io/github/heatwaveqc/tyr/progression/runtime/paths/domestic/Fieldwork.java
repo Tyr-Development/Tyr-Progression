@@ -15,14 +15,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,11 +31,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /** Genuine discoveries, one-shot brush rolls and a bounded personal journal. */
 public final class Fieldwork {
@@ -149,6 +144,7 @@ public final class Fieldwork {
                 break;
             }
         }
+        if(learned(p))ScholarSites.lead(p,pos,data(p),scholar(p,"field_notes")>0);
         int treasure = scholar(p,"treasure_in_the_sands");
         var random = p.getRandom();
         if (treasure>0 && random.nextDouble()<DomesticRules.treasureChance(.1,treasure))
@@ -186,114 +182,21 @@ public final class Fieldwork {
         var level = p.serverLevel();
         String dim = level.dimension().location().toString();
         var state=data(p);
-        var visited=DomesticRules.visited(state);
-        var active=new CompoundTag();
         for (var site : sites(level,p.blockPosition())) {
             var id = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(site.getStructure());
             if (id==null) continue;
-            long center = site.getBoundingBox().getCenter().asLong();
             String key = dim+"/"+id;
             if (level.isNight() && !state.getBoolean("charted")) {
                 ProgressionApi.recordExternal(p,FIELD+"night_survey");
                 state.putBoolean("charted",true);
             }
-            String identity=DomesticRules.siteKey(key,center);
-            if (!visited.contains(identity)) visited.putBoolean(identity,true);
-            active.putLong(key,center);
-            var previous=state.getCompound("inside");
-            if (previous.contains(key) && previous.getLong(key)==center) continue;
-            var journal = state.getList("sites",Tag.TAG_COMPOUND);
-            if (journal.stream().anyMatch(t -> ((CompoundTag)t).getLong("pos")==center
-                    && ((CompoundTag)t).getString("key").equals(key))) continue;
-            PathPowers.reward(p,FIELD+"structure",key,1+.2*scholar(p,"archivist"));
-            var entry = new CompoundTag();
-            entry.putLong("pos",center);
-            entry.putString("key",key);
-            entry.putString("dim",dim);
-            journal.add(0,entry);
-            while (journal.size()>1+scholar(p,"cartographer")) journal.removeLast();
-            state.put("sites",journal);
-
+            if(ScholarSites.visit(p,state,site,id))
+                PathPowers.reward(p,FIELD+"structure",key,1+.2*scholar(p,"archivist"));
         }
-        if (!active.isEmpty() || state.contains("inside")) state.put("inside",active);
     }
 
     private static boolean learned(ServerPlayer p) {
         return PathPowers.active(p,SCHOLAR) && ProgressionApi.track(p,SCHOLAR).skillRank(FIELD+"field_notes")>0;
-    }
-
-    private record Clue(String key,BlockPos center,double distance) {}
-
-    // Deliberate search only. Inspect existing starts, never ask the generator to locate a structure.
-    static void cycle(PlayerInteractEvent.RightClickBlock e) {
-        if (e.isCanceled() || e.getHand()!=InteractionHand.MAIN_HAND || !e.getItemStack().isEmpty()
-                || !(e.getEntity() instanceof ServerPlayer p) || !p.isShiftKeyDown()
-                || !Kitchen.personal(p) || !learned(p)) return;
-        var state=data(p);
-        var level=p.serverLevel();
-        long now=level.getGameTime();
-        if(state.contains("lastScout") && now>=state.getLong("lastScout") && now-state.getLong("lastScout")<10) return;
-        state.putLong("lastScout",now);
-        var known=DomesticRules.visited(state);
-        var dim=level.dimension().location().toString();
-        var registry=level.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        var candidates=new java.util.ArrayList<Clue>();
-        int x=p.getBlockX()>>4, z=p.getBlockZ()>>4;
-        for (int cx=x-8;cx<=x+8;cx++) for(int cz=z-8;cz<=z+8;cz++) {
-            var chunk=level.getChunkSource().getChunkNow(cx,cz);
-            if (chunk==null) continue;
-            for(var start:chunk.getAllStarts().values()) {
-                if (!start.isValid() || start.getBoundingBox().isInside(p.blockPosition())) continue;
-                var id=registry.getKey(start.getStructure());
-                if (id==null) continue;
-                var center=start.getBoundingBox().getCenter();
-                var key=DomesticRules.siteKey(dim+"/"+id,center.asLong());
-                if(!known.contains(key)) candidates.add(new Clue(key,center,center.distSqr(p.blockPosition())));
-            }
-        }
-        candidates.sort(java.util.Comparator.comparingDouble(Clue::distance).thenComparing(Clue::key));
-        int count=Math.min(candidates.size(),1+scholar(p,"cartographer"));
-        boolean shown=scholar(p,"field_notes")>0;
-        if(count==0) {
-            state.remove("clue");
-            if(shown)p.displayClientMessage(Component.literal("Field Notes · No new sites nearby. Try again farther afield."),true);
-            return;
-        }
-        int next=0;
-        for(int i=0;i<count;i++) if(candidates.get(i).key().equals(state.getString("clue"))) next=(i+1)%count;
-        var selected=candidates.get(next);
-        state.putString("clue",selected.key());
-        state.putString("clueDim",dim);
-        state.putLong("cluePos",selected.center().asLong());
-        if(shown)bearing(p,state);
-    }
-
-    private static void bearing(ServerPlayer p,CompoundTag state) {
-        if(!state.contains("clue") || !p.level().dimension().location().toString().equals(state.getString("clueDim")))return;
-        if(DomesticRules.visited(state).contains(state.getString("clue"))) {
-            state.remove("clue");
-            return;
-        }
-        var delta=Vec3.atCenterOf(BlockPos.of(state.getLong("cluePos"))).subtract(p.position());
-        p.displayClientMessage(Component.literal("Field Notes · "+
-            Math.floorMod(Math.round(Math.toDegrees(Math.atan2(delta.x,-delta.z))),360)+"° · "+
-            Math.round(delta.length())+" m"),true);
-    }
-
-    private static void bearings(ServerPlayer p) {
-        var state = data(p);
-        int survey = scholar(p,"surveyor");
-        boolean map = survey>0 && (p.isHolding(Items.FILLED_MAP) || p.isHolding(Items.MAP));
-        if ((map || p.getMainHandItem().isEmpty()) && scholar(p,"field_notes")>0) bearing(p,state);
-        if(!map)return;
-        var journal = state.getList("sites",Tag.TAG_COMPOUND);
-        int visible = Math.min(journal.size(),1+scholar(p,"cartographer"));
-        for (int i=0;i<visible;i++) {
-            var entry = journal.getCompound(i);
-            if (!p.level().dimension().location().toString().equals(entry.getString("dim"))) continue;
-            var center = BlockPos.of(entry.getLong("pos"));
-            if (center.closerToCenterThan(p.position(),48+24*survey)) highlight(p,center);
-        }
     }
 
     private static void highlight(ServerPlayer p,BlockPos pos) {
@@ -351,7 +254,10 @@ public final class Fieldwork {
         speed(p,active && data(p).getLong("next_exit")>p.level().getGameTime()+480);
         if (!active) return;
         discover(p);
-        if (learned(p)) bearings(p);
+        if (p.isHolding(Items.FILLED_MAP)||p.isHolding(Items.MAP)) {
+            int rank=scholar(p,"surveyor");
+            if(rank>0)ScholarSites.survey(p,data(p),48+24*rank);
+        }
         if (p.isHolding(Items.BRUSH)) {
             int rank=scholar(p,"prospectors_eye");
             if (rank>0) prospect(p,4+2*rank);

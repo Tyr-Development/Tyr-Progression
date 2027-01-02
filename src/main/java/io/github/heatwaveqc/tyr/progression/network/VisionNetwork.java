@@ -23,6 +23,7 @@ public final class VisionNetwork {
         @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     public static void register(RegisterPayloadHandlersEvent event){
+        ScholarWaypoint.register(event);
         event.registrar("6").playToClient(State.TYPE,State.CODEC,(payload,context)->
             context.enqueueWork(()->ClientVision.accept(payload.dimension(),payload.nightAmplifier(),payload.lavaRange(),payload.astralStage(),payload.otherworldTier(),payload.flags())));
     }

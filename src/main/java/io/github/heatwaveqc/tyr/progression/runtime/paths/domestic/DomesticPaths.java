@@ -25,7 +25,7 @@ public final class DomesticPaths {
         bus.addListener(EventPriority.LOWEST,Fieldwork::expiry);
         bus.addListener(EventPriority.LOWEST,Fieldwork::cleared);
         bus.addListener(EventPriority.LOWEST,Fieldwork::target);
-        bus.addListener(Fieldwork::cycle);
+        bus.addListener(ScholarSites::loaded);
         bus.addListener(EventPriority.LOWEST,Kitchen::placed);
         bus.addListener(Kitchen::crafted);
         bus.addListener(Kitchen::settle);
