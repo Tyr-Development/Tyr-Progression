@@ -44,6 +44,15 @@ public final class MiningPredictionRules {
                 case "flat" -> {if(!SetHolder.FLAT_TOOLS.contains(tool)||amount<0)throw new IllegalArgumentException("Invalid flat mining rule");}
                 case "native" -> {if(!tool.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||tool.length()>256||amount!=0)
                     throw new IllegalArgumentException("Invalid native harvest tool");}
+                case "gift_speed" -> {
+                    boolean valid=switch(tool){
+                        case "aura:angelsteel_pickaxe_12" -> amount<=506&&((int)amount/23+(int)amount%23)<=22;
+                        case "projecte:rm_morning_star" -> amount<=4;
+                        default -> false;
+                    };
+                    if(!valid||amount!=Math.floor(amount)||amount<1||!emptyHand||!unarmored||!selector.startsWith("#"))
+                        throw new IllegalArgumentException("Invalid offered tool bonus");
+                }
                 case "native_speed" -> {if(!tool.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||tool.length()>256||amount<1||!emptyHand||!unarmored||selector.isEmpty()||selector.equals("*"))
                     throw new IllegalArgumentException("Invalid native speed rule");}
                 case "held_speed","held_tier" -> {
