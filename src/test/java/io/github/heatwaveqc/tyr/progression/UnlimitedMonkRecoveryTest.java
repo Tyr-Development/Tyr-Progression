@@ -134,6 +134,12 @@ class UnlimitedMonkRecoveryTest {
                             dragon.addProperty("operation","add_multiplied_base");
                         }
                         skill.getAsJsonArray("effects").add(dragon);
+                        var botania=effect.deepCopy();
+                        botania.remove("attribute");
+                        botania.remove("operation");
+                        botania.addProperty("type",staffStat.equals("charge_capacity")?"magic_resource_capacity":"magic_resource_recovery");
+                        botania.addProperty("target","botania:personal_mana");
+                        skill.getAsJsonArray("effects").add(botania);
                     }
                 }
                 var additions=new com.google.gson.JsonArray();

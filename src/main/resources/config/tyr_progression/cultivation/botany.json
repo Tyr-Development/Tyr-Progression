@@ -284,7 +284,7 @@
         {
           "id": "botanical_mana_ring_greater",
           "title": "Living Greater Mana Band",
-          "description": "Offer this mana storage and one purchased ring slot. Its current mana and native capacity join your personal supply while unarmored. Use /botanical mana to check the reserve.",
+          "description": "Upgrade your learned Mana Band with a Terrasteel ingot. Keep its mana and ring slot. Stores 2,000,000 before personal bonuses and grants the full Unlimited storage bonus.",
           "effects": [
             {
               "type": "path_power",
@@ -300,12 +300,80 @@
               "params": {
                 "passive": true
               }
+            },
+            {
+              "type": "magic_resource_capacity",
+              "target": "botania:personal_mana",
+              "unarmored": true,
+              "per_rank": 0.8
             }
           ],
           "offers": [
             {
-              "target": "botania:mana_ring_greater",
+              "target": "#botania:terrasteel_ingots",
+              "requires_deed": "tyr_progression:unlimited/botanical_mana_ring_1"
+            }
+          ]
+        },
+        {
+          "id": "botanical_aura_ring",
+          "title": "Living Aura Band",
+          "description": "Offer a Band of Aura and a purchased ring slot. Generate two mana per second into retained personal storage while unarmored.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_aura_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "botania:aura_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "botania:aura_ring",
               "sacrifice_purchased_slot": "ring"
+            }
+          ]
+        },
+        {
+          "id": "botanical_aura_ring_greater",
+          "title": "Living Greater Aura Band",
+          "description": "Upgrade the same band with a Terrasteel ingot. Generates ten mana per second before personal bonuses and grants the full Unlimited recovery bonus.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_aura_ring_greater"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "botania:aura_ring_greater",
+              "params": {
+                "passive": true
+              }
+            },
+            {
+              "type": "magic_resource_recovery",
+              "target": "botania:personal_mana",
+              "unarmored": true,
+              "per_rank": 0.8
+            }
+          ],
+          "offers": [
+            {
+              "target": "#botania:terrasteel_ingots",
+              "requires_deed": "tyr_progression:unlimited/botanical_aura_ring_1"
             }
           ]
         }
@@ -313,7 +381,8 @@
       "accessories": true
     },
     {
-      "mod": "extrabotany", "page": "botania",
+      "mod": "extrabotany",
+      "page": "botania",
       "version": "1.0.4",
       "name": "Botania",
       "independent": true,
@@ -628,7 +697,8 @@
       ]
     },
     {
-      "mod": "extrabotany", "page": "botania",
+      "mod": "extrabotany",
+      "page": "botania",
       "version": "1.0.4",
       "name": "Botania",
       "independent": true,
@@ -978,6 +1048,165 @@
         }
       ],
       "accessories": true
+    },
+    {
+      "mod": "botania",
+      "version": "3.0.1",
+      "name": "Botania",
+      "page": "botania",
+      "independent": true,
+      "accessories": false,
+      "skills": [
+        {
+          "id": "botanical_fruit",
+          "title": "Fruit of Grisaia",
+          "description": "Offer your bound Fruit. Toggle to feed from personal mana while an earned Aura Band is active. Each 2 food and 9.6 saturation costs 2,500 mana, prorated within 80% of Aura income.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_fruit"
+              },
+              "per_rank": 80,
+              "unarmored": true
+            }
+          ],
+          "offers": [
+            {
+              "target": "botania:infinite_fruit"
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "masterfulbotany",
+      "version": "1.0.3",
+      "name": "Botania",
+      "page": "botania",
+      "independent": true,
+      "accessories": true,
+      "skills": [
+        {
+          "id": "botanical_mana_ring_greatest",
+          "title": "Living Greatest Mana Band",
+          "description": "Offer an Alfsteel Upgrade template and an Alfsteel ingot to upgrade your Greater Band in place. Stores 4,000,000 before personal bonuses.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_mana_ring_greatest"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "masterfulbotany:mana_ring_greatest",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "masterfulbotany:alfsteel_template",
+              "requires_deed": "tyr_progression:unlimited/botanical_mana_ring_greater_1"
+            },
+            {
+              "target": "masterfulbotany:alfsteel_ingot"
+            }
+          ],
+          "requires_all": true
+        },
+        {
+          "id": "botanical_aura_ring_greatest",
+          "title": "Living Greatest Aura Band",
+          "description": "Offer an Alfsteel Upgrade template and an Alfsteel ingot to upgrade your Greater Band in place. Generates 50 mana per second before personal bonuses.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_aura_ring_greatest"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "masterfulbotany:aura_ring_greatest",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "masterfulbotany:alfsteel_template",
+              "requires_deed": "tyr_progression:unlimited/botanical_aura_ring_greater_1"
+            },
+            {
+              "target": "masterfulbotany:alfsteel_ingot"
+            }
+          ],
+          "requires_all": true
+        }
+      ]
+    },
+    {
+      "mod": "extrabotany",
+      "version": "1.0.4",
+      "name": "Botania",
+      "page": "botania",
+      "independent": true,
+      "accessories": true,
+      "skills": [
+        {
+          "id": "botanical_mana_ring_master",
+          "title": "Living Master Band of Mana",
+          "description": "Upgrade your Greater or Greatest Band in place. Offer a Hero Medal, The Origin, The Chaos, The End and four Orichalcos ingots. Your personal relic retains its mana and finite native capacity.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/botanical_mana_ring_master"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "extrabotany:mana_ring_master",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "offers": [
+            {
+              "target": "extrabotany:hero_medal",
+              "requires_deed": "tyr_progression:unlimited/botanical_mana_ring_greater_1"
+            },
+            {
+              "target": "extrabotany:the_origin"
+            },
+            {
+              "target": "extrabotany:the_chaos"
+            },
+            {
+              "target": "extrabotany:the_end"
+            },
+            {
+              "target": "#extrabotany:orichalcos_ingots",
+              "count": 4
+            }
+          ],
+          "requires_all": true
+        }
+      ]
     }
   ]
 }

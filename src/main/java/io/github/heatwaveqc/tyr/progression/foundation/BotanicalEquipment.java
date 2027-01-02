@@ -7,7 +7,7 @@ import java.util.Set;
 /** Exclusive armor choices share the existing graduated tool discount, never a sum of set maxima. */
 public final class BotanicalEquipment {
     private BotanicalEquipment() {}
-    public static final List<String> STORAGE=List.of("mana_tablet","mana_ring","mana_ring_greater");
+    public static final List<String> STORAGE=List.of("mana_tablet","mana_ring","mana_ring_greater","mana_ring_greatest","mana_ring_master");
     public static final List<String> WILLS=List.of("ahrim","dharok","guthan","karil","torag","verac");
     public static final Set<String> TICKING=Set.of("frost_ring","frost_star","curse_ring","death_ring",
         "bottled_flame","dispersive_ring","mana_driver_ring","silent_eternity","core_of_the_void");

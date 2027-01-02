@@ -501,6 +501,11 @@ class UnlimitedCultivationTest {
             var row=entry.getAsJsonObject();
             String id=row.get("id").getAsString();
             if (!id.startsWith(ROOT+"botanical_") || !row.has("activation")) continue;
+            if(id.equals(ROOT+"botanical_fruit")){
+                assertEquals("toggle",ActivationSpec.read(row).mode());
+                assertTrue(ActivationSpec.read(row).exclusiveGroup().isEmpty());
+                continue;
+            }
             assertEquals("tyr_progression:botanical_armor",row.getAsJsonObject("activation").get("exclusive_group").getAsString());
             modes.put(id,row);
         }
