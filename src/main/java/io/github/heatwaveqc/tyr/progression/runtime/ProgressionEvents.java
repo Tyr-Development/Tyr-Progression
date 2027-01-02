@@ -154,7 +154,13 @@ public final class ProgressionEvents {
         ServerPlayer hunter=OwnedMagicDamage.hunterOwner(event.getEntity(),event.getSource());
         ServerPlayer player=OwnedMagicDamage.practitioner(event.getEntity(),event.getSource());
         if (hunter != null && MartialPaths.alliedKill(hunter,event.getEntity())
-            || player!=null && player!=hunter && MartialPaths.alliedKill(player,event.getEntity())) return;
+            || player!=null && player!=hunter && MartialPaths.alliedKill(player,event.getEntity())) {
+            io.github.heatwaveqc.tyr.progression.admin.XpTrace.note(hunter!=null?hunter:player,
+                ()->"hunter rejected allied kill");
+            return;
+        }
+        if(hunter==null)io.github.heatwaveqc.tyr.progression.admin.XpTrace.note(player,
+            ()->"hunter found no eligible attacker");
         var credited=hunter==null?java.util.Set.<String>of():HunterExperience.kill(hunter,event.getEntity());
         if (player!=null && event.getEntity()!=player) {
             var kill=Selectors.kill(event.getEntity());

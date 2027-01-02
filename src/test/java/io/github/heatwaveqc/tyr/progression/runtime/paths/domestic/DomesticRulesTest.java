@@ -14,16 +14,17 @@ class DomesticRulesTest {
         assertFalse(DomesticRules.nearbyBell(65));
     }
 
-    @Test void comparisonsNeedBothStudiesAndANewProviderEvenWithLegacyRanks() {
+    @Test void comparisonsNeedMarginaliaThreeAndANewProviderWithoutArchaeology() {
         String prefix="tyr_progression:scholar/";
         var student=io.github.heatwaveqc.tyr.progression.state.Track.empty().joinedAtRankOne(0);
         var notes=student.withSkill(prefix+"marginalia",3,0);
         var scholar=notes.withSkill(prefix+"expanded_catalogue",1,0);
         var deeds=java.util.List.of("one","two","three","four","five");
         assertEquals(0,DomesticRules.comparison(student,false,deeds));
-        assertEquals(0,DomesticRules.comparison(notes,false,deeds));
+        assertEquals(0,DomesticRules.comparison(student.withSkill(prefix+"marginalia",2,0),false,deeds));
+        assertEquals(1,DomesticRules.comparison(notes,false,deeds));
         assertEquals(0,DomesticRules.comparison(scholar,false,java.util.List.of()));
-        var track=scholar;
+        var track=notes;
         for (int i=0;i<5;i++) {
             assertEquals(0,DomesticRules.comparison(track,true,deeds));
             assertEquals(i+1,DomesticRules.comparison(track,false,deeds));
@@ -33,6 +34,24 @@ class DomesticRulesTest {
         var refunded=scholar.complete("three");
         assertEquals(1,DomesticRules.comparison(refunded,false,deeds));
         assertEquals(4,DomesticRules.comparison(refunded.complete("one").complete("two"),false,deeds));
+    }
+
+    @Test void visitedSitesOutlivePinsAndNeverExcludeAnotherVillageOrPlayer() {
+        var state=new net.minecraft.nbt.CompoundTag();
+        var pins=new net.minecraft.nbt.ListTag();
+        var village=new net.minecraft.nbt.CompoundTag();
+        String type="minecraft:overworld/minecraft:village_plains";
+        village.putString("key",type);
+        village.putLong("pos",19);
+        pins.add(village);
+        state.put("sites",pins);
+        assertTrue(DomesticRules.visited(state).contains(DomesticRules.siteKey(type,19)));
+        state.remove("sites");
+        var reloaded=DomesticRules.visited(state.copy());
+        assertTrue(reloaded.contains(DomesticRules.siteKey(type,19)));
+        assertFalse(reloaded.contains(DomesticRules.siteKey(type,20)));
+        assertFalse(reloaded.contains(DomesticRules.siteKey("mod:other/minecraft:village_plains",19)));
+        assertFalse(DomesticRules.visited(new net.minecraft.nbt.CompoundTag()).contains(DomesticRules.siteKey(type,19)));
     }
 
     @Test void offlineDinersSettleOncePerDishAndDayAcrossReload() {

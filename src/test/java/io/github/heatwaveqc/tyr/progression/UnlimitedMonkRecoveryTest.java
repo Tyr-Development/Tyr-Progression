@@ -221,6 +221,14 @@ class UnlimitedMonkRecoveryTest {
             for(var entry:classic.getAsJsonArray(section)){
                 var expected=entry.getAsJsonObject();
                 var actual=entries.get(expected.get("id").getAsString()).getAsJsonObject().deepCopy();
+                if(expected.get("id").getAsString().equals("tyr_progression:classic/purification")){
+                    var activation=io.github.heatwaveqc.tyr.progression.data.ActivationSpec.read(actual);
+                    assertTrue(activation.defaultOn());
+                    assertEquals("toggle",activation.mode());
+                    assertTrue(actual.get("description").getAsString().contains("Eyes Adjusted"));
+                    actual.remove("activation");
+                    actual.add("description",expected.get("description"));
+                }
                 if(section.equals("skills") && expected.get("base_cost").getAsInt()>0){
                     assertTrue(actual.remove("mastery_rank").getAsBoolean());
                     assertEquals(expected.get("max_rank").getAsInt(),actual.remove("auto_achievements").getAsJsonArray().size());

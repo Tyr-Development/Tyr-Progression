@@ -1,8 +1,28 @@
 package io.github.heatwaveqc.tyr.progression.runtime.paths.domestic;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+
 /** Integer carries for the native whole-unit actions and the two supplementary loot rolls. */
 public final class DomesticRules {
     private DomesticRules() {}
+
+    // The XP key intentionally identifies a type. Navigational memory identifies a single site.
+    static String siteKey(String type,long center) {
+        return type+"/"+Long.toUnsignedString(center,36);
+    }
+
+    static CompoundTag visited(CompoundTag state) {
+        if (!state.contains("visited",Tag.TAG_COMPOUND)) {
+            var visited=new CompoundTag();
+            for (var raw:state.getList("sites",Tag.TAG_COMPOUND)) {
+                var site=(CompoundTag)raw;
+                visited.putBoolean(siteKey(site.getString("key"),site.getLong("pos")),true);
+            }
+            state.put("visited",visited);
+        }
+        return state.getCompound("visited");
+    }
 
     // Category conditions in Witchery 0.5.42's Modonomicon guidebook and
     // the seven main progression gates shared by Botania Revived 3.0.1 Lexica entries.
@@ -64,8 +84,7 @@ public final class DomesticRules {
     static int comparison(io.github.heatwaveqc.tyr.progression.state.Track track,boolean repeated,
                           java.util.List<String> deeds) {
         String prefix="tyr_progression:scholar/";
-        if (repeated || !track.joined() || track.skillRank(prefix+"marginalia")<3
-                || track.skillRank(prefix+"expanded_catalogue")<1) return 0;
+        if (repeated || !track.joined() || track.skillRank(prefix+"marginalia")<3) return 0;
         // A refund can uncover an earlier step without erasing a later ritual.
         if (deeds.size()!=5) return 0;
         for (int i=0;i<deeds.size();i++) if (!track.completed(deeds.get(i))) return i+1;
