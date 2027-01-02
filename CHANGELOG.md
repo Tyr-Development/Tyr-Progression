@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.13-dev — Second Light, Field Notes and Unlimited cultivation
+
+- Complete Classic Monk with Second Light. Once qualified, crouch motionless on a mountain summit at sunrise for 10 seconds. Existing Unlimited characters keep their progress. The Dedicated Human companion rules from 0.1.12-dev still apply.
+- Train barehand harvest access beyond Diamond through five successful practice breaks in an eligible material family. The new access starts on the next break. Perfect Metabolism and earned Fruit of Grisaia nutrition can work alongside a bound Elixir of Life. Upgrade Botania bands while keeping their purchased slots and stored mana.
+- Offer a programmed Thaumaturge wand, infused runic armor, Pastel equipment and Angelsteel gear for native abilities. ProjectE cultivation requires Grand Master of Flowers and personal Philosopher’s Stone progress. Paid recovery and ring powers draw from the player's own transmutation account. Ordinary ProjectE equipment and the separate Matter harvest trials remain available under their existing rules.
+- Scholars map discoveries with personal FTB Chunks waypoints. Completed brushing can reveal one unknown site in observed terrain. Visit it to earn discovery credit. Cartographer extends the search and Surveyor shows nearby structure boundaries while holding a map. Toggle the one-time bearing in skills or Controls.
+- Toggle Purification to let Darkness expire naturally for Eyes Adjusted. Comparative Magic keeps Marginalia III and the five-provider ritual challenge without the archaeology prerequisite. Practice bars show progress within the current rank. Hunter diagnostics now trace kill eligibility without changing MXP rates.
+- Use matching client and server versions with Tyr Library 0.4.0 or later. [Gameplay checks for the next matched build](https://github.com/Tyr-Development/Tyr-Progression/issues/232#issuecomment-8297743302) include old saves, native payments, private waypoints and the open Hunter report.
+
 ## 0.1.12-dev — Wizard, Path rites and Unlimited Monk companions
 
 - Graduate automatically into Wizard (existing Core identity). Return investments in retired non-caster skills without removing other progress; gain Crystal Thrift and Clockwork Reprise where the required providers are installed. Open Wizard → Path Rites to see survival initiation requirements, progress, conflicts and native route availability. Improved rejection and Rōnin feedback.
