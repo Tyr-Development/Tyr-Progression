@@ -1065,9 +1065,10 @@
             {
               "type": "path_power",
               "params": {
-                "power": "monk/botanical_fruit"
+                "power": "monk/botanical_fruit",
+                "aura_budget": 0.8
               },
-              "per_rank": 80,
+              "per_rank": 1,
               "unarmored": true
             }
           ],

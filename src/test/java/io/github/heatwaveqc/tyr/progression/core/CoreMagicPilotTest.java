@@ -116,6 +116,8 @@ class CoreMagicPilotTest {
                 java.util.Map.entry("malum:charge_capacity",1d),
                 java.util.Map.entry("malum:charge_recovery_rate",1d),
                 java.util.Map.entry("malum:arcane_resonance",1d),
+                java.util.Map.entry("magic_resource_capacity/botania:personal_mana",1d),
+                java.util.Map.entry("magic_resource_recovery/botania:personal_mana",1d),
                 java.util.Map.entry("magic_resource_capacity/mahoutsukai:personal_mana",1d),
                 java.util.Map.entry("magic_resource_recovery/mahoutsukai:personal_mana",1d),
                 java.util.Map.entry("magic_resource_capacity/rootsclassic:terra",1d),

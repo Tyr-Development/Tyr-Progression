@@ -322,7 +322,8 @@ public final class BotanicalPowers {
                 long mana=0;
                 for(var s:current)mana=BotanicalNutrition.plus(mana,s.amount());
                 var bite=BotanicalNutrition.quote(prior.allowance(),ratePerPulse,
-                    powers.getFirst().effect().amountPerRank()/100.0,mana,food.getFoodLevel(),food.getSaturationLevel());
+                    io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.number(
+                        powers.getFirst().effect().params(),"aura_budget",.8,0,.999999),mana,food.getFoodLevel(),food.getSaturationLevel());
                 allowance=bite.remaining();
                 if(bite.cost()>0&&transfer(current,-bite.cost())){
                     if(bite.food()>0)food.setFoodLevel(food.getFoodLevel()+bite.food());
