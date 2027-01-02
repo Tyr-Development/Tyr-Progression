@@ -52,6 +52,32 @@ public record TimedEnrollment(String dimension,int startTime,int endTime,int tic
         if(acceptsSunrise(time)&&lookX>sunriseMinLookX)return 2;
         return 0;
     }
+    /** Completion rite for an already enrolled path. Share its sunrise and direction rules. */
+    public record Summit(String title,int minimumY,int radius,int tolerance,TimedEnrollment ritual) {
+        public Summit {
+            if(ritual==null||ritual.sunriseStartTime()<0||title.isBlank()||title.length()>80
+                    ||radius<1||radius>32||tolerance<0||tolerance>16||minimumY< -2048||minimumY>2048)
+                throw new IllegalArgumentException("Invalid summit contemplation");
+        }
+        static Summit read(JsonObject row,TimedEnrollment ritual) {
+            if(!row.keySet().equals(java.util.Set.of("title","minimum_y","radius","tolerance")))
+                throw new IllegalArgumentException("Unexpected summit setting");
+            return new Summit(row.get("title").getAsString(),row.get("minimum_y").getAsBigDecimal().intValueExact(),
+                row.get("radius").getAsBigDecimal().intValueExact(),row.get("tolerance").getAsBigDecimal().intValueExact(),ritual);
+        }
+        /** Height at the player's feet, including the top surface itself. Missing columns fail closed. */
+        public boolean summit(int feet,java.util.function.IntBinaryOperator surface) {
+            if(feet<minimumY)return false;
+            int highest=Integer.MIN_VALUE;
+            for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
+                if(dx*dx+dz*dz>radius*radius)continue;
+                int y=surface.applyAsInt(dx,dz);
+                if(y==Integer.MIN_VALUE||y>feet+tolerance)return false;
+                highest=Math.max(highest,y);
+            }
+            return highest>=feet-tolerance;
+        }
+    }
     public static int nextTicks(int previousWindow,int previousTicks,int window,boolean valid){
         return !valid||window==0?0:previousWindow==window?previousTicks+1:1;
     }

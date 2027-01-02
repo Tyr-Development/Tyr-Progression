@@ -271,8 +271,11 @@ public final class Enrollment {
                 } else player.displayClientMessage(Component.literal(RiteGuide.rejection(player,path)),true);
             }
         }
-        if(timers!=null&&timers.isEmpty())clear(player);
+        if(timers!=null&&timers.isEmpty())sunsetTicks.remove(player.getUUID());
     }
 
-    public static void clear(ServerPlayer player) { sunsetTicks.remove(player.getUUID()); }
+    public static void clear(ServerPlayer player) {
+        sunsetTicks.remove(player.getUUID());
+        MasteryCompletionRuntime.clear(player);
+    }
 }

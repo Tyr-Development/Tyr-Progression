@@ -14,6 +14,20 @@ class TimedEnrollmentSunriseTest {
       """;
     private static TimedEnrollment parse(String json){return TimedEnrollment.parse(JsonParser.parseString(json).getAsJsonObject());}
     private static String sunrise(){return OLD.replace("\"label\":","\"sunrise_start_time\":23000,\"sunrise_end_time\":1000,\"sunrise_min_look_x\":0.7,\"label\":");}
+    @Test void secondLightRequiresLoadedCircularSummitAndSunrise() {
+        var rule=new TimedEnrollment.Summit("Second Light",160,16,2,parse(sunrise()));
+        assertFalse(rule.summit(159,(x,z)->159));
+        assertTrue(rule.summit(160,(x,z)->x==16&&z==0?162:160));
+        assertFalse(rule.summit(160,(x,z)->x==16&&z==0?163:160));
+        assertFalse(rule.summit(160,(x,z)->z==1?Integer.MIN_VALUE:160));
+        assertTrue(rule.summit(160,(x,z)->x==16&&z==16?170:160));
+        assertFalse(rule.ritual().acceptsSunrise(12500));
+        int ticks=0;
+        for(int i=0;i<200;i++)ticks=TimedEnrollment.nextTicks(2,ticks,rule.ritual().window((23900+i)%24000,.8),true);
+        assertEquals(200,ticks);
+        assertEquals(0,TimedEnrollment.nextTicks(2,199,2,false));
+        assertThrows(IllegalArgumentException.class,()->new TimedEnrollment.Summit("bad",160,100,2,rule.ritual()));
+    }
     @Test void legacySunsetAndWrappedSunrise(){
         var old=parse(OLD);assertEquals(1,old.window(12500,-0.8));assertEquals(0,old.window(0,0.8));
         var dual=parse(sunrise());

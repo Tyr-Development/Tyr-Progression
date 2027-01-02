@@ -19,6 +19,41 @@ class UnlimitedCultivationTest {
     static final String MONK="tyr_progression:monk", ROOT="tyr_progression:unlimited/";
     @TempDir Path directory;
 
+    @Test void uphillTrialsRetainClassicAndRequireActualNewTerrain() throws Exception {
+        var raw=read("paths/monk.json");
+        var config=JsonParser.parseString(Files.readString(TestFiles.processed(
+                "config/tyr_progression/cultivation/realms.json"))).getAsJsonObject();
+        raw.getAsJsonArray("harvest_generation").addAll(config.getAsJsonArray("harvest_generation"));
+        var survey=new HashMap<>(ClassicMonkCandidateTest.vanillaSurvey());
+        String netherite="minecraft:netherite_pickaxe",dark="projecte:dm_pick",red="projecte:rm_pick";
+        String darkBlock="projecte:dark_matter_block",redBlock="projecte:red_matter_block";
+        survey.put(netherite,Set.of("minecraft:obsidian","test:ore","test:machine","test:unbreakable"));
+        survey.put("test:other",Set.of("test:machine","test:unbreakable"));
+        java.util.function.Supplier<HarvestGeneration.Result> compile=()->HarvestGeneration.expand(MONK,raw,
+            (i,b)->i.startsWith("#tyr_progression:")?ClassicMonkCandidateTest.vanillaSurvey():switch(b){
+                case "#projecte:needs_dark_matter_tool" -> Map.of(dark,Set.of(darkBlock));
+                case "#projecte:needs_red_matter_tool" -> Map.of(red,Set.of(redBlock));
+                default -> survey;
+            },b->!b.equals("test:machine")&&!b.equals("test:unbreakable"));
+        var absent=compile.get();
+        assertEquals(5,absent.trials().size());
+        assertEquals(Set.of("test:ore"),absent.trials().get(netherite));
+        survey.put(dark,Set.of("test:ore",darkBlock));
+        assertEquals(absent.trials(),compile.get().trials());
+        survey.put(red,Set.of("test:ore",darkBlock,redBlock));
+        var trials=compile.get();
+        assertEquals(7,trials.trials().size());
+        assertEquals(Set.of(darkBlock),trials.trials().get(dark));
+        assertEquals(Set.of(redBlock),trials.trials().get(red));
+        String family="tyr_progression:unlimited_pickaxes";
+        var milestone=trials.path().getAsJsonArray("milestones").asList().stream().map(JsonElement::getAsJsonObject)
+                .filter(m->HarvestGeneration.receipt(MONK,family,netherite).equals(m.get("id").getAsString()))
+                .findFirst().orElseThrow();
+        assertTrue(milestone.getAsJsonArray("after").contains(new JsonPrimitive("tyr_progression:classic/unlimited_unlocked")));
+        assertEquals(5,milestone.getAsJsonArray("criteria").get(0).getAsJsonObject().get("count").getAsInt());
+    }
+
+
     private static JsonObject read(String file) throws Exception {
         return JsonParser.parseString(Files.readString(TestFiles.processed("data/tyr_progression/tyr_progression/"+file))).getAsJsonObject();
     }
@@ -466,6 +501,11 @@ class UnlimitedCultivationTest {
             var row=entry.getAsJsonObject();
             String id=row.get("id").getAsString();
             if (!id.startsWith(ROOT+"botanical_") || !row.has("activation")) continue;
+            if(id.equals(ROOT+"botanical_fruit")){
+                assertEquals("toggle",ActivationSpec.read(row).mode());
+                assertTrue(ActivationSpec.read(row).exclusiveGroup().isEmpty());
+                continue;
+            }
             assertEquals("tyr_progression:botanical_armor",row.getAsJsonObject("activation").get("exclusive_group").getAsString());
             modes.put(id,row);
         }

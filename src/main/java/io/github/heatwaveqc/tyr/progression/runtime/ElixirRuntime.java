@@ -66,6 +66,20 @@ public final class ElixirRuntime {
         }
         return null;
     }
+    // Only this exact direct write can pass. Never open the food, potion or brew gates.
+    private static final ThreadLocal<FoodData> intrinsic=new ThreadLocal<>();
+    static void restoreIntrinsic(FoodData food,float amount){
+        if(amount<=0||intrinsic.get()!=null)return;
+        float target=Math.min(food.getFoodLevel(),food.getSaturationLevel()+amount);
+        if(target<=food.getSaturationLevel())return;
+        intrinsic.set(food);
+        try{food.setSaturation(target);}finally{intrinsic.remove();}
+    }
+    public static boolean denyDirectSaturation(FoodData food){
+        if(intrinsic.get()!=food)return denySaturation(food);
+        intrinsic.remove();
+        return false;
+    }
     public static boolean denySaturation(FoodData data){
         var ref=OWNERS.get(data);ServerPlayer p=ref==null?null:ref.get();
         return p!=null&&GRANTING.get()!=p&&p.getFoodData()==data&&locked(p)!=null;

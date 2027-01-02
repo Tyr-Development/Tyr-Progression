@@ -79,6 +79,17 @@ public final class Cultivation {
                 if (name.equals("realms") && (!config.has("realm_offerings") || config.getAsJsonArray("realm_offerings").size()!=5)
                         || name.equals("practice") && !config.has("practice"))
                     throw new IllegalArgumentException("Incomplete cultivation module " + name);
+                if (config.has("harvest_generation"))
+                    path.getAsJsonArray("harvest_generation").addAll(config.getAsJsonArray("harvest_generation"));
+                if (config.has("summit")) {
+                    path.getAsJsonObject("mastery_completion").add("summit",config.get("summit"));
+                    for (var raw:path.getAsJsonArray("milestones")) {
+                        var deed=raw.getAsJsonObject();
+                        if (GRADUATION.equals(deed.get("id").getAsString()))
+                            deed.addProperty("title",config.getAsJsonObject("summit").get("title").getAsString()
+                                    +" — ascend a mountain and watch the sunrise");
+                    }
+                }
                 if (config.has("realm_offerings")) {
                     path.add("realm_offerings", config.get("realm_offerings"));
                     RealmOfferings.apply(path);
@@ -116,6 +127,7 @@ public final class Cultivation {
             case "theurgy" -> installed.equals("1.79.0");
             case "occultism" -> installed.equals("1.227.0");
             case "botania" -> installed.equals("3.0.1");
+            case "masterfulbotany" -> installed.equals("1.0.3") && "3.0.1".equals(version.apply("botania"));
             case "extrabotany" -> installed.equals("1.0.4") && "3.0.1".equals(version.apply("botania"));
             case "psitweaks" -> installed.equals("1.21.1-0.10.10-hotfix") && "1.21.1-110".equals(version.apply("psi"));
             case "apothic_enchanting" -> EnchantingProviderPolicy.techniques(version);

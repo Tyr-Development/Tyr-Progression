@@ -146,7 +146,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     }
     public record FoodRite(FoodRiteSpec spec,Condition<ServerPlayer> conditions){}
     public record MasteryCompletion(String milestone,String event,Condition<ServerPlayer> condition,
-                                    Cultivation.Mastery disciplines){}
+                                    Cultivation.Mastery disciplines, TimedEnrollment.Summit summit){}
     public static NativePhysiologyPolicy.Rules nativeCompatibilityRules(){return snapshot().access().nativeCompatibility();}
     public static boolean canCoexist(String first,String second){
         var s=snapshot();return s.access().compatibility().canCoexist(s.paths(),first,second);
@@ -433,7 +433,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         sourcesByPath.forEach((key,element) -> {
             try {
                 var generated=HarvestGeneration.expand(key.toString(),element.getAsJsonObject(),
-                    io.github.heatwaveqc.tyr.progression.runtime.NativeHarvest::fingerprints);
+                    io.github.heatwaveqc.tyr.progression.runtime.NativeHarvest::fingerprints,
+                    io.github.heatwaveqc.tyr.progression.runtime.NativeHarvest::trainable);
                 var raw=generated.path();
                 Definition.Path path = PathJson.read(key.toString(), ChannelConfig.treeInput(MagicCatalog.expand(raw,magicStats),systems),compilation);
                 nextGenerated.put(path.id(),generated.trials());
@@ -456,7 +457,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 if(offering!=null)offerings.put(path.id(),offering);
                 if(raw.has("mastery_completion")){
                     var completion=raw.getAsJsonObject("mastery_completion");
-                    if(!completion.keySet().equals(java.util.Set.of("milestone","event","when")))
+                    if(!completion.keySet().equals(java.util.Set.of("milestone","event","when"))
+                            && !completion.keySet().equals(java.util.Set.of("milestone","event","when","summit")))
                         throw new IllegalArgumentException("Invalid mastery_completion fields");
                     String milestone=ResourceLocation.parse(completion.get("milestone").getAsString()).toString();
                     String event=ResourceLocation.parse(completion.get("event").getAsString()).toString();
@@ -465,7 +467,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                         &&m.criteria().getFirst().count()==1&&m.xp()==0&&m.points()==0&&m.fixedRewardXp()==0))
                         throw new IllegalArgumentException("Mastery completion must match a zero-reward external milestone");
                     completions.put(path.id(),new MasteryCompletion(milestone,event,Eligibility.parse(completion.get("when")),
-                            raw.has("discipline_mastery") ? Cultivation.Mastery.read(raw.getAsJsonArray("discipline_mastery")) : null));
+                            raw.has("discipline_mastery") ? Cultivation.Mastery.read(raw.getAsJsonArray("discipline_mastery")) : null,
+                            completion.has("summit") ? TimedEnrollment.Summit.read(completion.getAsJsonObject("summit"),TimedEnrollment.parse(raw)) : null));
                 }
                 var timer=TimedEnrollment.parse(raw);
                 if(timer!=null)timed.put(path.id(),timer);

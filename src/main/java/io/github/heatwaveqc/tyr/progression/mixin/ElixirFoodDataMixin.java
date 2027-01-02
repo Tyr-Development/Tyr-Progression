@@ -17,6 +17,6 @@ public abstract class ElixirFoodDataMixin {
     }
     @ModifyVariable(method="setSaturation(F)V",at=@At("HEAD"),argsOnly=true,ordinal=0)
     private float tmm$exclusiveDirectSaturation(float amount){
-        return amount>saturationLevel&&ElixirRuntime.denySaturation((FoodData)(Object)this)?saturationLevel:amount;
+        return amount>saturationLevel&&ElixirRuntime.denyDirectSaturation((FoodData)(Object)this)?saturationLevel:amount;
     }
 }

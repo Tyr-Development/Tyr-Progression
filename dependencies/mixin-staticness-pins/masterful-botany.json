@@ -1,0 +1,13 @@
+{
+  "source": "Tyr-Development/Too-Much-Magic-Modpack@917987ad24b87c7b8be105b3c89f14398f886bbc",
+  "providers": [
+    {
+      "mod": "masterful-botany",
+      "filename": "MasterfulBotany-1.21.1-1.0.3-NeoForge.jar",
+      "algorithm": "sha512",
+      "digest": "cd4b4ba6a4b96377cfa7c54f901bd2e91cf0206139e81da19dc3db7d715cba7ebda20a69fd380ef7495738b1aadca325e31f57c7bf5688b0a6ef38867d04e572",
+      "url": "https://edge.forgecdn.net/files/9595/523/MasterfulBotany-1.21.1-1.0.3-NeoForge.jar",
+      "pack_path": "mods/masterful-botany.pw.toml"
+    }
+  ]
+}

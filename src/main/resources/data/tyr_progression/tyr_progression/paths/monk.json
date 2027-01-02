@@ -1925,7 +1925,8 @@
           "unarmored": true
         },
         {"type": "attribute","attribute": "malum:charge_capacity","operation": "add_multiplied_base","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
-        {"type": "magic_resource_capacity","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1],"target": "dragonsurvival:personal_mana"}
+        {"type": "magic_resource_capacity","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1],"target": "dragonsurvival:personal_mana"},
+        {"type": "magic_resource_capacity", "target": "botania:personal_mana", "rank_values": [0.2, 0.4, 0.6, 0.8, 1], "unarmored": true}
       ],
       "phase": "classic"
     },
@@ -1987,7 +1988,8 @@
           "unarmored": true
         },
         {"type": "attribute","attribute": "malum:charge_recovery_rate","operation": "add_value","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
-        {"type": "attribute","attribute": "dragonsurvival:mana_regeneration","operation": "add_multiplied_base","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]}
+        {"type": "attribute","attribute": "dragonsurvival:mana_regeneration","operation": "add_multiplied_base","unarmored": true,"rank_values": [0.2,0.4,0.6,0.8,1]},
+        {"type": "magic_resource_recovery", "target": "botania:personal_mana", "rank_values": [0.2, 0.4, 0.6, 0.8, 1], "unarmored": true}
       ],
       "phase": "classic"
     },
@@ -4554,7 +4556,7 @@
       "title": "Perfect Metabolism",
       "lane": "Tempering the Body",
       "phase": "unlimited",
-      "description": "While unarmored, restore 0.1 saturation per rank every five seconds, up to one at rank ten. Does not restore hunger, cannot exceed current hunger, and does not bypass a bound Elixir of Life. No saturation recovery while feigning death.",
+      "description": "While unarmored, restore 0.1 saturation per rank every five seconds, up to one at rank ten. Works with a bound Elixir of Life. Saturation cannot exceed current hunger and hunger itself is unchanged. No saturation recovery while feigning death.",
       "max_rank": 10,
       "base_cost": 1,
       "step_cost": 0,

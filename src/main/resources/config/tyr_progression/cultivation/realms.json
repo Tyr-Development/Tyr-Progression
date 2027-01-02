@@ -1,4 +1,58 @@
 {
+  "summit": {"title":"Second Light","minimum_y":160,"radius":16,"tolerance":2},
+  "harvest_generation": [
+    {
+      "id": "tyr_progression:unlimited_pickaxes",
+      "item_selector": "#minecraft:pickaxes",
+      "block_selector": "#minecraft:mineable/pickaxe",
+      "count": 5,
+      "after": [
+        "tyr_progression:classic/unlimited_unlocked"
+      ],
+      "baseline_families": [
+        "tyr_progression:classic_pickaxes"
+      ],
+      "prefer_tools": [
+        "minecraft:netherite_pickaxe",
+        "projecte:dm_pick",
+        "projecte:rm_pick"
+      ],
+      "lane": "Earthly Arts",
+      "hud_group": "harvesting",
+      "unarmored": true,
+      "phase": "unlimited",
+      "training_blocks": {
+        "projecte:dm_pick": [
+          "projecte:dark_matter_block"
+        ],
+        "projecte:rm_pick": [
+          "projecte:red_matter_block"
+        ]
+      },
+      "exclusive_blocks": {
+        "#projecte:needs_dark_matter_tool": [
+          "projecte:dm_pick",
+          "projecte:rm_pick"
+        ],
+        "#projecte:needs_red_matter_tool": [
+          "projecte:rm_pick"
+        ]
+      },
+      "speed_exceptions": {
+        "projecte:dm_pick": {
+          "floor": 1200000,
+          "target": "#projecte:needs_dark_matter_tool",
+          "title": "Dark Matter Palm"
+        },
+        "projecte:rm_pick": {
+          "floor": 1200000,
+          "target": "#projecte:needs_red_matter_tool",
+          "title": "Red Matter Palm"
+        }
+      },
+      "optional_special": true
+    }
+  ],
   "realm_offerings": [
     {
       "realm": "frontier", "name": "Complete Frontier", "item": "apotheosis:mysterious_scrap_metal", "count": 5,

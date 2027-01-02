@@ -361,7 +361,7 @@ public final class ProgressionApi {
         else {
             if (!Divination.capture(player,rod))return false;
             if (!io.github.heatwaveqc.tyr.progression.runtime.PsiFocus.remember(player, deedId, hand)) return false;
-            BotanicalPowers.remember(player,skillId,hand);
+            if (!BotanicalPowers.remember(player,skillId,deedId,hand)) return false;
             AstralBindings.remember(player,skillId,hand);
             SentientPowers.remember(player,skillId,hand);
             ArsFocus.remember(player, deedId, hand);

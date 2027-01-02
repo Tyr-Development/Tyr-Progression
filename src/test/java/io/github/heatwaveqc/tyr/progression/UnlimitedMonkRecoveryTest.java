@@ -134,6 +134,12 @@ class UnlimitedMonkRecoveryTest {
                             dragon.addProperty("operation","add_multiplied_base");
                         }
                         skill.getAsJsonArray("effects").add(dragon);
+                        var botania=effect.deepCopy();
+                        botania.remove("attribute");
+                        botania.remove("operation");
+                        botania.addProperty("type",staffStat.equals("charge_capacity")?"magic_resource_capacity":"magic_resource_recovery");
+                        botania.addProperty("target","botania:personal_mana");
+                        skill.getAsJsonArray("effects").add(botania);
                     }
                 }
                 var additions=new com.google.gson.JsonArray();
@@ -332,6 +338,10 @@ class UnlimitedMonkRecoveryTest {
                     mechanical.remove("presentation_role");
                 }
                 var expected=authored.get(id);
+                if(id.endsWith("/perfect_metabolism")){
+                    assertTrue(mechanical.get("description").getAsString().contains("Works with a bound Elixir"));
+                    mechanical.add("description",expected.get("description"));
+                }
                 if(id.endsWith("/heavenly_kick"))mechanical.add("description",expected.get("description"));
                 if(id.equals("tyr_progression:unlimited/resonant_palm")||id.equals("tyr_progression:unlimited/shattering_palm")){
                     // #103 changes the crouch controls and text. #124 and #128 allow consecutive areas and veins.
