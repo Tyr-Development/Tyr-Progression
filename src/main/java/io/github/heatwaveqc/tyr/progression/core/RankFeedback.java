@@ -43,25 +43,33 @@ public final class RankFeedback {
             boolean spirits=deed.criteria().size()>1&&deed.criteria().stream().allMatch(c->
                 c.event().equals("external")&&c.selector().startsWith(SoulHarvestPolicy.COMBAT)
                     &&c.count()==deed.criteria().getFirst().count());
-            boolean percentage=deed.criteria().size()>1&&!spirits;
-            long total=0,count=0;
-            double previous=0,progress=0;
-            for(int i=0;i<deed.criteria().size();i++){
-                int goal=deed.criteria().get(i).count();
-                String key=ProgressionMath.counterKey(deed.id(),i);
-                int oldThirds=before.criterionCount(key+"/thirds");
-                int thirds=after.criterionCount(key+"/thirds");
-                percentage|=thirds>0;
-                previous+=Math.min(1,(before.criterionCount(key)+oldThirds/3.0)/goal);
-                progress+=Math.min(1,(after.criterionCount(key)+thirds/3.0)/goal);
-                total+=goal;
-                count+=Math.min(goal,after.criterionCount(key));
-            }
-            if(!done&&(progress<=previous||progress>=deed.criteria().size()))continue;
-            percentage|=total>Integer.MAX_VALUE;
-            int required=percentage?10_000:(int)total;
-            int value=percentage?Math.clamp(Math.round(required*progress/deed.criteria().size()),1,required-1):(int)count;
+            if(!done && !advanced(deed,before,after))continue;
             for(String skill:skills){
+                boolean percentage=deed.criteria().size()>1&&!spirits;
+                long total=0,count=0;
+                double previous=0,progress=0;
+                for(int i=0;i<deed.criteria().size();i++){
+                    var criterion=deed.criteria().get(i);
+                    int floor=SkillChallenges.baseline(deed,criterion,id->{
+                        var parents=index.get(path.id()+"#"+id);
+                        if(parents==null||!parents.contains(skill))return null;
+                        for(var parent:path.milestones())if(parent.id().equals(id))return parent;
+                        return null;
+                    });
+                    int goal=criterion.count()-floor;
+                    String key=ProgressionMath.counterKey(deed.id(),i);
+                    int oldThirds=before.criterionCount(key+"/thirds");
+                    int thirds=after.criterionCount(key+"/thirds");
+                    percentage|=thirds>0;
+                    previous+=Math.clamp((before.criterionCount(key)+oldThirds/3.0-floor)/goal,0.0,1.0);
+                    progress+=Math.clamp((after.criterionCount(key)+thirds/3.0-floor)/goal,0.0,1.0);
+                    total+=goal;
+                    count+=Math.clamp(after.criterionCount(key)-floor,0,goal);
+                }
+                if(!done&&(progress<=previous||progress>=deed.criteria().size()))continue;
+                percentage|=total>Integer.MAX_VALUE;
+                int required=percentage?10_000:(int)total;
+                int value=percentage?Math.clamp(Math.round(required*progress/deed.criteria().size()),1,required-1):(int)count;
                 int rank=before.skillRank(skill);
                 if(done){
                     if(after.skillRank(skill)>rank)
@@ -72,5 +80,14 @@ public final class RankFeedback {
             }
         }
         return List.copyOf(result.values());
+    }
+
+    private static boolean advanced(Definition.Milestone deed,Track before,Track after){
+        for(int i=0;i<deed.criteria().size();i++){
+            String key=ProgressionMath.counterKey(deed.id(),i);
+            if(after.criterionCount(key)>before.criterionCount(key)
+                    ||after.criterionCount(key+"/thirds")>before.criterionCount(key+"/thirds"))return true;
+        }
+        return false;
     }
 }

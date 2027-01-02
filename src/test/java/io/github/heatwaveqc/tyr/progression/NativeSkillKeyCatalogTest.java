@@ -26,6 +26,14 @@ class NativeSkillKeyCatalogTest {
                 }
             }
         }
+        // Scholar is assembled from its TOML and ability catalog, outside paths/*.json.
+        String field="tyr_progression:scholar/field_notes";
+        var ability=JsonParser.parseString(Files.readString(root.resolve(
+            "tyr_progression/tyr_progression/skill_catalog/scholar.json")))
+            .getAsJsonObject().getAsJsonObject("abilities").getAsJsonObject(field);
+        assertTrue(io.github.heatwaveqc.tyr.progression.data.ActivationSpec.read(ability).defaultOn());
+        assertTrue(expected.add("tyr_progression:scholar|"+field));
+        assertTrue(expected.contains("tyr_progression:monk|tyr_progression:classic/purification"));
         var actual=new TreeSet<String>();
         var keys=new HashSet<String>();
         try(var catalog=getClass().getResourceAsStream("/tyr_progression/skill_key_catalog.json");

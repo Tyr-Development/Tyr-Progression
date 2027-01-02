@@ -56,7 +56,7 @@
     },
     "tyr_progression:darkness_immunity": {
       "title": "Eyes Adjusted",
-      "description": "Survive until Darkness expires to become immune to future Darkness.",
+      "description": "Let Darkness from a shrieker or Warden expire naturally. Monks can switch off Purification for this trial. Milk and cleansing interrupt it.",
       "effects": [
         {
           "type": "status_immunity",

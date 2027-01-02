@@ -107,6 +107,29 @@ class RankFeedbackTest {
         assertTrue(RankFeedback.changed(PATH,partial,START,INDEX).isEmpty());
     }
 
+    @Test void swiftStepShowsOnlyTheCurrentIntervalAndKeepsSurplus() {
+        var one=deed("test:one",8000);
+        var two=new Definition.Milestone("test:two",deed("test:two",12000).criteria(),List.of(one.id()),0,0);
+        var path=new Definition.Path(PATH.id(),"",List.of(0L),0,List.of(),List.of(one,two),List.of());
+        String key=ProgressionMath.counterKey(two.id(),0);
+        var ranks=List.of(one.id(),two.id());
+        var state=START.complete(one.id()).withSkill("test:speed",1,0).withCounter(key,8000);
+        assertTrue(new SkillChallenges(path,state,Set.of(),List.of(ranks)).practice(ranks,Map.of()).getFirst().contains("0/4000"));
+        var partial=state.withCounter(key,9000);
+        var bar=RankFeedback.changed(path,state,partial,INDEX).getFirst();
+        assertEquals(1000,bar.current());
+        assertEquals(4000,bar.required());
+        assertTrue(new SkillChallenges(path,partial,Set.of(),List.of(ranks)).practice(ranks,Map.of()).getFirst().contains("1000/4000"));
+        assertEquals(9000,partial.criterionCount(key));
+        var thirds=state.withCounter(key+"/thirds",1);
+        assertTrue(RankFeedback.changed(path,state,thirds,INDEX).getFirst().percentage());
+        var full=partial.withCounter(key,12000).complete(two.id()).withSkill("test:speed",2,0);
+        assertTrue(RankFeedback.changed(path,partial,full,INDEX).getFirst().complete());
+        var other=new Definition.Milestone("test:two",List.of(new Definition.Criterion("block_break","test:ore",12000)),List.of(one.id()),0,0);
+        var separate=new Definition.Path(PATH.id(),"",List.of(0L),0,List.of(),List.of(one,other),List.of());
+        assertEquals(12000,RankFeedback.changed(separate,state,partial,INDEX).getFirst().required());
+    }
+
     @Test void binaryOnlyShowsActualCompletion(){
         var pending=START.withCounter(ProgressionMath.counterKey("test:binary",0),1);
         assertTrue(RankFeedback.changed(PATH,START,pending,INDEX).isEmpty());
