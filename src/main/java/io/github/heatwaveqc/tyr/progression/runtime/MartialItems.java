@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 import static io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect.*;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
+import io.github.heatwaveqc.tyr.progression.core.ExchangeCosts;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Supplier;
@@ -28,6 +29,7 @@ public final class MartialItems {
     private static final List<String> COLORS=List.of("orange","red","yellow","green","blue","violet");
     private static final String PICK="angelsteel_pick", STAR="rm_morning_star";
     private static final List<String> BLADES=List.of("dm_sword","rm_sword","rm_katar",STAR);
+    private static final List<String> ELEMENTS=List.of("zero_ring","ignition_ring","harvest_goddess_band","swiftwolf_rending_gale");
     private static final List<String> PIECES=List.of("boots","leggings","chestplate","helmet");
     private static final Map<String,String> ARCANA=Map.of("arcana_ring","ZERO","arcana_ignition","IGNITION",
             "arcana_harvest","HARVEST","arcana_swrg","SWRG");
@@ -80,13 +82,20 @@ public final class MartialItems {
     }
     private static boolean active(ServerPlayer p,String key){return PathPowers.rank(p,"monk/"+key)>0;}
     private static Map<String,ItemStack> items(ServerPlayer p){return p.getData(ProgressionAttachments.MARTIAL_ITEMS.get());}
+    public static boolean prepaid(ServerPlayer p,String skill,String slot){
+        if(!skill.startsWith(ROOT+PE)||!p.hasData(ProgressionAttachments.MARTIAL_ITEMS.get()))return false;
+        var track=p.getData(ProgressionAttachments.LEDGER.get()).get(IntrinsicFocus.MONK);
+        return ExchangeCosts.prepaid(skill.substring((ROOT+PE).length()),slot,
+            item->items(p).containsKey(PE+item)&&track.completed(ROOT+PE+item+"_1"));
+    }
     public static boolean accepts(ServerPlayer p,String id,ItemStack hand){
         if(!id.startsWith(ROOT))return true;
         var key=id.substring(ROOT.length());
         if(key.startsWith(PE)){
             if(!exchange(p))return false;
-            if(key.equals(PE+"void_ring"))return filtered(hand);
-            if(key.equals(PE+"life_stone"))return account(p)!=null;
+            var kind=key.substring(PE.length());
+            if(kind.equals("void_ring")||kind.equals("gem_of_eternal_density"))return filtered(hand);
+            if(kind.endsWith("_stone")||ELEMENTS.contains(kind)&&!kind.equals("zero_ring"))return account(p)!=null;
             if(BLADES.contains(key.substring(PE.length())))return read(hand,"CHARGE") instanceof Number n&&n.intValue()>0;
         }
         if(color(key)){
@@ -196,9 +205,25 @@ public final class MartialItems {
         var saved=items(p);
         var repair=saved.get(PE+"repair_talisman");
         if(repair!=null&&active(p,PE+"repair_talisman"))repair.inventoryTick(p.level(),p,0,false);
-        var voidRing=saved.get(PE+"void_ring");
-        if(voidRing!=null&&active(p,PE+"void_ring")&&filtered(voidRing)&&!ActiveEffects.has(p,"magnet")
-                &&set(voidRing,"ACTIVE",true))voidRing.inventoryTick(p.level(),p,0,false);
+        for(String kind:List.of("void_ring","gem_of_eternal_density","black_hole_band")){
+            var item=saved.get(PE+kind);
+            if(item==null||!active(p,PE+kind))continue;
+            if(!kind.equals("black_hole_band")&&!filtered(item))break;
+            if(!kind.equals("gem_of_eternal_density")&&ActiveEffects.has(p,"magnet"))break;
+            if(set(item,"ACTIVE",true))item.inventoryTick(p.level(),p,40,false);
+            break;
+        }
+        for(String kind:ELEMENTS){
+            var item=saved.get(PE+kind);
+            if(item==null||!active(p,PE+kind))continue;
+            if(!kind.equals("zero_ring")&&!fuel(p,item))break;
+            if(kind.equals("swiftwolf_rending_gale")){
+                var shield=constant("moze_intel.projecte.gameObjs.items.rings.SWRG$SWRGMode","SHIELD");
+                if(!set(item,"SWRG_MODE",shield))break;
+            }else if(!set(item,"ACTIVE",true))break;
+            item.inventoryTick(p.level(),p,40,false);
+            break;
+        }
         var ring=saved.get(PE+"arcana_ring");
         if(ring!=null)for(var mode:ARCANA.entrySet())if(active(p,PE+mode.getKey())){
             Object color=constant("moze_intel.projecte.gameObjs.items.rings.Arcana$ArcanaMode",mode.getValue());
@@ -209,30 +234,47 @@ public final class MartialItems {
             for(var worn:p.getArmorSlots())if(!worn.isEmpty())return;
             for(String piece:PIECES)if(!saved.containsKey(PE+"gem_"+piece))return;
             saved.get(PE+"gem_chestplate").inventoryTick(p.level(),p,38,false);
-            if(!active(p,PE+"arcana_swrg"))saved.get(PE+"gem_leggings").inventoryTick(p.level(),p,37,false);
+            if(!active(p,PE+"arcana_swrg")&&!active(p,PE+"swiftwolf_rending_gale"))saved.get(PE+"gem_leggings").inventoryTick(p.level(),p,37,false);
             // An inactive physical helmet clears night vision. Never remove a separate effect.
             var helmet=saved.get(PE+"gem_helmet");
             if(Boolean.TRUE.equals(read(helmet,"NIGHT_VISION")))helmet.inventoryTick(p.level(),p,39,false);
             else if(p.isHurt()&&Boolean.TRUE.equals(staticCall("moze_intel.projecte.utils.PlayerHelper","checkHealCooldown",p)))p.heal(2);
             return;
         }
-        if(saved.containsKey(PE+"life_stone")&&active(p,PE+"life_stone")&&(p.isHurt()||p.getFoodData().needsFood()))
-            life(p);
+        if(!p.isHurt()&&!p.getFoodData().needsFood())return;
+        boolean life=saved.containsKey(PE+"life_stone")&&active(p,PE+"life_stone");
+        boolean body=life||saved.containsKey(PE+"body_stone")&&active(p,PE+"body_stone");
+        boolean soul=life||saved.containsKey(PE+"soul_stone")&&active(p,PE+"soul_stone");
+        if(body||soul)recover(p,body,soul);
     }
-    // Native Life Stone admits with 128 EMC, then charges 64 separately for each due recovery.
-    private static void life(ServerPlayer p){
+    // Native hasEmc accepts a positive stored balance or refills 64. Only fund the real
+    // item from its owner's account. Native code still removes fractional costs.
+    private static boolean fuel(ServerPlayer p,ItemStack item){
+        var account=account(p);
+        if(account==null||component("STORED_EMC")==null)return false;
+        if(read(item,"STORED_EMC") instanceof Long stored&&stored>0)return true;
+        if(!(call(account,"getEmc") instanceof BigInteger before)||before.compareTo(BigInteger.valueOf(64))<0)return false;
+        return debit(p,account,before.subtract(BigInteger.valueOf(64)))&&set(item,"STORED_EMC",64L);
+    }
+    private static boolean debit(ServerPlayer p,Object account,BigInteger next){
+        call(account,"setEmc",next);
+        if(!next.equals(call(account,"getEmc")))return false;
+        call(account,"syncEmc",p);
+        return true;
+    }
+    private static void recover(ServerPlayer p,boolean body,boolean soul){
         var account=account(p);
         if(account==null||!(call(account,"getEmc") instanceof BigInteger before)
-                ||before.compareTo(BigInteger.valueOf(128))<0)return;
+                ||before.compareTo(BigInteger.valueOf(body&&soul?128:64))<0)return;
         String helper="moze_intel.projecte.utils.PlayerHelper";
-        boolean feed=Boolean.TRUE.equals(staticCall(helper,"checkFeedCooldown",p));
-        boolean heal=Boolean.TRUE.equals(staticCall(helper,"checkHealCooldown",p));
-        if(!feed&&!heal)return;
-        var next=before.subtract(BigInteger.valueOf(feed&&heal?128:64));
-        call(account,"setEmc",next);
-        if(!next.equals(call(account,"getEmc")))return;
-        call(account,"syncEmc",p);
-        if(feed)p.getFoodData().eat(2,10F);
+        boolean feed=body&&Boolean.TRUE.equals(staticCall(helper,"checkFeedCooldown",p));
+        boolean heal=soul&&Boolean.TRUE.equals(staticCall(helper,"checkHealCooldown",p));
+        var next=ExchangeCosts.remaining(before,feed,heal,body&&soul);
+        if(next.equals(before)||!debit(p,account,next))return;
+        if(feed){
+            p.getFoodData().eat(2,10F);
+            p.gameEvent(net.minecraft.world.level.gameevent.GameEvent.EAT);
+        }
         if(heal)p.heal(2);
     }
 }

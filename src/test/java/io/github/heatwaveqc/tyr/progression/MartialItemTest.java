@@ -1,6 +1,8 @@
 package io.github.heatwaveqc.tyr.progression;
 
 import com.google.gson.*;
+import io.github.heatwaveqc.tyr.progression.core.ExchangeCosts;
+import java.math.BigInteger;
 import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules;
 import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule;
 import io.github.heatwaveqc.tyr.progression.data.Cultivation;
@@ -26,6 +28,23 @@ class MartialItemTest {
             default -> null;
         });
         return tree;
+    }
+    @Test void onePurchasedSlotPerFamilyAndExactWalletDebit(){
+        var paid=Set.of("zero_ring","soul_stone");
+        assertTrue(ExchangeCosts.prepaid("arcana_ring","ring",paid::contains));
+        assertTrue(ExchangeCosts.prepaid("body_stone","necklace",paid::contains));
+        assertFalse(ExchangeCosts.prepaid("life_stone","ring",paid::contains));
+        assertFalse(ExchangeCosts.prepaid("void_ring","ring",paid::contains));
+        assertFalse(ExchangeCosts.prepaid("zero_ring","ring",paid::contains));
+        var single=BigInteger.valueOf(64);
+        var doubleCost=BigInteger.valueOf(128);
+        assertEquals(single,ExchangeCosts.remaining(single,true,false,true));
+        assertEquals(BigInteger.ZERO,ExchangeCosts.remaining(single,true,false,false));
+        assertEquals(single,ExchangeCosts.remaining(doubleCost,false,true,true));
+        assertEquals(BigInteger.ZERO,ExchangeCosts.remaining(doubleCost,true,true,true));
+        assertEquals(doubleCost,ExchangeCosts.remaining(doubleCost,false,false,true));
+        var large=BigInteger.ONE.shiftLeft(100);
+        assertEquals(large.subtract(single),ExchangeCosts.remaining(large,false,true,true));
     }
     @Test void projectOnlyNativeGiftBudgets(){
         var selector="#minecraft:mineable/pickaxe";

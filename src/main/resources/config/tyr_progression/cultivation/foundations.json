@@ -344,20 +344,7 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_armor"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_rm",
@@ -397,20 +384,7 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_armor"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_gem",
@@ -450,20 +424,7 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_armor"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_dm_sword",
@@ -500,20 +461,7 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:material_strike"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_rm_sword",
@@ -550,20 +498,7 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:material_strike"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_rm_katar",
@@ -600,20 +535,7 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:material_strike"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_rm_morning_star",
@@ -660,20 +582,7 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:material_strike"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         }
       ]
     },
@@ -686,9 +595,77 @@
       "accessories": true,
       "skills": [
         {
+          "id": "exchange_body_stone",
+          "title": "Body Stone",
+          "description": "Offer Body Stone after Grand Master and the Philosopher’s Stone. Feed at the native cooldown for 64 personal EMC. One purchased necklace slot covers both stones and Life. With both selected reserve 128 EMC.",
+          "offers": [
+            {
+              "target": "projecte:body_stone",
+              "sacrifice_purchased_slot": "necklace",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_body_stone"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:body_stone",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
+        },
+        {
+          "id": "exchange_soul_stone",
+          "title": "Soul Stone",
+          "description": "Offer Soul Stone after Grand Master and the Philosopher’s Stone. Heal at the native cooldown for 64 personal EMC. One purchased necklace slot covers both stones and Life. With both selected reserve 128 EMC.",
+          "offers": [
+            {
+              "target": "projecte:soul_stone",
+              "sacrifice_purchased_slot": "necklace",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_soul_stone"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:soul_stone",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          },
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
+        },
+        {
           "id": "exchange_life_stone",
           "title": "Life Stone",
-          "description": "Offer a Life Stone and a purchased necklace slot. Toggle to pay 64 personal EMC per native feed or heal. Requires 128 EMC in reserve. Requires Grand Master and personal transmutation.",
+          "description": "Offer a Life Stone and, for your first offering in this family, a purchased necklace slot. Toggle to pay 64 personal EMC per native feed or heal. Requires 128 EMC in reserve. Requires Grand Master and personal transmutation.",
           "offers": [
             {
               "target": "projecte:life_stone",
@@ -717,20 +694,7 @@
           "activation": {
             "mode": "toggle"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_repair_talisman",
@@ -764,25 +728,82 @@
           "activation": {
             "mode": "toggle"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
+        },
+        {
+          "id": "exchange_black_hole_band",
+          "title": "Black Hole Band",
+          "description": "Offer Black Hole Band after Grand Master and the Philosopher’s Stone. Select the real magnetic pull while Gathering Aura is off. One purchased ring slot covers the Void family.",
+          "offers": [
+            {
+              "target": "projecte:black_hole_band",
+              "sacrifice_purchased_slot": "ring",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_black_hole_band"
               },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:black_hole_band",
+              "params": {
+                "passive": true
               }
-            ]
-          }
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_void"
+          },
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
+        },
+        {
+          "id": "exchange_gem_of_eternal_density",
+          "title": "Gem of Eternal Density",
+          "description": "Offer Gem of Eternal Density after Grand Master and the Philosopher’s Stone. Offer a nonempty allowlist. Select native condensation with that exact filter. One purchased ring slot covers the Void family.",
+          "offers": [
+            {
+              "target": "projecte:gem_of_eternal_density",
+              "sacrifice_purchased_slot": "ring",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_gem_of_eternal_density"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:gem_of_eternal_density",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_void"
+          },
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_void_ring",
           "title": "Void Ring",
-          "description": "Offer a preconfigured Void Ring with a nonempty allowlist and a purchased ring slot. Toggle to condense matching items using that filter. Turn Gathering Aura off to use the ring. Requires Grand Master and personal transmutation.",
+          "description": "Offer a preconfigured Void Ring with a nonempty allowlist and, for your first offering in this family, a purchased ring slot. Toggle to condense matching items using that filter. Turn Gathering Aura off to use the ring. Requires Grand Master and personal transmutation.",
           "offers": [
             {
               "target": "projecte:void_ring",
@@ -809,27 +830,155 @@
             }
           ],
           "activation": {
-            "mode": "toggle"
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_void"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
+        },
+        {
+          "id": "exchange_zero_ring",
+          "title": "Zero Ring",
+          "description": "Offer Zero Ring after Grand Master and the Philosopher’s Stone. Select the native freezing field. One purchased ring slot covers the Arcana family.",
+          "offers": [
+            {
+              "target": "projecte:zero_ring",
+              "sacrifice_purchased_slot": "ring",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_zero_ring"
               },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:zero_ring",
+              "params": {
+                "passive": true
               }
-            ]
-          }
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_arcana"
+          },
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
+        },
+        {
+          "id": "exchange_ignition_ring",
+          "title": "Ignition Ring",
+          "description": "Offer Ignition Ring after Grand Master and the Philosopher’s Stone. Select native ignition. Refill 64 personal EMC at a time for native fractional use. One purchased ring slot covers the Arcana family.",
+          "offers": [
+            {
+              "target": "projecte:ignition_ring",
+              "sacrifice_purchased_slot": "ring",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_ignition_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:ignition_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_arcana"
+          },
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
+        },
+        {
+          "id": "exchange_harvest_goddess_band",
+          "title": "Harvest Goddess Band",
+          "description": "Offer Harvest Goddess Band after Grand Master and the Philosopher’s Stone. Select accelerated native growth. Refill 64 personal EMC at a time for native fractional use. One purchased ring slot covers the Arcana family.",
+          "offers": [
+            {
+              "target": "projecte:harvest_goddess_band",
+              "sacrifice_purchased_slot": "ring",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_harvest_goddess_band"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:harvest_goddess_band",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_arcana"
+          },
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
+        },
+        {
+          "id": "exchange_swiftwolf_rending_gale",
+          "title": "Swiftwolf’s Rending Gale",
+          "description": "Offer Swiftwolf’s Rending Gale after Grand Master and the Philosopher’s Stone. Select native repulsion. Refill 64 personal EMC at a time for native fractional use. Flight permissions stay unchanged. One purchased ring slot covers the Arcana family.",
+          "offers": [
+            {
+              "target": "projecte:swiftwolf_rending_gale",
+              "sacrifice_purchased_slot": "ring",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_swiftwolf_rending_gale"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:swiftwolf_rending_gale",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_arcana"
+          },
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_arcana_ring",
           "title": "Arcana · Zero",
-          "description": "Offer a Ring of Arcana and a purchased ring slot. Select its native freezing mode. All four modes share this single payment. Requires Grand Master and personal transmutation.",
+          "description": "Offer a Ring of Arcana and, for your first offering in this family, a purchased ring slot. Select its native freezing mode. All four modes share this single payment. Requires Grand Master and personal transmutation.",
           "offers": [
             {
               "target": "projecte:arcana_ring",
@@ -859,20 +1008,7 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_arcana"
           },
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_arcana_ignition",
@@ -894,20 +1030,7 @@
             "exclusive_group": "tyr_progression:exchange_arcana"
           },
           "share_challenge": "exchange_arcana_ring_1",
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_arcana_harvest",
@@ -929,20 +1052,7 @@
             "exclusive_group": "tyr_progression:exchange_arcana"
           },
           "share_challenge": "exchange_arcana_ring_1",
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         },
         {
           "id": "exchange_arcana_swrg",
@@ -964,20 +1074,7 @@
             "exclusive_group": "tyr_progression:exchange_arcana"
           },
           "share_challenge": "exchange_arcana_ring_1",
-          "eligibility": {
-            "type": "and",
-            "conditions": [
-              {
-                "type": "milestone",
-                "path": "tyr_progression:monk",
-                "id": "tyr_progression:unlimited/grand_master_of_flowers"
-              },
-              {
-                "type": "advancement",
-                "id": "projecte:philosophers_stone"
-              }
-            ]
-          }
+          "eligibility": {"type":"and","conditions":[{"type":"milestone","path":"tyr_progression:monk","id":"tyr_progression:unlimited/grand_master_of_flowers"},{"type":"advancement","id":"projecte:philosophers_stone"}]}
         }
       ]
     }

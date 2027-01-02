@@ -354,7 +354,9 @@ public final class ProgressionApi {
             if (count != 1 || !cost.purchasedSlot().equals("ring") || !IronAssimilation.pay(player)) return false;
         } else if (phial) {
             if (count != 1 || !cost.purchasedSlot().isEmpty() || !HexPhial.bind(player)) return false;
-        } else if (!cost.purchasedSlot().isEmpty() && !CurioAccess.payOffering(player, cost.purchasedSlot())) return false;
+        } else if (!cost.purchasedSlot().isEmpty()
+                && !io.github.heatwaveqc.tyr.progression.runtime.MartialItems.prepaid(player,skillId,cost.purchasedSlot())
+                && !CurioAccess.payOffering(player, cost.purchasedSlot())) return false;
         if(advance){
             if(!PowerConsolidation.pay(player,state))return false;
         }
