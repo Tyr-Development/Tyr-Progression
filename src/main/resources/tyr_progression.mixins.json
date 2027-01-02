@@ -6,6 +6,7 @@
   "mixins": [
     "ExchangeArmorMixin",
     "KaleidoscopicFistMixin",
+    "KaleidoscopicDamageMixin",
     "CombatSpiritMergeMixin",
     "GroveArmorSlotMixin",
     "GroveSmallBitesMixin",

@@ -45,7 +45,7 @@ public final class MiningPrediction {
                         if(ToolForms.usable(player))rules.add(new Rule("native",fx.selector(),fx.params().get("tool"),0,true,fx.unarmored(),fx.params().getOrDefault("exclude_selectors","")));
                     }
                     case "native_speed_floor" -> {
-                        if(ToolForms.usable(player))rules.add(speedRule(fx));
+                        if(ToolForms.usable(player))rules.add(speedRule(player,fx));
                     }
                     case "held_harvest_tier" -> {
                         String tool=switch(fx.weapon()){
@@ -70,7 +70,10 @@ public final class MiningPrediction {
             return "";
         }
     }
-    private static Rule speedRule(io.github.heatwaveqc.tyr.progression.model.Definition.Effect fx){
+    private static Rule speedRule(ServerPlayer player,io.github.heatwaveqc.tyr.progression.model.Definition.Effect fx){
+        var tool=fx.params().get("tool");
+        int gift=MartialItems.miningGift(player,tool);
+        if(gift>0)return new Rule("gift_speed",fx.selector(),tool,gift,true,true);
         return new Rule("native_speed",fx.selector(),fx.params().get("tool"),
             Double.parseDouble(fx.params().get("floor")),true,true);
     }
@@ -79,6 +82,11 @@ public final class MiningPrediction {
         Player player=event.getEntity();
         if(event.isCanceled()||!player.getAbilities().mayBuild||player.isCreative()||player.isSpectator()||event.getNewSpeed()<=0)return;
         for(var rule:rules){
+            if(rule.kind().equals("gift_speed")&&Selectors.block(rule.selector(),event.getState())){
+                float speed=MartialItems.giftedSpeed(NativeHarvest.representative(rule.tool()).copy(),event.getState(),(int)rule.amount());
+                event.setNewSpeed(Math.max(event.getNewSpeed(),speed));
+                continue;
+            }
             if(!rule.kind().equals("native_speed")||!Selectors.block(rule.selector(),event.getState()))continue;
             var tool=NativeHarvest.representative(rule.tool());
             if(!tool.isEmpty()&&tool.isCorrectToolForDrops(event.getState())
@@ -89,7 +97,7 @@ public final class MiningPrediction {
     static void serverFloor(ServerPlayer player,PlayerEvent.BreakSpeed event){
         if(!ToolForms.usable(player))return;
         var rules=ActiveEffects.type(player,"native_speed_floor").stream()
-            .map(a->speedRule(a.effect())).toList();
+            .map(a->speedRule(player,a.effect())).toList();
         // ActiveEffects already enforces the unarmored, empty-hand floor requirements.
         applyFloor(event,rules);
     }

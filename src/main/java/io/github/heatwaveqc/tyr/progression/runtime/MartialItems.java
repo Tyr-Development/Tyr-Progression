@@ -26,7 +26,8 @@ public final class MartialItems {
     private static final String LOGIC="pixlepix.auracascade.block.entity.KaleidoscopicEnchanterLogic";
     private static final String COMPONENTS="moze_intel.projecte.gameObjs.registries.PEDataComponentTypes";
     private static final List<String> COLORS=List.of("orange","red","yellow","green","blue","violet");
-    private static final List<String> BLADES=List.of("dm_sword","rm_sword","rm_katar");
+    private static final String PICK="angelsteel_pick", STAR="rm_morning_star";
+    private static final List<String> BLADES=List.of("dm_sword","rm_sword","rm_katar",STAR);
     private static final List<String> PIECES=List.of("boots","leggings","chestplate","helmet");
     private static final Map<String,String> ARCANA=Map.of("arcana_ring","ZERO","arcana_ignition","IGNITION",
             "arcana_harvest","HARVEST","arcana_swrg","SWRG");
@@ -105,7 +106,7 @@ public final class MartialItems {
     public static void remember(ServerPlayer p,String id,ItemStack hand){
         if(!id.startsWith(ROOT))return;
         var key=id.substring(ROOT.length());
-        if(!key.startsWith(PE)&&!color(key)&&!key.equals(PAIR))return;
+        if(!key.startsWith(PE)&&!color(key)&&!key.equals(PAIR)&&!key.equals(PICK))return;
         var retained=new HashMap<>(items(p));
         var stack=hand.copyWithCount(1);
         if(key.equals(PAIR)){
@@ -116,9 +117,37 @@ public final class MartialItems {
                     stack.enchant(e.getKey(),Math.round(e.getIntValue()*.8F));
             }
         }
-        retained.put(BuiltInRegistries.ITEM.getKey(hand.getItem()).getNamespace().equals("projecte")
+        retained.put(key.startsWith(PE)
             ?PE+BuiltInRegistries.ITEM.getKey(hand.getItem()).getPath():key,stack);
         p.setData(ProgressionAttachments.MARTIAL_ITEMS.get(),Map.copyOf(retained));
+    }
+
+    // Project only the offered distinct mining gifts. Efficiency and Fortune already have their own routes.
+    static int miningGift(ServerPlayer player,String tool){
+        if(!player.hasData(ProgressionAttachments.MARTIAL_ITEMS.get()))return 0;
+        if(tool.equals("aura:angelsteel_pickaxe_12")&&aura){
+            var pick=items(player).get(PICK);
+            if(pick!=null&&staticCall("pixlepix.auracascade.item.AngelsteelToolHelper","getBuffs",pick) instanceof int[] buffs
+                    &&buffs.length==4&&Arrays.stream(buffs).allMatch(b->b>=0&&b<=22)&&Arrays.stream(buffs).sum()<=22)
+                return buffs[2]*23+buffs[3];
+        }else if(tool.equals("projecte:rm_morning_star")&&exchange(player)){
+            var star=items(player).get(PE+STAR);
+            if(star!=null&&read(star,"CHARGE") instanceof Integer charge&&charge>=1&&charge<=4)return charge;
+        }
+        return 0;
+    }
+    static float giftedSpeed(ItemStack tool,net.minecraft.world.level.block.state.BlockState state,int gift){
+        if(tool.isEmpty()||!tool.isCorrectToolForDrops(state))return 0;
+        if(tool.is(BuiltInRegistries.ITEM.get(ResourceLocation.parse("aura:angelsteel_pickaxe_12")))){
+            int[] buffs={0,0,gift/23,gift%23};
+            float base=tool.getDestroySpeed(state);
+            net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA,tool,t->t.putIntArray("angelbuffs",buffs));
+            return base+.8F*(tool.getDestroySpeed(state)-base);
+        }
+        if(!set(tool,"CHARGE",gift))return 0;
+        float nativeSpeed=tool.getDestroySpeed(state);
+        // The exceptional matter-block floor belongs exclusively to the five-removal family.
+        return nativeSpeed>=1200000?0:nativeSpeed;
     }
 
     /** Only the provider's damage reducer sees this set, with its own damage-type checks. */
@@ -139,6 +168,12 @@ public final class MartialItems {
     public static ItemStack paired(LivingEntity owner,ItemStack physical){
         return aura&&physical.isEmpty()&&owner instanceof ServerPlayer p&&active(p,PAIR)
             ?items(p).getOrDefault(PAIR,physical).copy():physical;
+    }
+    public static Map<?,?> pairLevels(LivingEntity owner,Map<?,?> physical){
+        var tool=paired(owner,owner.getMainHandItem());
+        if(tool.isEmpty())return physical;
+        var levels=staticCall(LOGIC,"levels",tool,owner.level().registryAccess());
+        return levels instanceof Map<?,?> map?map:physical;
     }
     private static void strike(LivingDamageEvent.Post event){
         var source=event.getSource();
@@ -169,6 +204,17 @@ public final class MartialItems {
             Object color=constant("moze_intel.projecte.gameObjs.items.rings.Arcana$ArcanaMode",mode.getValue());
             if(set(ring,"ARCANA_MODE",color)&&set(ring,"ACTIVE",true))ring.inventoryTick(p.level(),p,0,false);
             break;
+        }
+        if(active(p,PE+"gem")&&exchange(p)){
+            for(var worn:p.getArmorSlots())if(!worn.isEmpty())return;
+            for(String piece:PIECES)if(!saved.containsKey(PE+"gem_"+piece))return;
+            saved.get(PE+"gem_chestplate").inventoryTick(p.level(),p,38,false);
+            if(!active(p,PE+"arcana_swrg"))saved.get(PE+"gem_leggings").inventoryTick(p.level(),p,37,false);
+            // An inactive physical helmet clears night vision. Never remove a separate effect.
+            var helmet=saved.get(PE+"gem_helmet");
+            if(Boolean.TRUE.equals(read(helmet,"NIGHT_VISION")))helmet.inventoryTick(p.level(),p,39,false);
+            else if(p.isHurt()&&Boolean.TRUE.equals(staticCall("moze_intel.projecte.utils.PlayerHelper","checkHealCooldown",p)))p.heal(2);
+            return;
         }
         if(saved.containsKey(PE+"life_stone")&&active(p,PE+"life_stone")&&(p.isHurt()||p.getFoodData().needsFood()))
             life(p);

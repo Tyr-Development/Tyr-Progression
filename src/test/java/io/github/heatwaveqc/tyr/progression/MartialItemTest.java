@@ -1,6 +1,8 @@
 package io.github.heatwaveqc.tyr.progression;
 
 import com.google.gson.*;
+import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules;
+import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule;
 import io.github.heatwaveqc.tyr.progression.data.Cultivation;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,6 +27,17 @@ class MartialItemTest {
         });
         return tree;
     }
+    @Test void projectOnlyNativeGiftBudgets(){
+        var selector="#minecraft:mineable/pickaxe";
+        String pick="aura:angelsteel_pickaxe_12",star="projecte:rm_morning_star";
+        var rules=List.of(new Rule("gift_speed",selector,pick,11*23+11,true,true),
+                new Rule("gift_speed",selector,star,4,true,true));
+        assertEquals(rules,MiningPredictionRules.decode(MiningPredictionRules.encode(rules)));
+        assertThrows(IllegalArgumentException.class,()->new Rule("gift_speed",selector,pick,12*23+11,true,true));
+        assertThrows(IllegalArgumentException.class,()->new Rule("gift_speed",selector,star,5,true,true));
+        assertThrows(IllegalArgumentException.class,()->new Rule("gift_speed",selector,star,2,false,true));
+        assertThrows(IllegalArgumentException.class,()->new Rule("gift_speed",selector,"minecraft:stick",1,true,true));
+    }
     @Test void directReceiptsCannotSelfFundGrandMaster() throws Exception {
         String root="tyr_progression:unlimited/";
         var tree=graph(true);
@@ -32,6 +45,24 @@ class MartialItemTest {
         assertEquals(1,groups.size());
         assertEquals(3,groups.get(0).getAsJsonArray().size());
         assertFalse(groups.toString().contains("exchange_"));
+        var expected=Map.of("dm_sword",13,"rm_sword",17,"rm_katar",24,"rm_morning_star",21);
+        var found=new HashMap<String,Integer>();
+        for(var row:tree.getAsJsonArray("skills")){
+            var skill=row.getAsJsonObject();
+            String id=skill.get("id").getAsString();
+            if(!id.startsWith(root+"exchange_"))continue;
+            String kind=id.substring((root+"exchange_").length());
+            var gating=skill.getAsJsonObject("eligibility").getAsJsonArray("conditions");
+            assertEquals(root+"grand_master_of_flowers",gating.get(0).getAsJsonObject().get("id").getAsString());
+            assertEquals("projecte:philosophers_stone",gating.get(1).getAsJsonObject().get("id").getAsString());
+            if(expected.containsKey(kind))for(var raw:skill.getAsJsonArray("effects")){
+                var fx=raw.getAsJsonObject();
+                if(!fx.get("type").getAsString().equals("attribute"))continue;
+                assertTrue(fx.getAsJsonObject("params").get("foundation").getAsBoolean());
+                found.put(kind,8+fx.get("per_rank").getAsInt());
+            }
+        }
+        assertEquals(expected,found);
         int rings=0,payments=0;
         for(var m:tree.getAsJsonArray("milestones")){
             var milestone=m.getAsJsonObject();

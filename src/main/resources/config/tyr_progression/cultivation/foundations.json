@@ -93,7 +93,7 @@
         {
           "id": "angelsteel_pick",
           "title": "Angelsteel Palm",
-          "description": "Offer an Angelsteel Pickaxe XII. Gain its mining speed floor where the native tool is correct. Does not teach a new harvest material.",
+          "description": "Offer an Angelsteel Pickaxe XII. Its native speed competes with other foundations. Keep 80% of its actual Shatter and Disintegrate speed bonus on eligible blocks. Does not add harvest access.",
           "offers": [
             {
               "target": "aura:angelsteel_pickaxe_12"
@@ -343,6 +343,20 @@
           "activation": {
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_armor"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
@@ -382,12 +396,26 @@
           "activation": {
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_armor"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
           "id": "exchange_gem",
           "title": "Gem Body",
-          "description": "Offer the full Gem set to select its native armor reduction. Retain the native damage exclusions and per-hit limits. Requires Grand Master and personal transmutation.",
+          "description": "Offer a complete Gem set. Bare and active, retain native reduction, hunger and healing cooldowns, the offered night vision setting and sneak movement. Life Stone rests during Gem recovery.",
           "offers": [
             {
               "target": "projecte:gem_helmet",
@@ -421,12 +449,26 @@
           "activation": {
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_armor"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
           "id": "exchange_dm_sword",
           "title": "Dark Matter Sword Fist",
-          "description": "Offer a charged Dark Matter Sword. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation.",
+          "description": "Offer a charged Dark Matter Sword. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation. Competes for the strongest barehand foundation at 13 damage.",
           "offers": [
             {
               "target": "projecte:dm_sword",
@@ -442,17 +484,41 @@
               "per_rank": 1,
               "unarmored": true,
               "empty_hand": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.attack_damage",
+              "per_rank": 5,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "foundation": true
+              }
             }
           ],
           "activation": {
             "mode": "toggle",
             "exclusive_group": "tyr_progression:material_strike"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
           "id": "exchange_rm_sword",
           "title": "Red Matter Sword Fist",
-          "description": "Offer a charged Red Matter Sword. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation.",
+          "description": "Offer a charged Red Matter Sword. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation. Competes for the strongest barehand foundation at 17 damage.",
           "offers": [
             {
               "target": "projecte:rm_sword",
@@ -468,17 +534,41 @@
               "per_rank": 1,
               "unarmored": true,
               "empty_hand": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.attack_damage",
+              "per_rank": 9,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "foundation": true
+              }
             }
           ],
           "activation": {
             "mode": "toggle",
             "exclusive_group": "tyr_progression:material_strike"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
           "id": "exchange_rm_katar",
           "title": "Red Katar Fist",
-          "description": "Offer a charged Red Katar. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation.",
+          "description": "Offer a charged Red Katar. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation. Competes for the strongest barehand foundation at 24 damage.",
           "offers": [
             {
               "target": "projecte:rm_katar",
@@ -494,11 +584,95 @@
               "per_rank": 1,
               "unarmored": true,
               "empty_hand": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.attack_damage",
+              "per_rank": 16,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "foundation": true
+              }
             }
           ],
           "activation": {
             "mode": "toggle",
             "exclusive_group": "tyr_progression:material_strike"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
+          }
+        },
+        {
+          "id": "exchange_rm_morning_star",
+          "title": "Red Morning Star",
+          "description": "Offer a charged Red Morning Star. Select its charged attack and native speed on appropriate blocks. The separate Matter trials still control harvest access and exceptional Matter speed. Competes for the strongest barehand foundation at 21 damage.",
+          "offers": [
+            {
+              "target": "projecte:rm_morning_star",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_rm_morning_star"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            },
+            {
+              "type": "native_speed_floor",
+              "target": "#projecte:mineable/morning_star",
+              "empty_hand": true,
+              "unarmored": true,
+              "params": {
+                "tool": "projecte:rm_morning_star",
+                "floor": 16
+              }
+            },
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.attack_damage",
+              "per_rank": 13,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "foundation": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         }
       ]
@@ -542,6 +716,20 @@
           ],
           "activation": {
             "mode": "toggle"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
@@ -575,12 +763,26 @@
           ],
           "activation": {
             "mode": "toggle"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
           "id": "exchange_void_ring",
           "title": "Void Ring",
-          "description": "Offer a preconfigured Void Ring with a nonempty allowlist and a purchased ring slot. Toggle to condense matching items using that filter. Gathering Aura takes priority over its pull. Requires Grand Master and personal transmutation.",
+          "description": "Offer a preconfigured Void Ring with a nonempty allowlist and a purchased ring slot. Toggle to condense matching items using that filter. Turn Gathering Aura off to use the ring. Requires Grand Master and personal transmutation.",
           "offers": [
             {
               "target": "projecte:void_ring",
@@ -608,6 +810,20 @@
           ],
           "activation": {
             "mode": "toggle"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
@@ -642,6 +858,20 @@
           "activation": {
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_arcana"
+          },
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
           }
         },
         {
@@ -663,7 +893,21 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_arcana"
           },
-          "share_challenge": "exchange_arcana_ring_1"
+          "share_challenge": "exchange_arcana_ring_1",
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
+          }
         },
         {
           "id": "exchange_arcana_harvest",
@@ -684,7 +928,21 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_arcana"
           },
-          "share_challenge": "exchange_arcana_ring_1"
+          "share_challenge": "exchange_arcana_ring_1",
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
+          }
         },
         {
           "id": "exchange_arcana_swrg",
@@ -705,7 +963,21 @@
             "mode": "toggle",
             "exclusive_group": "tyr_progression:exchange_arcana"
           },
-          "share_challenge": "exchange_arcana_ring_1"
+          "share_challenge": "exchange_arcana_ring_1",
+          "eligibility": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "milestone",
+                "path": "tyr_progression:monk",
+                "id": "tyr_progression:unlimited/grand_master_of_flowers"
+              },
+              {
+                "type": "advancement",
+                "id": "projecte:philosophers_stone"
+              }
+            ]
+          }
         }
       ]
     }
