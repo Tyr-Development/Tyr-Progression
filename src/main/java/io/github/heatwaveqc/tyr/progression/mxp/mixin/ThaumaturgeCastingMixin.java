@@ -25,6 +25,14 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 @Pseudo
 @Mixin(targets="com.leclowndu93150.thaumaturge.content.spell.casting.SpellCasting",remap=false)
 abstract class ThaumaturgeCastingMixin {
+    @WrapOperation(method="use",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/player/Player;startUsingItem(Lnet/minecraft/world/InteractionHand;)V"),require=0,remap=false)
+    private static void tyr$start(Player p,net.minecraft.world.InteractionHand hand,Operation<Void> original){
+        if(!io.github.heatwaveqc.tyr.progression.runtime.NativeWandFocus.start(p))original.call(p,hand);
+    }
+    @WrapOperation(method="tick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/player/Player;stopUsingItem()V"),require=0,remap=false)
+    private static void tyr$stop(Player p,Operation<Void> original){
+        if(!io.github.heatwaveqc.tyr.progression.runtime.NativeWandFocus.stop(p))original.call(p);
+    }
     @Unique private static boolean tyr$supported(Player actor) {
         return actor instanceof ServerPlayer && ModList.get().getModContainerById("thaumaturge")
             .filter(mod->"1.1.1".equals(mod.getModInfo().getVersion().toString())).isPresent();

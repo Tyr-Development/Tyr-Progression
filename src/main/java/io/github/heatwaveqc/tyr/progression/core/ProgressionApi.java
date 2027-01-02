@@ -330,6 +330,7 @@ public final class ProgressionApi {
         }
         if (!io.github.heatwaveqc.tyr.progression.runtime.MahouFocus.accepts(player,skillId,hand)) return false;
         if (!BotanicalPowers.accepts(player,skillId,hand)) return false;
+        if (!io.github.heatwaveqc.tyr.progression.runtime.PastelPowers.accepts(player,skillId)) return false;
         if (!AstralBindings.accepts(player,skillId,hand)) return false;
         if (!SentientPowers.accepts(player,skillId,hand)) return false;
         // Prepare the immutable result before consuming. No callbacks or external rewards between writes.
@@ -364,6 +365,7 @@ public final class ProgressionApi {
             AstralBindings.remember(player,skillId,hand);
             SentientPowers.remember(player,skillId,hand);
             ArsFocus.remember(player, deedId, hand);
+            if(!io.github.heatwaveqc.tyr.progression.runtime.NativeWandFocus.retain(player,deedId,hand))return false;
             io.github.heatwaveqc.tyr.progression.runtime.PrimalFocus.remember(player,deedId,hand);
             if (!EngravedFist.remember(player,deedId)) return false;
             RootsFocus.remember(player, deedId, hand);

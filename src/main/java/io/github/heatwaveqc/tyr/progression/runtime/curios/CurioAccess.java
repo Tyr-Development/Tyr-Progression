@@ -89,6 +89,16 @@ public final class CurioAccess {
         }catch(ReflectiveOperationException | RuntimeException e){report(e);return 0;}
     }
 
+    /** Only used inside a provider equipment calculation, never inserted into Curios. */
+    public static Object contribution(LivingEntity wearer,String slot,ItemStack item){
+        Api api=Binding.API;
+        if(api==null)return null;
+        try{
+            Object context=api.context.newInstance(slot,wearer,0,false,false);
+            return api.stack.getDeclaringClass().getConstructor(api.context.getDeclaringClass(),ItemStack.class)
+                .newInstance(context,item);
+        }catch(ReflectiveOperationException e){report(e);return null;}
+    }
     public static boolean payOffering(net.minecraft.server.level.ServerPlayer player, String slot) {
         if (sacrifice(player,slot)) return true;
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(

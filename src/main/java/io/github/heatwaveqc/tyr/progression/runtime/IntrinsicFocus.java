@@ -40,7 +40,8 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
             PsiFocus.register(adapters, versions.exact("psitweaks", "1.21.1-0.10.10-hotfix"));
         if (versions.exact("forbidden_arcanus","2.6.1")) adapters.add(new AurealFocus());
         if (versions.exact("rootsclassic","1.21.1-1.5.10")) RootsFocus.register(adapters);
-        NativeWandFocus.register(adapters,versions.exact("goety","3.2.3"),versions.exact("primalmagick","6.0.7"));
+        NativeWandFocus.register(adapters,versions.exact("goety","3.2.3"),versions.exact("primalmagick","6.0.7"),
+                versions.exact("thaumaturge","1.1.1"));
         if (versions.exact("witchery","0.5.42") || versions.exact("witchery","0.5.42+mc1.21.1"))
             JawrFocus.register(adapters);
 

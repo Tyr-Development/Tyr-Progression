@@ -15,6 +15,128 @@
       ]
     },
     {
+      "mod": "pastel",
+      "version": "1.1.5.5",
+      "name": "Pastel",
+      "independent": true,
+      "accessories": true,
+      "major": true,
+      "skills": [
+        {
+          "id": "azure_dike_ring",
+          "title": "Azure Dike Ring",
+          "description": "Offer the unlocked Azure Dike Ring and a purchased ring slot. Toggle while unarmored. Adds six points to your native barrier and improves recharge.",
+          "activation": {
+            "mode": "toggle"
+          },
+          "offers": [
+            {
+              "target": "pastel:azure_dike_ring",
+              "sacrifice_purchased_slot": "ring"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/azure_dike_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "pastel:azure_dike_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "azure_dike_belt",
+          "title": "Azure Dike Belt",
+          "description": "Offer the unlocked Azure Dike Belt and a purchased belt slot. Toggle while unarmored. Adds eight points and shortens recovery after damage.",
+          "activation": {
+            "mode": "toggle"
+          },
+          "offers": [
+            {
+              "target": "pastel:azure_dike_belt",
+              "sacrifice_purchased_slot": "belt"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/azure_dike_belt"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "pastel:azure_dike_belt",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "azuresque_dike_core",
+          "title": "Azuresque Dike Core",
+          "description": "Offer the unlocked Azuresque Dike Core and a purchased curio slot. Toggle while unarmored. Multiplies other Dike sources but increases damage that gets through. Grants no shield on its own.",
+          "activation": {
+            "mode": "toggle"
+          },
+          "offers": [
+            {
+              "target": "pastel:azuresque_dike_core",
+              "sacrifice_purchased_slot": "curio"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/azuresque_dike_core"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "pastel:azuresque_dike_core",
+              "params": {
+                "passive": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "resonance",
+          "title": "Resonance",
+          "description": "Offer a Resonance book after unlocking it. Toggle to replace Silk Touch and Fortune on eligible fist harvests. Native discovery and tool requirements still apply.",
+          "native_book": "pastel:resonance",
+          "activation": {
+            "mode": "toggle"
+          },
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/resonance"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "mod":"pastel","version":"1.1.5.5","name":"Pastel","independent":true,
       "skills":[
         {"id":"ink_thrift","title":"Fine Strokes",
@@ -617,8 +739,16 @@
       ]
     },
     {
-      "mod": "thaumaturge", "version": "1.1.1", "name": "Thaumaturge",
+      "mod": "thaumaturge", "version": "1.1.1", "name": "Thaumaturge", "major": true, "independent": true,
       "skills": [
+        {
+          "id": "thaumaturge_wand",
+          "title": "Inner Vis Wand",
+          "description": "Offer a wand with a programmed focus. Select it and hold Cast Intrinsic Focus to cast or draw Vis. Sneak and cast with another assembled wand in your offhand to exchange profiles, including all stored Vis and the socketed focus.",
+          "activation":{"mode":"toggle","exclusive_group":"tyr_progression:intrinsic_focus"},
+          "effects":[{"type":"path_power","params":{"power":"monk/thaumaturge_wand"},"per_rank":1,"unarmored":true,"empty_hand":true}],
+          "offers":[{"target":"thaumaturge:wand"}]
+        },
         {
           "id": "vis_discipline",
           "title": "Vis Discipline",

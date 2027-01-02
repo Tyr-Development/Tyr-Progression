@@ -60,6 +60,7 @@ public final class PassivePowers {
     /** Send on change, dimension change, first sight or recovery heartbeat; only mining prediction expires. */
     public static void reconcile(ServerPlayer player, boolean force) {
         if (player == null || player.getServer() == null) return;
+        PastelPowers.reconcile(player);
         String dimension = player.level().dimension().location().toString();
         String encoded = calculate(player).encodeActive();
         String mutations=MutationPowerPolicy.encode(PermanentBuffs.active(player));
