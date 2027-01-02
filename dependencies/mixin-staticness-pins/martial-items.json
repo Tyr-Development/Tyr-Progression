@@ -1,0 +1,21 @@
+{
+  "source": "Tyr-Development/Too-Much-Magic-Modpack@917987ad24b87c7b8be105b3c89f14398f886bbc",
+  "providers": [
+    {
+      "mod": "projecte",
+      "filename": "ProjectE-1.21.1-PE1.1.0.jar",
+      "algorithm": "sha1",
+      "digest": "24fb5997727453a15e956522761a3f586e646c2a",
+      "url": "https://edge.forgecdn.net/files/6611/984/ProjectE-1.21.1-PE1.1.0.jar",
+      "pack_path": "mods/projecte.pw.toml"
+    },
+    {
+      "mod": "aura-cascade-reimagined",
+      "filename": "aura-cascade-neoforge-0.2.1+1.21.1.jar",
+      "algorithm": "sha1",
+      "digest": "4cfde7f28e7d691fa771d91c23c79e8f2297e6a5",
+      "url": "https://edge.forgecdn.net/files/9005/415/aura-cascade-neoforge-0.2.1%2B1.21.1.jar",
+      "pack_path": "mods/aura-cascade-reimagined.pw.toml"
+    }
+  ]
+}

@@ -312,6 +312,7 @@ public final class ProgressionApi {
                     level = entry.getIntValue();
             }
         }
+        if(!io.github.heatwaveqc.tyr.progression.runtime.MartialItems.accepts(player,skillId,hand))return false;
         int count = SkillChallenges.payment(cost, hand.getCount(),
                 cost.event().equals("offer_item") && Selectors.item(cost.selector(), hand), level);
         boolean advance=cost.event().equals("offer_consolidation");
@@ -367,6 +368,7 @@ public final class ProgressionApi {
             io.github.heatwaveqc.tyr.progression.runtime.PrimalFocus.remember(player,deedId,hand);
             if (!EngravedFist.remember(player,deedId)) return false;
             RootsFocus.remember(player, deedId, hand);
+            io.github.heatwaveqc.tyr.progression.runtime.MartialItems.remember(player,skillId,hand);
             hand.shrink(count);
         }
         player.setData(ProgressionAttachments.LEDGER.get(), next);

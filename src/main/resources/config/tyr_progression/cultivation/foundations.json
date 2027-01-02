@@ -59,6 +59,655 @@
           "effects":[{"type":"path_power","params":{"power":"monk/bark_engraving"},"per_rank":1,"empty_hand":true,"unarmored":true}]
         }
       ]
+    },
+    {
+      "mod": "aura",
+      "version": "0.2.1+1.21.1",
+      "name": "Aura Cascade",
+      "major": true,
+      "independent": true,
+      "accessories": false,
+      "skills": [
+        {
+          "id": "angelsteel_foundation",
+          "title": "Angelsteel Fist",
+          "description": "Offer an Angelsteel Sword XII to raise your barehand weapon foundation to 17 damage. Stronger foundations replace it.",
+          "offers": [
+            {
+              "target": "aura:angelsteel_sword_12"
+            }
+          ],
+          "effects": [
+            {
+              "type": "attribute",
+              "attribute": "minecraft:generic.attack_damage",
+              "per_rank": 9,
+              "unarmored": true,
+              "empty_hand": true,
+              "params": {
+                "foundation": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "angelsteel_pick",
+          "title": "Angelsteel Palm",
+          "description": "Offer an Angelsteel Pickaxe XII. Gain its mining speed floor where the native tool is correct. Does not teach a new harvest material.",
+          "offers": [
+            {
+              "target": "aura:angelsteel_pickaxe_12"
+            }
+          ],
+          "effects": [
+            {
+              "type": "native_speed_floor",
+              "target": "#minecraft:mineable/pickaxe",
+              "empty_hand": true,
+              "unarmored": true,
+              "params": {
+                "tool": "aura:angelsteel_pickaxe_12",
+                "floor": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaleidoscopic",
+          "title": "Kaleidoscopic Fist",
+          "description": "Offer a weapon with at least two native Kaleidoscopic colors. Toggle to apply that one legal combat combination at four fifths of each earned level, rounded to the nearest rank.",
+          "offers": [
+            {
+              "target": "#minecraft:enchantable/weapon"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/kaleidoscopic"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "aura",
+      "version": "0.2.1+1.21.1",
+      "name": "Aura Cascade",
+      "major": false,
+      "independent": true,
+      "accessories": false,
+      "skills": [
+        {
+          "id": "angelsteel_orange",
+          "title": "Orange Angelsteel",
+          "description": "Offer an Angelsteel sword attuned to orange. Select this technique to apply the sword’s native curse and actual degree on a direct fist strike.",
+          "offers": [
+            {
+              "target": "#minecraft:swords"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/angelsteel_orange"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        },
+        {
+          "id": "angelsteel_red",
+          "title": "Red Angelsteel",
+          "description": "Offer an Angelsteel sword attuned to red. Select this technique to apply the sword’s native curse and actual degree on a direct fist strike.",
+          "offers": [
+            {
+              "target": "#minecraft:swords"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/angelsteel_red"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        },
+        {
+          "id": "angelsteel_yellow",
+          "title": "Yellow Angelsteel",
+          "description": "Offer an Angelsteel sword attuned to yellow. Select this technique to apply the sword’s native curse and actual degree on a direct fist strike.",
+          "offers": [
+            {
+              "target": "#minecraft:swords"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/angelsteel_yellow"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        },
+        {
+          "id": "angelsteel_green",
+          "title": "Green Angelsteel",
+          "description": "Offer an Angelsteel sword attuned to green. Select this technique to apply the sword’s native curse and actual degree on a direct fist strike.",
+          "offers": [
+            {
+              "target": "#minecraft:swords"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/angelsteel_green"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        },
+        {
+          "id": "angelsteel_blue",
+          "title": "Blue Angelsteel",
+          "description": "Offer an Angelsteel sword attuned to blue. Select this technique to apply the sword’s native curse and actual degree on a direct fist strike.",
+          "offers": [
+            {
+              "target": "#minecraft:swords"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/angelsteel_blue"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        },
+        {
+          "id": "angelsteel_violet",
+          "title": "Violet Angelsteel",
+          "description": "Offer an Angelsteel sword attuned to violet. Select this technique to apply the sword’s native curse and actual degree on a direct fist strike.",
+          "offers": [
+            {
+              "target": "#minecraft:swords"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/angelsteel_violet"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "projecte",
+      "version": "1.1.0",
+      "name": "Equivalent Exchange",
+      "major": false,
+      "independent": true,
+      "accessories": false,
+      "skills": [
+        {
+          "id": "exchange_dm",
+          "title": "Dark Matter Body",
+          "description": "Offer the full Dark Matter set to select its native armor reduction. Retain the native damage exclusions and per-hit limits. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:dm_helmet",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:dm_chestplate",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:dm_leggings",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:dm_boots",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_dm"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            }
+          ],
+          "requires_all": true,
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_armor"
+          }
+        },
+        {
+          "id": "exchange_rm",
+          "title": "Red Matter Body",
+          "description": "Offer the full Red Matter set to select its native armor reduction. Retain the native damage exclusions and per-hit limits. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:rm_helmet",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:rm_chestplate",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:rm_leggings",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:rm_boots",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_rm"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            }
+          ],
+          "requires_all": true,
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_armor"
+          }
+        },
+        {
+          "id": "exchange_gem",
+          "title": "Gem Body",
+          "description": "Offer the full Gem set to select its native armor reduction. Retain the native damage exclusions and per-hit limits. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:gem_helmet",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:gem_chestplate",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:gem_leggings",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            },
+            {
+              "target": "projecte:gem_boots",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_gem"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            }
+          ],
+          "requires_all": true,
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_armor"
+          }
+        },
+        {
+          "id": "exchange_dm_sword",
+          "title": "Dark Matter Sword Fist",
+          "description": "Offer a charged Dark Matter Sword. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:dm_sword",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_dm_sword"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        },
+        {
+          "id": "exchange_rm_sword",
+          "title": "Red Matter Sword Fist",
+          "description": "Offer a charged Red Matter Sword. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:rm_sword",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_rm_sword"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        },
+        {
+          "id": "exchange_rm_katar",
+          "title": "Red Katar Fist",
+          "description": "Offer a charged Red Katar. Select it to apply its native charge effect to direct barehand strikes. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:rm_katar",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_rm_katar"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "projecte",
+      "version": "1.1.0",
+      "name": "Equivalent Exchange",
+      "major": false,
+      "independent": true,
+      "accessories": true,
+      "skills": [
+        {
+          "id": "exchange_life_stone",
+          "title": "Life Stone",
+          "description": "Offer a Life Stone and a purchased necklace slot. Toggle to pay 64 personal EMC per native feed or heal. Requires 128 EMC in reserve. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:life_stone",
+              "sacrifice_purchased_slot": "necklace",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_life_stone"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:life_stone",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "exchange_repair_talisman",
+          "title": "Repair Talisman",
+          "description": "Offer the talisman and a purchased belt slot. Toggle for native repair restrictions and timing. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:repair_talisman",
+              "sacrifice_purchased_slot": "belt",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_repair_talisman"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:repair_talisman",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "exchange_void_ring",
+          "title": "Void Ring",
+          "description": "Offer a preconfigured Void Ring with a nonempty allowlist and a purchased ring slot. Toggle to condense matching items using that filter. Gathering Aura takes priority over its pull. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:void_ring",
+              "sacrifice_purchased_slot": "ring",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_void_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:void_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "exchange_arcana_ring",
+          "title": "Arcana · Zero",
+          "description": "Offer a Ring of Arcana and a purchased ring slot. Select its native freezing mode. All four modes share this single payment. Requires Grand Master and personal transmutation.",
+          "offers": [
+            {
+              "target": "projecte:arcana_ring",
+              "sacrifice_purchased_slot": "ring",
+              "requires_deed": "tyr_progression:unlimited/grand_master_of_flowers"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_arcana_ring"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            },
+            {
+              "type": "equipment_exclusion",
+              "target": "projecte:arcana_ring",
+              "params": {
+                "passive": true
+              }
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_arcana"
+          }
+        },
+        {
+          "id": "exchange_arcana_ignition",
+          "title": "Arcana · Ignition",
+          "description": "Select the Ignition mode of your offered Ring of Arcana. Only one mode may operate at a time.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_arcana_ignition"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_arcana"
+          },
+          "share_challenge": "exchange_arcana_ring_1"
+        },
+        {
+          "id": "exchange_arcana_harvest",
+          "title": "Arcana · Harvest",
+          "description": "Select the Harvest mode of your offered Ring of Arcana. Only one mode may operate at a time.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_arcana_harvest"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_arcana"
+          },
+          "share_challenge": "exchange_arcana_ring_1"
+        },
+        {
+          "id": "exchange_arcana_swrg",
+          "title": "Arcana · Repulsion",
+          "description": "Select the Repulsion mode of your offered Ring of Arcana. Only one mode may operate at a time.",
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/exchange_arcana_swrg"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": false
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:exchange_arcana"
+          },
+          "share_challenge": "exchange_arcana_ring_1"
+        }
+      ]
     }
   ]
 }

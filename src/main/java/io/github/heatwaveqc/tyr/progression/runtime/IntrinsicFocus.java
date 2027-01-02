@@ -25,6 +25,7 @@ public final class IntrinsicFocus implements IntrinsicCasting.Host<ServerPlayer>
     public static void register() {
         var versions = ProviderVersions.from(NeoForgeProviderVersions.runtime());
         var adapters = new ArrayList<IntrinsicCasting.Adapter<ServerPlayer>>();
+        MartialItems.register(versions.exact("projecte","1.1.0"),versions.exact("aura","0.2.1+1.21.1"));
         if (versions.exact("hexcasting","0.11.1-19+neoforge.1.21.1")) adapters.add(new HexStaffFocus());
         iron = versions.exact("irons_spellbooks", "1.21.1-3.16.4");
         if (iron) {

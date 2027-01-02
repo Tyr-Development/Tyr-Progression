@@ -4,6 +4,8 @@
   "package": "io.github.heatwaveqc.tyr.progression.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ExchangeArmorMixin",
+    "KaleidoscopicFistMixin",
     "CombatSpiritMergeMixin",
     "GroveArmorSlotMixin",
     "GroveSmallBitesMixin",
