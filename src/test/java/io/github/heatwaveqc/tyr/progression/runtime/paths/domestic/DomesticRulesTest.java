@@ -5,6 +5,37 @@ import org.junit.jupiter.api.Test;
 
 /** Approved household transfer example, rank endpoints, and discovery boundaries. */
 class DomesticRulesTest {
+    @Test void aMapLeadIsNotAVisitAndOnlyTheFirstVisitCanPay(){
+        var first=new net.minecraft.nbt.CompoundTag();
+        var second=new net.minecraft.nbt.CompoundTag();
+        String type="minecraft:overworld/minecraft:village_plains";
+        String key=DomesticRules.instanceKey(type,42),legacy=DomesticRules.siteKey(type,100);
+        assertFalse(DomesticRules.known(first,key,legacy));
+        assertTrue(DomesticRules.mark(first,key,legacy,false));
+        assertFalse(DomesticRules.visited(first).contains(key));
+        var restored=first.copy();
+        assertTrue(DomesticRules.known(restored,key,legacy));
+        assertFalse(DomesticRules.mark(restored,key,legacy,false));
+        assertFalse(DomesticRules.known(restored,DomesticRules.instanceKey(type,43),legacy));
+        assertFalse(DomesticRules.known(second,key,legacy));
+        assertTrue(DomesticRules.mark(restored,key,legacy,true));
+        assertFalse(DomesticRules.mark(restored.copy(),key,legacy,true));
+        assertFalse(DomesticRules.mark(restored,key,legacy,false));
+        DomesticRules.visited(second).putBoolean(legacy,true);
+        assertFalse(DomesticRules.mark(second,key,legacy,false));
+        assertFalse(DomesticRules.mark(second,key,legacy,true));
+        assertTrue(DomesticRules.visited(second).contains(key));
+    }
+
+    @Test void fieldNotesHaveBoundedRankScalingAndReadableFallbackNames(){
+        assertEquals(512,DomesticRules.range(512,128,0));
+        assertEquals(1152,DomesticRules.range(512,128,5));
+        assertEquals(512,DomesticRules.range(256,64,4));
+        assertEquals(2048,DomesticRules.range(Integer.MAX_VALUE,Integer.MAX_VALUE,5));
+        assertEquals("Ancient City",DomesticRules.readable("ancient_city"));
+        assertEquals("Deep Ocean Monument",DomesticRules.readable("deep/ocean-monument"));
+    }
+
     @Test void onlyTheAuthorsOriginalThesisAndALocalBellQualify() {
         assertTrue(DomesticRules.thesis("Thesis","A","A",0));
         assertFalse(DomesticRules.thesis("Thesis","B","A",0));

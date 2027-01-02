@@ -12,6 +12,42 @@ public final class DomesticRules {
         return type+"/"+Long.toUnsignedString(center,36);
     }
 
+    static String instanceKey(String type,long chunk) {
+        return type+"@"+Long.toUnsignedString(chunk,36);
+    }
+
+    static boolean known(CompoundTag state,String key,String legacy) {
+        var visited=visited(state);
+        return visited.contains(key)||visited.contains(legacy)||state.getCompound("mapped").contains(key);
+    }
+
+    static boolean mark(CompoundTag state,String key,String legacy,boolean visit) {
+        if (visit) {
+            var visited=visited(state);
+            if (visited.contains(key)) return false;
+            visited.putBoolean(key,true);
+            return !visited.contains(legacy);
+        }
+        if (known(state,key,legacy)) return false;
+        if (!state.contains("mapped",Tag.TAG_COMPOUND)) state.put("mapped",new CompoundTag());
+        state.getCompound("mapped").putBoolean(key,true);
+        return true;
+    }
+
+    static int range(int start,int step,int rank) {
+        return Math.clamp((long)Math.clamp(start,16,2048)+(long)Math.clamp(step,0,512)*Math.clamp(rank,0,5),16,2048);
+    }
+
+    public static String readable(String value) {
+        StringBuilder text=new StringBuilder();
+        for(String word:value.split("[_./-]+")) {
+            if(word.isEmpty())continue;
+            if(!text.isEmpty())text.append(' ');
+            text.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return text.toString();
+    }
+
     static CompoundTag visited(CompoundTag state) {
         if (!state.contains("visited",Tag.TAG_COMPOUND)) {
             var visited=new CompoundTag();
