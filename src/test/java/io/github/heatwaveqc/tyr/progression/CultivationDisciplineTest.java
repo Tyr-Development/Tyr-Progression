@@ -50,16 +50,22 @@ class CultivationDisciplineTest {
             List.of("realms","practice","late").forEach(modules::add);
             Cultivation.assemble(tree,modules,directory,mod->switch(mod){
                 case "apotheosis" -> "8.9.0";
+                case "aura" -> loaded?"0.2.1+1.21.1":null;
                 case "thaumaturge" -> loaded?"1.1.1":null;
                 case "pastel" -> loaded?"1.1.5.5":null;
                 case "curios" -> loaded?"9":null;
                 default -> null;
             },id->id.equals("pastel:resonance")?1:0);
-            for(String key:List.of("azure_dike_ring","azure_dike_belt","azuresque_dike_core","resonance","thaumaturge_wand"))
+            for(String key:List.of("azure_dike_ring","azure_dike_belt","azuresque_dike_core","resonance","thaumaturge_wand","runic_head","runic_chest","runic_legs","runic_feet","forbidden_fruit","nightfalls_blade"))
                 assertEquals(loaded,find(tree,"skills",key)!=null,key);
             if(!loaded)continue;
             var groups=tree.getAsJsonArray("discipline_mastery");
             assertEquals(2,groups.size());
+            assertFalse(groups.toString().contains("runic_"));
+            assertFalse(groups.toString().contains("nightfalls_blade"));
+            assertFalse(find(tree,"milestones","forbidden_fruit_1").toString().contains("sacrifice_purchased_slot"));
+            assertEquals("tyr_progression:material_strike",find(tree,"skills","nightfalls_blade")
+                .getAsJsonObject("activation").get("exclusive_group").getAsString());
             assertEquals(4,groups.get(0).getAsJsonArray().size());
             assertTrue(groups.get(1).getAsJsonArray().asList().stream().anyMatch(e->e.getAsString().equals(ROOT+"vis_discipline_3")));
             assertEquals("offer_book",find(tree,"milestones","resonance_1").getAsJsonArray("criteria")

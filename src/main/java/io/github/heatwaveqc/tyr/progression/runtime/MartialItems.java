@@ -34,10 +34,13 @@ public final class MartialItems {
     private static final Map<String,String> ARCANA=Map.of("arcana_ring","ZERO","arcana_ignition","IGNITION",
             "arcana_harvest","HARVEST","arcana_swrg","SWRG");
     private static final ThreadLocal<Boolean> STRIKING=new ThreadLocal<>();
-    private static boolean projecte,aura;
-    static void register(boolean exchange,boolean cascade){
-        projecte=exchange;aura=cascade;
-        if(exchange||cascade)NeoForge.EVENT_BUS.addListener(MartialItems::strike);
+    private static final String NIGHTFALL="nightfalls_blade";
+    private static final String AUGMENT="com.leclowndu93150.thaumaturge.content.infusion.InfusionRunicAugmentRecipe";
+    private static final List<String> RUNES=List.of("runic_head","runic_chest","runic_legs","runic_feet");
+    private static boolean projecte,aura,pastel;
+    static void register(boolean exchange,boolean cascade,boolean ink){
+        projecte=exchange;aura=cascade;pastel=ink;
+        if(exchange||cascade||ink)NeoForge.EVENT_BUS.addListener(MartialItems::strike);
         if(exchange)NeoForge.EVENT_BUS.addListener(MartialItems::tick);
     }
 
@@ -88,6 +91,28 @@ public final class MartialItems {
         return ExchangeCosts.prepaid(skill.substring((ROOT+PE).length()),slot,
             item->items(p).containsKey(PE+item)&&track.completed(ROOT+PE+item+"_1"));
     }
+    private static boolean researched(ServerPlayer p){
+        var research=staticCall("com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess","of",p);
+        return research!=null&&Boolean.TRUE.equals(call(research,"hasCompleted",ResourceLocation.parse("thaumaturge:runic_shielding")));
+    }
+    private static int charge(ItemStack item){
+        if(item==null||item.isEmpty())return 0;
+        return staticCall(AUGMENT,"charge",item) instanceof Integer n&&n>0&&n<=120?n:0;
+    }
+    public static int runicBonus(ServerPlayer p){
+        if(!p.hasData(ProgressionAttachments.MARTIAL_ITEMS.get()))return 0;
+        int total=0;
+        var saved=items(p);
+        for(String key:RUNES)if(saved.containsKey(key)&&active(p,key))total+=charge(saved.get(key));
+        if(total==0||!researched(p))return 0;
+        for(var worn:p.getArmorSlots())if(!worn.isEmpty())return 0;
+        // A projected Matter set occupies the same armor slots.
+        if(projecte&&(active(p,PE+"dm")||active(p,PE+"rm")||active(p,PE+"gem")))return 0;
+        return Math.round(.8F*total);
+    }
+    public static boolean fruit(net.minecraft.world.entity.player.Player owner){
+        return aura&&owner instanceof ServerPlayer p&&active(p,"forbidden_fruit");
+    }
     public static boolean accepts(ServerPlayer p,String id,ItemStack hand){
         if(!id.startsWith(ROOT))return true;
         var key=id.substring(ROOT.length());
@@ -97,6 +122,16 @@ public final class MartialItems {
             if(kind.equals("void_ring")||kind.equals("gem_of_eternal_density"))return filtered(hand);
             if(kind.endsWith("_stone")||ELEMENTS.contains(kind)&&!kind.equals("zero_ring"))return account(p)!=null;
             if(BLADES.contains(key.substring(PE.length())))return read(hand,"CHARGE") instanceof Number n&&n.intValue()>0;
+        }
+        if(RUNES.contains(key)){
+            return hand.getItem() instanceof net.minecraft.world.item.ArmorItem armor
+                &&key.equals("runic_"+armor.getEquipmentSlot().getName())
+                &&charge(hand)>0&&researched(p);
+        }
+        if(key.equals(NIGHTFALL)){
+            if(!pastel||!PastelPowers.accepts(p,id))return false;
+            var effects=staticCall("earth.terrarium.pastel.api.energy.InkPoweredStatusEffectInstance","getEffects",hand);
+            return effects instanceof List<?> loaded&&!loaded.isEmpty();
         }
         if(color(key)){
             if(!aura||!BuiltInRegistries.ITEM.getKey(hand.getItem()).toString().matches("aura:angelsteel_sword_([1-9]|1[012])"))return false;
@@ -115,7 +150,7 @@ public final class MartialItems {
     public static void remember(ServerPlayer p,String id,ItemStack hand){
         if(!id.startsWith(ROOT))return;
         var key=id.substring(ROOT.length());
-        if(!key.startsWith(PE)&&!color(key)&&!key.equals(PAIR)&&!key.equals(PICK))return;
+        if(!key.startsWith(PE)&&!color(key)&&!key.equals(PAIR)&&!key.equals(PICK)&&!key.equals(NIGHTFALL)&&!RUNES.contains(key))return;
         var retained=new HashMap<>(items(p));
         var stack=hand.copyWithCount(1);
         if(key.equals(PAIR)){
@@ -192,7 +227,9 @@ public final class MartialItems {
         for(var e:items(p).entrySet()){
             var key=e.getKey();
             boolean blade=key.startsWith(PE)&&BLADES.contains(key.substring(PE.length()));
-            if(!(blade||color(key))||!active(p,key)||blade&&!exchange(p))continue;
+            boolean ink=pastel&&key.equals(NIGHTFALL);
+            if(!(blade||color(key)||ink)||!active(p,key)||blade&&!exchange(p))continue;
+            if(ink&&!PastelPowers.accepts(p,ROOT+key))continue;
             STRIKING.set(true);
             try{e.getValue().getItem().hurtEnemy(e.getValue(),event.getEntity(),p);}
             finally{STRIKING.remove();}

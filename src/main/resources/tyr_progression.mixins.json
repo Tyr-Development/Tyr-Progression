@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ExchangeArmorMixin",
+    "ForbiddenFruitAmuletMixin",
+    "RunicEquipmentMixin",
     "KaleidoscopicFistMixin",
     "KaleidoscopicDamageMixin",
     "CombatSpiritMergeMixin",

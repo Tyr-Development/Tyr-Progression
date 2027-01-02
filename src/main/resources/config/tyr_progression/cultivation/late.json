@@ -739,6 +739,173 @@
       ]
     },
     {
+      "mod": "thaumaturge",
+      "version": "1.1.1",
+      "name": "Thaumaturge",
+      "major": false,
+      "independent": true,
+      "skills": [
+        {
+          "id": "runic_head",
+          "title": "Runic Shielding · Head Armor",
+          "description": "After Runic Shielding research, offer infused head armor. The offered charge is permanent. While unarmored and outside a Matter set, 80% of the combined selected runes count toward native shielding. Recharge still consumes Vis.",
+          "offers": [
+            {
+              "target": "#minecraft:enchantable/head_armor"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/runic_head"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "runic_chest",
+          "title": "Runic Shielding · Chest Armor",
+          "description": "After Runic Shielding research, offer infused chest armor. The offered charge is permanent. While unarmored and outside a Matter set, 80% of the combined selected runes count toward native shielding. Recharge still consumes Vis.",
+          "offers": [
+            {
+              "target": "#minecraft:enchantable/chest_armor"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/runic_chest"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "runic_legs",
+          "title": "Runic Shielding · Leg Armor",
+          "description": "After Runic Shielding research, offer infused leg armor. The offered charge is permanent. While unarmored and outside a Matter set, 80% of the combined selected runes count toward native shielding. Recharge still consumes Vis.",
+          "offers": [
+            {
+              "target": "#minecraft:enchantable/leg_armor"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/runic_legs"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        },
+        {
+          "id": "runic_feet",
+          "title": "Runic Shielding · Boots",
+          "description": "After Runic Shielding research, offer infused boots. The offered charge is permanent. While unarmored and outside a Matter set, 80% of the combined selected runes count toward native shielding. Recharge still consumes Vis.",
+          "offers": [
+            {
+              "target": "#minecraft:enchantable/foot_armor"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/runic_feet"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "aura",
+      "version": "0.2.1+1.21.1",
+      "name": "Aura Cascade",
+      "major": false,
+      "independent": true,
+      "skills": [
+        {
+          "id": "forbidden_fruit",
+          "title": "Forbidden Fruit",
+          "description": "Offer the Amulet of the Forbidden Fruit. Eating or drinking triggers its native effect once, even if a physical amulet is present. No Curios slot is needed.",
+          "offers": [
+            {
+              "target": "aura:amulet_of_the_forbidden_fruit"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/forbidden_fruit"
+              },
+              "per_rank": 1,
+              "unarmored": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle"
+          }
+        }
+      ]
+    },
+    {
+      "mod": "pastel",
+      "version": "1.1.5.5",
+      "name": "Pastel",
+      "major": false,
+      "independent": true,
+      "skills": [
+        {
+          "id": "nightfalls_blade",
+          "title": "Nightfall’s Blade",
+          "description": "After unlocking the blade, offer one filled with effects. Select this strike to apply its stored effects on direct barehand hits. Each effect still draws its own ink.",
+          "offers": [
+            {
+              "target": "pastel:nightfalls_blade"
+            }
+          ],
+          "effects": [
+            {
+              "type": "path_power",
+              "params": {
+                "power": "monk/nightfalls_blade"
+              },
+              "per_rank": 1,
+              "unarmored": true,
+              "empty_hand": true
+            }
+          ],
+          "activation": {
+            "mode": "toggle",
+            "exclusive_group": "tyr_progression:material_strike"
+          }
+        }
+      ]
+    },
+    {
       "mod": "thaumaturge", "version": "1.1.1", "name": "Thaumaturge", "major": true, "independent": true,
       "skills": [
         {

@@ -19,8 +19,12 @@ public final class PastelPowers {
     public static boolean accepts(ServerPlayer p,String skill){
         if(!skill.startsWith(IntrinsicFocus.ROOT))return true;
         var key=skill.substring(IntrinsicFocus.ROOT.length());
-        if(!SLOTS.containsKey(key)&&!key.equals("resonance"))return true;
-        String name=key.equals("resonance")?"enchantments/resonance_crafting":"trinkets/"+key;
+        String name=switch(key){
+            case "nightfalls_blade" -> "equipment/nightfalls_blade";
+            case "resonance" -> "enchantments/resonance_crafting";
+            default -> SLOTS.containsKey(key)?"trinkets/"+key:null;
+        };
+        if(name==null)return true;
         var a=p.getServer().getAdvancements().get(ResourceLocation.parse("pastel:unlocks/"+name));
         return a!=null&&p.getAdvancements().getOrStartProgress(a).isDone();
     }
