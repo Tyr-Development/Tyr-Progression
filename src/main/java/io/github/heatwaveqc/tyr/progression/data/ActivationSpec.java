@@ -33,13 +33,21 @@ public record ActivationSpec(String mode,int durationTicks,int cooldownTicks,int
         boolean defaultOn=initial!=null&&initial.getAsBoolean();
         // Session effects and start hooks must still require an explicit activation.
         if(defaultOn&&(!skill.has("effects")||skill.getAsJsonArray("effects").asList().stream()
-                .anyMatch(e->!"attribute".equals(e.getAsJsonObject().get("type").getAsString()))))
-            throw new IllegalArgumentException("Default on requires attribute effects");
+                .anyMatch(e->!passiveDefault(e.getAsJsonObject()))))
+            throw new IllegalArgumentException("Default on requires passive effects");
         return new ActivationSpec(j.get("mode").getAsString(),j.has("duration_ticks")?j.get("duration_ticks").getAsInt():0,
             j.has("cooldown_ticks")?j.get("cooldown_ticks").getAsInt():0,
             j.has("jawr_blood_cost")?j.get("jawr_blood_cost").getAsBigDecimal().intValueExact():0,
             j.has("jawr_heal_on_activation")?j.get("jawr_heal_on_activation").getAsDouble():0,
             j.has("exclusive_group")?j.get("exclusive_group").getAsString():"",defaultOn);
+    }
+    private static boolean passiveDefault(JsonObject effect) {
+        return switch (effect.get("type").getAsString()) {
+            case "attribute", "purification" -> true;
+            case "path_power" -> effect.has("params") && effect.getAsJsonObject("params").has("power")
+                && "scholar/field_notes".equals(effect.getAsJsonObject("params").get("power").getAsString());
+            default -> false;
+        };
     }
     /** Applied only when there is no saved preference. An explicit off survives reload. */
     public State selection(String saved){

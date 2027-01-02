@@ -73,8 +73,10 @@ tasks.withType(Jar).configureEach {
 // Native key registrations must exist before Minecraft loads player options.
 // Generate a small catalog from actual shipped path data, never from design drafts.
 def pathResources = fileTree('src/main/resources/data') { include '*/tyr_progression/paths/**/*.json' }
+// Default-on ability catalogs use the same path/skill identity as their TOML binding.
+def abilityResources = fileTree('src/main/resources/data') { include '*/tyr_progression/skill_catalog/*.json' }
 def keyCatalog = tasks.register('generateSkillKeyCatalog') {
-    inputs.files(pathResources).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(pathResources, abilityResources).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(layout.buildDirectory.dir('generated/resources/skillKeys'))
     doLast {
         def out = layout.buildDirectory.dir('generated/resources/skillKeys').get().asFile
@@ -82,11 +84,19 @@ def keyCatalog = tasks.register('generateSkillKeyCatalog') {
         def rows = []
         def lang = [:]
         def seen = new HashSet<String>()
-        pathResources.files.sort { it.path }.each { file ->
+        def sources = pathResources.files + abilityResources.files
+        sources.sort { it.path }.each { file ->
             def rel = project.file('src/main/resources/data').toPath().relativize(file.toPath()).toString().replace('\\','/')
             def parts = rel.split('/',4)
             def pathId = parts[0] + ':' + parts[3].substring(0,parts[3].length()-5)
             def path = new groovy.json.JsonSlurper().parse(file)
+            if (parts[2] == 'skill_catalog') {
+                // Keep existing manual key choices for catalogs that did not opt in.
+                def controls = (path.abilities ?: [:]).findAll { id, ability ->
+                    id.startsWith(pathId + '/') && ability.activation?.default_on == true
+                }.collect { id, ability -> ability + [id: id] }
+                path = [skills: controls]
+            }
             def category = 'key.categories.tyr_progression.' + UUID.nameUUIDFromBytes(pathId.getBytes('UTF-8'))
             def title = path.title ?: pathId.substring(pathId.indexOf(':')+1).replace('_',' ').capitalize()
             (path.skills ?: []).findAll { it.activation != null }.each { skill ->
