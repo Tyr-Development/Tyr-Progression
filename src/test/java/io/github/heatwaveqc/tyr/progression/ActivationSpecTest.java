@@ -3,6 +3,17 @@ import io.github.heatwaveqc.tyr.progression.data.ActivationSpec;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class ActivationSpecTest{
+ @Test void passivePreferencesStartOnButKeepAnExplicitOff() {
+    for (String effect:java.util.List.of("{\"type\":\"purification\"}",
+            "{\"type\":\"path_power\",\"params\":{\"power\":\"scholar/field_notes\"}}")) {
+        var spec=ActivationSpec.read(com.google.gson.JsonParser.parseString(
+            "{\"activation\":{\"mode\":\"toggle\",\"default_on\":true},\"effects\":["+effect+"]}").getAsJsonObject());
+        assertTrue(spec.selection(null).active(10));
+        var off=spec.selection(null).request(spec,10);
+        assertFalse(spec.selection(off.encode()).active(999));
+        assertTrue(spec.selection(off.encode()).request(spec,1000).active(1000));
+    }
+ }
  @Test void timedStateUsesCooldownAfterEnd(){
     var spec=new ActivationSpec("timed",100,200);
     var state=ActivationSpec.State.empty().request(spec,10);
