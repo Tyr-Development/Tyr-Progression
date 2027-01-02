@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import io.github.heatwaveqc.tyr.progression.admin.XpTrace;
 import io.github.heatwaveqc.tyr.progression.core.HunterXpMath;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.data.HunterXpPolicy;
@@ -186,13 +187,26 @@ public final class HunterExperience {
         if(awardedKills.size()>8192)awardedKills.entrySet().removeIf(entry->entry.getValue()>now||now-entry.getValue()>24000);
         for(var entry:PathRegistry.computedXp().entrySet()){
             String system=entry.getKey();var policy=entry.getValue();
-            if(!permitted(player,system)||!eligibleKill(player,target,policy))continue;
+            XpTrace.note(player,()->"hunter "+system+" prey="+BuiltInRegistries.ENTITY_TYPE.getKey(target.getType())
+                    +" empty hand="+player.getMainHandItem().isEmpty()+" destination="+destination(system,policy));
+            if(!permitted(player,system)){
+                XpTrace.note(player,()->"hunter rejected by earning path or channel eligibility");
+                continue;
+            }
+            if(!eligibleKill(player,target,policy)){
+                XpTrace.note(player,()->"hunter rejected by prey tags, ownership or registered guard");
+                continue;
+            }
             String victim=system+"|"+target.getUUID();
-            if(awardedKills.containsKey(victim))continue;
+            if(awardedKills.containsKey(victim)){
+                XpTrace.note(player,()->"hunter rejected repeated victim");
+                continue;
+            }
             boolean favored=chosenSpecialtyMatches(player,target,policy);
             double hp=VerifiedCombatXp.baselineHealth(target);
             long legacy=HunterXpMath.killXp(target.getMaxHealth(),policy.healthDivisor(),policy.specialtyMultiplier(),policy.minKillXp(),favored);
             var mxp=HunterXpMath.combatMxp(hp,policy.mxpKillPerHp(),policy.specialtyMultiplier(),favored);
+            XpTrace.note(player,()->"hunter hp="+hp+" favored="+favored+" nominal MXP="+mxp);
             pending.add(new Pending(system,policy,"hunter_kill:"+system+":"+target.getUUID(),mxp,legacy,victim));
         }
         var paid=payBatch(player,"tyr_progression:hunter_kill","hunter_kill:"+target.getUUID(),pending);

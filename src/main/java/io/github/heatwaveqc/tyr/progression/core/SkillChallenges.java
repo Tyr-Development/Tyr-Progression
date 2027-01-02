@@ -109,7 +109,7 @@ public final class SkillChallenges {
             var deed=deeds.get(id);
             if(deed==null||done.contains(id))continue;
             if(deed.after().stream().anyMatch(prior->ranks.contains(prior)&&!done.contains(prior)))continue;
-            goals.add(goal(deed,instructions.get(id)));
+            goals.add(goal(deed,instructions.get(id),ranks));
         }
         return goals;
     }
@@ -121,7 +121,24 @@ public final class SkillChallenges {
         return (whole==0?"":whole+" ")+thirds+"/3 of "+goal;
     }
 
-    private String goal(Milestone deed,String instruction) {
+    /** Only a linked earlier rank of this skill can supply a cumulative baseline.
+     * Strict-order counters start collecting after their prerequisite. */
+    static int baseline(Milestone deed,Definition.Criterion current,
+            java.util.function.Function<String,Milestone> prior) {
+        if(deed.strictOrder() || current.count()==1 || isOffering(current.event()))return 0;
+        int floor=0;
+        for(String id:deed.after()){
+            var parent=prior.apply(id);
+            if(parent==null || parent.strictOrder())continue;
+            for(var c:parent.criteria())
+                if(c.event().equals(current.event()) && c.selector().equals(current.selector())
+                    && c.purchasedSlot().equals(current.purchasedSlot()) && c.count()<current.count())
+                    floor=Math.max(floor,c.count());
+        }
+        return floor;
+    }
+
+    private String goal(Milestone deed,String instruction,List<String> ranks) {
         var first=deed.criteria().getFirst();
         String title=deed.title().isBlank()?label(first.event())+" "+label(first.selector()):deed.title();
         if(instruction==null&&deed.criteria().size()==1&&!first.selector().equals("*")){
@@ -141,11 +158,14 @@ public final class SkillChallenges {
             String key=ProgressionMath.counterKey(deed.id(),i);
             int thirds=state.criterionCount(key+"/thirds");
             if(!multiple&&c.count()==1&&thirds==0)continue;
-            int current=state.criterionCount(key);
+            int base=baseline(deed,c,id->ranks.contains(id)?deeds.get(id):null);
+            int raw=state.criterionCount(key);
+            int current=Math.max(0,raw-base);
+            if(raw<base)thirds=0;
             String name=c.selector().equals("*")?label(c.event()):label(c.selector());
             if(multiple&&!c.selector().equals("*")&&deed.criteria().stream().anyMatch(other->other.selector().equals(c.selector())&&!other.event().equals(c.event())))
                 name=label(c.event())+" "+name;
-            progress.add((multiple?name+" ":"")+progressText(current,thirds,c.count()));
+            progress.add((multiple?name+" ":"")+progressText(current,thirds,c.count()-base));
         }
         if(progress.length()>0)title+=" ("+progress+")";
         var wait=new java.util.StringJoiner(" and ");
@@ -158,7 +178,7 @@ public final class SkillChallenges {
 
     public String describe(Milestone deed) {
         var first=deed.criteria().getFirst();
-        if(!isOffering(first.event()))return goal(deed,null);
+        if(!isOffering(first.event()))return goal(deed,null,List.of());
         for(String id:deed.after()){
             var prerequisite=deeds.get(id);
             if(!done.contains(id)&&prerequisite!=null&&!prerequisite.title().isBlank())
