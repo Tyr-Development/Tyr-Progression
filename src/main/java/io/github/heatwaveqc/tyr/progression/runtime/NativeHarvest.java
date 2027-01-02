@@ -27,7 +27,7 @@ public final class NativeHarvest {
         final BlockPos pos;
         final boolean barehand;
         ItemStack virtual=ItemStack.EMPTY;
-        boolean silk;
+        boolean silk,resonance;
         boolean fortuneMaterialized;
         Scope(ServerPlayer player,ServerLevel level,BlockPos pos){
             this.player=player;this.level=level;this.pos=pos;
@@ -172,7 +172,7 @@ public final class NativeHarvest {
     }
 
     static boolean silkSelected(ServerPlayer p,BlockState state){
-        return ToolForms.usable(p)&&HarvestAbilities.has(p,"virtual_silk_touch",state);
+        return ToolForms.usable(p)&&!PastelPowers.resonance(p)&&HarvestAbilities.has(p,"virtual_silk_touch",state);
     }
     private static boolean exactScope(Scope scope,ServerPlayer player,ServerLevel level,BlockPos pos){
         return scope!=null&&scope.player==player&&scope.level==level&&scope.pos.equals(pos);
@@ -188,7 +188,7 @@ public final class NativeHarvest {
         return scope!=null&&scope.player==player&&!scope.virtual.isEmpty()&&scope.virtual==tool;
     }
     static boolean silkContext(ServerPlayer player,ItemStack tool){
-        return virtualContext(player,tool)&&SCOPE.get().silk;
+        return virtualContext(player,tool)&&(SCOPE.get().silk||SCOPE.get().resonance);
     }
     /** The native loot TOOL already contains the intrinsic Fortune level.
      * Suppress the old formula-only addition for this exact stack and break. */
@@ -227,6 +227,19 @@ public final class NativeHarvest {
         var scope=SCOPE.get();
         if(!(entity instanceof ServerPlayer player)||!exactScope(scope,player,level,pos)
                 ||!scope.barehand||!real.isEmpty()||!ToolForms.usable(player))return real;
+        if(PastelPowers.resonance(player)&&!state.hasBlockEntity()&&HarvestAbilities.canHarvestBarehand(player,state)){
+            var pick=materialTool(player,state);
+            if(!pick.isEmpty()){
+                var key=net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT,
+                    ResourceLocation.parse("pastel:resonance"));
+                var enchant=level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(key);
+                if(enchant.isPresent()){
+                    pick.enchant(enchant.get(),1);
+                    scope.virtual=pick;scope.resonance=true;
+                    return pick;
+                }
+            }
+        }
         boolean silk=silkSelected(player,state)&&HarvestAbilities.canHarvestBarehand(player,state);
         // The live block may already be gone. Use the original state for non-Silk exclusions.
         if(!silk&&state.hasBlockEntity())return real;

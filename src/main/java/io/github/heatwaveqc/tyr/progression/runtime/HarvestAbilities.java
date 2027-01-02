@@ -53,7 +53,7 @@ public final class HarvestAbilities {
         BlockPos pos = event.getPos();
         if (state.getDestroySpeed(event.getLevel(),pos) < 0
                 || !canHarvestBarehand(player,state)) return;
-        if (TreasureRuntime.matches(player,state)
+        if (!PastelPowers.resonance(player)&&TreasureRuntime.matches(player,state)
                 && "silk".equals(ModeRuntime.value(player,"treasure"))) {
             ItemStack contextTool = new ItemStack(Items.NETHERITE_PICKAXE);
             var enchants = event.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);

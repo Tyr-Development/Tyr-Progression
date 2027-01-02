@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 import io.github.heatwaveqc.tyr.progression.foundation.IntrinsicCasting;
 import io.github.heatwaveqc.tyr.progression.runtime.paths.PathPowers;
 import static io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect.*;
+import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -25,6 +26,8 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
     static final List<String> STAFFS = List.of("dark_wand","necro_staff","nether_staff","void_staff",
             "wind_staff","frost_staff","storm_staff","geo_staff","wild_staff","abyss_staff","ominous_staff","nameless_staff");
     private static final String GOETY = "com.Polarice3.Goety.";
+    private static final String VIS="thaumaturge_wand";
+    private static final String SPELLS="com.leclowndu93150.thaumaturge.api.spell.Spells";
     private static final String PRIMAL = "primal_focus";
     private static final ThreadLocal<Run> RUN = new ThreadLocal<>();
     private static final Map<ServerPlayer,Run> HELD = new WeakHashMap<>();
@@ -54,7 +57,7 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
     @Override public boolean supports(IntrinsicCasting.Input input) { return input == IntrinsicCasting.Input.DEDICATED_KEY; }
     @Override public boolean available(ServerPlayer p) { return item == null || BuiltInRegistries.ITEM.containsKey(item); }
 
-    static void register(List<IntrinsicCasting.Adapter<ServerPlayer>> adapters, boolean goety, boolean primal) {
+    static void register(List<IntrinsicCasting.Adapter<ServerPlayer>> adapters, boolean goety, boolean primal, boolean thaumaturge) {
         if (goety) for (var staff : STAFFS)
             adapters.add(new NativeWandFocus("goety_" + staff,ResourceLocation.parse("goety:" + staff)));
         if (primal) {
@@ -69,7 +72,40 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
                         () -> wand.inventoryTick(player.level(),player,player.getInventory().selected,true));
             });
         }
-        if (goety || primal) NeoForge.EVENT_BUS.addListener(NativeWandFocus::tick);
+        if(thaumaturge){
+            adapters.add(new NativeWandFocus(VIS,null));
+            NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event)->{
+                if(event.getEntity() instanceof ServerPlayer p && p.hasData(ProgressionAttachments.VIS_WAND.get())
+                        && PathPowers.rank(p,"monk/"+VIS)>0){
+                    var stack=p.getData(ProgressionAttachments.VIS_WAND.get());
+                    if(!stack.isEmpty())stack.inventoryTick(p.level(),p,p.getInventory().selected,true);
+                }
+            });
+        }
+        if (goety || primal || thaumaturge) NeoForge.EVENT_BUS.addListener(NativeWandFocus::tick);
+    }
+
+    private static boolean profile(ServerPlayer player,ItemStack wand,boolean requireSpell){
+        if(wand.getCount()!=1||!BuiltInRegistries.ITEM.getKey(wand.getItem()).toString().equals("thaumaturge:wand")
+                ||call(wand.getItem(),"getParts",wand)==null)return false;
+        Object socket=call(wand.getItem(),"socketedFocus",wand);
+        if(!(socket instanceof ItemStack focus))return false;
+        if(focus.isEmpty())return !requireSpell;
+        Object tier=staticCall(SPELLS,"tierOf",focus);
+        Object spell=staticCall(SPELLS,"spellOf",focus);
+        if(!(tier instanceof java.util.Optional<?> t)||t.isEmpty()||spell==null)return false;
+        Object summary=staticCall(SPELLS,"analyze",spell,t.get(),player.level().registryAccess(),player);
+        return Boolean.TRUE.equals(call(summary,"valid"));
+    }
+
+    public static boolean retain(ServerPlayer p,String deed,ItemStack hand){
+        if(!deed.equals(IntrinsicFocus.ROOT+VIS+"_1"))return true;
+        if(!profile(p,hand,true)||!p.getData(ProgressionAttachments.VIS_WAND.get()).isEmpty()){
+            p.displayClientMessage(Component.literal("Offer one assembled wand with a valid programmed focus."),true);
+            return false;
+        }
+        p.setData(ProgressionAttachments.VIS_WAND.get(),hand.copyWithCount(1));
+        return true;
     }
 
     private static boolean arca(ServerPlayer player) {
@@ -78,7 +114,7 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
 
     static boolean busy(ServerPlayer player) { return HELD.containsKey(player) || RUN.get() != null; }
     public static boolean channel(String action) {
-        return action.equals(IntrinsicFocus.ROOT + PRIMAL) || action.startsWith(IntrinsicFocus.ROOT + "goety_");
+        return action.equals(IntrinsicFocus.ROOT + PRIMAL) || action.equals(IntrinsicFocus.ROOT + VIS) || action.startsWith(IntrinsicFocus.ROOT + "goety_");
     }
 
     /** Only stop or refresh an already-admitted native use. Never accept client timers. */
@@ -101,7 +137,7 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
     }
     public static ItemStack primal(LivingEntity player,ItemStack real) {
         var run = RUN.get();
-        return run != null && run.adapter.item == null && run.same(player) ? run.wand : real;
+        return run != null && run.adapter.name.equals(PRIMAL) && run.same(player) ? run.wand : real;
     }
     public static ItemStack focus(ItemStack wand) {
         var run = RUN.get();
@@ -120,7 +156,7 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
         return true;
     }
     private static void cast(ServerPlayer player, Run run, Runnable action) {
-        if (run.adapter.item == null) with(run,() -> PrimalRunes.cast(player,run.wand,action));
+        if (run.adapter.name.equals(PRIMAL)) with(run,() -> PrimalRunes.cast(player,run.wand,action));
         else with(run,action);
     }
     private static void with(Run run, Runnable action) {
@@ -150,7 +186,19 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
 
     @Override public boolean initiate(ServerPlayer player,IntrinsicCasting.Input input) {
         ItemStack wand;
-        if (item == null) {
+        if(name.equals(VIS)){
+            wand=player.getData(ProgressionAttachments.VIS_WAND.get());
+            if(wand.isEmpty())return false;
+            var next=player.getOffhandItem();
+            if(player.isShiftKeyDown()&&!next.isEmpty()){
+                if(!profile(player,next,false)||player.getCooldowns().isOnCooldown(wand.getItem()))return false;
+                // Exchange exact stacks. There is no free reassembly, refill or focus copy.
+                player.setData(ProgressionAttachments.VIS_WAND.get(),next);
+                player.setItemInHand(InteractionHand.OFF_HAND,wand);
+                player.getInventory().setChanged();
+                return true;
+            }
+        } else if (item == null) {
             wand = PrimalFocus.prepare(player);
             if (wand.isEmpty()) return false;
         } else {
@@ -177,7 +225,8 @@ public final class NativeWandFocus implements IntrinsicCasting.Adapter<ServerPla
                 if (item == null) {
                     var result = call(wand.getItem(),"onItemUseFirst",wand,context);
                     if (result != net.minecraft.world.InteractionResult.PASS) {
-                        run.started = call(wand.getItem(),"getPositionInUse",wand) != null;
+                        if(name.equals(PRIMAL))run.started = call(wand.getItem(),"getPositionInUse",wand) != null;
+                        if(result==null||result==net.minecraft.world.InteractionResult.FAIL)run.cancelled=true;
                         return;
                     }
                 } else if (wand.getItem().useOn(context).consumesAction()) return;

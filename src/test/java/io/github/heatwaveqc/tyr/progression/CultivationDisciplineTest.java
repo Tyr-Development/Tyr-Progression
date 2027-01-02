@@ -42,6 +42,33 @@ class CultivationDisciplineTest {
         return null;
     }
 
+    @Test void nativeDisciplineReceiptsAreProviderScoped() throws IOException {
+        var input=TestFiles.source("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
+        for(boolean loaded:new boolean[]{true,false}){
+            var tree=JsonParser.parseString(Files.readString(input)).getAsJsonObject();
+            var modules=new JsonArray();
+            List.of("realms","practice","late").forEach(modules::add);
+            Cultivation.assemble(tree,modules,directory,mod->switch(mod){
+                case "apotheosis" -> "8.9.0";
+                case "thaumaturge" -> loaded?"1.1.1":null;
+                case "pastel" -> loaded?"1.1.5.5":null;
+                case "curios" -> loaded?"9":null;
+                default -> null;
+            },id->id.equals("pastel:resonance")?1:0);
+            for(String key:List.of("azure_dike_ring","azure_dike_belt","azuresque_dike_core","resonance","thaumaturge_wand"))
+                assertEquals(loaded,find(tree,"skills",key)!=null,key);
+            if(!loaded)continue;
+            var groups=tree.getAsJsonArray("discipline_mastery");
+            assertEquals(2,groups.size());
+            assertEquals(4,groups.get(0).getAsJsonArray().size());
+            assertTrue(groups.get(1).getAsJsonArray().asList().stream().anyMatch(e->e.getAsString().equals(ROOT+"vis_discipline_3")));
+            assertEquals("offer_book",find(tree,"milestones","resonance_1").getAsJsonArray("criteria")
+                .get(0).getAsJsonObject().get("event").getAsString());
+            assertEquals("tyr_progression:intrinsic_focus",find(tree,"skills","thaumaturge_wand")
+                .getAsJsonObject("activation").get("exclusive_group").getAsString());
+        }
+    }
+
     @Test void wholeArmorIsOneRankAndEveryPieceIsNeeded() throws IOException {
         var tree = assembled("botania");
         var skill = find(tree,"skills","manasteel_weave");
